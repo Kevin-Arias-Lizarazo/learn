@@ -5,3 +5,4 @@ coverage/
 .env
 .expo/
 *.tsbuildinfo
+apps/api/data.db*
