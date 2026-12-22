@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "learn",
+    "slug": "learn",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "learn",
+    "platforms": ["ios", "android", "web"],
+    "android": {
+      "package": "dev.learn.app"
+    }
+  }
+}

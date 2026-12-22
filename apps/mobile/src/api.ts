@@ -1,0 +1,55 @@
+/**
+ * API client: typed fetch wrapper over the mobile-API protocol.
+ * Base URL comes from the environment so the same app talks to a local
+ * dev server (device uses the LAN IP, web uses localhost).
+ */
+import {
+  PathResponse,
+  LessonResponse,
+  AttemptResponse,
+  CompleteLessonResponse,
+  CompleteLessonRequest,
+  ReviewResponse,
+  ReviewAttemptRequest
+} from "@learn/shared";
+
+export const API_BASE_URL: string =
+  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
+
+export class ApiError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    headers: { "content-type": "application/json" },
+    ...init
+  });
+  if (!res.ok) {
+    throw new ApiError(res.status, `API ${res.status} on ${path}`);
+  }
+  return (await res.json()) as T;
+}
+
+export const api = {
+  getPath: () => request<PathResponse>("/path"),
+  getLesson: (lessonId: string) => request<LessonResponse>(`/lessons/${lessonId}`),
+  submitAttempt: (lessonId: string, exerciseId: string, answer: unknown) =>
+    request<AttemptResponse>(`/lessons/${lessonId}/attempts`, {
+      method: "POST",
+      body: JSON.stringify({ exerciseId, answer })
+    }),
+  completeLesson: (lessonId: string, payload: CompleteLessonRequest) =>
+    request<CompleteLessonResponse>(`/lessons/${lessonId}/complete`, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
+  getReview: () => request<ReviewResponse>("/review"),
+  submitReviewAttempt: (payload: ReviewAttemptRequest) =>
+    request<{ ok: boolean; correct: boolean }>("/review/attempts", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    })
+};

@@ -141,15 +141,27 @@ describe("protocol types", () => {
   });
 
   it("validates LessonResponse without answer fields", () => {
-    // The exercise payload contains correctIndex because it is the raw content
-    // type; the API is responsible for stripping answer fields (T6).
+    const strippedMc = {
+      kind: "mc",
+      id: "e1",
+      prompt: "p",
+      options: ["a", "b"],
+      explanation: "e",
+      concept: "c"
+    };
     const response = {
       lessonId: "l1",
       title: "t",
       summary: "s",
-      exercises: [mc]
+      exercises: [strippedMc]
     };
     expect(() => LessonResponse.parse(response)).not.toThrow();
+    // Extra answer fields are not part of the wire shape: Zod strips them.
+    const parsed = LessonResponse.parse({
+      ...response,
+      exercises: [{ ...strippedMc, correctIndex: 1 }]
+    });
+    expect(parsed.exercises[0]).not.toHaveProperty("correctIndex");
   });
 
   it("validates CompleteLessonResponse", () => {

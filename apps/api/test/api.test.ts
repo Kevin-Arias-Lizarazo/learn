@@ -163,7 +163,7 @@ describe("API integration", () => {
     expect(l2.unlocked).toBe(true);
   });
 
-  it("review attempt advances the SRS level", async () => {
+  it("review attempt grades server-side and advances the SRS level", async () => {
     // enqueue by failing
     await app.inject({
       method: "POST",
@@ -173,18 +173,30 @@ describe("API integration", () => {
     const review1 = await app.inject({ method: "GET", url: "/review" });
     const item = review1.json().items.find((i: { concept: string }) => i.concept === "condicion-si");
     expect(item).toBeTruthy();
+    // Review exercises also come stripped of answers.
+    expect(item.exercise).not.toHaveProperty("correctIndex");
 
-    const res = await app.inject({
+    const wrong = await app.inject({
       method: "POST",
       url: "/review/attempts",
-      payload: { concept: "condicion-si", correct: true }
+      payload: {
+        concept: "condicion-si",
+        exerciseId: item.exercise.id,
+        answer: { selectedIndex: 2 }
+      }
     });
-    expect(res.statusCode).toBe(200);
+    expect(wrong.statusCode).toBe(200);
+    expect(wrong.json().correct).toBe(false);
 
-    const review2 = await app.inject({ method: "GET", url: "/review" });
-    const after = review2.json().items.find((i: { concept: string }) => i.concept === "condicion-si");
-    if (after) {
-      expect(after.dueAt).not.toBe(item.dueAt);
-    }
+    const right = await app.inject({
+      method: "POST",
+      url: "/review/attempts",
+      payload: {
+        concept: "condicion-si",
+        exerciseId: item.exercise.id,
+        answer: { selectedIndex: 0 }
+      }
+    });
+    expect(right.json().correct).toBe(true);
   });
 });

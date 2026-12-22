@@ -1,11 +1,34 @@
 import { z } from "zod";
-import { Exercise } from "./content-schema.js";
+import {
+  Exercise,
+  MultipleChoiceExercise,
+  FillBlankExercise,
+  OrderStepsExercise,
+  PredictOutputExercise
+} from "./content-schema.js";
 
 /**
  * Mobile <-> API protocol. Shapes the app sends and receives.
  * The API never sends `correctIndex`, `correctOrder` or accepted outputs:
- * grading happens server-side in `POST /lessons/:id/attempts`.
+ * grading happens server-side in `POST /lessons/:id/attempts` and
+ * `POST /review/attempts`.
  */
+
+/** Exercise as the client sees it: answer fields stripped, steps shuffled. */
+const ClientMcExercise = MultipleChoiceExercise.omit({ correctIndex: true });
+const ClientFillBlankExercise = FillBlankExercise.omit({ blanks: true }).extend({
+  blanks: z.array(FillBlankExercise.shape.blanks.element.omit({ correctIndex: true }))
+});
+const ClientPredictOutputExercise = PredictOutputExercise.omit({ acceptedOutputs: true });
+const ClientOrderStepsExercise = OrderStepsExercise; // steps arrive shuffled
+
+export const ClientExercise = z.discriminatedUnion("kind", [
+  ClientMcExercise,
+  ClientFillBlankExercise,
+  ClientOrderStepsExercise,
+  ClientPredictOutputExercise
+]);
+export type ClientExercise = z.infer<typeof ClientExercise>;
 
 // ---------------------------------------------------------------------------
 // GET /path -> the whole path with progress state
@@ -48,7 +71,7 @@ export const LessonResponse = z.object({
   lessonId: z.string(),
   title: z.string(),
   summary: z.string(),
-  exercises: z.array(Exercise)
+  exercises: z.array(ClientExercise)
 });
 export type LessonResponse = z.infer<typeof LessonResponse>;
 
@@ -97,11 +120,11 @@ export type CompleteLessonResponse = z.infer<typeof CompleteLessonResponse>;
 // Review (SRS): GET /review, POST /review/attempts
 // ---------------------------------------------------------------------------
 
-/** One concept due for review, served as a fresh exercise for that concept. */
+/** One concept due for review, served as a fresh stripped exercise. */
 export const ReviewItem = z.object({
   concept: z.string(),
   dueAt: z.string(),
-  exercise: Exercise
+  exercise: ClientExercise
 });
 export type ReviewItem = z.infer<typeof ReviewItem>;
 
@@ -112,6 +135,7 @@ export type ReviewResponse = z.infer<typeof ReviewResponse>;
 
 export const ReviewAttemptRequest = z.object({
   concept: z.string(),
-  correct: z.boolean()
+  exerciseId: z.string(),
+  answer: z.unknown()
 });
 export type ReviewAttemptRequest = z.infer<typeof ReviewAttemptRequest>;

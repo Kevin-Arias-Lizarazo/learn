@@ -8,6 +8,7 @@ import {
   StageProgress,
   GradeResult,
   ReviewItem,
+  ClientExercise,
   xpForExercise,
   lessonCompleted,
   computeLessonUnlock,
@@ -18,6 +19,29 @@ import {
   SrsState
 } from "@learn/shared";
 import { LEARN_PATH, CONTENT_VERSION } from "@learn/content";
+
+/** Client-facing exercise shape: answer fields stripped, order shuffled. */
+export function stripExercise(exercise: Exercise): ClientExercise {
+  if (exercise.kind === "mc") {
+    const { correctIndex, ...rest } = exercise;
+    return rest;
+  }
+  if (exercise.kind === "fill_blank") {
+    const { blanks, ...rest } = exercise;
+    return { ...rest, blanks: blanks.map(({ correctIndex, ...b }) => b) };
+  }
+  if (exercise.kind === "predict_output") {
+    const { acceptedOutputs, ...rest } = exercise;
+    return rest;
+  }
+  // order_steps: the stored order IS the answer; send shuffled steps.
+  const steps = [...exercise.steps];
+  for (let i = steps.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [steps[i], steps[j]] = [steps[j]!, steps[i]!];
+  }
+  return { ...exercise, steps };
+}
 
 /**
  * Learning service: grading, progression and SRS on top of content + SQLite.
@@ -73,6 +97,42 @@ function findExercise(exerciseId: string): { exercise: Exercise; lesson: Lesson 
 // Grading
 // ---------------------------------------------------------------------------
 
+/** Pure correctness check for one exercise against a typed answer. */
+function isAnswerCorrect(
+  exercise: Exercise,
+  answer: Answer
+): boolean {
+  switch (exercise.kind) {
+    case "mc":
+      return answer.kind === "mc" && answer.selectedIndex === exercise.correctIndex;
+    case "fill_blank":
+      return (
+        answer.kind === "fill_blank" &&
+        answer.selectedIndices.length === exercise.blanks.length &&
+        exercise.blanks.every((blank, i) => answer.selectedIndices[i] === blank.correctIndex)
+      );
+    case "order_steps":
+      return (
+        answer.kind === "order_steps" &&
+        answer.stepOrder.length === exercise.steps.length &&
+        answer.stepOrder.every((idx, position) => idx === position)
+      );
+    case "predict_output":
+      return (
+        answer.kind === "predict_output" &&
+        exercise.acceptedOutputs.some(
+          (accepted) => accepted.trim().toLowerCase() === answer.output.trim().toLowerCase()
+        )
+      );
+  }
+}
+
+/** Parse an answer against the exercise's kind; null when the shape mismatches. */
+function parseAnswer(exercise: Exercise, rawAnswer: unknown): Answer | null {
+  const parsed = Answer.safeParse({ kind: exercise.kind, exerciseId: exercise.id, ...(rawAnswer as object) });
+  return parsed.success ? parsed.data : null;
+}
+
 export function gradeAnswer(
   db: Db,
   exerciseId: string,
@@ -82,39 +142,9 @@ export function gradeAnswer(
   const found = findExercise(exerciseId);
   if (!found) return null;
   const { exercise } = found;
-
-  const parsed = Answer.safeParse({ kind: exercise.kind, exerciseId, ...(rawAnswer as object) });
-  if (!parsed.success) return null;
-  const answer = parsed.data;
-
-  let correct = false;
-  switch (exercise.kind) {
-    case "mc":
-      correct = answer.kind === "mc" && answer.selectedIndex === exercise.correctIndex;
-      break;
-    case "fill_blank":
-      correct =
-        answer.kind === "fill_blank" &&
-        answer.selectedIndices.length === exercise.blanks.length &&
-        exercise.blanks.every(
-          (blank, i) => answer.selectedIndices[i] === blank.correctIndex
-        );
-      break;
-    case "order_steps":
-      correct =
-        answer.kind === "order_steps" &&
-        answer.stepOrder.length === exercise.steps.length &&
-        answer.stepOrder.every((idx, position) => idx === position);
-      break;
-    case "predict_output":
-      correct =
-        answer.kind === "predict_output" &&
-        exercise.acceptedOutputs.some(
-          (accepted) =>
-            accepted.trim().toLowerCase() === answer.output.trim().toLowerCase()
-        );
-      break;
-  }
+  const answer = parseAnswer(exercise, rawAnswer);
+  if (!answer) return null;
+  const correct = isAnswerCorrect(exercise, answer);
 
   // Attempts bookkeeping (first-attempt detection for XP).
   const attemptRow = db
@@ -311,10 +341,32 @@ export function getReviewQueue(db: Db, now: Date, limit = 10): ReviewItem[] {
       .flatMap((l) => l.exercises)
       .find((e) => e.concept === state.concept);
     if (exercise) {
-      items.push({ concept: state.concept, dueAt: state.dueAt, exercise });
+      items.push({ concept: state.concept, dueAt: state.dueAt, exercise: stripExercise(exercise) });
     }
   }
   return items;
+}
+
+/** Grade a review attempt server-side; no XP or attempt bookkeeping. */
+export function gradeReviewAttempt(
+  db: Db,
+  concept: string,
+  exerciseId: string,
+  rawAnswer: unknown,
+  now: Date
+): { correct: boolean } | null {
+  const queued = db
+    .prepare("SELECT concept, level, due_at FROM review_queue WHERE user_id = ? AND concept = ?")
+    .get(USER, concept) as { concept: string; level: number; due_at: string } | undefined;
+  if (!queued) return null;
+  const exercise = LEARN_PATH.stages
+    .flatMap((s) => s.lessons)
+    .flatMap((l) => l.exercises)
+    .find((e) => e.id === exerciseId && e.concept === concept);
+  if (!exercise) return null;
+  const answer = parseAnswer(exercise, rawAnswer);
+  if (!answer) return null;
+  return { correct: isAnswerCorrect(exercise, answer) };
 }
 
 export function applyReviewAttempt(db: Db, concept: string, correct: boolean, now: Date): boolean {

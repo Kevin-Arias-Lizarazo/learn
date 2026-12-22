@@ -6,7 +6,10 @@ import {
   touchStreak,
   completeLesson,
   getReviewQueue,
-  applyReviewAttempt
+  applyReviewAttempt,
+  stripExercise,
+  gradeReviewAttempt,
+  getXp
 } from "./learning.js";
 import {
   AttemptRequest,
@@ -49,27 +52,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     const lesson = LEARN_PATH.stages.flatMap((s) => s.lessons).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
     // Strip answer fields: the client never receives correct answers.
-    const exercises = lesson.exercises.map((exercise) => {
-      if (exercise.kind === "mc") {
-        const { correctIndex, ...rest } = exercise;
-        return rest;
-      }
-      if (exercise.kind === "fill_blank") {
-        const { blanks, ...rest } = exercise;
-        return { ...rest, blanks: blanks.map(({ correctIndex, ...b }) => b) };
-      }
-      if (exercise.kind === "predict_output") {
-        const { acceptedOutputs, ...rest } = exercise;
-        return rest;
-      }
-      // order_steps: the stored order IS the answer; send shuffled steps.
-      const steps = [...exercise.steps];
-      for (let i = steps.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [steps[i], steps[j]] = [steps[j]!, steps[i]!];
-      }
-      return { ...exercise, steps };
-    });
+    const exercises = lesson.exercises.map(stripExercise);
     return {
       lessonId: lesson.id,
       title: lesson.title,
@@ -94,7 +77,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     if (!result) return reply.code(400).send({ error: "invalid answer" });
 
     // Accumulate XP: attempts carry their earned XP.
-    const prev = (await import("./learning.js")).getXp(db);
+    const prev = getXp(db);
     return reply.send({ ...result, xp: prev + result.xpEarned });
   });
 
@@ -112,9 +95,17 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   app.post("/review/attempts", async (req, reply) => {
     const body = ReviewAttemptRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid body" });
-    const updated = applyReviewAttempt(db, body.data.concept, body.data.correct, new Date());
+    const graded = gradeReviewAttempt(
+      db,
+      body.data.concept,
+      body.data.exerciseId,
+      body.data.answer,
+      new Date()
+    );
+    if (!graded) return reply.code(404).send({ error: "concept not in review queue" });
+    const updated = applyReviewAttempt(db, body.data.concept, graded.correct, new Date());
     if (!updated) return reply.code(404).send({ error: "concept not in review queue" });
-    return { ok: true };
+    return { ok: true, correct: graded.correct };
   });
 
   return { app, db };
