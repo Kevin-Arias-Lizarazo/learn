@@ -4,8 +4,10 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import PathScreen from "./src/screens/PathScreen";
 import LessonScreen from "./src/screens/LessonScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
+import WelcomeScreen from "./src/screens/WelcomeScreen";
 
 export type RootStackParamList = {
+  Welcome: undefined;
   Path: undefined;
   Lesson: { lessonId: string };
   Review: undefined;
@@ -29,6 +31,7 @@ export default function App() {
       <Stack.Navigator
         screenOptions={{ headerStyle: { backgroundColor: "#181822" }, headerTintColor: "#fff" }}
       >
+        <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Path" component={PathScreen} options={{ title: "Camino" }} />
         <Stack.Screen name="Lesson" component={LessonScreen} options={{ title: "Lección" }} />
         <Stack.Screen name="Review" component={ReviewScreen} options={{ title: "Repaso" }} />

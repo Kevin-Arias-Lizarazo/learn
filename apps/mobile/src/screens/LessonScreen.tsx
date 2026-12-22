@@ -24,6 +24,7 @@ type Answer =
 export default function LessonScreen({ route, navigation }: Props) {
   const { lessonId } = route.params;
   const [lesson, setLesson] = useState<LessonResponse | null>(null);
+  const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [result, setResult] = useState<AttemptResponse | null>(null);
@@ -81,6 +82,20 @@ export default function LessonScreen({ route, navigation }: Props) {
       <View style={[styles.container, styles.center]}>
         <Text style={styles.errorText}>{error}</Text>
       </View>
+    );
+  }
+
+  // Phase 1: theory. The concept is presented before any question.
+  if (!started) {
+    return (
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <Text style={styles.phaseLabel}>TEORÍA</Text>
+        <Text style={styles.lessonTitle}>{lesson.title}</Text>
+        <Text style={styles.summary}>{lesson.summary}</Text>
+        <Pressable style={styles.primaryButton} onPress={() => setStarted(true)}>
+          <Text style={styles.primaryButtonText}>A practicar</Text>
+        </Pressable>
+      </ScrollView>
     );
   }
   if (finished) {
@@ -280,6 +295,23 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", padding: 24 },
   content: { padding: 16, paddingBottom: 48 },
   progress: { color: "#9a9aad", fontSize: 13, marginBottom: 8 },
+  phaseLabel: {
+    color: "#7c5cff",
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 2,
+    marginBottom: 8
+  },
+  lessonTitle: { color: "#fff", fontSize: 24, fontWeight: "800", marginBottom: 12 },
+  summary: {
+    color: "#c9c9d6",
+    fontSize: 15,
+    lineHeight: 23,
+    backgroundColor: "#181822",
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16
+  },
   prompt: { color: "#fff", fontSize: 18, fontWeight: "600", marginBottom: 16 },
   options: { marginBottom: 12 },
   option: {
