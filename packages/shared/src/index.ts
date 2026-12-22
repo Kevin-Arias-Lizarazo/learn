@@ -1,3 +1,2 @@
-// Shared types: content schema (Zod) and mobile <-> API protocol.
-// Populated in T2.
-export const APP_NAME = "learn";
+export * from "./content-schema.js";
+export * from "./protocol.js";

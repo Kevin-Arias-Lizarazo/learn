@@ -1,0 +1,117 @@
+import { z } from "zod";
+import { Exercise } from "./content-schema.js";
+
+/**
+ * Mobile <-> API protocol. Shapes the app sends and receives.
+ * The API never sends `correctIndex`, `correctOrder` or accepted outputs:
+ * grading happens server-side in `POST /lessons/:id/attempts`.
+ */
+
+// ---------------------------------------------------------------------------
+// GET /path -> the whole path with progress state
+// ---------------------------------------------------------------------------
+
+export const LessonProgress = z.object({
+  lessonId: z.string(),
+  /** Lesson is open: previous lesson completed (first lesson of first stage always open). */
+  unlocked: z.boolean(),
+  completed: z.boolean(),
+  /** Best score achieved: exercises answered correctly on one full run. */
+  bestScore: z.number().int().nonnegative(),
+  totalExercises: z.number().int().nonnegative()
+});
+export type LessonProgress = z.infer<typeof LessonProgress>;
+
+export const StageProgress = z.object({
+  stageId: z.string(),
+  title: z.string(),
+  description: z.string(),
+  /** Stage opens when every lesson of the previous stage is completed. */
+  unlocked: z.boolean(),
+  lessons: z.array(LessonProgress)
+});
+export type StageProgress = z.infer<typeof StageProgress>;
+
+export const PathResponse = z.object({
+  contentVersion: z.string(),
+  xp: z.number().int().nonnegative(),
+  streakDays: z.number().int().nonnegative(),
+  stages: z.array(StageProgress)
+});
+export type PathResponse = z.infer<typeof PathResponse>;
+
+// ---------------------------------------------------------------------------
+// GET /lessons/:id -> exercises without answers
+// ---------------------------------------------------------------------------
+
+export const LessonResponse = z.object({
+  lessonId: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  exercises: z.array(Exercise)
+});
+export type LessonResponse = z.infer<typeof LessonResponse>;
+
+// ---------------------------------------------------------------------------
+// POST /lessons/:id/attempts -> grade one answer
+// ---------------------------------------------------------------------------
+
+export const AttemptRequest = z.object({
+  exerciseId: z.string(),
+  answer: z.unknown() // validated server-side against the exercise kind
+});
+export type AttemptRequest = z.infer<typeof AttemptRequest>;
+
+export const AttemptResponse = z.object({
+  exerciseId: z.string(),
+  correct: z.boolean(),
+  explanation: z.string(),
+  xpEarned: z.number().int().nonnegative()
+});
+export type AttemptResponse = z.infer<typeof AttemptResponse>;
+
+// ---------------------------------------------------------------------------
+// POST /lessons/:id/complete -> close a full lesson run
+// ---------------------------------------------------------------------------
+
+export const CompleteLessonRequest = z.object({
+  /** Correct count reported by the server itself over the graded attempts. */
+  correctCount: z.number().int().nonnegative(),
+  totalExercises: z.number().int().nonnegative()
+});
+export type CompleteLessonRequest = z.infer<typeof CompleteLessonRequest>;
+
+export const CompleteLessonResponse = z.object({
+  completed: z.boolean(),
+  lessonCompleted: z.boolean(),
+  /** Lesson score gates: e.g. >= 70% of exercises marks the lesson done. */
+  passingThreshold: z.number().int(),
+  xpEarned: z.number().int().nonnegative(),
+  xp: z.number().int().nonnegative(),
+  /** Next unlocked lesson, if this completion opened one. */
+  unlockedLessonId: z.string().nullable()
+});
+export type CompleteLessonResponse = z.infer<typeof CompleteLessonResponse>;
+
+// ---------------------------------------------------------------------------
+// Review (SRS): GET /review, POST /review/attempts
+// ---------------------------------------------------------------------------
+
+/** One concept due for review, served as a fresh exercise for that concept. */
+export const ReviewItem = z.object({
+  concept: z.string(),
+  dueAt: z.string(),
+  exercise: Exercise
+});
+export type ReviewItem = z.infer<typeof ReviewItem>;
+
+export const ReviewResponse = z.object({
+  items: z.array(ReviewItem)
+});
+export type ReviewResponse = z.infer<typeof ReviewResponse>;
+
+export const ReviewAttemptRequest = z.object({
+  concept: z.string(),
+  correct: z.boolean()
+});
+export type ReviewAttemptRequest = z.infer<typeof ReviewAttemptRequest>;
