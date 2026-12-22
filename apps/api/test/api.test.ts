@@ -194,7 +194,7 @@ describe("API integration", () => {
       payload: {
         concept: "entrada-proceso-salida",
         exerciseId: item.exercise.id,
-        answer: { selectedIndex: 0 }
+        answer: { selectedIndex: 1 }
       }
     });
     expect(right.json().correct).toBe(true);
