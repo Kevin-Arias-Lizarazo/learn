@@ -8,9 +8,15 @@ describe("seed content", () => {
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
   });
 
-  it("stage 1 covers the four exercise kinds across its lessons", () => {
-    const stage1 = LEARN_PATH.stages.find((s) => s.id === "stage-1")!;
-    const kinds = new Set(stage1.lessons.flatMap((l) => l.exercises.map((e) => e.kind)));
+  it("stage TGS covers the four exercise kinds across its lessons", () => {
+    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
+    const kinds = new Set(tgs.lessons.flatMap((l) => l.exercises.map((e) => e.kind)));
+    expect([...kinds].sort()).toEqual([...EXERCISE_KINDS].sort());
+  });
+
+  it("stage pseudocode covers the four exercise kinds across its lessons", () => {
+    const stage = LEARN_PATH.stages.find((s) => s.id === "stage-2")!;
+    const kinds = new Set(stage.lessons.flatMap((l) => l.exercises.map((e) => e.kind)));
     expect([...kinds].sort()).toEqual([...EXERCISE_KINDS].sort());
   });
 

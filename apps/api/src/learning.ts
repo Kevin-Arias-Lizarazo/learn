@@ -187,6 +187,11 @@ export function gradeAnswer(
     }
   }
 
+  if (xp > 0) {
+    const prevXp = getXp(db);
+    stateSet(db, "xp", String(prevXp + xp));
+  }
+
   return { exerciseId, correct, explanation: exercise.explanation, concept: exercise.concept, xpEarned: xp };
 }
 

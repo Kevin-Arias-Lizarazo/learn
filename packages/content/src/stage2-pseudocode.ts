@@ -1,10 +1,9 @@
 /**
- * Stage 1: Logic and pseudocode. The first rung of the path.
- * Difficulty grows lesson by lesson; exercise mix goes from recognition
- * (mc) to production (fill_blank, order_steps, predict_output).
+ * Stage 2: Pseudocode bases — the second rung after systems (TGS).
+ * Difficulty 4-6.
  */
-export const stage1 = {
-  id: "stage-1",
+export const stagePseudocode = {
+  id: "stage-2",
   title: "Pseudocódigo",
   description: "La lógica antes que el lenguaje: algoritmos con INICIO/FIN, LEER, ESCRIBIR y decisiones.",
   lessons: [
@@ -13,7 +12,7 @@ export const stage1 = {
       title: "Tu primer algoritmo",
       summary:
         "Un algoritmo es una secuencia finita de pasos ordenados que resuelve un problema. En pseudocódigo lo escribimos entre INICIO y FIN. ESCRIBIR muestra un mensaje y LEER recibe un dato del usuario.",
-      difficulty: 1,
+      difficulty: 4,
       exercises: [
         {
           kind: "mc",
@@ -71,7 +70,7 @@ export const stage1 = {
       title: "Variables y asignación",
       summary:
         "Una variable es un nombre que guarda un valor que puede cambiar. Se asigna con <-: edad <- 15 pone 15 dentro de edad. De ahí en más, usar edad es usar 15 (o lo que valga después).",
-      difficulty: 2,
+      difficulty: 5,
       exercises: [
         {
           kind: "mc",
@@ -117,7 +116,7 @@ export const stage1 = {
       title: "Decisiones: SI / SI NO",
       summary:
         "Con SI <condición> ... SI NO ... FIN SI el algoritmo elige un camino. La condición es verdadera o falsa: SI edad >= 18 ejecuta el bloque del SI cuando se cumple y el del SI NO cuando no.",
-      difficulty: 3,
+      difficulty: 6,
       exercises: [
         {
           kind: "mc",

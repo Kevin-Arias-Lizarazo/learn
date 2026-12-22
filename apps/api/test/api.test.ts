@@ -34,7 +34,7 @@ describe("API integration", () => {
     const res = await app.inject({ method: "GET", url: "/path" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.contentVersion).toBe("0.1.0");
+    expect(body.contentVersion).toBe("0.2.0");
     expect(body.xp).toBe(0);
     const stage1 = body.stages[0];
     expect(stage1.unlocked).toBe(true);
@@ -45,7 +45,7 @@ describe("API integration", () => {
   });
 
   it("GET /lessons/:id strips correct answers from every exercise kind", async () => {
-    const res = await app.inject({ method: "GET", url: "/lessons/s1-l1" });
+    const res = await app.inject({ method: "GET", url: "/lessons/tgs-l1" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
     for (const exercise of body.exercises) {
@@ -72,8 +72,8 @@ describe("API integration", () => {
   it("grades a correct mc answer with explanation and XP", async () => {
     const res = await app.inject({
       method: "POST",
-      url: "/lessons/s1-l1/attempts",
-      payload: { exerciseId: "s1-l1-e1", answer: { selectedIndex: 1 } }
+      url: "/lessons/tgs-l1/attempts",
+      payload: { exerciseId: "tgs-l1-e1", answer: { selectedIndex: 1 } }
     });
     expect(res.statusCode).toBe(200);
     const body = res.json();
@@ -85,8 +85,8 @@ describe("API integration", () => {
   it("grades a wrong mc answer and enqueues the concept for review", async () => {
     const res = await app.inject({
       method: "POST",
-      url: "/lessons/s1-l1/attempts",
-      payload: { exerciseId: "s1-l1-e2", answer: { selectedIndex: 0 } }
+      url: "/lessons/tgs-l1/attempts",
+      payload: { exerciseId: "tgs-l1-e2", answer: { selectedIndex: 0 } }
     });
     expect(res.statusCode).toBe(200);
     const body = res.json();
@@ -95,20 +95,20 @@ describe("API integration", () => {
 
     const review = await app.inject({ method: "GET", url: "/review" });
     const concepts = review.json().items.map((i: { concept: string }) => i.concept);
-    expect(concepts).toContain("escribir-salida");
+    expect(concepts).toContain("entrada-proceso-salida");
   });
 
   it("retry on the same exercise gives reduced XP", async () => {
     const res = await app.inject({
       method: "POST",
-      url: "/lessons/s1-l2/attempts",
-      payload: { exerciseId: "s1-l2-e1", answer: { selectedIndex: 0 } } // wrong first
+      url: "/lessons/tgs-l2/attempts",
+      payload: { exerciseId: "tgs-l2-e1", answer: { selectedIndex: 0 } } // wrong first
     });
     expect(res.json().xpEarned).toBe(0);
     const res2 = await app.inject({
       method: "POST",
-      url: "/lessons/s1-l2/attempts",
-      payload: { exerciseId: "s1-l2-e1", answer: { selectedIndex: 1 } } // correct retry
+      url: "/lessons/tgs-l2/attempts",
+      payload: { exerciseId: "tgs-l2-e1", answer: { selectedIndex: 1 } } // correct retry
     });
     expect(res2.json().xpEarned).toBe(3);
   });
@@ -116,8 +116,8 @@ describe("API integration", () => {
   it("rejects invalid answers with 400", async () => {
     const res = await app.inject({
       method: "POST",
-      url: "/lessons/s1-l1/attempts",
-      payload: { exerciseId: "s1-l1-e1", answer: { selectedIndex: 99 } }
+      url: "/lessons/tgs-l1/attempts",
+      payload: { exerciseId: "tgs-l1-e1", answer: { selectedIndex: 99 } }
     });
     // index out of range is a syntactically valid answer; grading marks it wrong
     expect(res.statusCode).toBe(200);
@@ -125,40 +125,40 @@ describe("API integration", () => {
 
     const bad = await app.inject({
       method: "POST",
-      url: "/lessons/s1-l1/attempts",
-      payload: { exerciseId: "s1-l1-e1", answer: { wrong: "shape" } }
+      url: "/lessons/tgs-l1/attempts",
+      payload: { exerciseId: "tgs-l1-e1", answer: { wrong: "shape" } }
     });
     expect(bad.statusCode).toBe(400);
   });
 
   it("completing a lesson marks it completed and unlocks the next", async () => {
-    // Answer all 4 exercises of s1-l1 correctly.
+    // Answer all 4 exercises of the first TGS lesson correctly.
     for (const [exerciseId, answer] of [
-      ["s1-l1-e1", { selectedIndex: 1 }],
-      ["s1-l1-e2", { selectedIndex: 2 }],
-      ["s1-l1-e3", { selectedIndices: [0] }],
-      ["s1-l1-e4", { steps: ["INICIO", "LEER edad", "ESCRIBIR \"Tu edad es: \", edad", "FIN"] }]
+      ["tgs-l1-e1", { selectedIndex: 1 }],
+      ["tgs-l1-e2", { selectedIndex: 1 }],
+      ["tgs-l1-e3", { selectedIndices: [0, 0] }],
+      ["tgs-l1-e4", { steps: ["El sistema recibe una entrada del entorno", "El proceso transforma la entrada", "El sistema produce una salida", "La salida vuelve al entorno y puede generar una nueva entrada"] }]
     ] as const) {
       await app.inject({
         method: "POST",
-        url: "/lessons/s1-l1/attempts",
+        url: "/lessons/tgs-l1/attempts",
         payload: { exerciseId, answer }
       });
     }
     const res = await app.inject({
       method: "POST",
-      url: "/lessons/s1-l1/complete",
+      url: "/lessons/tgs-l1/complete",
       payload: { correctCount: 4, totalExercises: 4 }
     });
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body.lessonCompleted).toBe(true);
-    expect(body.unlockedLessonId).toBe("s1-l2");
+    expect(body.unlockedLessonId).toBe("tgs-l2");
 
     const path = await app.inject({ method: "GET", url: "/path" });
-    const stage1 = path.json().stages[0];
-    const l1 = stage1.lessons.find((l: { lessonId: string }) => l.lessonId === "s1-l1");
-    const l2 = stage1.lessons.find((l: { lessonId: string }) => l.lessonId === "s1-l2");
+    const tgsStage = path.json().stages.find((s: { stageId: string }) => s.stageId === "stage-tgs");
+    const l1 = tgsStage.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l1");
+    const l2 = tgsStage.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l2");
     expect(l1.completed).toBe(true);
     expect(l2.unlocked).toBe(true);
   });
@@ -167,11 +167,11 @@ describe("API integration", () => {
     // enqueue by failing
     await app.inject({
       method: "POST",
-      url: "/lessons/s1-l3/attempts",
-      payload: { exerciseId: "s1-l3-e1", answer: { selectedIndex: 2 } }
+      url: "/lessons/tgs-l3/attempts",
+      payload: { exerciseId: "tgs-l3-e1", answer: { selectedIndex: 2 } }
     });
     const review1 = await app.inject({ method: "GET", url: "/review" });
-    const item = review1.json().items.find((i: { concept: string }) => i.concept === "condicion-si");
+    const item = review1.json().items.find((i: { concept: string }) => i.concept === "entrada-proceso-salida");
     expect(item).toBeTruthy();
     // Review exercises also come stripped of answers.
     expect(item.exercise).not.toHaveProperty("correctIndex");
@@ -180,7 +180,7 @@ describe("API integration", () => {
       method: "POST",
       url: "/review/attempts",
       payload: {
-        concept: "condicion-si",
+        concept: "entrada-proceso-salida",
         exerciseId: item.exercise.id,
         answer: { selectedIndex: 2 }
       }
@@ -192,7 +192,7 @@ describe("API integration", () => {
       method: "POST",
       url: "/review/attempts",
       payload: {
-        concept: "condicion-si",
+        concept: "entrada-proceso-salida",
         exerciseId: item.exercise.id,
         answer: { selectedIndex: 0 }
       }
