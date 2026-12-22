@@ -1,0 +1,13 @@
+{
+  "name": "learn",
+  "private": true,
+  "description": "Duolingo-style app to learn algorithms and software development",
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
