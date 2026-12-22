@@ -112,10 +112,13 @@ function isAnswerCorrect(
         exercise.blanks.every((blank, i) => answer.selectedIndices[i] === blank.correctIndex)
       );
     case "order_steps":
+      // The answer is the chosen sequence of step TEXTS (steps arrive
+      // shuffled to the client, so indices would be meaningless there).
       return (
         answer.kind === "order_steps" &&
-        answer.stepOrder.length === exercise.steps.length &&
-        answer.stepOrder.every((idx, position) => idx === position)
+        answer.steps != null &&
+        answer.steps.length === exercise.steps.length &&
+        answer.steps.every((step, position) => step === exercise.steps[position])
       );
     case "predict_output":
       return (

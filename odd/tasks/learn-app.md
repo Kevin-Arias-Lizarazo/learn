@@ -21,7 +21,7 @@ App móvil (React Native/Expo) tipo Duolingo: camino único integral por etapas 
 - **T6** [S6][S4] API Fastify + SQLite: `GET /path`, `GET /stages/:id`, `GET /lessons/:id`, `POST /lessons/:id/attempts`, `GET /review`, `POST /review/:id/attempts`; gradado en servidor sin exponer respuestas; tests de integración — commit `310a7f8`
 - **T7** [S3] App Expo RN: navegación Camino/Lección/Repaso conectada a la API — commit `438b158`
 - **T8** [S4] Reproductor de lección con los 4 tipos de ejercicio + pantalla de resultados — commit `438b158` (repaso graduado server-side, corrección del contrato en el mismo commit)
-- **T9** [S6] README con setup y contrato API — commit `t8`
+- **T9** [S6] README con setup y contrato API — commit `601bc46`
 
 ## Log
 

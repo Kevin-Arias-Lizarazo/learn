@@ -18,7 +18,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Lesson">;
 type Answer =
   | { kind: "mc"; selectedIndex: number }
   | { kind: "fill_blank"; selectedIndices: number[] }
-  | { kind: "order_steps"; stepOrder: number[] }
+  | { kind: "order_steps"; steps: string[] }
   | { kind: "predict_output"; output: string };
 
 export default function LessonScreen({ route, navigation }: Props) {
@@ -194,7 +194,7 @@ export default function LessonScreen({ route, navigation }: Props) {
         <OrderStepsExercise
           steps={exercise.steps}
           disabled={result !== null}
-          onChange={(stepOrder) => setAnswer({ kind: "order_steps", stepOrder })}
+          onChange={(steps) => setAnswer({ kind: "order_steps", steps })}
         />
       )}
 
@@ -229,7 +229,7 @@ function OrderStepsExercise({
 }: {
   steps: string[];
   disabled: boolean;
-  onChange: (stepOrder: number[]) => void;
+  onChange: (steps: string[]) => void;
 }) {
   const [picked, setPicked] = useState<number[]>([]);
   useEffect(() => {
@@ -239,7 +239,7 @@ function OrderStepsExercise({
   const tap = (i: number) => {
     const next = [...picked, i];
     setPicked(next);
-    if (next.length === steps.length) onChange(next);
+    if (next.length === steps.length) onChange(next.map((idx) => steps[idx]!));
   };
   const reset = () => {
     setPicked([]);

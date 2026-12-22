@@ -110,3 +110,12 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   return { app, db };
 }
+
+// CLI entry: build and listen when run directly (tsx watch src/server.ts).
+const isMain = process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("src/server.ts");
+if (isMain) {
+  const port = Number(process.env.PORT ?? 3000);
+  const { app } = await buildApp({ dbPath: process.env.DB_PATH ?? "data.db" });
+  await app.listen({ port, host: "0.0.0.0" });
+  console.log(`learn API listening on http://localhost:${port}`);
+}

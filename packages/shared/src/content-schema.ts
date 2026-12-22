@@ -121,7 +121,7 @@ export type Path = z.infer<typeof Path>;
 export const Answer = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("mc"), exerciseId: z.string(), selectedIndex: z.number().int().nonnegative() }),
   z.object({ kind: z.literal("fill_blank"), exerciseId: z.string(), selectedIndices: z.array(z.number().int().nonnegative()) }),
-  z.object({ kind: z.literal("order_steps"), exerciseId: z.string(), stepOrder: z.array(z.number().int().nonnegative()) }),
+  z.object({ kind: z.literal("order_steps"), exerciseId: z.string(), steps: z.array(z.string().min(1)) }),
   z.object({ kind: z.literal("predict_output"), exerciseId: z.string(), output: z.string() })
 ]);
 export type Answer = z.infer<typeof Answer>;

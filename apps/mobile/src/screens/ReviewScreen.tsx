@@ -14,7 +14,7 @@ import { api } from "../api";
 type Answer =
   | { kind: "mc"; selectedIndex: number }
   | { kind: "fill_blank"; selectedIndices: number[] }
-  | { kind: "order_steps"; stepOrder: number[] }
+  | { kind: "order_steps"; steps: string[] }
   | { kind: "predict_output"; output: string };
 
 export default function ReviewScreen() {
@@ -161,21 +161,21 @@ export default function ReviewScreen() {
       {exercise.kind === "order_steps" && (
         <View>
           <View style={styles.codeBlock}>
-            {(answer?.kind === "order_steps" ? answer.stepOrder : []).map((i, pos) => (
+            {(answer?.kind === "order_steps" ? answer.steps.map((i) => exercise.steps.indexOf(i)) : []).map((i, pos) => (
               <Text key={pos} style={styles.codeLine}>
                 {pos + 1}. {exercise.steps[i]}
               </Text>
             ))}
           </View>
           {exercise.steps.map((step, i) =>
-            answer?.kind === "order_steps" && answer.stepOrder.includes(i) ? null : (
+            answer?.kind === "order_steps" && answer.steps.includes(step) ? null : (
               <Pressable
                 key={i}
                 disabled={result !== null}
                 onPress={() => {
                   const prev =
-                    answer?.kind === "order_steps" ? answer.stepOrder : [];
-                  setAnswer({ kind: "order_steps", stepOrder: [...prev, i] });
+                    answer?.kind === "order_steps" ? answer.steps : [];
+                  setAnswer({ kind: "order_steps", steps: [...prev, step] });
                 }}
                 style={styles.option}
               >
@@ -183,7 +183,7 @@ export default function ReviewScreen() {
               </Pressable>
             )
           )}
-          <Pressable onPress={() => setAnswer({ kind: "order_steps", stepOrder: [] })} disabled={result !== null}>
+          <Pressable onPress={() => setAnswer({ kind: "order_steps", steps: [] })} disabled={result !== null}>
             <Text style={styles.resetText}>Reiniciar orden</Text>
           </Pressable>
         </View>

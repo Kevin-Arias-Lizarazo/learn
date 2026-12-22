@@ -137,7 +137,7 @@ describe("API integration", () => {
       ["s1-l1-e1", { selectedIndex: 1 }],
       ["s1-l1-e2", { selectedIndex: 2 }],
       ["s1-l1-e3", { selectedIndices: [0] }],
-      ["s1-l1-e4", { stepOrder: [0, 1, 2, 3] }]
+      ["s1-l1-e4", { steps: ["INICIO", "LEER edad", "ESCRIBIR \"Tu edad es: \", edad", "FIN"] }]
     ] as const) {
       await app.inject({
         method: "POST",

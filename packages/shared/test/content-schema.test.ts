@@ -111,7 +111,7 @@ describe("answers and grading types", () => {
       Answer.parse({ kind: "fill_blank", exerciseId: "e2", selectedIndices: [0] })
     ).not.toThrow();
     expect(() =>
-      Answer.parse({ kind: "order_steps", exerciseId: "e3", stepOrder: [1, 0] })
+      Answer.parse({ kind: "order_steps", exerciseId: "e3", steps: ["b", "a"] })
     ).not.toThrow();
     expect(() =>
       Answer.parse({ kind: "predict_output", exerciseId: "e4", output: "4" })
