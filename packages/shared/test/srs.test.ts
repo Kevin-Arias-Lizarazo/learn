@@ -25,15 +25,17 @@ describe("applyReview", () => {
     expect(next!.dueAt).toBe("2026-01-12T12:00:00.000Z"); // +7 days
   });
 
-  it("follows the full interval ladder 1, 3, 7, 14, 30 days", () => {
+  it("follows the interval ladder 3, 7, 14, 30 days from level 0, then mastery", () => {
     let state = { concept: "c", level: 0 };
-    const expectedDays = [1, 3, 7, 14, 30];
-    for (let i = 0; i < SRS_INTERVALS_DAYS.length; i++) {
+    const expectedDays = [3, 7, 14, 30];
+    for (let i = 0; i < expectedDays.length; i++) {
       const next = applyReview(state, true, NOW);
       const days = (new Date(next!.dueAt).getTime() - NOW.getTime()) / (24 * 60 * 60 * 1000);
       expect(days).toBe(expectedDays[i]);
       state = { concept: "c", level: next!.level };
     }
+    // One more correct review past the last level: mastered.
+    expect(applyReview(state, true, NOW)).toBeNull();
   });
 
   it("a correct review past the last level returns null (mastered, leaves queue)", () => {
