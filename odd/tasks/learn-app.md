@@ -15,7 +15,7 @@ App móvil (React Native/Expo) tipo Duolingo: camino único integral por etapas 
 
 - **T1** [S6] Scaffold monorepo pnpm + TypeScript (packages `shared`, `content`, `api` vacíos) — commit `89e96d0`
 - **T2** [S6] Contrato de datos: schema Zod de contenido (Path/Stage/Lesson/Exercise con 4 tipos) y tipos del protocolo móvil↔API en `packages/shared` — commit `45a6263`
-- **T3** [S2] Motor de progresión en `shared`: XP por ejercicio, umbrales de lección, desbloqueo de lección/etapa, racha — tests — commit `t3`
+- **T3** [S2] Motor de progresión en `shared`: XP por ejercicio, umbrales de lección, desbloqueo de lección/etapa, racha — tests — commit `81d1132`
 - **T4** [S2] Programador SRS (SM-2 simplificado) en `shared` — tests — commit `t3`
 - **T5** [S5] Contenido semilla etapa 1 (pseudocódigo): 4 lecciones con los 4 tipos de ejercicio, validado contra el schema — commit `t4`
 - **T6** [S6][S4] API Fastify + SQLite: `GET /path`, `GET /stages/:id`, `GET /lessons/:id`, `POST /lessons/:id/attempts`, `GET /review`, `POST /review/:id/attempts`; gradado en servidor sin exponer respuestas; tests de integración — commit `t5`
