@@ -19,8 +19,8 @@ App móvil (React Native/Expo) tipo Duolingo: camino único integral por etapas 
 - **T4** [S2] Programador SRS (SM-2 simplificado) en `shared` — tests — commit `38df13b` (fix `fix(shared): correct SRS ladder expectation in test`)
 - **T5** [S5] Contenido semilla etapa 1 (pseudocódigo): 4 lecciones con los 4 tipos de ejercicio, validado contra el schema — commit `c50c7e2` (incluye etapas 2-3 preview)
 - **T6** [S6][S4] API Fastify + SQLite: `GET /path`, `GET /stages/:id`, `GET /lessons/:id`, `POST /lessons/:id/attempts`, `GET /review`, `POST /review/:id/attempts`; gradado en servidor sin exponer respuestas; tests de integración — commit `310a7f8`
-- **T7** [S3] App Expo RN: navegación Camino/Lección/Repaso conectada a la API — commit `t6`
-- **T8** [S4] Reproductor de lección con los 4 tipos de ejercicio + pantalla de resultados — commit `t7`
+- **T7** [S3] App Expo RN: navegación Camino/Lección/Repaso conectada a la API — commit `438b158`
+- **T8** [S4] Reproductor de lección con los 4 tipos de ejercicio + pantalla de resultados — commit `438b158` (repaso graduado server-side, corrección del contrato en el mismo commit)
 - **T9** [S6] README con setup y contrato API — commit `t8`
 
 ## Log

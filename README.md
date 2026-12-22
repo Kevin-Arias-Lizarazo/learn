@@ -1,0 +1,74 @@
+# learn
+
+App estilo Duolingo para aprender algoritmia y desarrollo de software: un camino único por etapas con curva de aprendizaje medida, XP, racha y repaso espaciado (SRS) de los conceptos que fallás.
+
+## Estructura
+
+Monorepo pnpm:
+
+| Paquete | Qué es |
+| --- | --- |
+| `packages/shared` | Contrato de datos: schema Zod del contenido, tipos del protocolo móvil↔API, motor de progresión y SRS (todo testeado, sin I/O) |
+| `packages/content` | Contenido semilla: etapas, lecciones y ejercicios (JSON-like tipado, validado al cargar) |
+| `apps/api` | API Fastify + SQLite: gradado en servidor, progreso, cola de repaso |
+| `apps/mobile` | App Expo (React Native): camino, reproductor de lecciones, repaso |
+
+## El camino (etapas)
+
+1. **Pseudocódigo** — algoritmos, variables, SI/SI NO, MIENTRAS/PARA
+2. **Estructuras de datos** — vectores, acumuladores y contedores
+3. **Algoritmia** — Big-O, búsqueda binaria (preview; se expande)
+4. Siguientes etapas planeadas: lenguaje real, POO, arquitectura
+
+Cada lección mezcla 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida.
+
+## Cómo corre
+
+Requisitos: Node ≥ 22, pnpm ≥ 9.
+
+```bash
+pnpm install
+pnpm test        # suites de shared, content y api
+pnpm build       # compila los 3 paquetes TS
+
+# 1) levantar la API (puerto 3000)
+pnpm --filter @learn/api dev
+
+# 2) levantar la app (otra terminal)
+pnpm --filter @learn/mobile start
+```
+
+La app espera la API en `http://localhost:3000`. Para probarla en un celular real (Expo Go), apuntala a la IP LAN de tu máquina:
+
+```bash
+# en apps/mobile
+EXPO_PUBLIC_API_URL=http://192.168.1.X:3000 pnpm start
+```
+
+En el navegador (`pnpm --filter @learn/mobile start` + `w`) funciona directo con localhost.
+
+## Contrato móvil ↔ API
+
+Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y app). Principio central: **el servidor nunca envía las respuestas correctas** (`correctIndex`, outputs aceptados van fuera; los pasos de `order_steps` llegan mezclados) — todo gradado ocurre en `POST …/attempts`.
+
+| Método y ruta | Para qué |
+| --- | --- |
+| `GET /path` | Camino completo con XP, racha y estado de desbloqueo por lección |
+| `GET /stages/:id` | Una etapa con su progreso |
+| `GET /lessons/:id` | Teoría + ejercicios sin respuestas |
+| `POST /lessons/:id/attempts` | Corrige una respuesta; devuelve veredicto, explicación, XP ganado |
+| `POST /lessons/:id/complete` | Cierra la lección; umbral 70% la marca completada y desbloquea la siguiente |
+| `GET /review` | Conceptos vencidos de la cola SRS (con ejercicio sin respuestas) |
+| `POST /review/attempts` | Corrige un repaso server-side y avanza/resetea su nivel SRS |
+
+### Reglas de progresión (`packages/shared/src/progression.ts`)
+
+- XP: 10 por ejercicio correcto al primer intento, 3 en reintento, 0 si falla.
+- Lección completada: ≥ 70% de ejercicios correctos.
+- Desbloqueo: lección anterior completada; etapa siguiente: etapa anterior completa + umbral de XP.
+- Racha: días consecutivos con al menos un intento; un día de gap la resetea.
+- SRS (SM-2 simplificado): fallo → concepto a repaso (disponible ya); acierto → 3, 7, 14, 30 días; mastery lo saca de la cola.
+
+## Contenido
+
+El contenido es dato, no código: se declara en `packages/content/src/stage*.ts`, se valida contra el schema Zod al cargar (`Path.parse`) y un test garantiza IDs únicos, conceptos presentes y dificultad creciente. Agregar una lección es agregar un objeto; el motor, la API y la app lo toman sin cambios.
