@@ -6,9 +6,17 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "learn",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "android": {
       "package": "dev.learn.app"
-    }
+    },
+    "plugins": [
+      "expo-audio",
+      "expo-asset"
+    ]
   }
 }

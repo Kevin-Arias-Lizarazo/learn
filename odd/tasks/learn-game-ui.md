@@ -16,9 +16,9 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 ## Tasks
 
 - **T1** [S3 S4 S5] Unique stage ids with a test; unlock by `dependsOn` graph instead of list position; only TGS and pseudocode playable, everything else planned — done, see commit "feat: unlock sections by dependency graph"
-- **T2** [S1 S6] Upgrade Expo from SDK 52 to the current stable SDK; install Reanimated 4, gesture-handler, SVG, haptics and audio with the versions that SDK selects; app still runs on web — commit pending
+- **T2** [S1 S6] Upgrade Expo from SDK 52 to the current stable SDK; install Reanimated 4, gesture-handler, SVG, haptics and audio with the versions that SDK selects; app still runs on web — done, see commit "build(mobile): upgrade to Expo SDK 58"
 - **T3** [S1 S7] Animation foundation: `theme.ts` tokens, reusable animated kit, sound/haptics with mute, reduced motion — commit pending
-- **T4** [S1 S2 S7] Guided lesson: short theory cards with animated diagrams, animated progress bar, correct/wrong feedback, combo, drag to order — commit pending
+- **T4** [S1 S2 S7] Guided lesson: short theory cards with animated diagrams, animated progress bar, correct/wrong feedback, combo, drag to order; render every `___` when a line has several blanks — commit pending
 - **T5** [S3 S7] Roadmap as an animated galaxy map, reachable from a menu — commit pending
 - **T6** [S1 S7] Lesson-end celebration, streak and level, animated welcome, robot mascot — commit pending
 - **T7** [S2] Calmer content: more, shorter lessons; fix pseudocode difficulties (4,5,6,4); replace ambiguous `tgs-l2-e3` — commit pending
@@ -29,3 +29,4 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 - **L1**: "haber has un super plan para esto , quiero animaciones para todo que paresca casi un videojugo de la cantidad de animaciones"
 - **L2** (plan approved; space theme and robot mascot were the stated defaults): "dale"
 - **L3** (evidence): `stage-2` is the id of both the pseudocode and the data-structures stages; Expo SDK 52 bundles Reanimated ~3.16.1, and Reanimated 3 is no longer maintained per its docs.
+- **L4** (evidence): on SDK 58 in the web browser, welcome -> path -> theory -> wrong answer -> correct answer works and XP persists (10). Android not run yet. Found: only the first `___` of a line is rendered as a blank.
