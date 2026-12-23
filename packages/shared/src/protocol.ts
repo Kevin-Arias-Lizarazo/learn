@@ -4,7 +4,8 @@ import {
   MultipleChoiceExercise,
   FillBlankExercise,
   OrderStepsExercise,
-  PredictOutputExercise
+  PredictOutputExercise,
+  PlannedStage
 } from "./content-schema.js";
 
 /**
@@ -36,6 +37,7 @@ export type ClientExercise = z.infer<typeof ClientExercise>;
 
 export const LessonProgress = z.object({
   lessonId: z.string(),
+  title: z.string(),
   /** Lesson is open: previous lesson completed (first lesson of first stage always open). */
   unlocked: z.boolean(),
   completed: z.boolean(),
@@ -49,7 +51,9 @@ export const StageProgress = z.object({
   stageId: z.string(),
   title: z.string(),
   description: z.string(),
-  /** Stage opens when every lesson of the previous stage is completed. */
+  /** Stage ids that must be complete before this stage opens. */
+  dependsOn: z.array(z.string()),
+  /** Stage opens when every stage it depends on is complete. */
   unlocked: z.boolean(),
   lessons: z.array(LessonProgress)
 });
@@ -59,7 +63,9 @@ export const PathResponse = z.object({
   contentVersion: z.string(),
   xp: z.number().int().nonnegative(),
   streakDays: z.number().int().nonnegative(),
-  stages: z.array(StageProgress)
+  stages: z.array(StageProgress),
+  /** Future roadmap sections that are not playable yet. */
+  planned: z.array(PlannedStage)
 });
 export type PathResponse = z.infer<typeof PathResponse>;
 

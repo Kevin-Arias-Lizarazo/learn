@@ -15,10 +15,12 @@ Monorepo pnpm:
 
 ## El camino (etapas)
 
-1. **Pseudocódigo** — algoritmos, variables, SI/SI NO, MIENTRAS/PARA
-2. **Estructuras de datos** — vectores, acumuladores y contedores
-3. **Algoritmia** — Big-O, búsqueda binaria (preview; se expande)
-4. Siguientes etapas planeadas: lenguaje real, POO, arquitectura
+Etapas jugables (por ahora solo las dos primeras):
+
+1. **Sistemas y TGS** (`stage-tgs`)
+2. **Pseudocódigo** (`stage-pseudocode`) — depende de TGS (`dependsOn: ["stage-tgs"]`)
+
+El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`), con su propio `dependsOn` en grafo: bases de algoritmos, estructuras de datos, paradigmas de programación, programación orientada a objetos, programación funcional, requerimientos y procesos, arquitecturas y patrones de diseño. Todas dependen eventualmente de pseudocódigo. Las lecciones ya escritas de estructuras de datos y algoritmia quedan en el repo, sin usar todavía por el camino.
 
 Cada lección mezcla 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida.
 
@@ -53,7 +55,7 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 
 | Método y ruta | Para qué |
 | --- | --- |
-| `GET /path` | Camino completo con XP, racha y estado de desbloqueo por lección |
+| `GET /path` | Camino completo con XP, racha, estado de desbloqueo por lección, `dependsOn` por etapa y secciones planificadas (`planned`) |
 | `GET /stages/:id` | Una etapa con su progreso |
 | `GET /lessons/:id` | Teoría + ejercicios sin respuestas |
 | `POST /lessons/:id/attempts` | Corrige una respuesta; devuelve veredicto, explicación, XP ganado |
@@ -65,7 +67,7 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 
 - XP: 10 por ejercicio correcto al primer intento, 3 en reintento, 0 si falla.
 - Lección completada: ≥ 70% de ejercicios correctos.
-- Desbloqueo: lección anterior completada; etapa siguiente: etapa anterior completa + umbral de XP.
+- Desbloqueo: una lección se abre cuando la anterior está completada; una etapa se abre cuando todas las etapas de las que depende (`dependsOn`) están completas. Sin dependencias, la etapa está abierta. XP es recompensa, no bloqueo.
 - Racha: días consecutivos con al menos un intento; un día de gap la resetea.
 - SRS (SM-2 simplificado): fallo → concepto a repaso (disponible ya); acierto → 3, 7, 14, 30 días; mastery lo saca de la cola.
 

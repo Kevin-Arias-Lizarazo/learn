@@ -36,12 +36,28 @@ describe("API integration", () => {
     const body = res.json();
     expect(body.contentVersion).toBe("0.2.0");
     expect(body.xp).toBe(0);
+    expect(body.stages).toHaveLength(2);
+    expect(body.stages.map((s: { stageId: string }) => s.stageId)).toEqual([
+      "stage-tgs",
+      "stage-pseudocode"
+    ]);
     const stage1 = body.stages[0];
+    expect(stage1.dependsOn).toEqual([]);
     expect(stage1.unlocked).toBe(true);
     expect(stage1.lessons[0].unlocked).toBe(true);
+    expect(stage1.lessons[0].title).toBe("¿Qué es un sistema?");
     expect(stage1.lessons[1].unlocked).toBe(false);
-    // Stage 2 locked at the start.
+    // Stage 2 depends on TGS and is locked at the start.
+    expect(body.stages[1].dependsOn).toEqual(["stage-tgs"]);
     expect(body.stages[1].unlocked).toBe(false);
+    expect(body.planned).toHaveLength(8);
+    for (const stage of body.planned) {
+      expect(typeof stage.id).toBe("string");
+      expect(typeof stage.title).toBe("string");
+      expect(typeof stage.description).toBe("string");
+      expect(Array.isArray(stage.dependsOn)).toBe(true);
+      expect(stage.dependsOn.length).toBeGreaterThan(0);
+    }
   });
 
   it("GET /lessons/:id strips correct answers from every exercise kind", async () => {
@@ -161,6 +177,38 @@ describe("API integration", () => {
     const l2 = tgsStage.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l2");
     expect(l1.completed).toBe(true);
     expect(l2.unlocked).toBe(true);
+  });
+
+  it("unlocks pseudocode once all TGS lessons are complete, without an XP gate", async () => {
+    const { LEARN_PATH } = await import("@learn/content");
+    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
+    for (const lesson of tgs.lessons.slice(1)) {
+      for (const exercise of lesson.exercises) {
+        let answer: Record<string, unknown>;
+        if (exercise.kind === "mc") answer = { selectedIndex: exercise.correctIndex };
+        else if (exercise.kind === "fill_blank")
+          answer = { selectedIndices: exercise.blanks.map((b) => b.correctIndex) };
+        else if (exercise.kind === "order_steps") answer = { steps: exercise.steps };
+        else answer = { output: exercise.acceptedOutputs[0] };
+        const attempt = await app.inject({
+          method: "POST",
+          url: `/lessons/${lesson.id}/attempts`,
+          payload: { exerciseId: exercise.id, answer }
+        });
+        expect(attempt.statusCode).toBe(200);
+        expect(attempt.json().correct).toBe(true);
+      }
+      const complete = await app.inject({
+        method: "POST",
+        url: `/lessons/${lesson.id}/complete`,
+        payload: { correctCount: lesson.exercises.length, totalExercises: lesson.exercises.length }
+      });
+      expect(complete.json().lessonCompleted).toBe(true);
+    }
+    const res = await app.inject({ method: "GET", url: "/path" });
+    const stage = res.json().stages.find((s: { stageId: string }) => s.stageId === "stage-pseudocode");
+    expect(stage.unlocked).toBe(true);
+    expect(stage.lessons[0].unlocked).toBe(true);
   });
 
   it("review attempt grades server-side and advances the SRS level", async () => {

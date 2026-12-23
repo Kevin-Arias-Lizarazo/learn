@@ -101,16 +101,76 @@ export const Stage = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   description: z.string().min(1),
+  /** Stage ids that must be complete before this stage unlocks; empty means open. */
+  dependsOn: z.array(z.string().min(1)).default([]),
   lessons: z.array(Lesson).min(1)
 });
 export type Stage = z.infer<typeof Stage>;
 
-export const Path = z.object({
+/** A future section shown on the roadmap; not playable yet. */
+export const PlannedStage = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
-  version: z.string().min(1),
-  stages: z.array(Stage).min(1)
+  description: z.string().min(1),
+  dependsOn: z.array(z.string().min(1)).default([])
 });
+export type PlannedStage = z.infer<typeof PlannedStage>;
+
+/**
+ * Validate a stage dependency graph: unique ids, known dependencies and no
+ * cycles. Throws with a descriptive message on the first problem found.
+ */
+export function validateStageGraph(
+  stages: ReadonlyArray<{ id: string; dependsOn: readonly string[] }>
+): void {
+  const ids = new Set<string>();
+  for (const stage of stages) {
+    if (ids.has(stage.id)) throw new Error(`Duplicate stage id: ${stage.id}`);
+    ids.add(stage.id);
+  }
+  for (const stage of stages) {
+    for (const dep of stage.dependsOn) {
+      if (!ids.has(dep)) {
+        throw new Error(`Unknown dependency "${dep}" in stage "${stage.id}"`);
+      }
+    }
+  }
+  const byId = new Map(stages.map((stage) => [stage.id, stage]));
+  const state = new Map<string, "visiting" | "done">();
+  const visit = (id: string, trail: string[]): void => {
+    const mark = state.get(id);
+    if (mark === "done") return;
+    if (mark === "visiting") {
+      const cycle = [...trail.slice(trail.indexOf(id)), id].join(" -> ");
+      throw new Error(`Stage dependency cycle detected: ${cycle}`);
+    }
+    state.set(id, "visiting");
+    const stage = byId.get(id);
+    if (stage) {
+      for (const dep of stage.dependsOn) visit(dep, [...trail, id]);
+    }
+    state.set(id, "done");
+  };
+  for (const stage of stages) visit(stage.id, []);
+}
+
+export const Path = z
+  .object({
+    id: z.string().min(1),
+    title: z.string().min(1),
+    version: z.string().min(1),
+    stages: z.array(Stage).min(1)
+  })
+  .superRefine((path, ctx) => {
+    try {
+      validateStageGraph(path.stages);
+    } catch (err) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: err instanceof Error ? err.message : String(err)
+      });
+    }
+  });
 export type Path = z.infer<typeof Path>;
 
 // ---------------------------------------------------------------------------

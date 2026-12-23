@@ -18,7 +18,7 @@ import {
   sortDue,
   SrsState
 } from "@learn/shared";
-import { LEARN_PATH, CONTENT_VERSION } from "@learn/content";
+import { LEARN_PATH, PLANNED_STAGES, CONTENT_VERSION } from "@learn/content";
 
 /** Client-facing exercise shape: answer fields stripped, order shuffled. */
 export function stripExercise(exercise: Exercise): ClientExercise {
@@ -205,6 +205,7 @@ function lessonProgressFromDb(db: Db, lesson: Lesson, unlocked: boolean): Lesson
     .get(USER, lesson.id) as { completed: number; best_score: number } | undefined;
   return {
     lessonId: lesson.id,
+    title: lesson.title,
     unlocked,
     completed: (row?.completed ?? 0) === 1,
     bestScore: row?.best_score ?? 0,
@@ -222,6 +223,7 @@ export function getPath(db: Db): PathResponse {
     );
     const previews: LessonProgress[] = stage.lessons.map((lesson, i) => ({
       lessonId: lesson.id,
+      title: lesson.title,
       unlocked: false,
       completed: (lessonRows[i]?.completed ?? 0) === 1,
       bestScore: lessonRows[i]?.best_score ?? 0,
@@ -234,10 +236,11 @@ export function getPath(db: Db): PathResponse {
     stageId: stage.id,
     title: stage.title,
     description: stage.description,
+    dependsOn: stage.dependsOn,
     unlocked: false,
     lessons: previews
   }));
-  const stageUnlocks = computeStageUnlock(stageProgresses, xp);
+  const stageUnlocks = computeStageUnlock(stageProgresses);
 
   const stages: StageProgress[] = stageRows.map(({ stage, previews }, i) => {
     const unlocked = stageUnlocks[i] ?? false;
@@ -249,7 +252,13 @@ export function getPath(db: Db): PathResponse {
     };
   });
 
-  return { contentVersion: CONTENT_VERSION, xp, streakDays: getStreak(db), stages };
+  return {
+    contentVersion: CONTENT_VERSION,
+    xp,
+    streakDays: getStreak(db),
+    stages,
+    planned: PLANNED_STAGES
+  };
 }
 
 /** Mark the streak for today (called when a lesson attempt happens). */

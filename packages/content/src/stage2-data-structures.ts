@@ -1,10 +1,13 @@
 /**
- * Stage 2: Data structures (preview of the full stage; lessons will grow).
+ * Data structures (authored preview).
+ * Currently NOT used by the learning path: this section is planned on the
+ * roadmap until its lessons are finished and wired into the dependency graph.
  */
 export const stage2 = {
-  id: "stage-2",
+  id: "stage-data-structures",
   title: "Estructuras de datos",
   description: "Cómo organizar la información: vectores, listas y sus recorridos.",
+  dependsOn: ["planned-algorithms"],
   lessons: [
     {
       id: "s2-l1",

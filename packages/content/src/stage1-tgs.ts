@@ -7,6 +7,7 @@ export const stageTGS = {
   id: "stage-tgs",
   title: "Sistemas y TGS",
   description: "La base de todo: qué es un sistema, sus partes, entradas/salidas y por qué el software también es un sistema.",
+  dependsOn: [],
   lessons: [
     {
       id: "tgs-l1",

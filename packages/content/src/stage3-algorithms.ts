@@ -1,10 +1,13 @@
 /**
- * Stage 3: Algorithms — Big-O, search and sort (preview stage).
+ * Algorithms — Big-O, search and sort (authored preview).
+ * Currently NOT used by the learning path: this section is planned on the
+ * roadmap until its lessons are finished and wired into the dependency graph.
  */
 export const stage3 = {
-  id: "stage-3",
+  id: "stage-algorithms",
   title: "Algoritmia",
   description: "Complejidad (Big-O), búsqueda y ordenamiento: cómo escala un algoritmo.",
+  dependsOn: ["stage-pseudocode"],
   lessons: [
     {
       id: "s3-l1",

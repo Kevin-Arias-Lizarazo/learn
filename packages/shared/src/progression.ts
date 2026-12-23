@@ -10,9 +10,6 @@ export const LESSON_PASSING_THRESHOLD = 70;
 export const XP_PER_EXERCISE_FIRST_TRY = 10;
 export const XP_PER_EXERCISE_RETRY = 3;
 
-/** Stage unlock gates: XP needed to open each stage beyond the first. */
-export const STAGE_XP_GATES = [0, 60, 150, 280, 450, 650] as const;
-
 export function xpForExercise(wasCorrect: boolean, firstAttempt: boolean): number {
   if (!wasCorrect) return 0;
   return firstAttempt ? XP_PER_EXERCISE_FIRST_TRY : XP_PER_EXERCISE_RETRY;
@@ -36,13 +33,21 @@ export function computeLessonUnlock(stageUnlocked: boolean, progress: LessonProg
   });
 }
 
-/** A stage is unlocked when every lesson of the previous stage is completed. */
-export function computeStageUnlock(stages: StageProgress[], xp: number): boolean[] {
-  return stages.map((stage, i) => {
-    if (i === 0) return true;
-    const gate = STAGE_XP_GATES[i] ?? Number.MAX_SAFE_INTEGER;
-    const previousComplete = stages[i - 1]!.lessons.every((l) => l.completed);
-    return previousComplete && xp >= gate;
+/**
+ * A stage is unlocked when every dependency it names is complete (all its
+ * lessons completed). No dependencies means unlocked. XP is a reward, not a
+ * lock. An unknown dependency id keeps the stage locked.
+ */
+export function computeStageUnlock(stages: StageProgress[]): boolean[] {
+  const byId = new Map(stages.map((stage) => [stage.stageId, stage]));
+  const isComplete = (stage: StageProgress): boolean =>
+    stage.lessons.length > 0 && stage.lessons.every((lesson) => lesson.completed);
+  return stages.map((stage) => {
+    if (stage.dependsOn.length === 0) return true;
+    return stage.dependsOn.every((depId) => {
+      const dep = byId.get(depId);
+      return dep !== undefined && isComplete(dep);
+    });
   });
 }
 

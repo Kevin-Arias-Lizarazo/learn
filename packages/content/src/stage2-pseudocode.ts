@@ -3,9 +3,10 @@
  * Difficulty 4-6.
  */
 export const stagePseudocode = {
-  id: "stage-2",
+  id: "stage-pseudocode",
   title: "Pseudocódigo",
   description: "La lógica antes que el lenguaje: algoritmos con INICIO/FIN, LEER, ESCRIBIR y decisiones.",
+  dependsOn: ["stage-tgs"],
   lessons: [
     {
       id: "s1-l1",

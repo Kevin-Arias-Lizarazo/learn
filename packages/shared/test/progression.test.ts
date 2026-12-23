@@ -12,6 +12,7 @@ import type { LessonProgress, StageProgress } from "../src/index.js";
 function lessonProgress(overrides: Partial<LessonProgress> = {}): LessonProgress {
   return {
     lessonId: "l1",
+    title: "Lección",
     unlocked: false,
     completed: false,
     bestScore: 0,
@@ -20,12 +21,17 @@ function lessonProgress(overrides: Partial<LessonProgress> = {}): LessonProgress
   };
 }
 
-function stageProgress(lessons: LessonProgress[], unlocked = true): StageProgress {
+function stageProgress(
+  stageId: string,
+  lessons: LessonProgress[],
+  dependsOn: string[] = []
+): StageProgress {
   return {
-    stageId: "s1",
-    title: "Pseudocódigo",
+    stageId,
+    title: stageId,
     description: "d",
-    unlocked,
+    dependsOn,
+    unlocked: false,
     lessons
   };
 }
@@ -85,27 +91,60 @@ describe("computeLessonUnlock", () => {
 });
 
 describe("computeStageUnlock", () => {
-  it("first stage is always unlocked", () => {
-    const stages = [stageProgress([lessonProgress()], false)];
-    expect(computeStageUnlock(stages, 0)).toEqual([true]);
+  it("unlocks a stage with no dependencies", () => {
+    const stages = [stageProgress("stage-tgs", [lessonProgress()], [])];
+    expect(computeStageUnlock(stages)).toEqual([true]);
   });
 
-  it("second stage opens when all first-stage lessons are done and XP gate is met", () => {
-    const done = stageProgress([lessonProgress({ completed: true })]);
-    const stages = [done, stageProgress([lessonProgress()], false)];
-    expect(computeStageUnlock(stages, 60)).toEqual([true, true]);
+  it("unlocks a stage when its only dependency is complete", () => {
+    const stages = [
+      stageProgress("stage-tgs", [lessonProgress({ completed: true })], []),
+      stageProgress("stage-pseudocode", [lessonProgress()], ["stage-tgs"])
+    ];
+    expect(computeStageUnlock(stages)).toEqual([true, true]);
   });
 
-  it("second stage stays locked below the XP gate even with lessons done", () => {
-    const done = stageProgress([lessonProgress({ completed: true })]);
-    const stages = [done, stageProgress([lessonProgress()], false)];
-    expect(computeStageUnlock(stages, 59)).toEqual([true, false]);
+  it("keeps a stage locked while its dependency is incomplete", () => {
+    const stages = [
+      stageProgress("stage-tgs", [lessonProgress({ completed: false })], []),
+      stageProgress("stage-pseudocode", [lessonProgress()], ["stage-tgs"])
+    ];
+    expect(computeStageUnlock(stages)).toEqual([true, false]);
   });
 
-  it("second stage stays locked with XP but unfinished lessons", () => {
-    const open = stageProgress([lessonProgress({ completed: false })]);
-    const stages = [open, stageProgress([lessonProgress()], false)];
-    expect(computeStageUnlock(stages, 500)).toEqual([true, false]);
+  it("keeps a stage locked when any of several dependencies is incomplete", () => {
+    const stages = [
+      stageProgress("a", [lessonProgress({ completed: true })], []),
+      stageProgress("b", [lessonProgress({ completed: false })], []),
+      stageProgress("c", [lessonProgress()], ["a", "b"])
+    ];
+    expect(computeStageUnlock(stages)).toEqual([true, true, false]);
+  });
+
+  it("unlocks a stage when every one of several dependencies is complete", () => {
+    const done = [lessonProgress({ completed: true })];
+    const stages = [
+      stageProgress("a", done, []),
+      stageProgress("b", done, []),
+      stageProgress("c", [lessonProgress()], ["a", "b"])
+    ];
+    expect(computeStageUnlock(stages)).toEqual([true, true, true]);
+  });
+
+  it("stays locked when a dependency id is unknown", () => {
+    const stages = [
+      stageProgress("stage-pseudocode", [lessonProgress({ completed: true })], ["stage-missing"])
+    ];
+    expect(computeStageUnlock(stages)).toEqual([false]);
+  });
+
+  it("unlocks by dependencies regardless of XP", () => {
+    const done = [lessonProgress({ completed: true })];
+    const stages = [
+      stageProgress("stage-tgs", done, []),
+      stageProgress("stage-pseudocode", [lessonProgress()], ["stage-tgs"])
+    ];
+    expect(computeStageUnlock(stages)).toEqual([true, true]);
   });
 });
 

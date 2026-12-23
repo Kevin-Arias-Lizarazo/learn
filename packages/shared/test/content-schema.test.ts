@@ -9,7 +9,8 @@ import {
   PathResponse,
   LessonResponse,
   CompleteLessonResponse,
-  ReviewItem
+  ReviewItem,
+  validateStageGraph
 } from "../src/index.js";
 
 const mc = {
@@ -88,6 +89,7 @@ describe("content schema", () => {
           id: "s1",
           title: "Pseudocódigo",
           description: "Lógica básica",
+          dependsOn: [],
           lessons: [
             {
               id: "l1",
@@ -101,6 +103,54 @@ describe("content schema", () => {
       ]
     };
     expect(() => Path.parse(path)).not.toThrow();
+  });
+
+  it("validates Stage dependsOn", () => {
+    const stage = {
+      id: "s1",
+      title: "Pseudocódigo",
+      description: "d",
+      dependsOn: ["stage-tgs"],
+      lessons: [
+        { id: "l1", title: "t", summary: "s", difficulty: 1, exercises: [mc] }
+      ]
+    };
+    expect(Stage.parse(stage).dependsOn).toEqual(["stage-tgs"]);
+  });
+});
+
+describe("stage dependency graph", () => {
+  it("accepts a valid branching graph", () => {
+    expect(() =>
+      validateStageGraph([
+        { id: "a", dependsOn: [] },
+        { id: "b", dependsOn: ["a"] },
+        { id: "c", dependsOn: ["a"] },
+        { id: "d", dependsOn: ["b", "c"] }
+      ])
+    ).not.toThrow();
+  });
+
+  it("rejects an unknown dependency id", () => {
+    expect(() => validateStageGraph([{ id: "a", dependsOn: ["missing"] }])).toThrow();
+  });
+
+  it("rejects a cycle", () => {
+    expect(() =>
+      validateStageGraph([
+        { id: "a", dependsOn: ["b"] },
+        { id: "b", dependsOn: ["a"] }
+      ])
+    ).toThrow();
+  });
+
+  it("rejects duplicate stage ids", () => {
+    expect(() =>
+      validateStageGraph([
+        { id: "a", dependsOn: [] },
+        { id: "a", dependsOn: [] }
+      ])
+    ).toThrow();
   });
 });
 
@@ -130,10 +180,26 @@ describe("protocol types", () => {
           stageId: "s1",
           title: "Pseudocódigo",
           description: "d",
+          dependsOn: [],
           unlocked: true,
           lessons: [
-            { lessonId: "l1", unlocked: true, completed: false, bestScore: 0, totalExercises: 4 }
+            {
+              lessonId: "l1",
+              title: "Primer algoritmo",
+              unlocked: true,
+              completed: false,
+              bestScore: 0,
+              totalExercises: 4
+            }
           ]
+        }
+      ],
+      planned: [
+        {
+          id: "planned-algorithms",
+          title: "Bases de algoritmos",
+          description: "Qué es un algoritmo",
+          dependsOn: ["stage-pseudocode"]
         }
       ]
     };
