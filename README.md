@@ -35,7 +35,7 @@ pnpm install
 pnpm test        # suites de shared, content, api y mobile
 pnpm build       # compila los 3 paquetes TS
 
-# regenerar los sonidos cortos de feedback (WAV sintetizados, sin descargas)
+# regenerar los efectos a partir de una nota de kalimba grabada (requiere ffmpeg)
 node apps/mobile/scripts/generate-sounds.mjs
 
 # 1) levantar la API (puerto 3000)

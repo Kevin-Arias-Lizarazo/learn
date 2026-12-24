@@ -156,7 +156,6 @@ export default function LessonScreen({ route, navigation }: Props) {
   const progressWrapRef = useRef<React.ComponentRef<typeof View>>(null);
   const flightKeyRef = useRef(0);
   const initialPathRef = useRef<PathResponse | null>(null);
-  const comboTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Ambient soundscape follows the loaded lesson; stops on unmount/leave.
   useLessonAudio(lesson?.soundscape ?? null);
@@ -209,7 +208,6 @@ export default function LessonScreen({ route, navigation }: Props) {
 
   useEffect(() => {
     return () => {
-      if (comboTimer.current !== null) clearTimeout(comboTimer.current);
     };
   }, []);
 
@@ -292,11 +290,8 @@ export default function LessonScreen({ route, navigation }: Props) {
         setCorrectCount((count) => count + 1);
         const newCombo = nextCombo(combo, true);
         setCombo(newCombo);
-        playFeedback("correct");
-        if (showComboBadge(newCombo)) {
-          if (comboTimer.current !== null) clearTimeout(comboTimer.current);
-          comboTimer.current = setTimeout(() => playFeedback("combo"), 220);
-        }
+        // One melody at a time: the combo phrase already contains the correct one.
+        playFeedback(showComboBadge(newCombo) ? "combo" : "correct");
       } else {
         setCombo(0);
         playFeedback("wrong");

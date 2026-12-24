@@ -59,28 +59,6 @@ function rms(samples: Float32Array): number {
   return Math.sqrt(sum / Math.max(1, samples.length));
 }
 
-function peakTime(samples: Float32Array, sampleRate: number): number {
-  let index = 0;
-  let max = 0;
-  for (let i = 0; i < samples.length; i += 1) {
-    const value = Math.abs(samples[i] ?? 0);
-    if (value > max) {
-      max = value;
-      index = i;
-    }
-  }
-  return index / sampleRate;
-}
-
-function maxStep(samples: Float32Array): number {
-  let max = 0;
-  for (let i = 1; i < samples.length; i += 1) {
-    const delta = Math.abs((samples[i] ?? 0) - (samples[i - 1] ?? 0));
-    if (delta > max) max = delta;
-  }
-  return max;
-}
-
 /** Rough dominant frequency from zero crossings (harmonics below 0.5 keep it exact). */
 function crossingFrequency(samples: Float32Array, sampleRate: number): number {
   let crossings = 0;
@@ -148,53 +126,54 @@ describe("generated ambient removal", () => {
   });
 });
 
-describe("generated effects and feedback sounds", () => {
+describe("kalimba effects", () => {
   for (const kind of SFX_KINDS) {
-    it(`sfx ${kind}: subtle, soft and short`, () => {
-      const wav = readWav(SFX_FILES[kind]);
-      assertSoft(wav, kind, 0.25);
+    it(`sfx ${kind}: quiet, clean and short`, () => {
+      assertGentle(readWav(SFX_FILES[kind]), kind);
     });
   }
 
   for (const kind of FEEDBACK_KINDS) {
-    it(`feedback ${kind}: soft, low level and short`, () => {
-      const wav = readWav(FEEDBACK_FILES[kind]);
-      assertSoft(wav, kind, 0.32);
+    it(`feedback ${kind}: quiet, clean and short`, () => {
+      assertGentle(readWav(FEEDBACK_FILES[kind]), kind);
     });
   }
 
-  it("keeps the wrong sound neutral: one soft, low, steady tone", () => {
-    const wav = readWav(FEEDBACK_FILES.wrong);
-    expect(wav.duration).toBeLessThanOrEqual(0.4);
-    const audible = Array.from(wav.samples.slice(0, Math.floor(wav.samples.length * 0.85)));
-    const half = Math.floor(audible.length / 2);
-    const first = crossingFrequency(Float32Array.from(audible.slice(0, half)), wav.sampleRate);
-    const second = crossingFrequency(Float32Array.from(audible.slice(half)), wav.sampleRate);
-    expect(first).toBeGreaterThan(120);
-    expect(first).toBeLessThan(450);
-    expect(Math.abs(first - second) / first).toBeLessThan(0.2);
+  it("keeps diagram beats quieter than the answers", () => {
+    const answer = peak(readWav(FEEDBACK_FILES.correct).samples);
+    for (const kind of SFX_KINDS.filter((item) => item !== "unlock")) {
+      expect(peak(readWav(SFX_FILES[kind]).samples), kind).toBeLessThan(answer);
+    }
+  });
+
+  it("keeps the wrong sound neutral: one lower note, not a buzzer", () => {
+    const wrong = readWav(FEEDBACK_FILES.wrong);
+    const tap = readWav(FEEDBACK_FILES.tap);
+    const body = (wav: Wav) =>
+      wav.samples.slice(Math.floor(wav.sampleRate * 0.05), Math.floor(wav.sampleRate * 0.25));
+    const wrongPitch = crossingFrequency(body(wrong), wrong.sampleRate);
+    expect(wrongPitch).toBeGreaterThan(120);
+    expect(wrongPitch).toBeLessThan(crossingFrequency(body(tap), tap.sampleRate));
+  });
+
+  it("credits the recording the effects come from", () => {
+    const credits = readFileSync(join(SOUNDS_DIR, "CREDITS.md"), "utf8");
+    expect(credits).toContain("https://freesound.org/s/691805/");
+    expect(credits).toContain("CC0");
   });
 });
 
-function assertSoft(wav: Wav, name: string, maxPeak: number): void {
+/** A plucked note starts fast by nature; it must still be quiet and click free. */
+function assertGentle(wav: Wav, name: string): void {
   expect(wav.channels, name).toBe(1);
   expect(wav.sampleRate, name).toBe(22050);
-  expect(wav.duration, name).toBeGreaterThan(0.04);
-  expect(wav.duration, name).toBeLessThan(0.7);
-
-  const amplitude = peak(wav.samples);
-  expect(amplitude, `${name} low level`).toBeLessThanOrEqual(maxPeak);
-  expect(amplitude, `${name} audible`).toBeGreaterThan(0.06);
-  expect(rms(wav.samples), `${name} rms`).toBeGreaterThan(0.012);
-
-  // Slow attack: the loudest sample arrives well after the start, never a click.
-  expect(peakTime(wav.samples, wav.sampleRate), `${name} attack`).toBeGreaterThanOrEqual(0.006);
+  expect(wav.duration, name).toBeGreaterThan(0.1);
+  expect(wav.duration, name).toBeLessThan(2);
+  expect(peak(wav.samples), `${name} low level`).toBeLessThanOrEqual(0.27);
+  expect(peak(wav.samples), `${name} audible`).toBeGreaterThan(0.1);
+  expect(rms(wav.samples), `${name} rms`).toBeGreaterThan(0.005);
   expect(Math.abs(wav.samples[0] ?? 0), `${name} start`).toBeLessThan(0.01);
   expect(Math.abs(wav.samples[wav.samples.length - 1] ?? 0), `${name} end`).toBeLessThan(0.01);
-
-  // No harsh highs or buzz: the waveform never jumps steeply and the pitch stays low.
-  expect(maxStep(wav.samples), `${name} smooth`).toBeLessThanOrEqual(amplitude * 0.24);
-  expect(crossingFrequency(wav.samples, wav.sampleRate), `${name} low pitch`).toBeLessThan(700);
 }
 
 describe("sound asset budget and recordings", () => {

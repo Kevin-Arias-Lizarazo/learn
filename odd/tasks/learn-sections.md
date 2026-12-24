@@ -68,7 +68,7 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 ## Tasks
 
 - **T1** [S2 S3 S6] Topics in the content model, progress per topic, exam API; move current lessons into topics without losing progress — done, see commit "feat: organize sections into topics and add the skip exam API"
-- **T2** [S1 S7] Replace generated ambients with the approved recordings; a selector for music and nature sound, combinable, with volumes; credits in the repo — code done in commit "feat(mobile): relaxing music with a selector"; browser check pending in T7
+- **T2** [S1 S7] Replace generated ambients with the approved recordings; a selector for music and nature sound, combinable, with volumes; credits in the repo — code done in commit "feat(mobile): relaxing music with a selector"; done; music repeats on the beat and effects are kalimba, both chosen by ear
 - **T3** [S4] Section screen from the drawing: sidebar, section title, quick menu, vertical path of topics with their phases — done and checked in the browser
 - **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — done and checked in the browser
 - **T5** [S3 S5] Systems content: 50 phases — done, read by an independent reviewer and corrected
@@ -88,3 +88,4 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **L7** (user): "si, solo una cosa el hecho de que los menos (barra lateral y menu rapido los haya dibujado de rectangulos no significa que deberian serlo era para que se identificaran rapidos, si me preguntas a mi deberian ser rectangulos por un tema de visibilidad" — the diamonds were only markers in the drawing; both buttons are now labelled rectangles. The rest of this version is approved.
 - **L8** (user): "ALGO RAPIDO, DELEGALO DE SER POSIBLE LA FUNCIONALIDAD DE SALTARSE PARTE DE UNA SECCION CON UN EXAMEN"
 - **L9** (evidence and lesson): partial exam walked in the browser with a test database (2 topics, 20 questions, 4 mistakes; resume after reload; result; next topic open). A browser test reached the real API on reload and created an empty exam in the user's database; it was removed after a backup. Test the app with its own server: `EXPO_PUBLIC_API_URL=http://localhost:3001 npx expo start --web --port 8082`, never by redirecting requests from the page. The same incident showed that resuming a missing exam silently started a new one; fixed.
+- **L10** (user): "audio vamos con esa"; picked the kalimba family for every effect on an audition page. Effects are built from one CC0 recording. Checked in the isolated browser app: right sound at the right moment, music repeats whole, nature crossfades, silence on leaving.
