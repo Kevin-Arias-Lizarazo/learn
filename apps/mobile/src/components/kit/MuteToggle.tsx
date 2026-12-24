@@ -1,110 +1,158 @@
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { playFeedback } from "../../feedback";
-import { useAudioPrefs } from "../../audio/service";
+import React, { useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { markUserGesture } from "../../audio/service";
+import { SoundPicker } from "../sound/SoundPicker";
 import { colors, radii, spacing, typography } from "../../theme";
 
-interface SwitchProps {
-  label: string;
-  enabled: boolean;
-  onToggle: () => void;
-}
-
 /**
- * Accessible on/off switch: exposes checked state through both the RN
- * accessibilityState and the web ARIA attribute so web screen readers and
- * tests see the real state.
+ * Compact lesson-header sound button: opens the full sound picker in a modal.
+ * Kept under the same `SoundControls` export so existing screens keep working.
  */
-function SoundSwitch({ label, enabled, onToggle }: SwitchProps) {
-  return (
-    <Pressable
-      onPress={onToggle}
-      accessibilityRole="switch"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: enabled }}
-      aria-checked={enabled}
-      role="switch"
-      style={[styles.switch, enabled ? styles.on : styles.off]}
-    >
-      <View style={[styles.track, enabled ? styles.trackOn : styles.trackOff]}>
-        <View style={[styles.knob, enabled ? styles.knobOn : styles.knobOff]} />
-      </View>
-      <Text style={styles.switchLabel}>
-        {label}: {enabled ? "Sí" : "No"}
-      </Text>
-    </Pressable>
-  );
-}
-
-/** Separate persisted switches for ambient music and short effects. */
 export function SoundControls() {
-  const { music, effects, setMusic, setEffects } = useAudioPrefs();
+  const [open, setOpen] = useState(false);
+
+  const close = () => setOpen(false);
 
   return (
-    <View style={styles.row}>
-      <SoundSwitch
-        label="Música"
-        enabled={music}
-        onToggle={() => {
-          const next = !music;
-          setMusic(next);
-          if (next) playFeedback("tap");
+    <>
+      <Pressable
+        onPress={() => {
+          markUserGesture();
+          setOpen(true);
         }}
-      />
-      <SoundSwitch
-        label="Efectos"
-        enabled={effects}
-        onToggle={() => {
-          const next = !effects;
-          setEffects(next);
-          if (next) playFeedback("tap");
-        }}
-      />
-    </View>
+        accessibilityRole="button"
+        role="button"
+        accessibilityLabel="Sonido"
+        aria-label="Sonido"
+        accessibilityState={{ expanded: open }}
+        focusable
+        tabIndex={0}
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      >
+        <Text style={styles.buttonIcon}>♪</Text>
+        <Text style={styles.buttonLabel}>Sonido</Text>
+      </Pressable>
+
+      <Modal
+        visible={open}
+        transparent
+        animationType="fade"
+        onRequestClose={close}
+      >
+        <View style={styles.modalRoot}>
+          <Pressable
+            onPress={close}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar sonido"
+            style={styles.backdrop}
+          />
+          <View
+            style={styles.sheet}
+            accessibilityViewIsModal
+            aria-modal
+          >
+            <View style={styles.sheetBar}>
+              <Pressable
+                onPress={close}
+                accessibilityRole="button"
+                role="button"
+                accessibilityLabel="Cerrar"
+                focusable
+                tabIndex={0}
+                style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}
+              >
+                <Text style={styles.closeLabel}>Cerrar</Text>
+              </Pressable>
+            </View>
+            <ScrollView
+              style={styles.sheetScroll}
+              contentContainerStyle={styles.sheetContent}
+              keyboardShouldPersistTaps="handled"
+            >
+              <SoundPicker />
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    flexWrap: "wrap"
-  },
-  switch: {
+  button: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
     borderRadius: radii.pill,
     borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
     minHeight: 32
   },
-  on: {
-    backgroundColor: colors.surfaceRaised,
-    borderColor: colors.primary
+  pressed: {
+    opacity: 0.78
   },
-  off: {
-    backgroundColor: colors.surface,
-    borderColor: colors.borderSoft
+  buttonIcon: {
+    ...typography.caption,
+    color: colors.accent
   },
-  track: {
-    width: 26,
-    height: 15,
-    borderRadius: radii.pill,
+  buttonLabel: {
+    ...typography.caption,
+    fontSize: 11,
+    lineHeight: 14,
+    color: colors.text
+  },
+  modalRoot: {
+    flex: 1,
     justifyContent: "center",
-    paddingHorizontal: 2
+    alignItems: "center",
+    padding: spacing.lg,
+    backgroundColor: colors.overlay
   },
-  trackOn: { backgroundColor: colors.success },
-  trackOff: { backgroundColor: colors.border },
-  knob: {
-    width: 11,
-    height: 11,
-    borderRadius: 6,
-    backgroundColor: colors.text
+  backdrop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0
   },
-  knobOn: { alignSelf: "flex-end" },
-  knobOff: { alignSelf: "flex-start" },
-  switchLabel: { ...typography.caption, fontSize: 11, lineHeight: 14, color: colors.text }
+  sheet: {
+    width: "100%",
+    maxWidth: 460,
+    maxHeight: "86%",
+    borderRadius: radii.xl,
+    backgroundColor: colors.bgGlow,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: "hidden"
+  },
+  sheetBar: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm
+  },
+  closeButton: {
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    minHeight: 30,
+    justifyContent: "center"
+  },
+  closeLabel: {
+    ...typography.caption,
+    color: colors.textSoft
+  },
+  sheetScroll: {
+    flexGrow: 0
+  },
+  sheetContent: {
+    padding: spacing.md,
+    paddingTop: spacing.xs
+  }
 });

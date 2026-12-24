@@ -1,6 +1,4 @@
-import type { LessonSoundscape } from "@learn/shared";
-
-/** Diagram/screen effects plus the existing feedback sounds. */
+/** Generated short effects and feedback sounds (no ambients are generated). */
 export const SFX_KINDS = [
   "travel",
   "process",
@@ -14,28 +12,6 @@ export type SfxKind = (typeof SFX_KINDS)[number];
 
 export const FEEDBACK_KINDS = ["tap", "correct", "wrong", "combo"] as const;
 export type FeedbackSoundKind = (typeof FEEDBACK_KINDS)[number];
-
-/** Asset file names, kept pure so tests can inspect the generated WAVs. */
-export const SOUNDSCAPE_FILES: Record<LessonSoundscape, string> = {
-  orbit: "ambient-orbit.wav",
-  machine: "ambient-machine.wav",
-  network: "ambient-network.wav",
-  terminal: "ambient-terminal.wav",
-  memory: "ambient-memory.wav",
-  crossroads: "ambient-crossroads.wav",
-  engine: "ambient-engine.wav"
-};
-
-/** Target loop length in seconds per soundscape. */
-export const AMBIENT_SECONDS: Record<LessonSoundscape, number> = {
-  orbit: 16,
-  machine: 14,
-  network: 15,
-  terminal: 14,
-  memory: 17,
-  crossroads: 18,
-  engine: 13
-};
 
 export const SFX_FILES: Record<SfxKind, string> = {
   travel: "sfx-travel.wav",
@@ -54,5 +30,16 @@ export const FEEDBACK_FILES: Record<FeedbackSoundKind, string> = {
   combo: "combo.wav"
 };
 
-/** How long an effect ducks the ambient loop, in ms. */
+/** Default playback volume for the subtle diagram beat effects. */
+export const SFX_VOLUME = 0.32;
+
+/** Default playback volumes for lesson feedback; kept soft and low. */
+export const FEEDBACK_VOLUMES: Record<FeedbackSoundKind, number> = {
+  tap: 0.28,
+  correct: 0.4,
+  wrong: 0.3,
+  combo: 0.4
+};
+
+/** How long an effect ducks the ambient mix, in ms. */
 export const DUCK_MS = 280;

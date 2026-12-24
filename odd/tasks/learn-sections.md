@@ -63,7 +63,7 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 ## Tasks
 
 - **T1** [S2 S3 S6] Topics in the content model, progress per topic, exam API; move current lessons into topics without losing progress — done, see commit "feat: organize sections into topics and add the skip exam API"
-- **T2** [S1 S7] Replace generated ambients with the approved recordings; a selector for music and nature sound, combinable, with volumes; credits in the repo — commit pending
+- **T2** [S1 S7] Replace generated ambients with the approved recordings; a selector for music and nature sound, combinable, with volumes; credits in the repo — code done in commit "feat(mobile): relaxing music with a selector"; browser check pending in T7
 - **T3** [S4] Section screen from the drawing: sidebar, section title, quick menu, vertical path of topics with their phases — commit pending
 - **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — commit pending
 - **T5** [S3 S5] Systems content: 50 phases — commit pending
