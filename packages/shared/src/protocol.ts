@@ -219,7 +219,21 @@ export type ReviewAttemptRequest = z.infer<typeof ReviewAttemptRequest>;
 export const ExamStatus = z.enum(["open", "passed", "failed"]);
 export type ExamStatus = z.infer<typeof ExamStatus>;
 
-export const ExamCreateRequest = z.object({});
+/** Full section exam or a partial exam covering consecutive incomplete topics. */
+export const ExamScope = z.enum(["section", "topics"]);
+export type ExamScope = z.infer<typeof ExamScope>;
+
+/** Topic covered by an exam attempt (id and display title). */
+export const ExamCoveredTopic = z.object({
+  topicId: z.string(),
+  title: z.string()
+});
+export type ExamCoveredTopic = z.infer<typeof ExamCoveredTopic>;
+
+export const ExamCreateRequest = z.object({
+  /** Last topic covered by a partial exam; absent means the full section exam. */
+  throughTopicId: z.string().min(1).optional()
+});
 export type ExamCreateRequest = z.infer<typeof ExamCreateRequest>;
 
 export const ExamCreateResponse = z.object({
@@ -231,7 +245,11 @@ export const ExamCreateResponse = z.object({
   mistakes: z.number().int().nonnegative(),
   maxMistakes: z.number().int().nonnegative(),
   /** Only the current question; null once the attempt ended. */
-  question: ExamQuestion.nullable()
+  question: ExamQuestion.nullable(),
+  /** Present on partial attempts; absent means the full section exam. */
+  scope: ExamScope.optional(),
+  /** Topics covered by a partial attempt, in path order. */
+  coveredTopics: z.array(ExamCoveredTopic).optional()
 });
 export type ExamCreateResponse = z.infer<typeof ExamCreateResponse>;
 
@@ -249,7 +267,11 @@ export const ExamResult = z.object({
   correctCount: z.number().int().nonnegative(),
   answered: z.number().int().nonnegative(),
   total: z.number().int().nonnegative(),
-  topics: z.array(ExamTopicResult)
+  topics: z.array(ExamTopicResult),
+  /** Present on partial attempts; absent means the full section exam. */
+  scope: ExamScope.optional(),
+  /** Topics covered by a partial attempt, in path order. */
+  coveredTopics: z.array(ExamCoveredTopic).optional()
 });
 export type ExamResult = z.infer<typeof ExamResult>;
 

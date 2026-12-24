@@ -20,7 +20,11 @@ export const API_BASE_URL: string =
   process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
 
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly data?: unknown
+  ) {
     super(message);
   }
 }
@@ -31,7 +35,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init
   });
   if (!res.ok) {
-    throw new ApiError(res.status, `API ${res.status} on ${path}`);
+    let data: unknown;
+    try {
+      data = await res.json();
+    } catch {
+      data = undefined;
+    }
+    const apiMessage =
+      data && typeof data === "object" && typeof (data as { error?: unknown }).error === "string"
+        ? (data as { error: string }).error
+        : `API ${res.status} on ${path}`;
+    throw new ApiError(res.status, apiMessage, data);
   }
   return (await res.json()) as T;
 }
@@ -55,10 +69,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload)
     }),
-  startExam: (stageId: string) =>
+  startExam: (stageId: string, throughTopicId?: string) =>
     request<ExamCreateResponse>(`/stages/${stageId}/exam`, {
       method: "POST",
-      body: JSON.stringify({})
+      body: JSON.stringify(throughTopicId ? { throughTopicId } : {})
     }),
   getExam: (examId: string) => request<ExamStateResponse>(`/exams/${examId}`),
   submitExamAnswer: (examId: string, exerciseId: string, answer: unknown) =>

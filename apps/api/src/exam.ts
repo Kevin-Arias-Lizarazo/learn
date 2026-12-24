@@ -3,9 +3,11 @@ import { Db } from "./db.js";
 import {
   Answer,
   ExamAnswerResponse,
+  ExamCoveredTopic,
   ExamCreateResponse,
   ExamQuestion,
   ExamResult,
+  ExamScope,
   ExamStateResponse,
   ExamStatus,
   ExamTopicResult,
@@ -14,6 +16,7 @@ import {
   EXAM_QUESTION_COUNT,
   advanceExamTally,
   examMaxMistakes,
+  partialExamXp,
   stageLessons
 } from "@learn/shared";
 import { LEARN_PATH } from "@learn/content";
@@ -115,15 +118,45 @@ function answersEqual(stored: unknown, incoming: unknown): boolean {
   return stored !== undefined && canonical(stored) === canonical(incoming);
 }
 
+function parseTopicIds(json: string | null | undefined): string[] {
+  if (!json) return [];
+  try {
+    const parsed = JSON.parse(json) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((value): value is string => typeof value === "string");
+  } catch {
+    return [];
+  }
+}
+
+function rangeMeta(
+  stage: (typeof LEARN_PATH.stages)[number],
+  scope: ExamScope,
+  topicIds: readonly string[]
+): { scope?: ExamScope; coveredTopics?: ExamCoveredTopic[] } {
+  if (scope !== "topics") return {};
+  const wanted = new Set(topicIds);
+  return {
+    scope: "topics",
+    coveredTopics: stage.topics
+      .filter((topic) => wanted.has(topic.id))
+      .map((topic) => ({ topicId: topic.id, title: topic.title }))
+  };
+}
+
 function buildResult(
   stage: (typeof LEARN_PATH.stages)[number],
   questions: ExamQuestion[],
   outcomes: boolean[],
-  passed: boolean
+  passed: boolean,
+  scope: ExamScope,
+  topicIds: readonly string[]
 ): ExamResult {
   const topicStats = new Map<string, ExamTopicResult>();
   const topicByExercise = new Map<string, string>();
+  const included = scope === "topics" ? new Set(topicIds) : null;
   for (const topic of stage.topics) {
+    if (included && !included.has(topic.id)) continue;
     topicStats.set(topic.id, {
       topicId: topic.id,
       title: topic.title,
@@ -159,41 +192,98 @@ function buildResult(
     correctCount,
     answered,
     total,
-    topics: [...topicStats.values()]
+    topics: [...topicStats.values()],
+    ...rangeMeta(stage, scope, topicIds)
   };
 }
 
-function completeStageOnPass(
+function alreadyRewardedSameRange(
   db: Db,
-  stage: (typeof LEARN_PATH.stages)[number],
-  examId: string
-): void {
+  stageId: string,
+  examId: string,
+  scope: ExamScope,
+  topicIds: readonly string[]
+): boolean {
   const otherRows = db
     .prepare(
-      `SELECT result FROM exam_attempts
+      `SELECT scope, topic_ids, result FROM exam_attempts
        WHERE user_id = ? AND stage_id = ? AND status <> 'open'
          AND result IS NOT NULL AND exam_id <> ?`
     )
-    .all(USER, stage.id, examId) as { result: string }[];
-  const alreadyPassed = otherRows.some((other) => {
+    .all(USER, stageId, examId) as {
+      scope: string | null;
+      topic_ids: string | null;
+      result: string;
+    }[];
+  return otherRows.some((other) => {
+    const otherScope = other.scope === "topics" ? "topics" : "section";
+    if (otherScope !== scope) return false;
+    if (scope === "topics") {
+      const otherIds = parseTopicIds(other.topic_ids);
+      if (
+        otherIds.length !== topicIds.length ||
+        otherIds.some((id, index) => id !== topicIds[index])
+      ) {
+        return false;
+      }
+    }
     try {
       return (JSON.parse(other.result) as { passed?: unknown }).passed === true;
     } catch {
       return false;
     }
   });
-  if (alreadyPassed) return;
+}
 
-  const upsert = db.prepare(
-    `INSERT INTO lesson_progress (user_id, lesson_id, completed, skipped, best_score)
-     VALUES (?, ?, 1, 1, 0)
-     ON CONFLICT(user_id, lesson_id) DO UPDATE SET
-       completed = 1,
-       skipped = 1,
-       best_score = MAX(best_score, excluded.best_score)`
+/**
+ * Complete the phases covered by a passed exam in the caller's transaction.
+ * Phases already completed by playing keep their skipped flag and best score;
+ * only incomplete phases are marked skipped by exam. XP is awarded once per
+ * range: fixed 200 for the full section exam, 20 per skipped topic otherwise.
+ */
+function completeStageOnPass(
+  db: Db,
+  stage: (typeof LEARN_PATH.stages)[number],
+  examId: string,
+  scope: ExamScope,
+  topicIds: readonly string[]
+): void {
+  if (alreadyRewardedSameRange(db, stage.id, examId, scope, topicIds)) return;
+
+  const included =
+    scope === "topics"
+      ? new Set(topicIds)
+      : new Set(stage.topics.map((topic) => topic.id));
+  const existingStmt = db.prepare(
+    "SELECT completed FROM lesson_progress WHERE user_id = ? AND lesson_id = ?"
   );
-  for (const lesson of stageLessons(stage)) upsert.run(USER, lesson.id);
-  addXp(db, EXAM_PASS_XP);
+  const insertStmt = db.prepare(
+    `INSERT INTO lesson_progress (user_id, lesson_id, completed, skipped, best_score)
+     VALUES (?, ?, 1, 1, 0)`
+  );
+  const updateStmt = db.prepare(
+    `UPDATE lesson_progress SET completed = 1, skipped = 1
+     WHERE user_id = ? AND lesson_id = ?`
+  );
+
+  let skippedTopics = 0;
+  for (const topic of stage.topics) {
+    if (!included.has(topic.id)) continue;
+    let topicSkipped = false;
+    for (const lesson of topic.lessons) {
+      const existing = existingStmt.get(USER, lesson.id) as
+        | { completed: number }
+        | undefined;
+      if (existing?.completed === 1) continue;
+      if (existing) updateStmt.run(USER, lesson.id);
+      else insertStmt.run(USER, lesson.id);
+      topicSkipped = true;
+    }
+    if (topicSkipped) skippedTopics += 1;
+  }
+
+  if (scope === "section") addXp(db, EXAM_PASS_XP);
+  else addXp(db, partialExamXp(skippedTopics));
 }
 
 export type SaveExamAnswerOutcome =
@@ -208,43 +298,106 @@ export type GetExamOutcome =
   | { status: "ok"; state: ExamStateResponse }
   | { status: "not_found" };
 
+export interface ExamRange {
+  scope: ExamScope;
+  topicIds: string[];
+  targetQuestionCount: number;
+  throughTopicId?: string | null;
+}
+
+export type CreateExamOutcome =
+  | { status: "ok"; response: ExamCreateResponse }
+  | { status: "conflict"; open: ExamStateResponse };
+
+interface ExamAttemptRow {
+  exam_id: string;
+  stage_id: string;
+  questions: string;
+  outcomes: string;
+  status: string;
+  result: string | null;
+  scope: string | null;
+  topic_ids: string | null;
+}
+
+function stateFromRow(
+  stage: (typeof LEARN_PATH.stages)[number],
+  row: ExamAttemptRow
+): ExamStateResponse {
+  const questions = parseQuestions(row.questions);
+  const outcomes = parseOutcomes(row.outcomes);
+  const answered = outcomes.length;
+  const total = questions.length;
+  const status = row.status as ExamStatus;
+  const scope: ExamScope = row.scope === "topics" ? "topics" : "section";
+  const topicIds = parseTopicIds(row.topic_ids);
+  const result = row.result ? ExamResult.parse(JSON.parse(row.result)) : null;
+  return ExamStateResponse.parse({
+    examId: row.exam_id,
+    stageId: row.stage_id,
+    status,
+    answered,
+    total,
+    mistakes: outcomes.filter((value) => !value).length,
+    maxMistakes: examMaxMistakes(total),
+    question: status === "open" ? (questions[answered] ?? null) : null,
+    result,
+    ...rangeMeta(stage, scope, topicIds)
+  });
+}
+
+function sameRange(
+  openScope: ExamScope,
+  openTopicIds: readonly string[],
+  range: ExamRange
+): boolean {
+  if (openScope !== range.scope) return false;
+  if (range.scope === "section") return true;
+  if (
+    openTopicIds.length === range.topicIds.length &&
+    openTopicIds.every((id, index) => id === range.topicIds[index])
+  ) {
+    return true;
+  }
+  // Same requested through-topic keeps its attempt even if progress inside
+  // the covered range changed while the attempt stayed open.
+  const storedThrough = openTopicIds[openTopicIds.length - 1] ?? null;
+  return range.throughTopicId != null && storedThrough === range.throughTopicId;
+}
+
 /**
- * Create an exam attempt for a section, or resume the unfinished one.
+ * Create an exam attempt for a section or partial range, or resume the
+ * unfinished attempt when it has the same range. A different open range is
+ * never discarded: it is returned as a conflict so the app offers to resume it.
  * Previous attempts feed the sampler so retries get different questions as
  * far as the pool allows.
  */
 export function createOrResumeExam(
   db: Db,
   stageId: string,
-  now: Date
-): ExamCreateResponse {
+  now: Date,
+  range: ExamRange
+): CreateExamOutcome {
   const stage = LEARN_PATH.stages.find((s) => s.id === stageId);
   if (!stage) throw new Error(`Unknown stage: ${stageId}`);
 
   const open = db
     .prepare(
-      `SELECT exam_id, questions, outcomes FROM exam_attempts
+      `SELECT exam_id, stage_id, questions, outcomes, status, result, scope, topic_ids
+       FROM exam_attempts
        WHERE user_id = ? AND stage_id = ? AND status = 'open'
        ORDER BY created_at DESC, rowid DESC LIMIT 1`
     )
-    .get(USER, stageId) as
-    | { exam_id: string; questions: string; outcomes: string }
-    | undefined;
+    .get(USER, stageId) as ExamAttemptRow | undefined;
   if (open) {
-    const questions = parseQuestions(open.questions);
-    const outcomes = parseOutcomes(open.outcomes);
-    const answered = outcomes.length;
-    const total = questions.length;
-    return ExamCreateResponse.parse({
-      examId: open.exam_id,
-      stageId,
-      status: "open",
-      answered,
-      total,
-      mistakes: outcomes.filter((value) => !value).length,
-      maxMistakes: examMaxMistakes(total),
-      question: questions[answered] ?? null
-    });
+    const openScope: ExamScope = open.scope === "topics" ? "topics" : "section";
+    const openTopicIds = parseTopicIds(open.topic_ids);
+    const state = stateFromRow(stage, open);
+    if (!sameRange(openScope, openTopicIds, range)) {
+      return { status: "conflict", open: state };
+    }
+    const { result: _result, ...response } = state;
+    return { status: "ok", response: ExamCreateResponse.parse(response) };
   }
 
   const seenIds = new Set<string>();
@@ -259,71 +412,63 @@ export function createOrResumeExam(
     }
   }
 
-  const pools = stage.topics.map((topic) => ({
+  const coveredSet = new Set(range.topicIds);
+  const topicsForExam =
+    range.scope === "topics"
+      ? stage.topics.filter((topic) => coveredSet.has(topic.id))
+      : stage.topics;
+  const pools = topicsForExam.map((topic) => ({
     topicId: topic.id,
     exercises: topic.lessons.flatMap((lesson) => lesson.exercises)
   }));
-  const selected = sampleExamQuestions(pools, EXAM_QUESTION_COUNT, seenIds);
+  const selected = sampleExamQuestions(pools, range.targetQuestionCount, seenIds);
   const questions = selected.map(toExamQuestion);
   const examId = randomUUID();
+  const storedTopicIds =
+    range.scope === "topics" ? range.topicIds : stage.topics.map((topic) => topic.id);
   db.prepare(
     `INSERT INTO exam_attempts
-       (user_id, exam_id, stage_id, questions, answers, outcomes, status, created_at)
-     VALUES (?, ?, ?, ?, '{}', '[]', 'open', ?)`
-  ).run(USER, examId, stageId, JSON.stringify(questions), now.toISOString());
-
-  const total = questions.length;
-  return ExamCreateResponse.parse({
+       (user_id, exam_id, stage_id, questions, answers, outcomes, status, created_at, scope, topic_ids)
+     VALUES (?, ?, ?, ?, '{}', '[]', 'open', ?, ?, ?)`
+  ).run(
+    USER,
     examId,
     stageId,
-    status: "open",
-    answered: 0,
-    total,
-    mistakes: 0,
-    maxMistakes: examMaxMistakes(total),
-    question: questions[0] ?? null
-  });
+    JSON.stringify(questions),
+    now.toISOString(),
+    range.scope,
+    JSON.stringify(storedTopicIds)
+  );
+
+  const total = questions.length;
+  return {
+    status: "ok",
+    response: ExamCreateResponse.parse({
+      examId,
+      stageId,
+      status: "open",
+      answered: 0,
+      total,
+      mistakes: 0,
+      maxMistakes: examMaxMistakes(total),
+      question: questions[0] ?? null,
+      ...rangeMeta(stage, range.scope, storedTopicIds)
+    })
+  };
 }
 
 /** Current exam state for resuming after the app was closed. */
 export function getExamState(db: Db, examId: string): GetExamOutcome {
   const row = db
     .prepare(
-      `SELECT exam_id, stage_id, questions, outcomes, status, result
+      `SELECT exam_id, stage_id, questions, outcomes, status, result, scope, topic_ids
        FROM exam_attempts WHERE user_id = ? AND exam_id = ?`
     )
-    .get(USER, examId) as
-    | {
-        exam_id: string;
-        stage_id: string;
-        questions: string;
-        outcomes: string;
-        status: string;
-        result: string | null;
-      }
-    | undefined;
+    .get(USER, examId) as ExamAttemptRow | undefined;
   if (!row) return { status: "not_found" };
-
-  const questions = parseQuestions(row.questions);
-  const outcomes = parseOutcomes(row.outcomes);
-  const answered = outcomes.length;
-  const total = questions.length;
-  const status = row.status as ExamStatus;
-  const result = row.result ? ExamResult.parse(JSON.parse(row.result)) : null;
-  return {
-    status: "ok",
-    state: ExamStateResponse.parse({
-      examId: row.exam_id,
-      stageId: row.stage_id,
-      status,
-      answered,
-      total,
-      mistakes: outcomes.filter((value) => !value).length,
-      maxMistakes: examMaxMistakes(total),
-      question: status === "open" ? (questions[answered] ?? null) : null,
-      result
-    })
-  };
+  const stage = LEARN_PATH.stages.find((s) => s.id === row.stage_id);
+  if (!stage) return { status: "not_found" };
+  return { status: "ok", state: stateFromRow(stage, row) };
 }
 
 /**
@@ -331,8 +476,8 @@ export function getExamState(db: Db, examId: string): GetExamOutcome {
  * resubmitting the exact same answer for the just-answered question is
  * idempotent (double tap or network retry) and changes nothing. The mistake
  * past maxMistakes ends the attempt immediately as failed; answering the
- * last question without exceeding it passes, completing the section and
- * awarding XP in the same transaction.
+ * last question without exceeding it passes, completing the covered topics
+ * and awarding XP in the same transaction.
  */
 export function answerExamQuestion(
   db: Db,
@@ -344,7 +489,7 @@ export function answerExamQuestion(
   const run = db.transaction((): SaveExamAnswerOutcome => {
     const row = db
       .prepare(
-        `SELECT stage_id, questions, answers, outcomes, status, result
+        `SELECT stage_id, questions, answers, outcomes, status, result, scope, topic_ids
          FROM exam_attempts WHERE user_id = ? AND exam_id = ?`
       )
       .get(USER, examId) as
@@ -355,6 +500,8 @@ export function answerExamQuestion(
           outcomes: string;
           status: string;
           result: string | null;
+          scope: string | null;
+          topic_ids: string | null;
         }
       | undefined;
     if (!row) return { status: "not_found" };
@@ -373,6 +520,9 @@ export function answerExamQuestion(
     const answer = parseAnswer(exercise, rawAnswer);
     if (!answer) return { status: "invalid_answer" };
 
+    const scope: ExamScope = row.scope === "topics" ? "topics" : "section";
+    const topicIds = parseTopicIds(row.topic_ids);
+    const meta = rangeMeta(stage, scope, topicIds);
     const outcomes = parseOutcomes(row.outcomes);
     const answers = parseAnswers(row.answers);
     const status = row.status as ExamStatus;
@@ -395,7 +545,8 @@ export function answerExamQuestion(
             mistakes: outcomes.filter((value) => !value).length,
             maxMistakes,
             question: status === "open" ? (questions[answered] ?? null) : null,
-            result
+            result,
+            ...meta
           })
         };
       }
@@ -420,7 +571,14 @@ export function answerExamQuestion(
 
     let result: ExamResult | null = null;
     if (tally.status !== "open") {
-      result = buildResult(stage, questions, newOutcomes, tally.status === "passed");
+      result = buildResult(
+        stage,
+        questions,
+        newOutcomes,
+        tally.status === "passed",
+        scope,
+        topicIds
+      );
     }
 
     if (tally.status === "open") {
@@ -442,7 +600,9 @@ export function answerExamQuestion(
         USER,
         examId
       );
-      if (tally.status === "passed") completeStageOnPass(db, stage, examId);
+      if (tally.status === "passed") {
+        completeStageOnPass(db, stage, examId, scope, topicIds);
+      }
     }
 
     return {
@@ -455,7 +615,8 @@ export function answerExamQuestion(
         mistakes: tally.mistakes,
         maxMistakes,
         question: tally.status === "open" ? (questions[tally.answered] ?? null) : null,
-        result
+        result,
+        ...meta
       })
     };
   });

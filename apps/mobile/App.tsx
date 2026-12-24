@@ -25,7 +25,7 @@ export type RootStackParamList = {
   Lesson: { lessonId: string };
   Review: undefined;
   Roadmap: undefined;
-  Exam: { stageId: string; resume?: boolean; examId?: string };
+  Exam: { stageId: string; throughTopicId?: string; resume?: boolean; examId?: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();

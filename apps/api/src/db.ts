@@ -75,6 +75,18 @@ export function createDb(dbPath: string): Database.Database {
       "ALTER TABLE exam_attempts ADD COLUMN outcomes TEXT NOT NULL DEFAULT '[]'"
     );
   }
+  // Additive migration for databases created before partial exams: old
+  // attempts are full section attempts and keep working unchanged.
+  if (!examColumns.some((column) => column.name === "scope")) {
+    db.exec(
+      "ALTER TABLE exam_attempts ADD COLUMN scope TEXT NOT NULL DEFAULT 'section'"
+    );
+  }
+  if (!examColumns.some((column) => column.name === "topic_ids")) {
+    db.exec(
+      "ALTER TABLE exam_attempts ADD COLUMN topic_ids TEXT NOT NULL DEFAULT '[]'"
+    );
+  }
 
   return db;
 }

@@ -19,6 +19,7 @@ import {
   sectionProgressLabel,
   scrollTargetTopicIndex,
   topicActionLabel,
+  topicExamSkip,
   topicProgress,
   topicStates
 } from "../src/logic/section";
@@ -248,6 +249,35 @@ describe("phase states and primary action", () => {
 
     const done = topic("t1", "Variables", [lesson("l1", { completed: true })]);
     expect(topicActionLabel(done)).toBe("Repasar");
+  });
+});
+
+describe("topic exam skip actions", () => {
+  const t1 = topic("t1", "Qué es", [lesson("l1", { completed: true })]);
+  const t2 = topic("t2", "Partes", [lesson("l2")]);
+  const t3 = topic("t3", "Límites", [lesson("l3", { unlocked: false })], { unlocked: false });
+  const s = stage("s1", "Sistemas", [t1, t2, t3]);
+
+  it("offers to skip only the current topic", () => {
+    expect(topicExamSkip(s, t2, "current")).toEqual({
+      kind: "this",
+      label: "Saltar este tema con un examen",
+      throughTopicId: "t2"
+    });
+  });
+
+  it("offers to skip up to the previous topic from a locked topic", () => {
+    expect(topicExamSkip(s, t3, "locked")).toEqual({
+      kind: "through",
+      label: "Saltar hasta acá con un examen",
+      throughTopicId: "t2"
+    });
+  });
+
+  it("offers neither action on complete topics or locked sections", () => {
+    expect(topicExamSkip(s, t1, "complete")).toBeNull();
+    const locked = stage("s1", "Sistemas", [t1, t2], { unlocked: false });
+    expect(topicExamSkip(locked, t2, "locked")).toBeNull();
   });
 });
 

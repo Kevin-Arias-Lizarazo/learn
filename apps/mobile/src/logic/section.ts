@@ -276,3 +276,44 @@ export function locateLesson(path: PathResponse, lessonId: string): LessonLocati
   }
   return null;
 }
+
+export type TopicExamSkip =
+  | {
+      kind: "this";
+      label: "Saltar este tema con un examen";
+      throughTopicId: string;
+    }
+  | {
+      kind: "through";
+      label: "Saltar hasta acá con un examen";
+      throughTopicId: string;
+    };
+
+/**
+ * Exam skip offered from a topic sheet. The current topic can skip itself;
+ * a locked topic can skip the topics before it (through the previous topic)
+ * and stays open to play. Complete topics offer neither.
+ */
+export function topicExamSkip(
+  stage: StageProgress,
+  topic: TopicProgress,
+  state: TopicState
+): TopicExamSkip | null {
+  if (!stage.unlocked) return null;
+  if (state === "complete" || state === "available") return null;
+  if (state === "current") {
+    return {
+      kind: "this",
+      label: "Saltar este tema con un examen",
+      throughTopicId: topic.topicId
+    };
+  }
+  const index = stage.topics.findIndex((item) => item.topicId === topic.topicId);
+  if (index <= 0) return null;
+  const previous = stage.topics[index - 1]!;
+  return {
+    kind: "through",
+    label: "Saltar hasta acá con un examen",
+    throughTopicId: previous.topicId
+  };
+}

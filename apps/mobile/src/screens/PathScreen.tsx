@@ -380,11 +380,20 @@ export default function PathScreen({ navigation, route }: Props) {
       />
       <TopicSheet
         visible={sheet === "topic"}
+        stage={selectedStage}
         topic={activeTopic}
         topicState={activeTopicState}
         onClose={closeSheet}
         onOpenLesson={(lessonId) =>
           navigateAway(() => navigation.navigate("Lesson", { lessonId }))
+        }
+        onSkipExam={(throughTopicId) =>
+          navigateAway(() =>
+            navigation.navigate("Exam", {
+              stageId: selectedStage.stageId,
+              throughTopicId
+            })
+          )
         }
       />
     </View>

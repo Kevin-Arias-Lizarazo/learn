@@ -15,6 +15,7 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
   - Below, one vertical column of circles in the center, each with its label at the right: "Variames (fase 1 que es, fase 2 como leer...)", "operadores", "condicionales", "bucles", "funciones".
   - An arrow pointing down: "resto de lecciones de la seccion".
 - **S5** (carried over, still binding): nothing is asked, shown in code or drawn before a card has taught it; calm rioplatense Spanish; reading areas stay still; animation everywhere else.
+- **S8** (partial skip): "LA FUNCIONALIDAD DE SALTARSE PARTE DE UNA SECCION CON UN EXAMEN"
 
 ## Contract
 
@@ -28,6 +29,10 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
   - `result = { passed, percent, correctCount, answered, total, topics: [{ topicId, title, correct, answered }] }`. `GET /exams/:examId` returns the current state, so a closed app resumes on the same question with the same mistakes.
   - Passing completes every phase of the section, marked as skipped by exam, unlocks what depends on it, and gives one fixed XP reward once. Failing changes no lesson progress. Exam answers never touch XP, review queue or attempt counters.
   - A retry after failing samples different questions as far as the pool allows.
+
+- Partial exam (S8): `POST /stages/:id/exam` accepts an optional `{ throughTopicId }`. It covers every incomplete topic from the first one through that topic, 10 questions per topic, at most 40, spread evenly. Same rules as the full exam: one at a time, final answers, live mistakes, `maxMistakes = floor(total * 0.2)`, no help. Passing completes the phases of those topics only (skipped by exam), opens the next topic and gives 20 XP per topic skipped, once. Without `throughTopicId` it is the full section exam, unchanged.
+  - One open attempt per section. Exam state and result include `scope: "section" | "topics"` and the covered topics.
+  - From the app: the current topic offers "Saltar este tema con un examen"; a locked topic offers "Saltar hasta acá con un examen", which covers the topics before it and leaves that one open to play.
 
 ## Sections
 
@@ -68,6 +73,7 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — done and checked in the browser
 - **T5** [S3 S5] Systems content: 50 phases — done, read by an independent reviewer and corrected
 - **T6** [S3 S5] Pseudocode content: 50 phases — done, read by an independent reviewer and corrected
+- **T9** [S8 S6] Skip part of a section with an exam, API and app — done, see commit "feat: skip part of a section with an exam"
 - **T8** [S3 S5] Animated visuals for the new topics (list above), same story format as the existing ones — code done in commit "feat(mobile): nineteen new diagram stories"; browser check pending in T7
 - **T7** [S1 S2 S3 S4] Walk the whole result in the browser and on Android — commit pending
 
@@ -80,3 +86,5 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **L5** (user): "podrias mover la musica al final, es que estoy usando el canal de audio" — no test may play audio until the user says so; remaining music checks go last.
 - **L6** (evidence, browser with a test database): drawing layout, sidebar, quick menu, exam intro; 8 mistakes stay in, the 9th ends the exam; a pass with exactly 8 mistakes completes 50/50 and unlocks the next section. Independent readers found concept errors in both sections; fixes in progress.
 - **L7** (user): "si, solo una cosa el hecho de que los menos (barra lateral y menu rapido los haya dibujado de rectangulos no significa que deberian serlo era para que se identificaran rapidos, si me preguntas a mi deberian ser rectangulos por un tema de visibilidad" — the diamonds were only markers in the drawing; both buttons are now labelled rectangles. The rest of this version is approved.
+- **L8** (user): "ALGO RAPIDO, DELEGALO DE SER POSIBLE LA FUNCIONALIDAD DE SALTARSE PARTE DE UNA SECCION CON UN EXAMEN"
+- **L9** (evidence and lesson): partial exam walked in the browser with a test database (2 topics, 20 questions, 4 mistakes; resume after reload; result; next topic open). A browser test reached the real API on reload and created an empty exam in the user's database; it was removed after a backup. Test the app with its own server: `EXPO_PUBLIC_API_URL=http://localhost:3001 npx expo start --web --port 8082`, never by redirecting requests from the page. The same incident showed that resuming a missing exam silently started a new one; fixed.

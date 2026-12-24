@@ -14,8 +14,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type {
   ClientExercise,
+  ExamCoveredTopic,
   ExamQuestion,
   ExamResult,
+  ExamScope,
+  ExamStateResponse,
   ExamStatus,
   PathResponse,
   StageProgress
@@ -34,14 +37,21 @@ import {
   ACTIVE_EXAM_KEY,
   afterAnswerPhase,
   examActionLabel,
+  examAttemptRangeTitle,
+  examOpenAttemptNotice,
+  examPlanFor,
   examQuestionLabel,
+  examRangeTitle,
   examRulesText,
   mistakeCounterText,
   mistakeTone,
   mistakeWarning,
   openExamKey,
+  openedTopicAfterCovered,
+  sectionExamTitle,
   serializeActiveExam,
-  sectionsUnlockedByPassing
+  sectionsUnlockedByPassing,
+  throughTopicFromAttempt
 } from "../logic/exam";
 import type { Answer } from "../logic/types";
 import { colors, radii, spacing, typography } from "../theme";
@@ -57,6 +67,8 @@ interface ExamSession {
   total: number;
   mistakes: number;
   maxMistakes: number;
+  scope?: ExamScope;
+  coveredTopics?: ExamCoveredTopic[];
 }
 
 interface ReactionState {
@@ -75,14 +87,30 @@ const TOP_PADDING =
 function examLoadErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 403) return "Esta sección todavía no está desbloqueada.";
-    if (error.status === 409) return "Esta sección ya está completada.";
+    if (error.status === 404) return "No se encontró el tema del examen.";
+    if (error.status === 409) {
+      return error.message === "topics already complete"
+        ? "Todo hasta ese tema ya está completo."
+        : "Esta sección ya está completada.";
+    }
     return `Error de API (${error.status})`;
   }
   return "No se pudo conectar con la API. Revisá la conexión y volvé a intentar.";
 }
 
+function isOpenAttemptPayload(value: unknown): value is ExamStateResponse {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.examId === "string" &&
+    typeof record.stageId === "string" &&
+    record.status === "open" &&
+    typeof record.total === "number"
+  );
+}
+
 export default function ExamScreen({ route, navigation }: Props) {
-  const { stageId } = route.params;
+  const { stageId, throughTopicId } = route.params;
   const resume = route.params.resume === true;
   const resumeExamId = route.params.examId;
 
@@ -103,12 +131,20 @@ export default function ExamScreen({ route, navigation }: Props) {
 
   const [result, setResult] = useState<ExamResult | null>(null);
   const [resultStageTitle, setResultStageTitle] = useState("");
+  const [resultRangeTitle, setResultRangeTitle] = useState("");
+  const [openedTopic, setOpenedTopic] = useState<{ topicId: string; title: string } | null>(
+    null
+  );
   const [unlockedTitles, setUnlockedTitles] = useState<string[]>([]);
   const [retrying, setRetrying] = useState(false);
   const [resultError, setResultError] = useState<string | null>(null);
 
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  const [openAttempt, setOpenAttempt] = useState<ExamStateResponse | null>(null);
+  const [rangeThroughTopicId, setRangeThroughTopicId] = useState<string | null>(
+    throughTopicId ?? null
+  );
   const [leaveDialog, setLeaveDialog] = useState(false);
 
   const aliveRef = useRef(true);
@@ -150,11 +186,37 @@ export default function ExamScreen({ route, navigation }: Props) {
   const applyResult = useCallback(
     (examResult: ExamResult, stageForResult: string, stages: readonly StageProgress[]) => {
       const found = stages.find((item) => item.stageId === stageForResult);
+      const partial = examResult.scope === "topics";
+      const coveredIds =
+        examResult.coveredTopics?.map((topic) => topic.topicId) ??
+        (partial ? examResult.topics.map((topic) => topic.topicId) : []);
+      const sectionCompleteAfterPass =
+        !partial ||
+        (found !== undefined &&
+          found.topics.every(
+            (topic) => topic.completed || coveredIds.includes(topic.topicId)
+          ));
       setResult(examResult);
       setResultStageTitle(found?.title ?? stageForResult);
-      setUnlockedTitles(
-        examResult.passed ? sectionsUnlockedByPassing(stages, stageForResult) : []
+      setResultRangeTitle(
+        partial && examResult.coveredTopics && examResult.coveredTopics.length > 0
+          ? examRangeTitle(examResult.coveredTopics.map((topic) => topic.title))
+          : found
+            ? sectionExamTitle(found.title)
+            : "Examen"
       );
+      setOpenedTopic(
+        examResult.passed && partial && found
+          ? openedTopicAfterCovered(found, coveredIds)
+          : null
+      );
+      setUnlockedTitles(
+        examResult.passed && sectionCompleteAfterPass
+          ? sectionsUnlockedByPassing(stages, stageForResult)
+          : []
+      );
+      setRangeThroughTopicId(throughTopicFromAttempt(examResult));
+      setOpenAttempt(null);
       setResultError(null);
       setReaction(null);
       setLeaveDialog(false);
@@ -178,6 +240,8 @@ export default function ExamScreen({ route, navigation }: Props) {
       mistakes: number;
       maxMistakes: number;
       question: ExamQuestion | null;
+      scope?: ExamScope;
+      coveredTopics?: ExamCoveredTopic[];
     }) => {
       if (response.status !== "open" || !response.question) {
         return false;
@@ -190,8 +254,12 @@ export default function ExamScreen({ route, navigation }: Props) {
         answered: response.answered,
         total: response.total,
         mistakes: response.mistakes,
-        maxMistakes: response.maxMistakes
+        maxMistakes: response.maxMistakes,
+        scope: response.scope,
+        coveredTopics: response.coveredTopics
       });
+      setRangeThroughTopicId(throughTopicFromAttempt(response));
+      setOpenAttempt(null);
       setCurrentQuestion(question);
       setAnswer(initialAnswerFor(question as unknown as ClientExercise));
       setReaction(null);
@@ -241,9 +309,16 @@ export default function ExamScreen({ route, navigation }: Props) {
           }
         }
 
-        if (resume) {
+        // Resuming never starts a new exam: ask only when the server says one is
+        // open. Otherwise the stored id is stale and the learner sees the intro.
+        if (resume && !found.exam.openAttempt) {
+          clearActiveExam();
+          clearOpenExam(stageId);
+        }
+
+        if (resume && found.exam.openAttempt) {
           try {
-            const resumed = await api.startExam(stageId);
+            const resumed = await api.startExam(stageId, throughTopicId);
             if (cancelled) return;
             if (resumed.status === "open" && resumed.question) {
               enterQuestion(resumed);
@@ -253,12 +328,40 @@ export default function ExamScreen({ route, navigation }: Props) {
             setPhase("error");
           } catch (error) {
             if (cancelled) return;
+            if (
+              error instanceof ApiError &&
+              error.status === 409 &&
+              isOpenAttemptPayload(error.data) &&
+              error.data.question
+            ) {
+              // The open attempt covers another range: that is the one to resume.
+              enterQuestion(error.data);
+              return;
+            }
             setBootError(examLoadErrorMessage(error));
             setPhase("error");
           }
           return;
         }
 
+        // Remember which attempt is open to name it before starting another.
+        let openState: ExamStateResponse | null = null;
+        try {
+          const storedId = await AsyncStorage.getItem(openExamKey(stageId));
+          if (storedId) {
+            try {
+              const state = await api.getExam(storedId);
+              if (state.status === "open") openState = state;
+              else await AsyncStorage.removeItem(openExamKey(stageId));
+            } catch {
+              // Stored attempt no longer available; ignore.
+            }
+          }
+        } catch {
+          // Best-effort lookup; starting still reports conflicts from the API.
+        }
+        if (cancelled) return;
+        setOpenAttempt(openState);
         setPhase("intro");
       } catch (error) {
         if (cancelled) return;
@@ -269,7 +372,17 @@ export default function ExamScreen({ route, navigation }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [stageId, resume, resumeExamId, bootKey, enterQuestion, applyResult]);
+  }, [
+    stageId,
+    throughTopicId,
+    resume,
+    resumeExamId,
+    bootKey,
+    enterQuestion,
+    applyResult,
+    clearActiveExam,
+    clearOpenExam
+  ]);
 
   const startFromIntro = useCallback(async () => {
     if (startLock.current) return;
@@ -277,18 +390,28 @@ export default function ExamScreen({ route, navigation }: Props) {
     setStarting(true);
     setStartError(null);
     try {
-      const res = await api.startExam(stageId);
+      if (openAttempt && openAttempt.status === "open" && openAttempt.question) {
+        if (aliveRef.current) enterQuestion(openAttempt);
+        return;
+      }
+      const res = await api.startExam(stageId, throughTopicId);
       if (!aliveRef.current) return;
       if (!enterQuestion(res)) {
         setStartError("No se pudo iniciar el examen. Probá de nuevo.");
       }
     } catch (error) {
-      if (aliveRef.current) setStartError(examLoadErrorMessage(error));
+      if (!aliveRef.current) return;
+      if (error instanceof ApiError && error.status === 409 && isOpenAttemptPayload(error.data)) {
+        // Never discard the open attempt silently: name it and offer to continue it.
+        setOpenAttempt(error.data);
+      } else {
+        setStartError(examLoadErrorMessage(error));
+      }
     } finally {
       startLock.current = false;
       if (aliveRef.current) setStarting(false);
     }
-  }, [stageId, path, enterQuestion]);
+  }, [stageId, throughTopicId, openAttempt, enterQuestion]);
 
   const resyncExam = useCallback(
     async (activeSession: ExamSession) => {
@@ -303,8 +426,11 @@ export default function ExamScreen({ route, navigation }: Props) {
             answered: state.answered,
             total: state.total,
             mistakes: state.mistakes,
-            maxMistakes: state.maxMistakes
+            maxMistakes: state.maxMistakes,
+            scope: state.scope,
+            coveredTopics: state.coveredTopics
           });
+          setRangeThroughTopicId(throughTopicFromAttempt(state));
           setCurrentQuestion(state.question);
           setAnswer(initialAnswerFor(state.question as unknown as ClientExercise));
           setReaction(null);
@@ -411,7 +537,7 @@ export default function ExamScreen({ route, navigation }: Props) {
     setRetrying(true);
     setResultError(null);
     try {
-      const res = await api.startExam(stageId);
+      const res = await api.startExam(stageId, rangeThroughTopicId ?? undefined);
       if (!aliveRef.current) return;
       if (!enterQuestion(res)) {
         setResultError("No se pudo iniciar otro intento. Probá de nuevo.");
@@ -422,7 +548,7 @@ export default function ExamScreen({ route, navigation }: Props) {
       startLock.current = false;
       if (aliveRef.current) setRetrying(false);
     }
-  }, [stageId, path, enterQuestion]);
+  }, [stageId, rangeThroughTopicId, enterQuestion]);
 
   // No back inside the exam: leaving asks first and keeps the attempt open.
   useEffect(() => {
@@ -504,22 +630,40 @@ export default function ExamScreen({ route, navigation }: Props) {
   }
 
   if (phase === "intro") {
+    const requestedPlan = examPlanFor(stage, throughTopicId) ?? examPlanFor(stage);
+    const plan = openAttempt
+      ? {
+          title: examAttemptRangeTitle(openAttempt, stage.title),
+          scope: (openAttempt.scope ?? "section") as ExamScope,
+          coveredTopicTitles:
+            openAttempt.coveredTopics && openAttempt.coveredTopics.length > 0
+              ? openAttempt.coveredTopics.map((topic) => topic.title)
+              : stage.topics.map((topic) => topic.title),
+          questionCount: openAttempt.total,
+          maxMistakes: openAttempt.maxMistakes
+        }
+      : requestedPlan!;
     const rules = examRulesText({
-      questionCount: stage.exam.questionCount,
-      maxMistakes: stage.exam.maxMistakes
+      questionCount: plan.questionCount,
+      maxMistakes: plan.maxMistakes
     });
     return (
       <View style={styles.root} onTouchStart={markUserGesture}>
         <Starfield drift />
         <ScrollView contentContainerStyle={styles.introScroll}>
           <ExamIntro
-            stageTitle={stage.title}
+            rangeTitle={plan.title}
+            scope={plan.scope}
+            coveredTopics={plan.coveredTopicTitles}
             rules={rules}
-            actionLabel={examActionLabel(stage.exam.openAttempt)}
+            actionLabel={examActionLabel(Boolean(openAttempt) || stage.exam.openAttempt)}
             onStart={() => void startFromIntro()}
             onBack={goToSection}
             starting={starting}
             error={startError}
+            openAttemptNotice={
+              openAttempt ? examOpenAttemptNotice(openAttempt, stage.title) : null
+            }
           />
         </ScrollView>
       </View>
@@ -534,7 +678,12 @@ export default function ExamScreen({ route, navigation }: Props) {
           <ExamResultView
             result={result}
             stageTitle={resultStageTitle || stage.title}
+            rangeTitle={
+              resultRangeTitle || examAttemptRangeTitle(result, stage.title)
+            }
             unlockedTitles={unlockedTitles}
+            openedTopic={openedTopic}
+            onGoTopic={(topicId) => goToPath({ stageId, focusTopicId: topicId })}
             onPractice={practiceTopic}
             onRetry={() => void retryExam()}
             onBack={goToSection}
@@ -579,7 +728,7 @@ export default function ExamScreen({ route, navigation }: Props) {
       <View style={styles.topBar}>
         <View style={styles.topRow}>
           <Text style={styles.sectionName} numberOfLines={1}>
-            {stage.title}
+            {examAttemptRangeTitle(session, stage.title)}
           </Text>
           <Pressable
             onPress={() => setLeaveDialog(true)}

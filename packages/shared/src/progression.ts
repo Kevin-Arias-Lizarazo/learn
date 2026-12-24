@@ -14,6 +14,10 @@ export const XP_PER_EXERCISE_RETRY = 3;
 export const EXAM_QUESTION_COUNT = 40;
 /** Fixed XP reward for passing a section exam, given once per section. */
 export const EXAM_PASS_XP = 200;
+/** Partial exam: 10 questions per covered topic, capped at 40. */
+export const EXAM_PARTIAL_QUESTIONS_PER_TOPIC = 10;
+/** Partial exam reward: 20 XP per topic skipped, given once. */
+export const EXAM_PARTIAL_XP_PER_TOPIC = 20;
 
 /**
  * Mistakes allowed in an exam: floor(total * 0.2). One more mistake than
@@ -22,6 +26,41 @@ export const EXAM_PASS_XP = 200;
 export function examMaxMistakes(questionCount: number): number {
   if (questionCount <= 0) return 0;
   return Math.floor(questionCount * 0.2);
+}
+
+/** Number of questions for a partial exam covering `topicCount` topics. */
+export function partialExamQuestionCount(topicCount: number): number {
+  if (topicCount <= 0) return 0;
+  return Math.min(EXAM_QUESTION_COUNT, topicCount * EXAM_PARTIAL_QUESTIONS_PER_TOPIC);
+}
+
+/** XP reward for a partial exam that skips `topicCount` topics. */
+export function partialExamXp(topicCount: number): number {
+  if (topicCount <= 0) return 0;
+  return topicCount * EXAM_PARTIAL_XP_PER_TOPIC;
+}
+
+export interface PartialExamTopic {
+  id: string;
+  completed: boolean;
+}
+
+/**
+ * Partial exam range: every incomplete topic from the first one through
+ * `throughTopicId` (inclusive), in path order.
+ */
+export function partialExamCoveredTopics<T extends PartialExamTopic>(
+  topics: ReadonlyArray<T>,
+  throughTopicId: string
+):
+  | { status: "ok"; covered: T[] }
+  | { status: "empty" }
+  | { status: "not_found" } {
+  const targetIndex = topics.findIndex((topic) => topic.id === throughTopicId);
+  if (targetIndex < 0) return { status: "not_found" };
+  const covered = topics.slice(0, targetIndex + 1).filter((topic) => !topic.completed);
+  if (covered.length === 0) return { status: "empty" };
+  return { status: "ok", covered: [...covered] };
 }
 
 export type ExamTallyStatus = "open" | "passed" | "failed";

@@ -15,7 +15,10 @@ import { moodForSituation } from "../../logic/mascot";
 interface Props {
   result: ExamResult;
   stageTitle: string;
+  rangeTitle: string;
   unlockedTitles: string[];
+  openedTopic: { topicId: string; title: string } | null;
+  onGoTopic: (topicId: string) => void;
   onPractice: (topicId: string) => void;
   onRetry: () => void;
   onBack: () => void;
@@ -27,7 +30,10 @@ interface Props {
 export function ExamResultView({
   result,
   stageTitle,
+  rangeTitle,
   unlockedTitles,
+  openedTopic,
+  onGoTopic,
   onPractice,
   onRetry,
   onBack,
@@ -35,6 +41,10 @@ export function ExamResultView({
   error
 }: Props) {
   const passed = result.passed;
+  const partial = result.scope === "topics";
+  const completedTitles =
+    result.coveredTopics?.map((topic) => topic.title) ??
+    (partial ? result.topics.map((topic) => topic.title) : []);
   const weak = weakestTopic(result.topics);
   const situation = passed ? "examPassed" : "examFailed";
   const mascotLine = useMascotLine(situation, 1);
@@ -51,6 +61,7 @@ export function ExamResultView({
       <Text style={styles.title}>
         {passed ? "¡Aprobaste el examen!" : "El examen terminó acá"}
       </Text>
+      <Text style={styles.rangeTitle}>{rangeTitle}</Text>
       <Text style={styles.subtitle}>
         {passed
           ? `${result.percent}% · ${result.correctCount} de ${result.total} correctas`
@@ -59,21 +70,48 @@ export function ExamResultView({
 
       {passed ? (
         <View style={styles.unlockedBlock}>
-          <Text style={styles.badge}>Sección completada</Text>
-          <Text style={styles.unlockedTitle}>
-            {unlockedTitles.length > 0 ? "Se desbloqueó" : "Hoja de ruta"}
-          </Text>
-          {unlockedTitles.length > 0 ? (
-            unlockedTitles.map((title) => (
-              <Text key={title} style={styles.unlockedItem}>
-                🔓 {title}
-              </Text>
-            ))
+          {partial && completedTitles.length > 0 ? (
+            <>
+              <Text style={styles.badge}>Temas completados</Text>
+              {completedTitles.map((title) => (
+                <Text key={title} style={styles.completedItem}>
+                  ✓ {title}
+                </Text>
+              ))}
+            </>
           ) : (
-            <Text style={styles.unlockedEmpty}>
-              No se desbloqueó otra sección en este momento.
-            </Text>
+            <Text style={styles.badge}>Sección completada</Text>
           )}
+          {openedTopic ? (
+            <>
+              <Text style={styles.unlockedTitle}>Se abrió</Text>
+              <Text style={styles.openedTopic}>{openedTopic.title}</Text>
+              <Pressable3D
+                label={`Ir a ${openedTopic.title}`}
+                size="lg"
+                onPress={() => onGoTopic(openedTopic.topicId)}
+                style={styles.action}
+              />
+            </>
+          ) : null}
+          {!partial || unlockedTitles.length > 0 ? (
+            <>
+              <Text style={styles.unlockedTitle}>
+                {unlockedTitles.length > 0 ? "Se desbloqueó" : "Hoja de ruta"}
+              </Text>
+              {unlockedTitles.length > 0 ? (
+                unlockedTitles.map((title) => (
+                  <Text key={title} style={styles.unlockedItem}>
+                    🔓 {title}
+                  </Text>
+                ))
+              ) : (
+                <Text style={styles.unlockedEmpty}>
+                  No se desbloqueó otra sección en este momento.
+                </Text>
+              )}
+            </>
+          ) : null}
         </View>
       ) : (
         <Text style={styles.sectionNote}>
@@ -193,6 +231,12 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: spacing.sm
   },
+  rangeTitle: {
+    ...typography.bodyStrong,
+    color: colors.accent,
+    textAlign: "center",
+    marginTop: spacing.xs
+  },
   subtitle: {
     ...typography.body,
     color: colors.textMuted,
@@ -223,6 +267,16 @@ const styles = StyleSheet.create({
   unlockedItem: {
     ...typography.bodyStrong,
     color: colors.warning,
+    textAlign: "center"
+  },
+  completedItem: {
+    ...typography.bodyStrong,
+    color: colors.success,
+    textAlign: "center"
+  },
+  openedTopic: {
+    ...typography.bodyStrong,
+    color: colors.text,
     textAlign: "center"
   },
   unlockedEmpty: {

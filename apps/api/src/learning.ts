@@ -259,9 +259,16 @@ function getStageExamResults(db: Db, stageId: string): { passed: boolean; percen
   const results: { passed: boolean; percent: number }[] = [];
   for (const row of rows) {
     try {
-      const parsed = JSON.parse(row.result!) as { passed?: unknown; percent?: unknown };
+      const parsed = JSON.parse(row.result!) as {
+        passed?: unknown;
+        percent?: unknown;
+        scope?: unknown;
+      };
+      // A partial exam pass skips topics, not the whole section exam: only a
+      // section-scoped pass (or a legacy result without scope) marks it passed.
+      const scope = parsed.scope === "topics" ? "topics" : "section";
       results.push({
-        passed: parsed.passed === true,
+        passed: parsed.passed === true && scope === "section",
         percent: typeof parsed.percent === "number" ? parsed.percent : 0
       });
     } catch {

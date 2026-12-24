@@ -1,12 +1,14 @@
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import type { TopicProgress } from "@learn/shared";
+import type { StageProgress, TopicProgress } from "@learn/shared";
 import {
   lockedPhaseReason,
+  lockedTopicReason,
   phaseStateLabel,
   phaseStates,
   topicActionLabel,
   topicActionTarget,
+  topicExamSkip,
   type TopicState
 } from "../../logic/section";
 import { playFeedback } from "../../feedback";
@@ -16,19 +18,23 @@ import { Sheet } from "./Sheet";
 
 interface Props {
   visible: boolean;
+  stage: StageProgress;
   topic: TopicProgress | null;
   topicState: TopicState;
   onClose: () => void;
   onOpenLesson: (lessonId: string) => void;
+  onSkipExam: (throughTopicId: string) => void;
 }
 
 /** Bottom sheet with the numbered phases of one topic and its main action. */
 export function TopicSheet({
   visible,
+  stage,
   topic,
   topicState,
   onClose,
-  onOpenLesson
+  onOpenLesson,
+  onSkipExam
 }: Props) {
   if (!topic) {
     return (
@@ -42,6 +48,10 @@ export function TopicSheet({
   const target = topicActionTarget(topic);
   const actionLabel = topicActionLabel(topic);
   const actionDisabled = !target || !target.unlocked;
+  const topicIndex = stage.topics.findIndex((item) => item.topicId === topic.topicId);
+  const lockedReason =
+    topicState === "locked" ? lockedTopicReason(stage, Math.max(0, topicIndex)) : null;
+  const skip = topicExamSkip(stage, topic, topicState);
 
   return (
     <Sheet visible={visible} onClose={onClose} side="bottom" title={topic.title}>
@@ -51,6 +61,11 @@ export function TopicSheet({
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.description}>{topic.description}</Text>
+        {lockedReason ? (
+          <Text style={styles.lockedReason} accessibilityLiveRegion="polite">
+            {lockedReason}
+          </Text>
+        ) : null}
         {topic.lessons.map((lesson, index) => {
           const state = states[index] ?? "locked";
           const locked = state === "locked";
@@ -110,18 +125,45 @@ export function TopicSheet({
         })}
       </ScrollView>
 
-      <Pressable3D
-        label={actionLabel}
-        size="lg"
-        onPress={() => {
-          if (!target || actionDisabled) return;
-          playFeedback("tap");
-          onOpenLesson(target.lessonId);
-        }}
-        disabled={actionDisabled}
-        accessibilityState={{ disabled: actionDisabled }}
-        style={styles.action}
-      />
+      {topicState === "locked" ? (
+        skip?.kind === "through" ? (
+          <Pressable3D
+            label={skip.label}
+            size="lg"
+            onPress={() => {
+              playFeedback("tap");
+              onSkipExam(skip.throughTopicId);
+            }}
+            style={styles.action}
+          />
+        ) : null
+      ) : (
+        <>
+          <Pressable3D
+            label={actionLabel}
+            size="lg"
+            onPress={() => {
+              if (!target || actionDisabled) return;
+              playFeedback("tap");
+              onOpenLesson(target.lessonId);
+            }}
+            disabled={actionDisabled}
+            accessibilityState={{ disabled: actionDisabled }}
+            style={styles.action}
+          />
+          {skip?.kind === "this" ? (
+            <Pressable3D
+              label={skip.label}
+              variant="secondary"
+              onPress={() => {
+                playFeedback("tap");
+                onSkipExam(skip.throughTopicId);
+              }}
+              style={styles.action}
+            />
+          ) : null}
+        </>
+      )}
     </Sheet>
   );
 }
@@ -132,6 +174,16 @@ const styles = StyleSheet.create({
   description: {
     ...typography.caption,
     color: colors.textMuted,
+    marginBottom: spacing.xs
+  },
+  lockedReason: {
+    ...typography.caption,
+    color: colors.warning,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.sm,
+    padding: spacing.sm,
     marginBottom: spacing.xs
   },
   phaseRow: {

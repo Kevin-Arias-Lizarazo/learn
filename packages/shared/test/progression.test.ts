@@ -8,8 +8,13 @@ import {
   computeStreak,
   LESSON_PASSING_THRESHOLD,
   EXAM_QUESTION_COUNT,
+  EXAM_PARTIAL_QUESTIONS_PER_TOPIC,
+  EXAM_PARTIAL_XP_PER_TOPIC,
   examMaxMistakes,
-  advanceExamTally
+  advanceExamTally,
+  partialExamQuestionCount,
+  partialExamCoveredTopics,
+  partialExamXp
 } from "../src/index.js";
 import type { LessonProgress, StageProgress } from "../src/index.js";
 
@@ -142,6 +147,55 @@ describe("exam rules", () => {
       { total: 3, answered: 0, correctCount: 0, mistakes: 0 }
     );
     expect(allCorrect.status).toBe("passed");
+  });
+});
+
+describe("partial exam rules", () => {
+  it("asks 10 questions per topic, capped at 40, spread evenly", () => {
+    expect(EXAM_PARTIAL_QUESTIONS_PER_TOPIC).toBe(10);
+    expect(partialExamQuestionCount(0)).toBe(0);
+    expect(partialExamQuestionCount(1)).toBe(10);
+    expect(partialExamQuestionCount(3)).toBe(30);
+    expect(partialExamQuestionCount(4)).toBe(40);
+    expect(partialExamQuestionCount(10)).toBe(40);
+  });
+
+  it("allows 2 mistakes out of 10; the 3rd ends the attempt immediately", () => {
+    const total = 10;
+    expect(examMaxMistakes(partialExamQuestionCount(1))).toBe(2);
+    let tally = { total, answered: 0, correctCount: 0, mistakes: 0 };
+    for (let i = 0; i < 2; i++) {
+      const next = advanceExamTally(tally, false);
+      expect(next.status).toBe("open");
+      tally = { ...next };
+    }
+    const third = advanceExamTally(tally, false);
+    expect(third.status).toBe("failed");
+    expect(third.mistakes).toBe(3);
+    expect(third.answered).toBe(3);
+  });
+
+  it("covers every incomplete topic from the first one through the chosen topic", () => {
+    const topics = [
+      { id: "t1", title: "Uno", completed: true },
+      { id: "t2", title: "Dos", completed: false },
+      { id: "t3", title: "Tres", completed: false },
+      { id: "t4", title: "Cuatro", completed: false }
+    ];
+    const range = partialExamCoveredTopics(topics, "t3");
+    expect(range.status).toBe("ok");
+    if (range.status === "ok") {
+      expect(range.covered.map((topic) => topic.id)).toEqual(["t2", "t3"]);
+    }
+    expect(partialExamCoveredTopics(topics, "t1")).toEqual({ status: "empty" });
+    expect(partialExamCoveredTopics(topics, "nope")).toEqual({ status: "not_found" });
+  });
+
+  it("gives 20 XP per skipped topic, once", () => {
+    expect(EXAM_PARTIAL_XP_PER_TOPIC).toBe(20);
+    expect(partialExamXp(1)).toBe(20);
+    expect(partialExamXp(3)).toBe(60);
+    expect(partialExamXp(0)).toBe(0);
   });
 });
 

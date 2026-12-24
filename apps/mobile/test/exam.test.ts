@@ -11,16 +11,20 @@ import {
   afterAnswerPhase,
   answerReactionTitle,
   examActionLabel,
+  examOpenAttemptNotice,
+  examPlanFor,
   examQuestionLabel,
   examRulesText,
   mistakeCounterText,
   mistakeTone,
   mistakeWarning,
   openExamKey,
+  openedTopicAfterCovered,
   parseActiveExam,
   practiceTopicLabel,
   sectionsUnlockedByPassing,
   serializeActiveExam,
+  throughTopicFromAttempt,
   weakestTopic
 } from "../src/logic/exam";
 
@@ -175,6 +179,140 @@ describe("exam progress, mistakes and reactions", () => {
     expect(afterAnswerPhase("open")).toBe("reaction");
     expect(afterAnswerPhase("passed")).toBe("result");
     expect(afterAnswerPhase("failed")).toBe("result");
+  });
+});
+
+describe("partial exam range", () => {
+  function rangeStage(): StageProgress {
+    const mk = (id: string, title: string, completed: boolean): TopicProgress => ({
+      topicId: id,
+      title,
+      description: "",
+      unlocked: true,
+      completed,
+      completedLessons: completed ? 1 : 0,
+      totalLessons: 1,
+      lessons: [
+        {
+          lessonId: `${id}-l1`,
+          title: `Fase ${title}`,
+          unlocked: true,
+          completed,
+          skipped: false,
+          bestScore: completed ? 4 : 0,
+          totalExercises: 20
+        }
+      ]
+    });
+    return {
+      ...stage("stage-tgs", "Sistemas y TGS", [lesson("l1")], { unlocked: true }),
+      exam: {
+        available: true,
+        passed: false,
+        questionCount: 40,
+        maxMistakes: 8,
+        bestPercent: 0,
+        openAttempt: false
+      },
+      topics: [
+        mk("t1", "Qué es un sistema", true),
+        mk("t2", "Entradas, proceso y salidas", false),
+        mk("t3", "Partes y relaciones", false),
+        mk("t4", "Límites y entorno", false)
+      ]
+    };
+  }
+
+  it("covers incomplete topics from the first one through the chosen topic", () => {
+    const s = rangeStage();
+    const one = examPlanFor(s, "t2");
+    expect(one).not.toBeNull();
+    expect(one).toMatchObject({
+      scope: "topics",
+      throughTopicId: "t2",
+      coveredTopicIds: ["t2"],
+      coveredTopicTitles: ["Entradas, proceso y salidas"],
+      questionCount: 10,
+      maxMistakes: 2,
+      title: "Examen: Entradas, proceso y salidas"
+    });
+
+    const two = examPlanFor(s, "t3");
+    expect(two).toMatchObject({
+      scope: "topics",
+      throughTopicId: "t3",
+      coveredTopicIds: ["t2", "t3"],
+      coveredTopicTitles: ["Entradas, proceso y salidas", "Partes y relaciones"],
+      questionCount: 20,
+      maxMistakes: 4,
+      title: "Examen: Entradas, proceso y salidas a Partes y relaciones"
+    });
+
+    const all = examPlanFor(s, "t4");
+    expect(all).toMatchObject({
+      scope: "topics",
+      coveredTopicIds: ["t2", "t3", "t4"],
+      questionCount: 30,
+      maxMistakes: 6,
+      title: "Examen: Entradas, proceso y salidas a Límites y entorno"
+    });
+
+    expect(examPlanFor(s, "t1")).toBeNull();
+    expect(examPlanFor(s, "missing")).toBeNull();
+  });
+
+  it("keeps the full section plan when no topic range is requested", () => {
+    const s = rangeStage();
+    const plan = examPlanFor(s);
+    expect(plan).toMatchObject({
+      scope: "section",
+      throughTopicId: null,
+      coveredTopicIds: ["t1", "t2", "t3", "t4"],
+      questionCount: 40,
+      maxMistakes: 8,
+      title: "Examen: Sistemas y TGS"
+    });
+  });
+
+  it("derives the opened topic and the retry through-topic", () => {
+    const s = rangeStage();
+    expect(openedTopicAfterCovered(s, ["t2", "t3"])).toEqual({
+      topicId: "t4",
+      title: "Límites y entorno"
+    });
+    expect(openedTopicAfterCovered(s, ["t2", "t3", "t4"])).toBeNull();
+    expect(
+      throughTopicFromAttempt({
+        scope: "topics",
+        coveredTopics: [
+          { topicId: "t2", title: "Entradas, proceso y salidas" },
+          { topicId: "t3", title: "Partes y relaciones" }
+        ]
+      })
+    ).toBe("t3");
+    expect(throughTopicFromAttempt({})).toBeNull();
+  });
+
+  it("explains which attempt is open and offers to continue it", () => {
+    expect(
+      examOpenAttemptNotice(
+        {
+          scope: "topics",
+          coveredTopics: [
+            { topicId: "t2", title: "Entradas, proceso y salidas" },
+            { topicId: "t3", title: "Partes y relaciones" }
+          ],
+          answered: 4,
+          total: 20
+        },
+        "Sistemas y TGS"
+      )
+    ).toBe(
+      "Tenés un examen abierto: Examen: Entradas, proceso y salidas a Partes y relaciones (4 de 20)."
+    );
+    expect(
+      examOpenAttemptNotice({ answered: 1, total: 40 }, "Sistemas y TGS")
+    ).toBe("Tenés un examen abierto: Examen: Sistemas y TGS (1 de 40).");
   });
 });
 

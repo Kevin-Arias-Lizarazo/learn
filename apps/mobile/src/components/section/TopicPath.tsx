@@ -116,6 +116,9 @@ function TopicRow({
       setReason(lockReason);
       if (reasonTimer.current !== null) clearTimeout(reasonTimer.current);
       reasonTimer.current = setTimeout(() => setReason(null), REASON_MS);
+      // Keep the lock shake, and open the sheet with what is missing and
+      // the exam skip action.
+      onOpenTopic(topic);
       return;
     }
     onOpenTopic(topic);

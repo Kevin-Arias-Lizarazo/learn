@@ -23,8 +23,13 @@ import {
   CompleteLessonRequest,
   ReviewAttemptRequest,
   ExamAnswerRequest,
+  ExamCreateRequest,
   ExamCreateResponse,
-  pathLessons
+  ExamScope,
+  EXAM_QUESTION_COUNT,
+  pathLessons,
+  partialExamCoveredTopics,
+  partialExamQuestionCount
 } from "@learn/shared";
 import { LEARN_PATH } from "@learn/content";
 
@@ -137,11 +142,59 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     if (!stageProgress.unlocked) {
       return reply.code(403).send({ error: "section locked" });
     }
-    if (stageProgress.completedLessons >= stageProgress.totalLessons) {
+    const body = ExamCreateRequest.safeParse(req.body ?? {});
+    if (!body.success) return reply.code(400).send({ error: "invalid body" });
+    const stageContent = LEARN_PATH.stages.find((s) => s.id === stageId);
+    if (!stageContent) return reply.code(404).send({ error: "stage not found" });
+
+    let scope: ExamScope = "section";
+    let coveredTopicIds = stageContent.topics.map((topic) => topic.id);
+    let targetQuestionCount = EXAM_QUESTION_COUNT;
+    const throughTopicId = body.data.throughTopicId;
+
+    if (throughTopicId !== undefined) {
+      const inStage = stageContent.topics.some((topic) => topic.id === throughTopicId);
+      if (!inStage) {
+        const inOtherStage = LEARN_PATH.stages.some(
+          (stage) =>
+            stage.id !== stageId &&
+            stage.topics.some((topic) => topic.id === throughTopicId)
+        );
+        if (inOtherStage) {
+          return reply.code(400).send({ error: "topic not in section" });
+        }
+        return reply.code(404).send({ error: "topic not found" });
+      }
+      const range = partialExamCoveredTopics(
+        stageProgress.topics.map((topic) => ({
+          id: topic.topicId,
+          completed: topic.completed
+        })),
+        throughTopicId
+      );
+      if (range.status === "empty") {
+        return reply.code(409).send({ error: "topics already complete" });
+      }
+      if (range.status === "not_found") {
+        return reply.code(404).send({ error: "topic not found" });
+      }
+      scope = "topics";
+      coveredTopicIds = range.covered.map((topic) => topic.id);
+      targetQuestionCount = partialExamQuestionCount(coveredTopicIds.length);
+    } else if (stageProgress.completedLessons >= stageProgress.totalLessons) {
       return reply.code(409).send({ error: "section complete" });
     }
-    const attempt = createOrResumeExam(db, stageId, new Date());
-    return ExamCreateResponse.parse(attempt);
+
+    const attempt = createOrResumeExam(db, stageId, new Date(), {
+      scope,
+      topicIds: coveredTopicIds,
+      targetQuestionCount,
+      throughTopicId: throughTopicId ?? null
+    });
+    if (attempt.status === "conflict") {
+      return reply.code(409).send(attempt.open);
+    }
+    return ExamCreateResponse.parse(attempt.response);
   });
 
   app.get("/exams/:examId", async (req, reply) => {

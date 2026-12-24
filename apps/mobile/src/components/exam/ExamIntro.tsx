@@ -6,33 +6,56 @@ import { Pressable3D } from "../kit/Pressable3D";
 import { Reveal } from "../kit/Reveal";
 
 interface Props {
-  stageTitle: string;
+  rangeTitle: string;
+  scope: "section" | "topics";
+  coveredTopics: string[];
   rules: string[];
   actionLabel: string;
   onStart: () => void;
   onBack: () => void;
   starting: boolean;
   error: string | null;
+  openAttemptNotice?: string | null;
 }
 
 /** Exam intro: plain rules with real numbers, then Empezar/Continuar examen. */
 export function ExamIntro({
-  stageTitle,
+  rangeTitle,
+  scope,
+  coveredTopics,
   rules,
   actionLabel,
   onStart,
   onBack,
   starting,
-  error
+  error,
+  openAttemptNotice
 }: Props) {
   return (
     <View style={styles.wrapper}>
       <AnimatedCard style={styles.card}>
-        <Text style={styles.kicker}>Examen para saltar la sección</Text>
-        <Text style={styles.title}>{stageTitle}</Text>
-        <Text style={styles.intro}>
-          Si aprobás, todas las fases de esta sección quedan completas.
+        <Text style={styles.kicker}>
+          {scope === "topics"
+            ? "Examen para saltar temas"
+            : "Examen para saltar la sección"}
         </Text>
+        <Text style={styles.title}>{rangeTitle}</Text>
+        <Text style={styles.intro}>
+          {scope === "topics"
+            ? "Si aprobás, estos temas quedan completos y se abre el siguiente."
+            : "Si aprobás, todas las fases de esta sección quedan completas."}
+        </Text>
+
+        <View style={styles.topicsBlock}>
+          <Text style={styles.topicsLabel}>Temas incluidos</Text>
+          <Text style={styles.topicsText}>{coveredTopics.join(", ")}</Text>
+        </View>
+
+        {openAttemptNotice ? (
+          <Text style={styles.openAttempt} accessibilityLiveRegion="polite">
+            {openAttemptNotice}
+          </Text>
+        ) : null}
 
         <View style={styles.rules}>
           {rules.map((rule, index) => (
@@ -103,7 +126,37 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     textAlign: "center",
     marginTop: spacing.sm,
-    marginBottom: spacing.lg
+    marginBottom: spacing.md
+  },
+  topicsBlock: {
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    gap: spacing.xxs
+  },
+  topicsLabel: {
+    ...typography.label,
+    color: colors.textMuted,
+    textAlign: "center"
+  },
+  topicsText: {
+    ...typography.bodyStrong,
+    color: colors.text,
+    textAlign: "center"
+  },
+  openAttempt: {
+    ...typography.caption,
+    color: colors.warning,
+    backgroundColor: colors.bgGlow,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.warning,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    textAlign: "center"
   },
   rules: {
     gap: spacing.md,
