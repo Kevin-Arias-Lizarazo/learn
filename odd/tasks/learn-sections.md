@@ -1,0 +1,50 @@
+# learn-sections — sections as a path of topics, 50 levels each, skip exam, calm sound
+
+Continues `learn-game-ui.md` (its T5 roadmap and T6 rewards come after this).
+Section = playable stage. Topic = one circle on the section path. Phase = one level (a `Lesson`).
+
+## Specs
+
+- **S1** (sound): "el sonido es horrible se deberia buscar un sonido mas parecidos de estos que te tranquiliza y relaja" — use real relaxing recordings with a licence that allows it, not generated tones.
+- **S2** (skip exam): "poco dinamico, ejemplo si ya me se toda la parte de tgs entonces deberia podermela saltar haciendo un examen largo y sin ayudas de ningun tipo"
+- **S6** (exam rules, replaces the earlier "graded only at the end"): "si pero para el examen si te cuente las faltas en caliente pero no puedas devolverte y si erras en mas del 20% directamente te saque del examen"
+- **S3** (amount): "mas niveles por seccion actualmente hay 5 niveles por seccion algo insuficiente a mi parecer para interiorizar conceptos y explicar todo lo relacionado, deberia ser por ahi unas 50"
+- **S4** (view): "para que no se haga tan pesado me gustaria redefinir la vista de secciones con un dibujo". The drawing, titled "Pantalla", top to bottom:
+  - Header row: diamond on the left "boton para brra lateral"; wide box in the middle "pseudo codigo(Seccion)"; diamond on the right "boton menu rapido".
+  - Below, one vertical column of circles in the center, each with its label at the right: "Variames (fase 1 que es, fase 2 como leer...)", "operadores", "condicionales", "bucles", "funciones".
+  - An arrow pointing down: "resto de lecciones de la seccion".
+- **S5** (carried over, still binding): nothing is asked, shown in code or drawn before a card has taught it; calm rioplatense Spanish; reading areas stay still; animation everywhere else.
+
+## Contract
+
+- `Stage.topics: Topic[]`; `Topic = { id, title, description, lessons: Lesson[] }`. A lesson is a phase; its title says what the phase is about. `Stage.lessons` is replaced by topics; helpers return the flat ordered list.
+- Topics unlock in order inside a section; phases unlock in order inside a topic. Completing a section still means every phase is complete.
+- `GET /path`: each stage has `topics: [{ topicId, title, description, unlocked, completed, completedLessons, totalLessons, lessons: LessonProgress[] }]`, plus `completedLessons`, `totalLessons` and `exam: { available, passed, questionCount, maxMistakes, bestPercent, openAttempt }`. Keep the flat `lessons` array until the mobile app stops using it.
+- Exam: 40 questions sampled evenly over the topics, one at a time, in a fixed order. Available when the section is unlocked and not complete.
+  - `maxMistakes = floor(questionCount * 0.2)` (8 of 40). The mistake after that one (the 9th) ends the attempt at once as failed. Answering every question without exceeding it passes.
+  - `POST /stages/:id/exam` creates or resumes the open attempt: `{ examId, stageId, status, answered, total, mistakes, maxMistakes, question: ClientExercise | null }`. Only the current question is ever sent. Questions carry no explanation, concept or any other hint.
+  - `POST /exams/:examId/answers` with `{ exerciseId, answer }` accepts only the current question, once. It is final: no going back, no changing, no skipping. It returns `{ correct, status, answered, total, mistakes, maxMistakes, question, result }`, where `question` is the next one or null, and `result` is null until the attempt ends. It says right or wrong but never shows the correct answer or an explanation.
+  - `result = { passed, percent, correctCount, answered, total, topics: [{ topicId, title, correct, answered }] }`. `GET /exams/:examId` returns the current state, so a closed app resumes on the same question with the same mistakes.
+  - Passing completes every phase of the section, marked as skipped by exam, unlocks what depends on it, and gives one fixed XP reward once. Failing changes no lesson progress. Exam answers never touch XP, review queue or attempt counters.
+  - A retry after failing samples different questions as far as the pool allows.
+
+## Sections
+
+- **Sistemas y TGS**, 10 topics x 5 phases: qué es un sistema; entradas, proceso y salidas; partes y relaciones; límites y entorno; retroalimentación; subsistemas y jerarquía; propiedades (sinergia, emergencia, entropía, homeostasis, equifinalidad); tipos de sistemas; modelar un sistema; el software como sistema.
+- **Pseudocódigo**, 10 topics x 5 phases: algoritmos; mostrar en pantalla; variables; leer datos; operadores; condicionales; bucles; contadores y acumuladores; funciones; resolver problemas.
+
+## Tasks
+
+- **T1** [S2 S3 S6] Topics in the content model, progress per topic, exam API; move current lessons into topics without losing progress — done, see commit "feat: organize sections into topics and add the skip exam API"
+- **T2** [S1] Replace generated ambients with real relaxing audio the user picked by ear; credits and licences in the repo — commit pending
+- **T3** [S4] Section screen from the drawing: sidebar, section title, quick menu, vertical path of topics with their phases — commit pending
+- **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — commit pending
+- **T5** [S3 S5] Systems content: 50 phases — commit pending
+- **T6** [S3 S5] Pseudocode content: 50 phases — commit pending
+- **T7** [S1 S2 S3 S4] Walk the whole result in the browser and on Android — commit pending
+
+## Log
+
+- **L1**: "el sonido es horrible se deberia buscar un sonido mas parecidos de estos que te tranquiliza y relaja , el aprendizaje tiene mejor pinta pero parece poco dinamico, ejemplo si ya me se toda la parte de tgs entonces deberia podermela saltar haciendo un examen largo y sin ayudas de ningun tipo, mas niveles por seccion actualmente hay 5 niveles por seccion algo insuficiente a mi parecer para interiorizar conceptos y explicar todo lo relacionado, deberia ser por ahi unas 50, para que no se haga tan pesado me gustaria redefinir la vista de secciones con un dibujo" (drawing described in S4)
+- **L2** (choices made by the agent, open to change by the user): 40 questions and 80% to pass; the topic lists above beyond the five names in the drawing; the sidebar lists sections with progress; the quick menu holds review, exam, sound and roadmap.
+- **L3** (exam rules changed by the user): "si pero para el examen si te cuente las faltas en caliente pero no puedas devolverte y si erras en mas del 20% directamente te saque del examen"

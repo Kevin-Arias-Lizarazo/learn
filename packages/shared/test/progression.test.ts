@@ -3,9 +3,13 @@ import {
   xpForExercise,
   lessonCompleted,
   computeLessonUnlock,
+  computeTopicUnlock,
   computeStageUnlock,
   computeStreak,
-  LESSON_PASSING_THRESHOLD
+  LESSON_PASSING_THRESHOLD,
+  EXAM_QUESTION_COUNT,
+  examMaxMistakes,
+  advanceExamTally
 } from "../src/index.js";
 import type { LessonProgress, StageProgress } from "../src/index.js";
 
@@ -15,6 +19,7 @@ function lessonProgress(overrides: Partial<LessonProgress> = {}): LessonProgress
     title: "Lección",
     unlocked: false,
     completed: false,
+    skipped: false,
     bestScore: 0,
     totalExercises: 4,
     ...overrides
@@ -32,6 +37,17 @@ function stageProgress(
     description: "d",
     dependsOn,
     unlocked: false,
+    completedLessons: lessons.filter((l) => l.completed).length,
+    totalLessons: lessons.length,
+    exam: {
+      available: false,
+      passed: false,
+      questionCount: EXAM_QUESTION_COUNT,
+      maxMistakes: examMaxMistakes(EXAM_QUESTION_COUNT),
+      bestPercent: 0,
+      openAttempt: false
+    },
+    topics: [],
     lessons
   };
 }
@@ -69,6 +85,66 @@ describe("lessonCompleted", () => {
   });
 });
 
+describe("exam rules", () => {
+  it("uses 40 questions and floor(total * 0.2) max mistakes", () => {
+    expect(EXAM_QUESTION_COUNT).toBe(40);
+    expect(examMaxMistakes(40)).toBe(8);
+    expect(examMaxMistakes(17)).toBe(3);
+    expect(examMaxMistakes(39)).toBe(7);
+  });
+
+  it("allows maxMistakes 0 on small pools", () => {
+    expect(examMaxMistakes(1)).toBe(0);
+    expect(examMaxMistakes(3)).toBe(0);
+    expect(examMaxMistakes(4)).toBe(0);
+    expect(examMaxMistakes(5)).toBe(1);
+  });
+
+  it("passes with exactly 8 mistakes of 40 and fails at the 9th mistake immediately", () => {
+    let tally = { total: 40, answered: 0, correctCount: 0, mistakes: 0 };
+    // 8 mistakes, then all remaining answers correct.
+    for (let i = 0; i < 8; i++) {
+      const next = advanceExamTally(tally, false);
+      expect(next.status).toBe("open");
+      tally = { ...next };
+    }
+    for (let i = 0; i < 32; i++) {
+      const next = advanceExamTally(tally, true);
+      tally = { ...next };
+      if (i < 31) expect(next.status).toBe("open");
+    }
+    expect(tally.status).toBe("passed");
+    expect(tally.answered).toBe(40);
+    expect(tally.mistakes).toBe(8);
+    expect(tally.correctCount).toBe(32);
+
+    let nine = { total: 40, answered: 0, correctCount: 0, mistakes: 0 };
+    let lastStatus = "open";
+    for (let i = 0; i < 9; i++) {
+      const next = advanceExamTally(nine, false);
+      nine = { ...next };
+      lastStatus = next.status;
+    }
+    expect(lastStatus).toBe("failed");
+    expect(nine.answered).toBe(9);
+    expect(nine.mistakes).toBe(9);
+  });
+
+  it("with maxMistakes 0 the first mistake ends the attempt at once", () => {
+    const first = advanceExamTally(
+      { total: 3, answered: 0, correctCount: 0, mistakes: 0 },
+      false
+    );
+    expect(first.status).toBe("failed");
+    expect(first.answered).toBe(1);
+    const allCorrect = [true, true, true].reduce(
+      (tally, correct) => ({ ...advanceExamTally(tally, correct) }),
+      { total: 3, answered: 0, correctCount: 0, mistakes: 0 }
+    );
+    expect(allCorrect.status).toBe("passed");
+  });
+});
+
 describe("computeLessonUnlock", () => {
   it("locks everything when the stage is locked", () => {
     const progress = [lessonProgress(), lessonProgress()];
@@ -87,6 +163,37 @@ describe("computeLessonUnlock", () => {
   it("opens only the first lesson of a fresh stage", () => {
     const progress = [lessonProgress(), lessonProgress(), lessonProgress()];
     expect(computeLessonUnlock(true, progress)).toEqual([true, false, false]);
+  });
+});
+
+describe("computeTopicUnlock", () => {
+  const topic = (completed: boolean) => [
+    lessonProgress({ lessonId: "l", completed })
+  ];
+
+  it("locks every topic when the stage is locked", () => {
+    expect(
+      computeTopicUnlock(false, [
+        { lessons: topic(true) },
+        { lessons: topic(true) }
+      ])
+    ).toEqual([false, false]);
+  });
+
+  it("opens the first topic and gates the rest on full completion of the previous topic", () => {
+    expect(
+      computeTopicUnlock(true, [
+        { lessons: topic(true) },
+        { lessons: [lessonProgress({ lessonId: "a", completed: true }), lessonProgress({ lessonId: "b", completed: false })] },
+        { lessons: topic(false) }
+      ])
+    ).toEqual([true, true, false]);
+  });
+
+  it("opens only the first topic of a fresh stage", () => {
+    expect(
+      computeTopicUnlock(true, [{ lessons: topic(false) }, { lessons: topic(false) }])
+    ).toEqual([true, false]);
   });
 });
 

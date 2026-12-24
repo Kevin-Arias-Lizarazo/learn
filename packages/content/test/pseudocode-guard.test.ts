@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { LEARN_PATH } from "../src/index.js";
+import { pathLessons } from "@learn/shared";
 
 /**
  * Independent guard: detects pseudocode syntax directly in the learner-facing
@@ -59,10 +60,14 @@ interface GuardLesson {
   cards?: readonly GuardCard[];
   exercises: readonly GuardExercise[];
 }
+interface GuardTopic {
+  id: string;
+  lessons: readonly GuardLesson[];
+}
 interface GuardStage {
   id: string;
   dependsOn: readonly string[];
-  lessons: readonly GuardLesson[];
+  topics: readonly GuardTopic[];
 }
 
 function exerciseTexts(exercise: GuardExercise): string[] {
@@ -82,9 +87,11 @@ export function pseudocodeGuardViolations(stages: readonly GuardStage[]): string
   const ownTaught = new Map<string, Set<string>>();
   for (const stage of stages) {
     const taught = new Set<string>();
-    for (const lesson of stage.lessons) {
-      for (const card of lesson.cards ?? []) {
-        for (const concept of card.teaches) taught.add(concept);
+    for (const topic of stage.topics) {
+      for (const lesson of topic.lessons) {
+        for (const card of lesson.cards ?? []) {
+          for (const concept of card.teaches) taught.add(concept);
+        }
       }
     }
     ownTaught.set(stage.id, taught);
@@ -117,34 +124,36 @@ export function pseudocodeGuardViolations(stages: readonly GuardStage[]): string
     for (const dep of stage.dependsOn) {
       for (const concept of taughtWithDeps(dep)) taught.add(concept);
     }
-    for (const lesson of stage.lessons) {
-      for (const card of lesson.cards ?? []) {
-        for (const concept of card.teaches) taught.add(concept);
-        for (const text of [card.title, card.text]) {
-          for (const concept of detectPseudocodeConcepts(text)) {
-            if (!taught.has(concept)) {
-              violations.push(
-                `Card "${card.title}" in lesson "${lesson.id}" uses pseudocode concept "${concept}" before declaring and teaching it`
-              );
+    for (const topic of stage.topics) {
+      for (const lesson of topic.lessons) {
+        for (const card of lesson.cards ?? []) {
+          for (const concept of card.teaches) taught.add(concept);
+          for (const text of [card.title, card.text]) {
+            for (const concept of detectPseudocodeConcepts(text)) {
+              if (!taught.has(concept)) {
+                violations.push(
+                  `Card "${card.title}" in lesson "${lesson.id}" uses pseudocode concept "${concept}" before declaring and teaching it`
+                );
+              }
             }
           }
         }
-      }
-      for (const exercise of lesson.exercises) {
-        const declared = new Set([exercise.concept, ...exercise.requires]);
-        const detected = new Set<string>();
-        for (const text of exerciseTexts(exercise)) {
-          for (const concept of detectPseudocodeConcepts(text)) detected.add(concept);
-        }
-        for (const concept of detected) {
-          if (!declared.has(concept)) {
-            violations.push(
-              `Exercise "${exercise.id}" in lesson "${lesson.id}" uses pseudocode concept "${concept}" without declaring it in concept/requires`
-            );
-          } else if (!taught.has(concept)) {
-            violations.push(
-              `Exercise "${exercise.id}" in lesson "${lesson.id}" uses pseudocode concept "${concept}" before it is taught`
-            );
+        for (const exercise of lesson.exercises) {
+          const declared = new Set([exercise.concept, ...exercise.requires]);
+          const detected = new Set<string>();
+          for (const text of exerciseTexts(exercise)) {
+            for (const concept of detectPseudocodeConcepts(text)) detected.add(concept);
+          }
+          for (const concept of detected) {
+            if (!declared.has(concept)) {
+              violations.push(
+                `Exercise "${exercise.id}" in lesson "${lesson.id}" uses pseudocode concept "${concept}" without declaring it in concept/requires`
+              );
+            } else if (!taught.has(concept)) {
+              violations.push(
+                `Exercise "${exercise.id}" in lesson "${lesson.id}" uses pseudocode concept "${concept}" before it is taught`
+              );
+            }
           }
         }
       }
@@ -169,24 +178,29 @@ describe("pseudocode syntax guard", () => {
     const proseStage: GuardStage = {
       id: "stage-prose",
       dependsOn: [],
-      lessons: [
+      topics: [
         {
-          id: "prose-l1",
-          cards: [
+          id: "prose-t1",
+          lessons: [
             {
-              title: "Leer con calma",
-              text: "Si querés aprender, para leer y anotar: leé con calma y probá otro camino.",
-              teaches: ["definicion-sistema"]
-            }
-          ],
-          exercises: [
-            {
-              id: "prose-e1",
-              kind: "mc",
-              prompt: "Si leés con calma, ¿para qué sirve anotar?",
-              options: ["Para recordar mejor las ideas", "Para no leer nunca"],
-              concept: "definicion-sistema",
-              requires: []
+              id: "prose-l1",
+              cards: [
+                {
+                  title: "Leer con calma",
+                  text: "Si querés aprender, para leer y anotar: leé con calma y probá otro camino.",
+                  teaches: ["definicion-sistema"]
+                }
+              ],
+              exercises: [
+                {
+                  id: "prose-e1",
+                  kind: "mc",
+                  prompt: "Si leés con calma, ¿para qué sirve anotar?",
+                  options: ["Para recordar mejor las ideas", "Para no leer nunca"],
+                  concept: "definicion-sistema",
+                  requires: []
+                }
+              ]
             }
           ]
         }
@@ -200,29 +214,34 @@ describe("pseudocode syntax guard", () => {
     const fixtureStage: GuardStage = {
       id: "stage-tgs",
       dependsOn: [],
-      lessons: [
+      topics: [
         {
-          id: "tgs-l2",
-          cards: [
+          id: "tgs-t1",
+          lessons: [
             {
-              title: "Retroalimentación",
-              text: "La salida vuelve como entrada para corregir el rumbo.",
-              teaches: ["retroalimentacion"]
-            }
-          ],
-          exercises: [
-            {
-              id: "tgs-l2-e3",
-              kind: "predict_output",
-              prompt:
-                "Un sistema de recompensas: si el usuario practica, sube su racha; con más racha, practica más. ¿Qué pasa si el sistema solo castiga y nunca recompensa?",
-              code: [
-                "SI practica ENTONCES racha <- racha + 1",
-                "SI NO racha <- 0",
-                "ESCRIBIR motivacion"
+              id: "tgs-l2",
+              cards: [
+                {
+                  title: "Retroalimentación",
+                  text: "La salida vuelve como entrada para corregir el rumbo.",
+                  teaches: ["retroalimentacion"]
+                }
               ],
-              concept: "retroalimentacion",
-              requires: []
+              exercises: [
+                {
+                  id: "tgs-l2-e3",
+                  kind: "predict_output",
+                  prompt:
+                    "Un sistema de recompensas: si el usuario practica, sube su racha; con más racha, practica más. ¿Qué pasa si el sistema solo castiga y nunca recompensa?",
+                  code: [
+                    "SI practica ENTONCES racha <- racha + 1",
+                    "SI NO racha <- 0",
+                    "ESCRIBIR motivacion"
+                  ],
+                  concept: "retroalimentacion",
+                  requires: []
+                }
+              ]
             }
           ]
         }
@@ -245,7 +264,7 @@ describe("pseudocode syntax guard", () => {
 describe("systems vocabulary", () => {
   // "límite" is defined in tgs-l4; showing it earlier asks about untaught words.
   it("does not use 'límite' in exercises before the lesson that defines it", () => {
-    const lessons = LEARN_PATH.stages.flatMap((stage) => stage.lessons);
+    const lessons = pathLessons(LEARN_PATH);
     const definedAt = lessons.findIndex((lesson) => lesson.id === "tgs-l4");
     expect(definedAt).toBeGreaterThan(0);
     for (const lesson of lessons.slice(0, definedAt)) {

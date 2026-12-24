@@ -165,15 +165,39 @@ export const Lesson = z.object({
 });
 export type Lesson = z.infer<typeof Lesson>;
 
+export const Topic = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  /** Phases of this topic, in learning order. */
+  lessons: z.array(Lesson).min(1)
+});
+export type Topic = z.infer<typeof Topic>;
+
 export const Stage = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   description: z.string().min(1),
   /** Stage ids that must be complete before this stage unlocks; empty means open. */
   dependsOn: z.array(z.string().min(1)).default([]),
-  lessons: z.array(Lesson).min(1)
+  /** Topic circles on the section path, in unlock order. */
+  topics: z.array(Topic).min(1)
 });
 export type Stage = z.infer<typeof Stage>;
+
+/** Flat ordered list of a stage's phases (topic order, phase order inside). */
+export function stageLessons(stage: {
+  topics: ReadonlyArray<{ lessons: ReadonlyArray<Lesson> }>;
+}): Lesson[] {
+  return stage.topics.flatMap((topic) => [...topic.lessons]);
+}
+
+/** Flat ordered list of every phase in the path. */
+export function pathLessons(path: {
+  stages: ReadonlyArray<{ topics: ReadonlyArray<{ lessons: ReadonlyArray<Lesson> }> }>;
+}): Lesson[] {
+  return path.stages.flatMap((stage) => stageLessons(stage));
+}
 
 /** A future section shown on the roadmap; not playable yet. */
 export const PlannedStage = z.object({
@@ -232,13 +256,15 @@ export function validateLearningOrder(
   stages: ReadonlyArray<{
     id: string;
     dependsOn: readonly string[];
-    lessons: ReadonlyArray<{
-      id: string;
-      cards?: ReadonlyArray<{ teaches: readonly string[] }>;
-      exercises: ReadonlyArray<{
+    topics: ReadonlyArray<{
+      lessons: ReadonlyArray<{
         id: string;
-        concept: string;
-        requires?: readonly string[];
+        cards?: ReadonlyArray<{ teaches: readonly string[] }>;
+        exercises: ReadonlyArray<{
+          id: string;
+          concept: string;
+          requires?: readonly string[];
+        }>;
       }>;
     }>;
   }>
@@ -249,9 +275,11 @@ export function validateLearningOrder(
   const ownTaught = new Map<string, Set<string>>();
   for (const stage of stages) {
     const taught = new Set<string>();
-    for (const lesson of stage.lessons) {
-      for (const card of lesson.cards ?? []) {
-        for (const concept of card.teaches) taught.add(concept);
+    for (const topic of stage.topics) {
+      for (const lesson of topic.lessons) {
+        for (const card of lesson.cards ?? []) {
+          for (const concept of card.teaches) taught.add(concept);
+        }
       }
     }
     ownTaught.set(stage.id, taught);
@@ -285,18 +313,80 @@ export function validateLearningOrder(
     for (const dep of stage.dependsOn) {
       for (const concept of taughtWithDependencies(dep)) taught.add(concept);
     }
-    for (const lesson of stage.lessons) {
-      for (const card of lesson.cards ?? []) {
-        for (const concept of card.teaches) taught.add(concept);
-      }
-      for (const exercise of lesson.exercises) {
-        for (const concept of [exercise.concept, ...(exercise.requires ?? [])]) {
-          if (!taught.has(concept)) {
-            throw new Error(
-              `Lesson "${lesson.id}" exercise "${exercise.id}" uses concept "${concept}" before any card teaches it`
-            );
+    for (const topic of stage.topics) {
+      for (const lesson of topic.lessons) {
+        for (const card of lesson.cards ?? []) {
+          for (const concept of card.teaches) taught.add(concept);
+        }
+        for (const exercise of lesson.exercises) {
+          for (const concept of [exercise.concept, ...(exercise.requires ?? [])]) {
+            if (!taught.has(concept)) {
+              throw new Error(
+                `Lesson "${lesson.id}" exercise "${exercise.id}" uses concept "${concept}" before any card teaches it`
+              );
+            }
           }
         }
+      }
+    }
+  }
+}
+
+/**
+ * Validate that topic, lesson and exercise ids are unique across the path.
+ * Stage ids are checked by `validateStageGraph`.
+ */
+export function validateContentIds(
+  stages: ReadonlyArray<{
+    id: string;
+    topics: ReadonlyArray<{
+      id: string;
+      lessons: ReadonlyArray<{ id: string; exercises: ReadonlyArray<{ id: string }> }>;
+    }>;
+  }>
+): void {
+  const topicIds = new Set<string>();
+  const lessonIds = new Set<string>();
+  const exerciseIds = new Set<string>();
+  for (const stage of stages) {
+    for (const topic of stage.topics) {
+      if (topicIds.has(topic.id)) throw new Error(`Duplicate topic id: ${topic.id}`);
+      topicIds.add(topic.id);
+      for (const lesson of topic.lessons) {
+        if (lessonIds.has(lesson.id)) throw new Error(`Duplicate lesson id: ${lesson.id}`);
+        lessonIds.add(lesson.id);
+        for (const exercise of lesson.exercises) {
+          if (exerciseIds.has(exercise.id)) {
+            throw new Error(`Duplicate exercise id: ${exercise.id}`);
+          }
+          exerciseIds.add(exercise.id);
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Validate that lesson difficulty never decreases along the path (stages in
+ * order, topics in order, phases in order).
+ */
+export function validateDifficultyOrder(
+  stages: ReadonlyArray<{
+    topics: ReadonlyArray<{
+      lessons: ReadonlyArray<{ id: string; difficulty: number }>;
+    }>;
+  }>
+): void {
+  let previous: { id: string; difficulty: number } | null = null;
+  for (const stage of stages) {
+    for (const topic of stage.topics) {
+      for (const lesson of topic.lessons) {
+        if (previous && lesson.difficulty < previous.difficulty) {
+          throw new Error(
+            `Lesson "${lesson.id}" has difficulty ${lesson.difficulty}, lower than lesson "${previous.id}" (${previous.difficulty}) along the path`
+          );
+        }
+        previous = lesson;
       }
     }
   }
@@ -310,7 +400,12 @@ export const Path = z
     stages: z.array(Stage).min(1)
   })
   .superRefine((path, ctx) => {
-    for (const validate of [validateStageGraph, validateLearningOrder]) {
+    for (const validate of [
+      validateStageGraph,
+      validateContentIds,
+      validateLearningOrder,
+      validateDifficultyOrder
+    ]) {
       try {
         validate(path.stages);
       } catch (err) {

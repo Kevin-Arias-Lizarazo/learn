@@ -8,19 +8,19 @@ Monorepo pnpm:
 
 | Paquete | Qué es |
 | --- | --- |
-| `packages/shared` | Contrato de datos: schema Zod del contenido, tipos del protocolo móvil↔API, motor de progresión y SRS (todo testeado, sin I/O) |
-| `packages/content` | Contenido semilla: etapas, lecciones y ejercicios (JSON-like tipado, validado al cargar) |
-| `apps/api` | API Fastify + SQLite: gradado en servidor, progreso, cola de repaso |
+| `packages/shared` | Contrato de datos: schema Zod del contenido, tipos del protocolo móvil↔API, motor de progresión, examen y SRS (todo testeado, sin I/O) |
+| `packages/content` | Contenido semilla: secciones, temas, fases y ejercicios (JSON-like tipado, validado al cargar) |
+| `apps/api` | API Fastify + SQLite: gradado en servidor, progreso por tema, examen de sección y cola de repaso |
 | `apps/mobile` | App Expo (React Native): camino, reproductor de lecciones, repaso |
 
 ## El camino (etapas)
 
-Etapas jugables (por ahora solo las dos primeras):
+Etapas jugables (por ahora solo las dos primeras). Cada etapa es una sección con un camino de temas, y cada tema tiene sus fases (una fase es una lección):
 
 1. **Sistemas y TGS** (`stage-tgs`)
 2. **Pseudocódigo** (`stage-pseudocode`) — depende de TGS (`dependsOn: ["stage-tgs"]`)
 
-El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`), con su propio `dependsOn` en grafo: bases de algoritmos, estructuras de datos, paradigmas de programación, programación orientada a objetos, programación funcional, requerimientos y procesos, arquitecturas y patrones de diseño. Todas dependen eventualmente de pseudocódigo. Las lecciones ya escritas de estructuras de datos y algoritmia quedan en el repo, sin usar todavía por el camino.
+Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`), con su propio `dependsOn` en grafo: bases de algoritmos, estructuras de datos, paradigmas de programación, programación orientada a objetos, programación funcional, requerimientos y procesos, arquitecturas y patrones de diseño. Todas dependen eventualmente de pseudocódigo.
 
 Las lecciones usan 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida. La etapa de Sistemas no usa pseudocódigo (opción múltiple, completar y ordenar); la de Pseudocódigo cubre los cuatro.
 
@@ -60,11 +60,14 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 
 | Método y ruta | Para qué |
 | --- | --- |
-| `GET /path` | Camino completo con XP, racha, estado de desbloqueo por lección, `dependsOn` por etapa y secciones planificadas (`planned`) |
-| `GET /stages/:id` | Una etapa con su progreso |
+| `GET /path` | Camino completo con XP, racha, temas y fases con desbloqueo, totales, estado del examen por sección, `dependsOn` por etapa, secciones planificadas y el arreglo plano `lessons` mientras la app lo siga usando |
+| `GET /stages/:id` | Una etapa con su progreso (temas, fases y examen) |
 | `GET /lessons/:id` | Teoría + ejercicios sin respuestas |
-| `POST /lessons/:id/attempts` | Corrige una respuesta; devuelve veredicto, explicación, XP ganado |
-| `POST /lessons/:id/complete` | Cierra la lección; umbral 70% la marca completada y desbloquea la siguiente |
+| `POST /lessons/:id/attempts` | Corrige una respuesta; devuelve veredicto, explicación, XP ganado (403 si la fase está bloqueada) |
+| `POST /lessons/:id/complete` | Cierra la fase; umbral 70% la marca completada, desbloquea la siguiente y reporta el XP ganado en la corrida |
+| `POST /stages/:id/exam` | Crea o retoma el intento abierto de examen de sección: `{ examId, stageId, status, answered, total, mistakes, maxMistakes, question }`; solo manda la pregunta actual y sin pistas |
+| `GET /exams/:examId` | Estado actual del intento para retomar en la misma pregunta con las mismas faltas |
+| `POST /exams/:examId/answers` | Responde solo la pregunta actual, una vez y sin volver atrás; devuelve `{ correct, status, answered, total, mistakes, maxMistakes, question, result }` (sin respuesta correcta ni explicación) |
 | `GET /review` | Conceptos vencidos de la cola SRS (con ejercicio sin respuestas) |
 | `POST /review/attempts` | Corrige un repaso server-side y avanza/resetea su nivel SRS |
 
@@ -72,15 +75,16 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 
 - XP: 10 por ejercicio correcto al primer intento, 3 en reintento, 0 si falla.
 - Lección completada: ≥ 70% de ejercicios correctos.
-- Desbloqueo: una lección se abre cuando la anterior está completada; una etapa se abre cuando todas las etapas de las que depende (`dependsOn`) están completas. Sin dependencias, la etapa está abierta. XP es recompensa, no bloqueo.
+- Desbloqueo: los temas se abren en orden dentro de la sección y las fases en orden dentro del tema; una etapa se abre cuando todas las etapas de las que depende (`dependsOn`) están completas. Sin dependencias, la etapa está abierta. XP es recompensa, no bloqueo.
+- Examen de sección: 40 preguntas muestreadas parejo entre los temas (o el pool completo si hay menos de 40), una por vez y en orden fijo. Se permiten `maxMistakes = floor(questionCount * 0.2)` faltas (8 de 40): la falta siguiente termina el intento al instante como fallido; responder todas sin pasarse aprueba. Las faltas se cuentan en caliente, no se puede volver atrás ni cambiar una respuesta y las respuestas son finales; reenviar la misma respuesta (doble toque o reintento de red) es idempotente. Un intento sin terminar se retoma en la misma pregunta con las mismas faltas, y los pasos de `order_steps` conservan su orden mezclado. Aprobar completa todas las fases marcadas como salteadas por examen, desbloquea lo que depende de la sección y da una recompensa fija de XP una sola vez. Fallar no cambia el progreso. Las respuestas del examen no tocan XP, cola de repaso ni contadores de intentos, y el resultado final solo muestra aciertos y respondidas por tema.
 - Racha: días consecutivos con al menos un intento; un día de gap la resetea.
 - SRS (SM-2 simplificado): fallo → concepto a repaso (disponible ya); acierto → 3, 7, 14, 30 días; mastery lo saca de la cola.
 
 ## Contenido
 
-El contenido es dato, no código: se declara en `packages/content/src/stage*.ts` y se valida contra el schema Zod al cargar (`Path.parse`). Agregar una lección es agregar un objeto; el motor, la API y la app lo toman sin cambios.
+El contenido es dato, no código: cada sección vive en su carpeta (`packages/content/src/systems/`, `packages/content/src/pseudocode/`), con un archivo por tema y un `index.ts` que ordena los temas. Se valida contra el schema Zod al cargar (`Path.parse`). Agregar una fase es agregar un objeto; el motor, la API y la app lo toman sin cambios.
 
-- **Orden de enseñanza (S10)**: cada tarjeta declara qué conceptos enseña (`teaches`) y cada ejercicio qué conceptos necesita además del propio (`requires`). `validateLearningOrder` en `packages/shared` recorre las etapas en orden de dependencias y las lecciones en orden, y falla al cargar con lección, ejercicio y concepto si algo se pide antes de enseñarse. `teaches` y `requires` son internos: la API los quita de las respuestas.
+- **Orden de enseñanza (S10)**: cada tarjeta declara qué conceptos enseña (`teaches`) y cada ejercicio qué conceptos necesita además del propio (`requires`). `validateLearningOrder` en `packages/shared` recorre las etapas en orden de dependencias, los temas en orden y las fases en orden, y falla al cargar con lección, ejercicio y concepto si algo se pide antes de enseñarse. `teaches` y `requires` son internos: la API los quita de las respuestas (y el examen no muestra ni explicación ni concepto).
 - **Guarda independiente de la metadata**: un test de contenido (`packages/content/test/pseudocode-guard.test.ts`) detecta sintaxis de pseudocódigo en prompts, opciones, código, plantillas, pasos, huecos y texto de tarjetas (palabras clave en mayúscula, `<-`, comparaciones, aritmética sobre variables, etc.) y exige que el concepto correspondiente esté declarado y ya enseñado; el español común en minúscula (`si`, `para`, `y`, `leer`) no dispara nada. Hay un fixture que reproduce el viejo `tgs-l2-e3` como caso que debe fallar.
-- **Sistemas y TGS** tiene 5 lecciones cortas sin pseudocódigo alguno; **Pseudocódigo** tiene 11 lecciones cortas en orden (algoritmo, INICIO/FIN y ESCRIBIR, variables y `<-`, LEER, aritmética y actualización, intercambio con auxiliar, comparaciones, SI/SI NO, MOD, MIENTRAS, PARA y acumuladores). Cada lección tiene 3-4 tarjetas con `visual` de la lista cerrada y 3-4 ejercicios.
-- **Calidad**: los pasos de `order_steps` no se repiten (validado en el schema), cada `predict_output` tiene una única salida aceptada exacta y la dificultad crece de forma estricta a lo largo de todo el camino. `CONTENT_VERSION` es `0.3.0`.
+- **Sistemas y TGS** no usa pseudocódigo; **Pseudocódigo** cubre los cuatro tipos de ejercicio en orden (algoritmo, INICIO/FIN y ESCRIBIR, variables y `<-`, LEER, aritmética y actualización, intercambio con auxiliar, comparaciones, SI/SI NO, MOD, MIENTRAS, PARA y acumuladores). Cada fase tiene 3-4 tarjetas con `visual` de la lista cerrada y 3-4 ejercicios.
+- **Calidad**: los ids de etapa, tema, lección y ejercicio son únicos; los pasos de `order_steps` no se repiten (validado en el schema); cada `predict_output` tiene una única salida aceptada exacta; y la dificultad no decrece a lo largo de todo el camino. `CONTENT_VERSION` es `0.3.0`.

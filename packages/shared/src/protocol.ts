@@ -40,6 +40,23 @@ export const ClientExercise = z.discriminatedUnion("kind", [
 ]);
 export type ClientExercise = z.infer<typeof ClientExercise>;
 
+/**
+ * Exam question: a client exercise with every hint stripped. No explanation,
+ * concept or other teaching metadata ever leaves the server during an exam.
+ */
+const ExamMcExercise = ClientMcExercise.omit({ explanation: true, concept: true });
+const ExamFillBlankExercise = ClientFillBlankExercise.omit({ explanation: true, concept: true });
+const ExamPredictOutputExercise = ClientPredictOutputExercise.omit({ explanation: true, concept: true });
+const ExamOrderStepsExercise = ClientOrderStepsExercise.omit({ explanation: true, concept: true });
+
+export const ExamQuestion = z.discriminatedUnion("kind", [
+  ExamMcExercise,
+  ExamFillBlankExercise,
+  ExamOrderStepsExercise,
+  ExamPredictOutputExercise
+]);
+export type ExamQuestion = z.infer<typeof ExamQuestion>;
+
 // ---------------------------------------------------------------------------
 // GET /path -> the whole path with progress state
 // ---------------------------------------------------------------------------
@@ -50,11 +67,41 @@ export const LessonProgress = z.object({
   /** Lesson is open: previous lesson completed (first lesson of first stage always open). */
   unlocked: z.boolean(),
   completed: z.boolean(),
+  /** Completed by passing the section exam instead of playing the phase. */
+  skipped: z.boolean().default(false),
   /** Best score achieved: exercises answered correctly on one full run. */
   bestScore: z.number().int().nonnegative(),
   totalExercises: z.number().int().nonnegative()
 });
 export type LessonProgress = z.infer<typeof LessonProgress>;
+
+export const TopicProgress = z.object({
+  topicId: z.string(),
+  title: z.string(),
+  description: z.string(),
+  unlocked: z.boolean(),
+  completed: z.boolean(),
+  completedLessons: z.number().int().nonnegative(),
+  totalLessons: z.number().int().nonnegative(),
+  lessons: z.array(LessonProgress)
+});
+export type TopicProgress = z.infer<typeof TopicProgress>;
+
+export const ExamProgress = z.object({
+  /** Exam can be started: section is unlocked and not complete. */
+  available: z.boolean(),
+  /** Section exam has been passed. */
+  passed: z.boolean(),
+  /** Questions sampled in one exam attempt for this section. */
+  questionCount: z.number().int().nonnegative(),
+  /** Mistakes allowed: floor(questionCount * 0.2). The next one fails. */
+  maxMistakes: z.number().int().nonnegative(),
+  /** Best percentage achieved in a finished attempt (0 if none). */
+  bestPercent: z.number().int().nonnegative(),
+  /** There is an unfinished attempt to resume. */
+  openAttempt: z.boolean()
+});
+export type ExamProgress = z.infer<typeof ExamProgress>;
 
 export const StageProgress = z.object({
   stageId: z.string(),
@@ -64,6 +111,11 @@ export const StageProgress = z.object({
   dependsOn: z.array(z.string()),
   /** Stage opens when every stage it depends on is complete. */
   unlocked: z.boolean(),
+  completedLessons: z.number().int().nonnegative(),
+  totalLessons: z.number().int().nonnegative(),
+  exam: ExamProgress,
+  topics: z.array(TopicProgress),
+  /** Flat phase list in path order, kept until the mobile app stops using it. */
   lessons: z.array(LessonProgress)
 });
 export type StageProgress = z.infer<typeof StageProgress>;
@@ -158,3 +210,65 @@ export const ReviewAttemptRequest = z.object({
   answer: z.unknown()
 });
 export type ReviewAttemptRequest = z.infer<typeof ReviewAttemptRequest>;
+
+// ---------------------------------------------------------------------------
+// Section exam: POST /stages/:id/exam, GET /exams/:examId,
+// POST /exams/:examId/answers (one question at a time, final)
+// ---------------------------------------------------------------------------
+
+export const ExamStatus = z.enum(["open", "passed", "failed"]);
+export type ExamStatus = z.infer<typeof ExamStatus>;
+
+export const ExamCreateRequest = z.object({});
+export type ExamCreateRequest = z.infer<typeof ExamCreateRequest>;
+
+export const ExamCreateResponse = z.object({
+  examId: z.string(),
+  stageId: z.string(),
+  status: ExamStatus,
+  answered: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+  mistakes: z.number().int().nonnegative(),
+  maxMistakes: z.number().int().nonnegative(),
+  /** Only the current question; null once the attempt ended. */
+  question: ExamQuestion.nullable()
+});
+export type ExamCreateResponse = z.infer<typeof ExamCreateResponse>;
+
+export const ExamTopicResult = z.object({
+  topicId: z.string(),
+  title: z.string(),
+  correct: z.number().int().nonnegative(),
+  answered: z.number().int().nonnegative()
+});
+export type ExamTopicResult = z.infer<typeof ExamTopicResult>;
+
+export const ExamResult = z.object({
+  passed: z.boolean(),
+  percent: z.number().int().nonnegative(),
+  correctCount: z.number().int().nonnegative(),
+  answered: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+  topics: z.array(ExamTopicResult)
+});
+export type ExamResult = z.infer<typeof ExamResult>;
+
+export const ExamStateResponse = ExamCreateResponse.extend({
+  result: ExamResult.nullable()
+});
+export type ExamStateResponse = z.infer<typeof ExamStateResponse>;
+
+export const ExamAnswerRequest = z.object({
+  exerciseId: z.string(),
+  answer: z.unknown()
+});
+export type ExamAnswerRequest = z.infer<typeof ExamAnswerRequest>;
+
+export const ExamAnswerResponse = ExamCreateResponse.omit({
+  examId: true,
+  stageId: true
+}).extend({
+  correct: z.boolean(),
+  result: ExamResult.nullable()
+});
+export type ExamAnswerResponse = z.infer<typeof ExamAnswerResponse>;

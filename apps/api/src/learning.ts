@@ -4,6 +4,7 @@ import {
   Exercise,
   Lesson,
   LessonProgress,
+  TopicProgress,
   PathResponse,
   StageProgress,
   GradeResult,
@@ -12,11 +13,17 @@ import {
   xpForExercise,
   lessonCompleted,
   computeLessonUnlock,
+  computeTopicUnlock,
   computeStageUnlock,
   applyReview,
   isDue,
   sortDue,
-  SrsState
+  SrsState,
+  stageLessons,
+  pathLessons,
+  EXAM_QUESTION_COUNT,
+  examMaxMistakes,
+  LESSON_PASSING_THRESHOLD
 } from "@learn/shared";
 import { LEARN_PATH, PLANNED_STAGES, CONTENT_VERSION } from "@learn/content";
 
@@ -34,12 +41,16 @@ export function stripExercise(exercise: Exercise): ClientExercise {
     const { acceptedOutputs: _acceptedOutputs, requires: _requires, ...rest } = exercise;
     return rest;
   }
-  // order_steps: the stored order IS the answer; send shuffled steps.
+  // order_steps: the stored order IS the answer; send shuffled steps and
+  // never serve them already in the correct order.
   const { requires: _requires, steps: storedSteps, ...rest } = exercise;
   const steps = [...storedSteps];
   for (let i = steps.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [steps[i], steps[j]] = [steps[j]!, steps[i]!];
+  }
+  if (steps.length > 1 && steps.every((step, i) => step === storedSteps[i])) {
+    [steps[0], steps[1]] = [steps[1]!, steps[0]!];
   }
   return { ...rest, steps };
 }
@@ -50,7 +61,7 @@ export function stripExercise(exercise: Exercise): ClientExercise {
  * verdicts, never `correctIndex` or accepted outputs.
  */
 
-const USER = "local";
+export const USER = "local";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function todayIso(now: Date): string {
@@ -74,6 +85,11 @@ export function getXp(db: Db): number {
   return Number(stateGet(db, "xp") ?? 0);
 }
 
+export function addXp(db: Db, amount: number): void {
+  if (amount <= 0) return;
+  stateSet(db, "xp", String(getXp(db) + amount));
+}
+
 export function getStreak(db: Db): number {
   return Number(stateGet(db, "streakDays") ?? 0);
 }
@@ -83,15 +99,21 @@ export function lessonExerciseCount(lesson: Lesson): number {
   return lesson.exercises.length;
 }
 
-function findExercise(exerciseId: string): { exercise: Exercise; lesson: Lesson } | null {
-  for (const stage of LEARN_PATH.stages) {
-    for (const lesson of stage.lessons) {
-      for (const exercise of lesson.exercises) {
-        if (exercise.id === exerciseId) return { exercise, lesson };
-      }
+export function findExercise(exerciseId: string): { exercise: Exercise; lesson: Lesson } | null {
+  for (const lesson of pathLessons(LEARN_PATH)) {
+    for (const exercise of lesson.exercises) {
+      if (exercise.id === exerciseId) return { exercise, lesson };
     }
   }
   return null;
+}
+
+/** Number of questions in one exam attempt for a section. */
+export function examQuestionCount(stageId: string): number {
+  const stage = LEARN_PATH.stages.find((s) => s.id === stageId);
+  if (!stage) return 0;
+  const pool = stageLessons(stage).flatMap((lesson) => lesson.exercises);
+  return Math.min(EXAM_QUESTION_COUNT, pool.length);
 }
 
 // ---------------------------------------------------------------------------
@@ -99,7 +121,7 @@ function findExercise(exerciseId: string): { exercise: Exercise; lesson: Lesson 
 // ---------------------------------------------------------------------------
 
 /** Pure correctness check for one exercise against a typed answer. */
-function isAnswerCorrect(
+export function isAnswerCorrect(
   exercise: Exercise,
   answer: Answer
 ): boolean {
@@ -132,7 +154,7 @@ function isAnswerCorrect(
 }
 
 /** Parse an answer against the exercise's kind; null when the shape mismatches. */
-function parseAnswer(exercise: Exercise, rawAnswer: unknown): Answer | null {
+export function parseAnswer(exercise: Exercise, rawAnswer: unknown): Answer | null {
   const parsed = Answer.safeParse({ kind: exercise.kind, exerciseId: exercise.id, ...(rawAnswer as object) });
   return parsed.success ? parsed.data : null;
 }
@@ -164,6 +186,7 @@ export function gradeAnswer(
   ).run(USER, exerciseId, attemptCount, correctCount);
 
   const xp = xpForExercise(correct, attemptCount === 1);
+  const runXpKey = `lessonRunXp:${found.lesson.id}`;
 
   // SRS: wrong answer enqueues the concept for review; right answer on a
   // queued concept advances it.
@@ -189,8 +212,8 @@ export function gradeAnswer(
   }
 
   if (xp > 0) {
-    const prevXp = getXp(db);
-    stateSet(db, "xp", String(prevXp + xp));
+    addXp(db, xp);
+    stateSet(db, runXpKey, String(Number(stateGet(db, runXpKey) ?? 0) + xp));
   }
 
   return { exerciseId, correct, explanation: exercise.explanation, concept: exercise.concept, xpEarned: xp };
@@ -200,56 +223,152 @@ export function gradeAnswer(
 // Progress / path
 // ---------------------------------------------------------------------------
 
-function lessonProgressFromDb(db: Db, lesson: Lesson, unlocked: boolean): LessonProgress {
+function lessonProgressFromDb(
+  db: Db,
+  lesson: Lesson,
+  unlocked: boolean
+): LessonProgress {
   const row = db
-    .prepare("SELECT completed, best_score FROM lesson_progress WHERE user_id = ? AND lesson_id = ?")
-    .get(USER, lesson.id) as { completed: number; best_score: number } | undefined;
+    .prepare(
+      "SELECT completed, best_score, skipped FROM lesson_progress WHERE user_id = ? AND lesson_id = ?"
+    )
+    .get(USER, lesson.id) as
+    | { completed: number; best_score: number; skipped: number }
+    | undefined;
   return {
     lessonId: lesson.id,
     title: lesson.title,
     unlocked,
     completed: (row?.completed ?? 0) === 1,
+    skipped: (row?.skipped ?? 0) === 1,
     bestScore: row?.best_score ?? 0,
     totalExercises: lesson.exercises.length
   };
 }
 
+interface StageExamRow {
+  result: string | null;
+}
+
+function getStageExamResults(db: Db, stageId: string): { passed: boolean; percent: number }[] {
+  const rows = db
+    .prepare(
+      "SELECT result FROM exam_attempts WHERE user_id = ? AND stage_id = ? AND status <> 'open' AND result IS NOT NULL"
+    )
+    .all(USER, stageId) as StageExamRow[];
+  const results: { passed: boolean; percent: number }[] = [];
+  for (const row of rows) {
+    try {
+      const parsed = JSON.parse(row.result!) as { passed?: unknown; percent?: unknown };
+      results.push({
+        passed: parsed.passed === true,
+        percent: typeof parsed.percent === "number" ? parsed.percent : 0
+      });
+    } catch {
+      // Ignore unreadable legacy rows; they cannot mark anything passed.
+    }
+  }
+  return results;
+}
+
+function hasOpenExamAttempt(db: Db, stageId: string): boolean {
+  const row = db
+    .prepare(
+      "SELECT 1 AS open FROM exam_attempts WHERE user_id = ? AND stage_id = ? AND status = 'open' LIMIT 1"
+    )
+    .get(USER, stageId) as { open: number } | undefined;
+  return row !== undefined;
+}
+
 export function getPath(db: Db): PathResponse {
   const xp = getXp(db);
   const stageRows = LEARN_PATH.stages.map((stage) => {
-    const lessonRows = stage.lessons.map((lesson) =>
-      db
-        .prepare("SELECT completed, best_score FROM lesson_progress WHERE user_id = ? AND lesson_id = ?")
-        .get(USER, lesson.id) as { completed: number; best_score: number } | undefined
-    );
-    const previews: LessonProgress[] = stage.lessons.map((lesson, i) => ({
-      lessonId: lesson.id,
-      title: lesson.title,
-      unlocked: false,
-      completed: (lessonRows[i]?.completed ?? 0) === 1,
-      bestScore: lessonRows[i]?.best_score ?? 0,
-      totalExercises: lesson.exercises.length
+    const topics = stage.topics.map((topic) => ({
+      topic,
+      lessons: topic.lessons.map((lesson) =>
+        lessonProgressFromDb(db, lesson, false)
+      )
     }));
-    return { stage, previews };
+    const flatLessons = topics.flatMap((t) => t.lessons);
+    return { stage, topics, flatLessons };
   });
 
-  const stageProgresses: StageProgress[] = stageRows.map(({ stage, previews }) => ({
-    stageId: stage.id,
-    title: stage.title,
-    description: stage.description,
-    dependsOn: stage.dependsOn,
-    unlocked: false,
-    lessons: previews
-  }));
+  const stageProgresses: StageProgress[] = stageRows.map(
+    ({ stage, flatLessons }) => {
+      const completedLessons = flatLessons.filter((lesson) => lesson.completed).length;
+      return {
+        stageId: stage.id,
+        title: stage.title,
+        description: stage.description,
+        dependsOn: stage.dependsOn,
+        unlocked: false,
+        completedLessons,
+        totalLessons: flatLessons.length,
+        exam: {
+          available: false,
+          passed: false,
+          questionCount: examQuestionCount(stage.id),
+          maxMistakes: examMaxMistakes(examQuestionCount(stage.id)),
+          bestPercent: 0,
+          openAttempt: false
+        },
+        topics: [],
+        lessons: flatLessons
+      };
+    }
+  );
   const stageUnlocks = computeStageUnlock(stageProgresses);
 
-  const stages: StageProgress[] = stageRows.map(({ stage, previews }, i) => {
+  const stages: StageProgress[] = stageRows.map(({ stage, topics }, i) => {
     const unlocked = stageUnlocks[i] ?? false;
-    const unlockFlags = computeLessonUnlock(unlocked, previews);
+    const topicUnlocks = computeTopicUnlock(
+      unlocked,
+      topics.map((topicData) => ({ lessons: topicData.lessons }))
+    );
+    const topicProgresses: TopicProgress[] = topics.map((topicData, ti) => {
+      const topicUnlocked = topicUnlocks[ti] ?? false;
+      const lessonUnlocks = computeLessonUnlock(topicUnlocked, topicData.lessons);
+      const lessons = topicData.lessons.map((progress, li) => ({
+        ...progress,
+        unlocked: lessonUnlocks[li] ?? false
+      }));
+      const completedLessons = lessons.filter((lesson) => lesson.completed).length;
+      return {
+        topicId: topicData.topic.id,
+        title: topicData.topic.title,
+        description: topicData.topic.description,
+        unlocked: topicUnlocked,
+        completed: lessons.length > 0 && completedLessons === lessons.length,
+        completedLessons,
+        totalLessons: lessons.length,
+        lessons
+      };
+    });
+    const lessons = topicProgresses.flatMap((topic) => topic.lessons);
+    const completedLessons = lessons.filter((lesson) => lesson.completed).length;
+    const totalLessons = lessons.length;
+    const questionCount = examQuestionCount(stage.id);
+    const examResults = getStageExamResults(db, stage.id);
+    const passed = examResults.some((result) => result.passed);
+    const bestPercent = examResults.reduce(
+      (best, result) => Math.max(best, result.percent),
+      0
+    );
     return {
       ...stageProgresses[i]!,
       unlocked,
-      lessons: previews.map((p, j) => ({ ...p, unlocked: unlockFlags[j] ?? false }))
+      completedLessons,
+      totalLessons,
+      exam: {
+        available: unlocked && completedLessons < totalLessons,
+        passed,
+        questionCount,
+        maxMistakes: examMaxMistakes(questionCount),
+        bestPercent,
+        openAttempt: hasOpenExamAttempt(db, stage.id)
+      },
+      topics: topicProgresses,
+      lessons
     };
   });
 
@@ -260,6 +379,21 @@ export function getPath(db: Db): PathResponse {
     stages,
     planned: PLANNED_STAGES
   };
+}
+
+/** Unlock state of a phase, or null when the lesson id is unknown. */
+export function lessonUnlocked(db: Db, lessonId: string): boolean | null {
+  for (const stage of getPath(db).stages) {
+    for (const lesson of stage.lessons) {
+      if (lesson.lessonId === lessonId) return lesson.unlocked;
+    }
+  }
+  return null;
+}
+
+/** Path progress for one stage, or null when the stage id is unknown. */
+export function getStageProgress(db: Db, stageId: string): StageProgress | null {
+  return getPath(db).stages.find((stage) => stage.stageId === stageId) ?? null;
 }
 
 /** Mark the streak for today (called when a lesson attempt happens). */
@@ -282,7 +416,7 @@ function computeStreakFromRules(current: number, lastDay: string | null, today: 
 export function completeLesson(
   db: Db,
   lessonId: string,
-  now: Date
+  _now: Date
 ): {
   completed: boolean;
   lessonCompleted: boolean;
@@ -291,7 +425,7 @@ export function completeLesson(
   xp: number;
   unlockedLessonId: string | null;
 } | null {
-  const lesson = LEARN_PATH.stages.flatMap((s) => s.lessons).find((l) => l.id === lessonId);
+  const lesson = pathLessons(LEARN_PATH).find((l) => l.id === lessonId);
   if (!lesson) return null;
 
   // Server-derived correct count: exercises of this lesson whose attempts
@@ -308,21 +442,30 @@ export function completeLesson(
 
   const done = lessonCompleted(correctCount, total);
   const xp = getXp(db);
+  const runXpKey = `lessonRunXp:${lessonId}`;
+  // XP actually earned during this run (attempts award XP immediately; a
+  // replay that earned nothing reports 0 instead of correctCount * 10).
+  const xpEarned = Number(stateGet(db, runXpKey) ?? 0);
 
-  if (done) {
-    db.prepare(
-      `INSERT INTO lesson_progress (user_id, lesson_id, completed, best_score) VALUES (?, ?, 1, ?)
-       ON CONFLICT(user_id, lesson_id) DO UPDATE SET completed = 1, best_score = MAX(best_score, excluded.best_score)`
-    ).run(USER, lessonId, correctCount);
-  }
+  const apply = db.transaction(() => {
+    if (done) {
+      db.prepare(
+        `INSERT INTO lesson_progress (user_id, lesson_id, completed, best_score) VALUES (?, ?, 1, ?)
+         ON CONFLICT(user_id, lesson_id) DO UPDATE SET completed = 1, best_score = MAX(best_score, excluded.best_score)`
+      ).run(USER, lessonId, correctCount);
+    }
+    stateSet(db, runXpKey, "0");
+  });
+  apply();
 
-  // Next lesson unlocked by this completion.
+  // Next phase unlocked by this completion.
   let unlockedLessonId: string | null = null;
   if (done) {
     outer: for (const stage of LEARN_PATH.stages) {
-      for (let i = 0; i < stage.lessons.length; i++) {
-        if (stage.lessons[i]!.id === lessonId) {
-          const next = stage.lessons[i + 1];
+      const lessons = stageLessons(stage);
+      for (let i = 0; i < lessons.length; i++) {
+        if (lessons[i]!.id === lessonId) {
+          const next = lessons[i + 1];
           if (next) unlockedLessonId = next.id;
           break outer;
         }
@@ -333,8 +476,8 @@ export function completeLesson(
   return {
     completed: true,
     lessonCompleted: done,
-    passingThreshold: 70,
-    xpEarned: correctCount * 10,
+    passingThreshold: LESSON_PASSING_THRESHOLD,
+    xpEarned,
     xp,
     unlockedLessonId
   };
@@ -354,8 +497,7 @@ export function getReviewQueue(db: Db, now: Date, limit = 10): ReviewItem[] {
 
   const items: ReviewItem[] = [];
   for (const state of due) {
-    const exercise = LEARN_PATH.stages
-      .flatMap((s) => s.lessons)
+    const exercise = pathLessons(LEARN_PATH)
       .flatMap((l) => l.exercises)
       .find((e) => e.concept === state.concept);
     if (exercise) {
@@ -377,8 +519,7 @@ export function gradeReviewAttempt(
     .prepare("SELECT concept, level, due_at FROM review_queue WHERE user_id = ? AND concept = ?")
     .get(USER, concept) as { concept: string; level: number; due_at: string } | undefined;
   if (!queued) return null;
-  const exercise = LEARN_PATH.stages
-    .flatMap((s) => s.lessons)
+  const exercise = pathLessons(LEARN_PATH)
     .flatMap((l) => l.exercises)
     .find((e) => e.id === exerciseId && e.concept === concept);
   if (!exercise) return null;

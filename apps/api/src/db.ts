@@ -40,7 +40,42 @@ export function createDb(dbPath: string): Database.Database {
       due_at TEXT NOT NULL,
       PRIMARY KEY (user_id, concept)
     );
+    CREATE TABLE IF NOT EXISTS exam_attempts (
+      user_id TEXT NOT NULL DEFAULT 'local',
+      exam_id TEXT NOT NULL,
+      stage_id TEXT NOT NULL,
+      questions TEXT NOT NULL,
+      answers TEXT NOT NULL DEFAULT '{}',
+      outcomes TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'open',
+      result TEXT,
+      created_at TEXT NOT NULL,
+      finished_at TEXT,
+      PRIMARY KEY (user_id, exam_id)
+    );
+    CREATE INDEX IF NOT EXISTS exam_attempts_stage
+      ON exam_attempts (user_id, stage_id);
   `);
+
+  // Additive migration for databases created before exams: lessons completed
+  // by passing an exam carry a skipped flag. Existing rows stay untouched.
+  const lessonColumns = db.prepare("PRAGMA table_info(lesson_progress)").all() as {
+    name: string;
+  }[];
+  if (!lessonColumns.some((column) => column.name === "skipped")) {
+    db.exec(
+      "ALTER TABLE lesson_progress ADD COLUMN skipped INTEGER NOT NULL DEFAULT 0"
+    );
+  }
+  const examColumns = db.prepare("PRAGMA table_info(exam_attempts)").all() as {
+    name: string;
+  }[];
+  if (!examColumns.some((column) => column.name === "outcomes")) {
+    db.exec(
+      "ALTER TABLE exam_attempts ADD COLUMN outcomes TEXT NOT NULL DEFAULT '[]'"
+    );
+  }
+
   return db;
 }
 

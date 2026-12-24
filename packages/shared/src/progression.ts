@@ -10,6 +10,57 @@ export const LESSON_PASSING_THRESHOLD = 70;
 export const XP_PER_EXERCISE_FIRST_TRY = 10;
 export const XP_PER_EXERCISE_RETRY = 3;
 
+/** Section exam rules: 40 questions sampled evenly over topics. */
+export const EXAM_QUESTION_COUNT = 40;
+/** Fixed XP reward for passing a section exam, given once per section. */
+export const EXAM_PASS_XP = 200;
+
+/**
+ * Mistakes allowed in an exam: floor(total * 0.2). One more mistake than
+ * this ends the attempt immediately as failed (9th mistake out of 40).
+ */
+export function examMaxMistakes(questionCount: number): number {
+  if (questionCount <= 0) return 0;
+  return Math.floor(questionCount * 0.2);
+}
+
+export type ExamTallyStatus = "open" | "passed" | "failed";
+
+export interface ExamTally {
+  total: number;
+  answered: number;
+  correctCount: number;
+  mistakes: number;
+}
+
+/**
+ * Advance an exam after one final answer. The mistake past maxMistakes ends
+ * the attempt at once as failed; answering every question without exceeding
+ * maxMistakes passes.
+ */
+export function advanceExamTally(
+  tally: ExamTally,
+  correct: boolean
+): ExamTally & { status: ExamTallyStatus } {
+  const answered = tally.answered + 1;
+  const correctCount = tally.correctCount + (correct ? 1 : 0);
+  const mistakes = tally.mistakes + (correct ? 0 : 1);
+  const maxMistakes = examMaxMistakes(tally.total);
+  let status: ExamTallyStatus = "open";
+  if (mistakes > maxMistakes) {
+    status = "failed";
+  } else if (answered >= tally.total) {
+    status = "passed";
+  }
+  return {
+    total: tally.total,
+    answered,
+    correctCount,
+    mistakes,
+    status
+  };
+}
+
 export function xpForExercise(wasCorrect: boolean, firstAttempt: boolean): number {
   if (!wasCorrect) return 0;
   return firstAttempt ? XP_PER_EXERCISE_FIRST_TRY : XP_PER_EXERCISE_RETRY;
@@ -21,13 +72,29 @@ export function lessonCompleted(correctCount: number, totalExercises: number): b
 }
 
 /**
- * A lesson is unlocked when it is the first lesson of the first unlocked
- * stage, or the previous lesson in the same stage is completed, or the stage
- * just opened (first lesson of an unlocked stage).
+ * Topics unlock in order inside a section: the first topic opens when the
+ * section opens, and each next topic opens when the previous topic is fully
+ * complete (every phase completed).
  */
-export function computeLessonUnlock(stageUnlocked: boolean, progress: LessonProgress[]): boolean[] {
-  return progress.map((lesson, i) => {
+export function computeTopicUnlock(
+  stageUnlocked: boolean,
+  topics: ReadonlyArray<{ lessons: ReadonlyArray<Pick<LessonProgress, "completed">> }>
+): boolean[] {
+  return topics.map((topic, i) => {
     if (!stageUnlocked) return false;
+    if (i === 0) return true;
+    const previous = topics[i - 1]!;
+    return previous.lessons.length > 0 && previous.lessons.every((lesson) => lesson.completed);
+  });
+}
+
+/**
+ * Phases unlock in order inside a topic: the first phase opens when its topic
+ * opens, and each next phase opens when the previous phase is completed.
+ */
+export function computeLessonUnlock(topicUnlocked: boolean, progress: LessonProgress[]): boolean[] {
+  return progress.map((lesson, i) => {
+    if (!topicUnlocked) return false;
     if (i === 0) return true;
     return progress[i - 1] !== undefined && progress[i - 1]!.completed;
   });

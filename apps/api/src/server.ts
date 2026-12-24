@@ -9,12 +9,22 @@ import {
   applyReviewAttempt,
   stripExercise,
   gradeReviewAttempt,
-  getXp
+  getXp,
+  lessonUnlocked,
+  getStageProgress
 } from "./learning.js";
+import {
+  answerExamQuestion,
+  createOrResumeExam,
+  getExamState
+} from "./exam.js";
 import {
   AttemptRequest,
   CompleteLessonRequest,
-  ReviewAttemptRequest
+  ReviewAttemptRequest,
+  ExamAnswerRequest,
+  ExamCreateResponse,
+  pathLessons
 } from "@learn/shared";
 import { LEARN_PATH } from "@learn/content";
 
@@ -49,7 +59,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.get("/lessons/:lessonId", async (req, reply) => {
     const { lessonId } = req.params as { lessonId: string };
-    const lesson = LEARN_PATH.stages.flatMap((s) => s.lessons).find((l) => l.id === lessonId);
+    const lesson = pathLessons(LEARN_PATH).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
     // Strip answer fields and internal teaching metadata: the client never
     // receives correct answers, `teaches` or `requires`.
@@ -67,8 +77,11 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.post("/lessons/:lessonId/attempts", async (req, reply) => {
     const { lessonId } = req.params as { lessonId: string };
-    const lesson = LEARN_PATH.stages.flatMap((s) => s.lessons).find((l) => l.id === lessonId);
+    const lesson = pathLessons(LEARN_PATH).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
+    if (lessonUnlocked(db, lessonId) !== true) {
+      return reply.code(403).send({ error: "lesson locked" });
+    }
 
     const body = AttemptRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid attempt" });
@@ -87,6 +100,11 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.post("/lessons/:lessonId/complete", async (req, reply) => {
     const { lessonId } = req.params as { lessonId: string };
+    const lesson = pathLessons(LEARN_PATH).find((l) => l.id === lessonId);
+    if (!lesson) return reply.code(404).send({ error: "lesson not found" });
+    if (lessonUnlocked(db, lessonId) !== true) {
+      return reply.code(403).send({ error: "lesson locked" });
+    }
     const body = CompleteLessonRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid body" });
     const result = completeLesson(db, lessonId, new Date());
@@ -110,6 +128,56 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     const updated = applyReviewAttempt(db, body.data.concept, graded.correct, new Date());
     if (!updated) return reply.code(404).send({ error: "concept not in review queue" });
     return { ok: true, correct: graded.correct };
+  });
+
+  app.post("/stages/:stageId/exam", async (req, reply) => {
+    const { stageId } = req.params as { stageId: string };
+    const stageProgress = getStageProgress(db, stageId);
+    if (!stageProgress) return reply.code(404).send({ error: "stage not found" });
+    if (!stageProgress.unlocked) {
+      return reply.code(403).send({ error: "section locked" });
+    }
+    if (stageProgress.completedLessons >= stageProgress.totalLessons) {
+      return reply.code(409).send({ error: "section complete" });
+    }
+    const attempt = createOrResumeExam(db, stageId, new Date());
+    return ExamCreateResponse.parse(attempt);
+  });
+
+  app.get("/exams/:examId", async (req, reply) => {
+    const { examId } = req.params as { examId: string };
+    const outcome = getExamState(db, examId);
+    if (outcome.status === "not_found") {
+      return reply.code(404).send({ error: "exam not found" });
+    }
+    return outcome.state;
+  });
+
+  app.post("/exams/:examId/answers", async (req, reply) => {
+    const { examId } = req.params as { examId: string };
+    const body = ExamAnswerRequest.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: "invalid answer" });
+    const outcome = answerExamQuestion(
+      db,
+      examId,
+      body.data.exerciseId,
+      body.data.answer,
+      new Date()
+    );
+    switch (outcome.status) {
+      case "ok":
+        return outcome.response;
+      case "not_found":
+        return reply.code(404).send({ error: "exam not found" });
+      case "exercise_not_found":
+        return reply.code(404).send({ error: "exercise not in exam" });
+      case "not_current":
+        return reply.code(409).send({ error: "not the current question" });
+      case "finished":
+        return reply.code(409).send({ error: "exam finished" });
+      case "invalid_answer":
+        return reply.code(400).send({ error: "invalid answer" });
+    }
   });
 
   return { app, db };

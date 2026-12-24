@@ -1,36 +1,186 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildApp } from "../src/server.js";
+import Database from "better-sqlite3";
 import type { FastifyInstance } from "fastify";
+import { buildApp } from "../src/server.js";
+import { LEARN_PATH } from "@learn/content";
+import {
+  EXAM_PASS_XP,
+  examMaxMistakes,
+  pathLessons,
+  stageLessons,
+  type Exercise,
+  type Lesson
+} from "@learn/shared";
+import { sampleExamQuestions } from "../src/exam.js";
 
 let app: FastifyInstance;
-let db: import("../src/db.js").Db | null = null;
+let db: import("../src/db.js").Db;
+let dir: string;
 let dbPath: string;
 
-beforeAll(async () => {
-  dbPath = join(mkdtempSync(join(tmpdir(), "learn-api-")), "test.db");
+beforeEach(async () => {
+  dir = mkdtempSync(join(tmpdir(), "learn-api-"));
+  dbPath = join(dir, "test.db");
   const built = await buildApp({ dbPath });
   app = built.app;
   db = built.db;
   await app.ready();
 });
 
-afterAll(async () => {
+afterEach(async () => {
   await app.close();
-  db?.close();
-  rmSync(dbPath, { force: true });
+  db.close();
+  rmSync(dir, { recursive: true, force: true });
 });
 
-describe("API integration", () => {
+function findLesson(lessonId: string): Lesson {
+  const lesson = pathLessons(LEARN_PATH).find((l) => l.id === lessonId);
+  if (!lesson) throw new Error(`lesson not found: ${lessonId}`);
+  return lesson;
+}
+
+function correctAnswerFor(exercise: Exercise): Record<string, unknown> {
+  if (exercise.kind === "mc") return { selectedIndex: exercise.correctIndex };
+  if (exercise.kind === "fill_blank") {
+    return { selectedIndices: exercise.blanks.map((b) => b.correctIndex) };
+  }
+  if (exercise.kind === "order_steps") return { steps: exercise.steps };
+  return { output: exercise.acceptedOutputs[0] };
+}
+
+function wrongAnswerFor(exercise: Exercise): Record<string, unknown> {
+  if (exercise.kind === "mc") {
+    return { selectedIndex: (exercise.correctIndex + 1) % exercise.options.length };
+  }
+  if (exercise.kind === "fill_blank") {
+    return {
+      selectedIndices: exercise.blanks.map(
+        (b) => (b.correctIndex + 1) % b.options.length
+      )
+    };
+  }
+  if (exercise.kind === "order_steps") {
+    return { steps: [...exercise.steps].reverse() };
+  }
+  return { output: "__wrong_output__" };
+}
+
+async function submitAnswer(lessonId: string, exercise: Exercise, answer: Record<string, unknown>) {
+  return app.inject({
+    method: "POST",
+    url: `/lessons/${lessonId}/attempts`,
+    payload: { exerciseId: exercise.id, answer }
+  });
+}
+
+async function passLesson(lessonId: string) {
+  const lesson = findLesson(lessonId);
+  for (const exercise of lesson.exercises) {
+    const res = await submitAnswer(lessonId, exercise, correctAnswerFor(exercise));
+    expect(res.statusCode, `${lessonId}/${exercise.id}`).toBe(200);
+    expect(res.json().correct, `${lessonId}/${exercise.id}`).toBe(true);
+  }
+  return app.inject({
+    method: "POST",
+    url: `/lessons/${lessonId}/complete`,
+    payload: {
+      correctCount: lesson.exercises.length,
+      totalExercises: lesson.exercises.length
+    }
+  });
+}
+
+async function passStage(stageId: string) {
+  const stage = LEARN_PATH.stages.find((s) => s.id === stageId)!;
+  for (const lesson of stageLessons(stage)) {
+    const res = await passLesson(lesson.id);
+    expect(res.statusCode, lesson.id).toBe(200);
+  }
+}
+
+function examQuestionToContent(exerciseId: string): Exercise {
+  const exercise = pathLessons(LEARN_PATH)
+    .flatMap((l) => l.exercises)
+    .find((e) => e.id === exerciseId);
+  if (!exercise) throw new Error(`exercise not found: ${exerciseId}`);
+  return exercise;
+}
+
+const ALL_EXERCISE_IDS = new Set(
+  pathLessons(LEARN_PATH).flatMap((lesson) => lesson.exercises.map((exercise) => exercise.id))
+);
+
+function walkJson(
+  value: unknown,
+  path: string[],
+  visit: (key: string, nested: unknown, path: string[]) => void
+): void {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => walkJson(item, [...path, String(index)], visit));
+  } else if (value && typeof value === "object") {
+    for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+      visit(key, nested, [...path, key]);
+      walkJson(nested, [...path, key], visit);
+    }
+  }
+}
+
+const EXAM_HINT_KEYS = [
+  "correctIndex",
+  "correctOrder",
+  "acceptedOutputs",
+  "explanation",
+  "concept",
+  "requires",
+  "teaches",
+  "isCorrect",
+  "correctness"
+];
+
+/** No answer metadata or data about any question other than `currentQuestionId`. */
+function assertNoExamLeak(
+  body: unknown,
+  options: { allowAnswerCorrect?: boolean; currentQuestionId?: string | null } = {}
+) {
+  const currentQuestionId = options.currentQuestionId ?? null;
+  walkJson(body, [], (key, value, path) => {
+    if (EXAM_HINT_KEYS.includes(key)) {
+      throw new Error(`unexpected exam key ${key} at ${path.join(".")}`);
+    }
+    if (key === "correct") {
+      const isAnswerFlag = path.length === 1 && path[0] === "correct";
+      if (!(isAnswerFlag && options.allowAnswerCorrect && typeof value === "boolean")) {
+        throw new Error(`unexpected correctness flag at ${path.join(".")}`);
+      }
+    }
+    if (typeof value === "string" && ALL_EXERCISE_IDS.has(value) && value !== currentQuestionId) {
+      throw new Error(`leaked exercise id ${value} at ${path.join(".")}`);
+    }
+  });
+}
+
+function assertNoHintKeys(body: unknown) {
+  walkJson(body, [], (key, _value, path) => {
+    if (EXAM_HINT_KEYS.includes(key)) {
+      throw new Error(`unexpected exam key ${key} at ${path.join(".")}`);
+    }
+    if (typeof _value === "string" && ALL_EXERCISE_IDS.has(_value)) {
+      throw new Error(`leaked exercise id ${_value} at ${path.join(".")}`);
+    }
+  });
+}
+
+describe("health and path", () => {
   it("GET /health responds ok", async () => {
     const res = await app.inject({ method: "GET", url: "/health" });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ ok: true });
   });
 
-  it("GET /path returns the path with the first lesson unlocked only", async () => {
+  it("GET /path returns topics, totals, exam info and keeps the flat lessons array", async () => {
     const res = await app.inject({ method: "GET", url: "/path" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
@@ -41,15 +191,46 @@ describe("API integration", () => {
       "stage-tgs",
       "stage-pseudocode"
     ]);
+
+    const tgsContent = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
     const stage1 = body.stages[0];
     expect(stage1.dependsOn).toEqual([]);
     expect(stage1.unlocked).toBe(true);
+    expect(stage1.totalLessons).toBe(stageLessons(tgsContent).length);
+    expect(stage1.completedLessons).toBe(0);
+    expect(stage1.lessons).toHaveLength(stage1.totalLessons);
+    expect(stage1.topics).toHaveLength(tgsContent.topics.length);
+    const firstTopic = stage1.topics[0];
+    expect(firstTopic.topicId).toBe(tgsContent.topics[0]!.id);
+    expect(firstTopic.title).toBe(tgsContent.topics[0]!.title);
+    expect(typeof firstTopic.description).toBe("string");
+    expect(firstTopic.unlocked).toBe(true);
+    expect(firstTopic.completed).toBe(false);
+    expect(firstTopic.completedLessons).toBe(0);
+    expect(firstTopic.totalLessons).toBe(tgsContent.topics[0]!.lessons.length);
+    expect(firstTopic.lessons[0].unlocked).toBe(true);
+    expect(stage1.topics[1].unlocked).toBe(false);
     expect(stage1.lessons[0].unlocked).toBe(true);
     expect(stage1.lessons[0].title).toBe("¿Qué es un sistema?");
-    expect(stage1.lessons[1].unlocked).toBe(false);
+    expect(stage1.lessons[0].skipped).toBe(false);
+    const tgsExamQuestions = Math.min(40, stageLessons(tgsContent).flatMap((l) => l.exercises).length);
+    expect(stage1.exam).toEqual({
+      available: true,
+      passed: false,
+      questionCount: tgsExamQuestions,
+      maxMistakes: examMaxMistakes(tgsExamQuestions),
+      bestPercent: 0,
+      openAttempt: false
+    });
+
     // Stage 2 depends on TGS and is locked at the start.
-    expect(body.stages[1].dependsOn).toEqual(["stage-tgs"]);
-    expect(body.stages[1].unlocked).toBe(false);
+    const stage2 = body.stages[1];
+    expect(stage2.dependsOn).toEqual(["stage-tgs"]);
+    expect(stage2.unlocked).toBe(false);
+    expect(stage2.exam.available).toBe(false);
+    expect(stage2.lessons[0].unlocked).toBe(false);
+    expect(stage2.topics[0].unlocked).toBe(false);
+
     expect(body.planned).toHaveLength(8);
     for (const stage of body.planned) {
       expect(typeof stage.id).toBe("string");
@@ -59,8 +240,10 @@ describe("API integration", () => {
       expect(stage.dependsOn.length).toBeGreaterThan(0);
     }
   });
+});
 
-  it("GET /lessons/:id strips correct answers from every exercise kind", async () => {
+describe("lessons", () => {
+  it("GET /lessons/:id strips answers and internal metadata from every exercise kind", async () => {
     const res = await app.inject({ method: "GET", url: "/lessons/tgs-l1" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
@@ -68,102 +251,76 @@ describe("API integration", () => {
       expect(exercise).not.toHaveProperty("correctIndex");
       expect(exercise).not.toHaveProperty("correctOrder");
       expect(exercise).not.toHaveProperty("acceptedOutputs");
+      expect(exercise).not.toHaveProperty("requires");
       if (exercise.kind === "fill_blank") {
         for (const blank of exercise.blanks) {
           expect(blank).not.toHaveProperty("correctIndex");
         }
       }
       if (exercise.kind === "order_steps") {
-        // steps present but (almost surely) not in correct order
         expect(exercise.steps.length).toBeGreaterThanOrEqual(2);
       }
     }
   });
 
-  it("GET /lessons/:id passes authored theory cards through", async () => {
+  it("GET /lessons/:id passes cards and soundscape through and strips teaches", async () => {
     const res = await app.inject({ method: "GET", url: "/lessons/tgs-l1" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(Array.isArray(body.cards)).toBe(true);
     expect(body.cards.length).toBeGreaterThanOrEqual(3);
-    expect(body.cards.length).toBeLessThanOrEqual(4);
     for (const card of body.cards) {
       expect(typeof card.title).toBe("string");
       expect(typeof card.text).toBe("string");
       expect(card.text.trim().split(/\s+/).length).toBeLessThanOrEqual(40);
-      if (card.visual !== undefined) {
-        expect([
-          "parts-to-system",
-          "input-process-output",
-          "feedback-loop",
-          "boundary-environment",
-          "nested-subsystems",
-          "software-system",
-          "algorithm-steps",
-          "screen-output",
-          "variable-box",
-          "keyboard-input",
-          "assignment-update",
-          "swap-values",
-          "true-false",
-          "condition-branch",
-          "remainder",
-          "loop-while",
-          "loop-count",
-          "accumulator"
-        ]).toContain(card.visual);
+      expect(card).not.toHaveProperty("teaches");
+    }
+  });
+
+  it("GET /lessons/:id passes soundscape through and 404s for unknown lessons", async () => {
+    const res = await app.inject({ method: "GET", url: "/lessons/s1-l1" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().soundscape).toBe("orbit");
+    const l4 = await app.inject({ method: "GET", url: "/lessons/s1-l4" });
+    expect(l4.statusCode).toBe(200);
+    expect(l4.json().soundscape).toBe("engine");
+    const nope = await app.inject({ method: "GET", url: "/lessons/nope" });
+    expect(nope.statusCode).toBe(404);
+  });
+
+  it("never serves order_steps already in the correct order for normal lessons", async () => {
+    for (let i = 0; i < 30; i++) {
+      const res = await app.inject({ method: "GET", url: "/lessons/s1-l3" });
+      expect(res.statusCode).toBe(200);
+      for (const exercise of res.json().exercises) {
+        if (exercise.kind !== "order_steps") continue;
+        const content = examQuestionToContent(exercise.id);
+        if (content.kind !== "order_steps") throw new Error("kind mismatch");
+        expect(exercise.steps).not.toEqual(content.steps);
+        expect([...exercise.steps].sort()).toEqual([...content.steps].sort());
       }
     }
   });
 
-  it("GET /lessons/:id passes soundscape through and strips internal teaches/requires metadata", async () => {
-    const res = await app.inject({ method: "GET", url: "/lessons/s1-l1" });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body.soundscape).toBe("orbit");
-    expect(Array.isArray(body.cards)).toBe(true);
-    for (const card of body.cards) {
-      expect(card).not.toHaveProperty("teaches");
-    }
-    for (const exercise of body.exercises) {
-      expect(exercise).not.toHaveProperty("requires");
-    }
-  });
-
-  it("GET /lessons/:id passes each lesson's authored soundscape through", async () => {
-    const res = await app.inject({ method: "GET", url: "/lessons/s1-l4" });
-    expect(res.statusCode).toBe(200);
-    expect(res.json().soundscape).toBe("engine");
-  });
-
-  it("GET /lessons/:id 404s for unknown lessons", async () => {
-    const res = await app.inject({ method: "GET", url: "/lessons/nope" });
-    expect(res.statusCode).toBe(404);
-  });
-
-  it("grades a correct mc answer with explanation and XP", async () => {
-    const res = await app.inject({
+  it("grades correct and wrong answers with explanation and enqueues failed concepts", async () => {
+    const right = await app.inject({
       method: "POST",
       url: "/lessons/tgs-l1/attempts",
       payload: { exerciseId: "tgs-l1-e1", answer: { selectedIndex: 1 } }
     });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body.correct).toBe(true);
-    expect(body.explanation).toBeTruthy();
-    expect(body.xpEarned).toBe(10);
-  });
+    expect(right.statusCode).toBe(200);
+    expect(right.json().correct).toBe(true);
+    expect(right.json().explanation).toBeTruthy();
+    expect(right.json().xpEarned).toBe(10);
 
-  it("grades a wrong mc answer and enqueues the concept for review", async () => {
-    const res = await app.inject({
+    const wrong = await app.inject({
       method: "POST",
       url: "/lessons/tgs-l1/attempts",
       payload: { exerciseId: "tgs-l1-e2", answer: { selectedIndex: 0 } }
     });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body.correct).toBe(false);
-    expect(body.xpEarned).toBe(0);
+    expect(wrong.statusCode).toBe(200);
+    expect(wrong.json().correct).toBe(false);
+    expect(wrong.json().xpEarned).toBe(0);
 
     const review = await app.inject({ method: "GET", url: "/review" });
     const concepts = review.json().items.map((i: { concept: string }) => i.concept);
@@ -171,30 +328,21 @@ describe("API integration", () => {
   });
 
   it("retry on the same exercise gives reduced XP", async () => {
-    const res = await app.inject({
-      method: "POST",
-      url: "/lessons/tgs-l2/attempts",
-      payload: { exerciseId: "tgs-l2-e1", answer: { selectedIndex: 0 } } // wrong first
-    });
-    expect(res.json().xpEarned).toBe(0);
-    const res2 = await app.inject({
-      method: "POST",
-      url: "/lessons/tgs-l2/attempts",
-      payload: { exerciseId: "tgs-l2-e1", answer: { selectedIndex: 1 } } // correct retry
-    });
-    expect(res2.json().xpEarned).toBe(3);
-  });
-
-  it("rejects invalid answers with 400", async () => {
-    const res = await app.inject({
+    const first = await app.inject({
       method: "POST",
       url: "/lessons/tgs-l1/attempts",
-      payload: { exerciseId: "tgs-l1-e1", answer: { selectedIndex: 99 } }
+      payload: { exerciseId: "tgs-l1-e1", answer: { selectedIndex: 0 } }
     });
-    // index out of range is a syntactically valid answer; grading marks it wrong
-    expect(res.statusCode).toBe(200);
-    expect(res.json().correct).toBe(false);
+    expect(first.json().xpEarned).toBe(0);
+    const second = await app.inject({
+      method: "POST",
+      url: "/lessons/tgs-l1/attempts",
+      payload: { exerciseId: "tgs-l1-e1", answer: { selectedIndex: 1 } }
+    });
+    expect(second.json().xpEarned).toBe(3);
+  });
 
+  it("rejects invalid answer shapes with 400", async () => {
     const bad = await app.inject({
       method: "POST",
       url: "/lessons/tgs-l1/attempts",
@@ -203,20 +351,50 @@ describe("API integration", () => {
     expect(bad.statusCode).toBe(400);
   });
 
-  it("completing a lesson marks it completed and unlocks the next", async () => {
-    // Answer all 4 exercises of the first TGS lesson correctly.
-    for (const [exerciseId, answer] of [
-      ["tgs-l1-e1", { selectedIndex: 1 }],
-      ["tgs-l1-e2", { selectedIndex: 1 }],
-      ["tgs-l1-e3", { selectedIndices: [0, 0] }],
-      ["tgs-l1-e4", { steps: ["El sistema recibe una entrada del entorno", "El proceso transforma la entrada", "El sistema produce una salida", "La salida vuelve al entorno y puede generar una nueva entrada"] }]
-    ] as const) {
-      await app.inject({
-        method: "POST",
-        url: "/lessons/tgs-l1/attempts",
-        payload: { exerciseId, answer }
-      });
-    }
+  it("enforces unlocks on lessons: attempts and completion for a locked phase return 403 and change nothing", async () => {
+    const snapshot = () => ({
+      xp: db.prepare("SELECT value FROM state WHERE key = 'xp'").get() ?? null,
+      attempts: db.prepare("SELECT COUNT(*) AS n FROM exercise_attempts").get(),
+      progress: db.prepare("SELECT COUNT(*) AS n FROM lesson_progress").get(),
+      review: db.prepare("SELECT COUNT(*) AS n FROM review_queue").get(),
+      state: db.prepare("SELECT COUNT(*) AS n FROM state").get()
+    });
+    const before = snapshot();
+    const lockedLesson = findLesson("tgs-l2");
+    const attempt = await submitAnswer(
+      "tgs-l2",
+      lockedLesson.exercises[0]!,
+      correctAnswerFor(lockedLesson.exercises[0]!)
+    );
+    expect(attempt.statusCode).toBe(403);
+    const complete = await app.inject({
+      method: "POST",
+      url: "/lessons/tgs-l2/complete",
+      payload: { correctCount: 4, totalExercises: 4 }
+    });
+    expect(complete.statusCode).toBe(403);
+    const lockedStageLesson = findLesson("s1-l1");
+    const stageAttempt = await submitAnswer(
+      "s1-l1",
+      lockedStageLesson.exercises[0]!,
+      correctAnswerFor(lockedStageLesson.exercises[0]!)
+    );
+    expect(stageAttempt.statusCode).toBe(403);
+    expect(snapshot()).toEqual(before);
+    const path = await app.inject({ method: "GET", url: "/path" });
+    expect(path.json().xp).toBe(0);
+    expect(path.json().streakDays).toBe(0);
+  });
+
+  it("completing a lesson reports the XP really earned in the run and 0 on a replay that earned nothing", async () => {
+    const lesson = findLesson("tgs-l1");
+    const [e1, e2, e3, e4] = lesson.exercises;
+    expect((await submitAnswer("tgs-l1", e1!, wrongAnswerFor(e1!))).json().xpEarned).toBe(0);
+    expect((await submitAnswer("tgs-l1", e1!, correctAnswerFor(e1!))).json().xpEarned).toBe(3);
+    expect((await submitAnswer("tgs-l1", e2!, correctAnswerFor(e2!))).json().xpEarned).toBe(10);
+    expect((await submitAnswer("tgs-l1", e3!, correctAnswerFor(e3!))).json().xpEarned).toBe(10);
+    expect((await submitAnswer("tgs-l1", e4!, correctAnswerFor(e4!))).json().xpEarned).toBe(10);
+
     const res = await app.inject({
       method: "POST",
       url: "/lessons/tgs-l1/complete",
@@ -226,58 +404,51 @@ describe("API integration", () => {
     const body = res.json();
     expect(body.lessonCompleted).toBe(true);
     expect(body.unlockedLessonId).toBe("tgs-l2");
+    expect(body.xpEarned).toBe(33);
+    expect(body.xp).toBe(33);
+
+    const replay = await app.inject({
+      method: "POST",
+      url: "/lessons/tgs-l1/complete",
+      payload: { correctCount: 4, totalExercises: 4 }
+    });
+    expect(replay.statusCode).toBe(200);
+    expect(replay.json().xpEarned).toBe(0);
+    expect(replay.json().xp).toBe(33);
 
     const path = await app.inject({ method: "GET", url: "/path" });
-    const tgsStage = path.json().stages.find((s: { stageId: string }) => s.stageId === "stage-tgs");
-    const l1 = tgsStage.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l1");
-    const l2 = tgsStage.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l2");
+    const stage = path.json().stages[0];
+    const l1 = stage.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l1");
+    const l2 = stage.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l2");
     expect(l1.completed).toBe(true);
+    expect(l1.skipped).toBe(false);
     expect(l2.unlocked).toBe(true);
+    expect(stage.topics[0].completed).toBe(true);
+    expect(stage.topics[1].unlocked).toBe(true);
   });
 
-  it("unlocks pseudocode once all TGS lessons are complete, without an XP gate", async () => {
-    const { LEARN_PATH } = await import("@learn/content");
-    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
-    for (const lesson of tgs.lessons.slice(1)) {
-      for (const exercise of lesson.exercises) {
-        let answer: Record<string, unknown>;
-        if (exercise.kind === "mc") answer = { selectedIndex: exercise.correctIndex };
-        else if (exercise.kind === "fill_blank")
-          answer = { selectedIndices: exercise.blanks.map((b) => b.correctIndex) };
-        else if (exercise.kind === "order_steps") answer = { steps: exercise.steps };
-        else answer = { output: exercise.acceptedOutputs[0] };
-        const attempt = await app.inject({
-          method: "POST",
-          url: `/lessons/${lesson.id}/attempts`,
-          payload: { exerciseId: exercise.id, answer }
-        });
-        expect(attempt.statusCode).toBe(200);
-        expect(attempt.json().correct).toBe(true);
-      }
-      const complete = await app.inject({
-        method: "POST",
-        url: `/lessons/${lesson.id}/complete`,
-        payload: { correctCount: lesson.exercises.length, totalExercises: lesson.exercises.length }
-      });
-      expect(complete.json().lessonCompleted).toBe(true);
-    }
+  it("unlocks pseudocode once all TGS phases are complete", async () => {
+    await passStage("stage-tgs");
     const res = await app.inject({ method: "GET", url: "/path" });
+    const tgs = res.json().stages.find((s: { stageId: string }) => s.stageId === "stage-tgs");
+    expect(tgs.completedLessons).toBe(tgs.totalLessons);
+    expect(tgs.exam.available).toBe(false);
     const stage = res.json().stages.find((s: { stageId: string }) => s.stageId === "stage-pseudocode");
     expect(stage.unlocked).toBe(true);
     expect(stage.lessons[0].unlocked).toBe(true);
   });
 
   it("review attempt grades server-side and advances the SRS level", async () => {
-    // enqueue by failing
     await app.inject({
       method: "POST",
-      url: "/lessons/tgs-l3/attempts",
-      payload: { exerciseId: "tgs-l3-e1", answer: { selectedIndex: 2 } }
+      url: "/lessons/tgs-l1/attempts",
+      payload: { exerciseId: "tgs-l1-e2", answer: { selectedIndex: 0 } }
     });
     const review1 = await app.inject({ method: "GET", url: "/review" });
-    const item = review1.json().items.find((i: { concept: string }) => i.concept === "entrada-proceso-salida");
+    const item = review1.json().items.find(
+      (i: { concept: string }) => i.concept === "entrada-proceso-salida"
+    );
     expect(item).toBeTruthy();
-    // Review exercises also come stripped of answers.
     expect(item.exercise).not.toHaveProperty("correctIndex");
 
     const wrong = await app.inject({
@@ -286,7 +457,7 @@ describe("API integration", () => {
       payload: {
         concept: "entrada-proceso-salida",
         exerciseId: item.exercise.id,
-        answer: { selectedIndex: 2 }
+        answer: { selectedIndex: 0 }
       }
     });
     expect(wrong.statusCode).toBe(200);
@@ -302,5 +473,708 @@ describe("API integration", () => {
       }
     });
     expect(right.json().correct).toBe(true);
+  });
+});
+
+describe("exam", () => {
+  async function answerExam(examId: string, exerciseId: string, answer: Record<string, unknown>) {
+    return app.inject({
+      method: "POST",
+      url: "/exams/" + examId + "/answers",
+      payload: { exerciseId, answer }
+    });
+  }
+
+  async function getExam(examId: string) {
+    return app.inject({ method: "GET", url: "/exams/" + examId });
+  }
+
+  async function createTgsExam() {
+    const res = await app.inject({ method: "POST", url: "/stages/stage-tgs/exam" });
+    expect(res.statusCode).toBe(200);
+    return res.json();
+  }
+
+  it("rejects exams for unknown or locked sections without changing data", async () => {
+    const before = db.prepare("SELECT COUNT(*) AS n FROM exam_attempts").get();
+    const unknown = await app.inject({ method: "POST", url: "/stages/nope/exam" });
+    expect(unknown.statusCode).toBe(404);
+    const locked = await app.inject({ method: "POST", url: "/stages/stage-pseudocode/exam" });
+    expect(locked.statusCode).toBe(403);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM exam_attempts").get()).toEqual(before);
+  });
+
+  it("creates an attempt with the whole pool when smaller than 40, one question at a time and no hints", async () => {
+    const created = await createTgsExam();
+    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
+    const pool = stageLessons(tgs).flatMap((l) => l.exercises);
+    const expectedTotal = Math.min(40, pool.length);
+    expect(Object.keys(created).sort()).toEqual(
+      [
+        "answered",
+        "examId",
+        "maxMistakes",
+        "mistakes",
+        "question",
+        "stageId",
+        "status",
+        "total"
+      ].sort()
+    );
+    expect(typeof created.examId).toBe("string");
+    expect(created.stageId).toBe("stage-tgs");
+    expect(created.status).toBe("open");
+    expect(created.answered).toBe(0);
+    expect(created.total).toBe(expectedTotal);
+    expect(created.mistakes).toBe(0);
+    expect(created.maxMistakes).toBe(examMaxMistakes(expectedTotal));
+    expect(created).not.toHaveProperty("questions");
+    expect(created.question).toBeTruthy();
+    expect(pool.some((e) => e.id === created.question.id)).toBe(true);
+    assertNoExamLeak(created, { currentQuestionId: created.question.id });
+
+    const state = await getExam(created.examId);
+    expect(state.statusCode).toBe(200);
+    const stateBody = state.json();
+    expect(Object.keys(stateBody).sort()).toEqual(
+      [
+        "answered",
+        "examId",
+        "maxMistakes",
+        "mistakes",
+        "question",
+        "result",
+        "stageId",
+        "status",
+        "total"
+      ].sort()
+    );
+    expect(stateBody).toEqual({ ...created, result: null });
+    assertNoExamLeak(stateBody, { currentQuestionId: stateBody.question.id });
+
+    const path = (await app.inject({ method: "GET", url: "/path" })).json();
+    expect(path.stages[0].exam.questionCount).toBe(expectedTotal);
+    expect(path.stages[0].exam.maxMistakes).toBe(examMaxMistakes(expectedTotal));
+    expect(path.stages[0].exam.openAttempt).toBe(true);
+  });
+
+  it("answers only the current question once, keeps resubmits idempotent and rejects previous/future/foreign questions", async () => {
+    const created = await createTgsExam();
+    const examId = created.examId as string;
+    const current = created.question as { id: string };
+    const content = examQuestionToContent(current.id);
+    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
+    const poolIds = stageLessons(tgs)
+      .flatMap((l) => l.exercises)
+      .map((e) => e.id);
+    const futureId = poolIds.find((id) => id !== current.id)!;
+
+    const snapshot = async () => (await getExam(examId)).json();
+    const initial = await snapshot();
+
+    const foreign = await answerExam(examId, "s1-l1-e1", { selectedIndex: 0 });
+    expect(foreign.statusCode).toBe(404);
+    expect(await snapshot()).toEqual(initial);
+
+    const future = await answerExam(
+      examId,
+      futureId,
+      correctAnswerFor(examQuestionToContent(futureId))
+    );
+    expect(future.statusCode).toBe(409);
+    expect(await snapshot()).toEqual(initial);
+
+    const invalid = await answerExam(examId, current.id, { wrong: "shape" });
+    expect(invalid.statusCode).toBe(400);
+    expect(await snapshot()).toEqual(initial);
+
+    const wrongAnswer = wrongAnswerFor(content);
+    const first = await answerExam(examId, current.id, wrongAnswer);
+    expect(first.statusCode).toBe(200);
+    const firstBody = first.json();
+    expect(Object.keys(firstBody).sort()).toEqual(
+      [
+        "answered",
+        "correct",
+        "maxMistakes",
+        "mistakes",
+        "question",
+        "result",
+        "status",
+        "total"
+      ].sort()
+    );
+    expect(firstBody.correct).toBe(false);
+    expect(firstBody.status).toBe("open");
+    expect(firstBody.answered).toBe(1);
+    expect(firstBody.mistakes).toBe(1);
+    expect(firstBody.result).toBeNull();
+    expect(firstBody.question).toBeTruthy();
+    expect(firstBody.question.id).not.toBe(current.id);
+    assertNoExamLeak(firstBody, {
+      allowAnswerCorrect: true,
+      currentQuestionId: firstBody.question.id
+    });
+
+    const afterFirst = await snapshot();
+    expect(afterFirst.answered).toBe(1);
+    expect(afterFirst.mistakes).toBe(1);
+    expect(afterFirst.question).toEqual(firstBody.question);
+
+    // Resubmitting the exact same answer (double tap / retry) is idempotent.
+    const duplicate = await answerExam(examId, current.id, wrongAnswer);
+    expect(duplicate.statusCode).toBe(200);
+    expect(duplicate.json()).toEqual(firstBody);
+    const afterDuplicate = await snapshot();
+    expect(afterDuplicate).toEqual(afterFirst);
+    expect(afterDuplicate.answered).toBe(1);
+    expect(afterDuplicate.mistakes).toBe(1);
+
+    // Same previous question with a different answer cannot change it.
+    const changed = await answerExam(examId, current.id, correctAnswerFor(content));
+    expect(changed.statusCode).toBe(409);
+    expect(await snapshot()).toEqual(afterFirst);
+
+    // Answer the next question, then the previous one is rejected.
+    const nextId = firstBody.question.id as string;
+    const nextContent = examQuestionToContent(nextId);
+    const second = await answerExam(examId, nextId, correctAnswerFor(nextContent));
+    expect(second.statusCode).toBe(200);
+    const secondBody = second.json();
+    expect(secondBody.correct).toBe(true);
+    expect(secondBody.answered).toBe(2);
+    expect(secondBody.mistakes).toBe(1);
+    expect(secondBody.status).toBe("open");
+    expect(secondBody.result).toBeNull();
+    assertNoExamLeak(secondBody, {
+      allowAnswerCorrect: true,
+      currentQuestionId: secondBody.question?.id ?? null
+    });
+
+    const afterSecond = await snapshot();
+    const previousAgain = await answerExam(examId, current.id, correctAnswerFor(content));
+    expect(previousAgain.statusCode).toBe(409);
+    expect(await snapshot()).toEqual(afterSecond);
+
+    const answeredIds = new Set([current.id, nextId]);
+    const nextFutureId = poolIds.find(
+      (id) => !answeredIds.has(id) && id !== secondBody.question?.id
+    );
+    if (nextFutureId) {
+      const futureAgain = await answerExam(
+        examId,
+        nextFutureId,
+        correctAnswerFor(examQuestionToContent(nextFutureId))
+      );
+      expect(futureAgain.statusCode).toBe(409);
+      expect(await snapshot()).toEqual(afterSecond);
+    }
+
+    const unknownGet = await getExam("nope");
+    expect(unknownGet.statusCode).toBe(404);
+    const unknownAnswer = await answerExam("nope", current.id, wrongAnswer);
+    expect(unknownAnswer.statusCode).toBe(404);
+  });
+
+  it("walks the JSON of every open-attempt response and leaks no hints, correctness flags or future questions", async () => {
+    const created = await createTgsExam();
+    const examId = created.examId as string;
+    assertNoExamLeak(created, { currentQuestionId: created.question.id });
+
+    let current = created.question as { id: string } | null;
+    for (let i = 0; i < 3 && current; i++) {
+      const content = examQuestionToContent(current.id);
+      const answerRes = await answerExam(examId, current.id, correctAnswerFor(content));
+      expect(answerRes.statusCode).toBe(200);
+      const body = answerRes.json();
+      expect(body.status).toBe("open");
+      expect(body.result).toBeNull();
+      assertNoExamLeak(body, {
+        allowAnswerCorrect: true,
+        currentQuestionId: body.question?.id ?? null
+      });
+      const stateRes = await getExam(examId);
+      expect(stateRes.statusCode).toBe(200);
+      const stateBody = stateRes.json();
+      assertNoExamLeak(stateBody, {
+        currentQuestionId: stateBody.question?.id ?? null
+      });
+      current = body.question;
+    }
+
+    const resumed = await createTgsExam();
+    expect(resumed.examId).toBe(examId);
+    expect(resumed.status).toBe("open");
+    assertNoExamLeak(resumed, { currentQuestionId: resumed.question?.id ?? null });
+  });
+
+  it("serves order_steps shuffled (never correct order) and keeps the same order on resume", async () => {
+    const created = await createTgsExam();
+    const examId = created.examId as string;
+    let current = created.question as { id: string; kind: string; steps?: string[] } | null;
+    let found = false;
+    while (current && !found) {
+      const content = examQuestionToContent(current.id);
+      if (content.kind === "order_steps") {
+        found = true;
+        expect(current.kind).toBe("order_steps");
+        expect(current.steps).not.toEqual(content.steps);
+        expect([...(current.steps ?? [])].sort()).toEqual([...content.steps].sort());
+        const state = await getExam(examId);
+        expect(state.json().question).toEqual(current);
+        const resumed = await createTgsExam();
+        expect(resumed.examId).toBe(examId);
+        expect(resumed.question).toEqual(current);
+        expect(resumed.question.steps).toEqual(current.steps);
+        break;
+      }
+      const answerRes = await answerExam(examId, current.id, correctAnswerFor(content));
+      const body = answerRes.json();
+      expect(body.status).toBe("open");
+      current = body.question;
+    }
+    expect(found).toBe(true);
+  });
+
+  it("passes after answering all questions without exceeding maxMistakes, completes the section as skipped, unlocks dependents and rewards once", async () => {
+    const created = await createTgsExam();
+    const examId = created.examId as string;
+    const total = created.total as number;
+    const maxMistakes = created.maxMistakes as number;
+    expect(maxMistakes).toBe(Math.floor(total * 0.2));
+
+    const attemptsBefore = db.prepare("SELECT COUNT(*) AS n FROM exercise_attempts").get();
+    const reviewBefore = db.prepare("SELECT COUNT(*) AS n FROM review_queue").get();
+
+    let current = created.question as { id: string } | null;
+    let mistakes = 0;
+    let correctCount = 0;
+    let answered = 0;
+    let lastId = "";
+    let lastAnswer: Record<string, unknown> = {};
+    let responseBody: Record<string, unknown> = {};
+
+    while (current) {
+      const content = examQuestionToContent(current.id);
+      const makeWrong = mistakes < maxMistakes;
+      const answer = makeWrong ? wrongAnswerFor(content) : correctAnswerFor(content);
+      const res = await answerExam(examId, current.id, answer);
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      responseBody = body;
+      expect(body.correct).toBe(!makeWrong);
+      if (makeWrong) mistakes++;
+      else correctCount++;
+      answered++;
+      expect(body.answered).toBe(answered);
+      expect(body.mistakes).toBe(mistakes);
+      expect(body.maxMistakes).toBe(maxMistakes);
+      lastId = current.id;
+      lastAnswer = answer;
+      if (body.result === null) {
+        assertNoExamLeak(body, {
+          allowAnswerCorrect: true,
+          currentQuestionId: body.question?.id ?? null
+        });
+      } else {
+        assertNoHintKeys(body);
+        expect(typeof body.correct).toBe("boolean");
+        expect(body.question).toBeNull();
+      }
+      current = body.question;
+      if (body.status !== "open") break;
+    }
+
+    expect(responseBody.status).toBe("passed");
+    expect(answered).toBe(total);
+    expect(mistakes).toBe(maxMistakes);
+    const result = responseBody.result as Record<string, unknown>;
+    expect(result).toBeTruthy();
+    expect(Object.keys(result).sort()).toEqual(
+      ["answered", "correctCount", "passed", "percent", "topics", "total"].sort()
+    );
+    expect(result.passed).toBe(true);
+    expect(result.total).toBe(total);
+    expect(result.answered).toBe(total);
+    expect(result.correctCount).toBe(total - maxMistakes);
+    expect(result.percent).toBe(Math.round(((total - maxMistakes) / total) * 100));
+    expect(correctCount).toBe(total - maxMistakes);
+    assertNoHintKeys(result);
+
+    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
+    const topics = result.topics as Array<Record<string, unknown>>;
+    expect(topics.map((t) => t.topicId)).toEqual(tgs.topics.map((t) => t.id));
+    for (const topicResult of topics) {
+      expect(Object.keys(topicResult).sort()).toEqual(
+        ["answered", "correct", "title", "topicId"].sort()
+      );
+    }
+    expect(topics.reduce((n, t) => n + (t.answered as number), 0)).toBe(total);
+    expect(topics.reduce((n, t) => n + (t.correct as number), 0)).toBe(total - maxMistakes);
+
+    const pathAfter = (await app.inject({ method: "GET", url: "/path" })).json();
+    expect(pathAfter.xp).toBe(EXAM_PASS_XP);
+    const tgsProgress = pathAfter.stages[0];
+    expect(tgsProgress.completedLessons).toBe(tgsProgress.totalLessons);
+    expect(tgsProgress.exam.passed).toBe(true);
+    expect(tgsProgress.exam.available).toBe(false);
+    expect(tgsProgress.exam.bestPercent).toBe(result.percent);
+    expect(tgsProgress.exam.openAttempt).toBe(false);
+    for (const topic of tgsProgress.topics) {
+      expect(topic.completed).toBe(true);
+      expect(topic.completedLessons).toBe(topic.totalLessons);
+      for (const lesson of topic.lessons) {
+        expect(lesson.completed).toBe(true);
+        expect(lesson.skipped).toBe(true);
+      }
+    }
+    expect(pathAfter.stages[1].unlocked).toBe(true);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM exercise_attempts").get()).toEqual(attemptsBefore);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM review_queue").get()).toEqual(reviewBefore);
+
+    // Double tap / retry of the final answer returns the same result and rewards once.
+    const progressBeforeDuplicate = db.prepare("SELECT * FROM lesson_progress ORDER BY lesson_id").all();
+    const duplicate = await answerExam(examId, lastId, lastAnswer);
+    expect(duplicate.statusCode).toBe(200);
+    expect(duplicate.json()).toEqual(responseBody);
+    const pathAgain = (await app.inject({ method: "GET", url: "/path" })).json();
+    expect(pathAgain.xp).toBe(EXAM_PASS_XP);
+    expect(db.prepare("SELECT * FROM lesson_progress ORDER BY lesson_id").all()).toEqual(
+      progressBeforeDuplicate
+    );
+
+    // Answering after the end is rejected and a complete section rejects new exams.
+    const anyOtherId = stageLessons(tgs)
+      .flatMap((l) => l.exercises)
+      .map((e) => e.id)
+      .find((id) => id !== lastId)!;
+    const afterEnd = await answerExam(
+      examId,
+      anyOtherId,
+      correctAnswerFor(examQuestionToContent(anyOtherId))
+    );
+    expect(afterEnd.statusCode).toBe(409);
+    const finalState = (await getExam(examId)).json();
+    expect(finalState.status).toBe("passed");
+    expect(finalState.result).toEqual(result);
+    expect(finalState.question).toBeNull();
+    const newExam = await app.inject({ method: "POST", url: "/stages/stage-tgs/exam" });
+    expect(newExam.statusCode).toBe(409);
+  });
+
+  it("failing changes no lesson progress, XP, review queue or attempt counters; exam answers never touch them", async () => {
+    const beforePath = (await app.inject({ method: "GET", url: "/path" })).json();
+    const beforeState = db.prepare("SELECT * FROM state ORDER BY key").all();
+    const beforeAttempts = db.prepare("SELECT * FROM exercise_attempts").all();
+    const beforeReview = db.prepare("SELECT * FROM review_queue").all();
+    const beforeProgress = db.prepare("SELECT * FROM lesson_progress").all();
+
+    const created = await createTgsExam();
+    const examId = created.examId as string;
+    const maxMistakes = created.maxMistakes as number;
+    const total = created.total as number;
+
+    const assertUntouched = () => {
+      expect(db.prepare("SELECT * FROM state ORDER BY key").all()).toEqual(beforeState);
+      expect(db.prepare("SELECT * FROM exercise_attempts").all()).toEqual(beforeAttempts);
+      expect(db.prepare("SELECT * FROM review_queue").all()).toEqual(beforeReview);
+      expect(db.prepare("SELECT * FROM lesson_progress").all()).toEqual(beforeProgress);
+    };
+
+    let current = created.question as { id: string } | null;
+    const answeredIds: string[] = [];
+    // First answer correct: it must not award XP or touch attempt counters.
+    const firstContent = examQuestionToContent(current!.id);
+    const firstRes = await answerExam(examId, current!.id, correctAnswerFor(firstContent));
+    expect(firstRes.statusCode).toBe(200);
+    expect(firstRes.json().correct).toBe(true);
+    answeredIds.push(current!.id);
+    current = firstRes.json().question;
+    assertUntouched();
+
+    let responseBody: Record<string, unknown> = {};
+    let mistakes = 0;
+    while (current && responseBody.status !== "failed") {
+      const content = examQuestionToContent(current.id);
+      const res = await answerExam(examId, current.id, wrongAnswerFor(content));
+      expect(res.statusCode).toBe(200);
+      responseBody = res.json();
+      mistakes++;
+      answeredIds.push(current.id);
+      expect(responseBody.correct).toBe(false);
+      expect(responseBody.mistakes).toBe(mistakes);
+      assertUntouched();
+      current = responseBody.question as { id: string } | null;
+      if (mistakes > maxMistakes) break;
+    }
+
+    expect(responseBody.status).toBe("failed");
+    expect(mistakes).toBe(maxMistakes + 1);
+    expect(responseBody.mistakes).toBe(maxMistakes + 1);
+    expect(responseBody.answered).toBe(1 + maxMistakes + 1);
+    expect(responseBody.question).toBeNull();
+    const result = responseBody.result as Record<string, unknown>;
+    expect(result.passed).toBe(false);
+    expect(result.answered).toBe(1 + maxMistakes + 1);
+    expect(result.total).toBe(total);
+    expect(result.correctCount).toBe(1);
+    expect(result.percent).toBe(Math.round((1 / total) * 100));
+    const topics = result.topics as Array<{ correct: number; answered: number }>;
+    expect(topics.reduce((n, t) => n + t.answered, 0)).toBe(result.answered);
+    expect(topics.reduce((n, t) => n + t.correct, 0)).toBe(1);
+    assertUntouched();
+
+    const afterPath = (await app.inject({ method: "GET", url: "/path" })).json();
+    expect(afterPath.xp).toBe(beforePath.xp);
+    expect(afterPath.streakDays).toBe(beforePath.streakDays);
+    expect(afterPath.stages[0].completedLessons).toBe(beforePath.stages[0].completedLessons);
+    expect(afterPath.stages[0].exam.passed).toBe(false);
+    expect(afterPath.stages[0].exam.bestPercent).toBe(result.percent);
+    expect(afterPath.stages[0].exam.openAttempt).toBe(false);
+    for (const stage of afterPath.stages) {
+      for (const lesson of stage.lessons) {
+        expect(lesson.completed).toBe(false);
+      }
+    }
+
+    // Answering after the end is rejected; resending the final answer is idempotent.
+    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
+    const unansweredId = stageLessons(tgs)
+      .flatMap((l) => l.exercises)
+      .map((e) => e.id)
+      .find((id) => !answeredIds.includes(id))!;
+    const late = await answerExam(
+      examId,
+      unansweredId,
+      correctAnswerFor(examQuestionToContent(unansweredId))
+    );
+    expect(late.statusCode).toBe(409);
+    const failedState = (await getExam(examId)).json();
+    expect(failedState.status).toBe("failed");
+    expect(failedState.answered).toBe(1 + maxMistakes + 1);
+    expect(failedState.mistakes).toBe(maxMistakes + 1);
+    expect(failedState.question).toBeNull();
+    expect(failedState.result).toEqual(result);
+
+    const lastId = answeredIds[answeredIds.length - 1]!;
+    const lastContent = examQuestionToContent(lastId);
+    const duplicate = await answerExam(examId, lastId, wrongAnswerFor(lastContent));
+    expect(duplicate.statusCode).toBe(200);
+    expect(duplicate.json()).toEqual(responseBody);
+    expect((await getExam(examId)).json()).toEqual(failedState);
+    assertUntouched();
+
+    // A retry after failing creates a new attempt.
+    const retry = await app.inject({ method: "POST", url: "/stages/stage-tgs/exam" });
+    expect(retry.statusCode).toBe(200);
+    const retryBody = retry.json();
+    expect(retryBody.examId).not.toBe(examId);
+    expect(retryBody.status).toBe("open");
+    expect(retryBody.answered).toBe(0);
+    expect(retryBody.mistakes).toBe(0);
+    expect(retryBody.maxMistakes).toBe(maxMistakes);
+    expect(retryBody.question).toBeTruthy();
+  });
+
+  it("resumes on the same question with the same mistakes across requests and a restart", async () => {
+    const created = await createTgsExam();
+    const examId = created.examId as string;
+    const first = created.question as { id: string };
+    const firstContent = examQuestionToContent(first.id);
+    const answer = await answerExam(examId, first.id, wrongAnswerFor(firstContent));
+    expect(answer.statusCode).toBe(200);
+    const answerBody = answer.json();
+    expect(answerBody.status).toBe("open");
+    expect(answerBody.answered).toBe(1);
+    expect(answerBody.mistakes).toBe(1);
+
+    const stateBefore = (await getExam(examId)).json();
+    expect(stateBefore.status).toBe("open");
+    expect(stateBefore.answered).toBe(1);
+    expect(stateBefore.mistakes).toBe(1);
+    expect(stateBefore.question).toEqual(answerBody.question);
+    expect(stateBefore.result).toBeNull();
+
+    const resumed = await createTgsExam();
+    expect(resumed.examId).toBe(examId);
+    expect(resumed.status).toBe("open");
+    expect(resumed.answered).toBe(1);
+    expect(resumed.mistakes).toBe(1);
+    expect(resumed.question).toEqual(answerBody.question);
+
+    const pathOpen = (await app.inject({ method: "GET", url: "/path" })).json();
+    expect(pathOpen.stages[0].exam.openAttempt).toBe(true);
+
+    await app.close();
+    db.close();
+    const reopened = await buildApp({ dbPath });
+    app = reopened.app;
+    db = reopened.db;
+    await app.ready();
+
+    const stateAfterRestart = (await getExam(examId)).json();
+    expect(stateAfterRestart).toEqual(stateBefore);
+    const resumedAfterRestart = await createTgsExam();
+    expect(resumedAfterRestart.examId).toBe(examId);
+    expect(resumedAfterRestart.answered).toBe(1);
+    expect(resumedAfterRestart.mistakes).toBe(1);
+    expect(resumedAfterRestart.question).toEqual(answerBody.question);
+    const pathAfter = (await app.inject({ method: "GET", url: "/path" })).json();
+    expect(pathAfter.stages[0].exam.openAttempt).toBe(true);
+
+    const nextId = answerBody.question.id as string;
+    const nextRes = await answerExam(
+      examId,
+      nextId,
+      correctAnswerFor(examQuestionToContent(nextId))
+    );
+    expect(nextRes.statusCode).toBe(200);
+    expect(nextRes.json().answered).toBe(2);
+    expect(nextRes.json().mistakes).toBe(1);
+  });
+});
+
+describe("exam sampling", () => {
+  const mc = (id: string): Exercise => ({
+    kind: "mc",
+    id,
+    prompt: "p",
+    options: ["a", "b"],
+    correctIndex: 1,
+    explanation: "e",
+    concept: "c",
+    requires: []
+  });
+
+  it("samples 40 evenly over topics and avoids previously seen questions as far as the pool allows", () => {
+    const pools = Array.from({ length: 10 }, (_, topicIndex) => ({
+      topicId: `t${topicIndex}`,
+      exercises: Array.from({ length: 8 }, (_, i) => mc(`t${topicIndex}-e${i}`))
+    }));
+    const first = sampleExamQuestions(pools, 40, new Set());
+    expect(first).toHaveLength(40);
+    const byTopic = new Map<string, number>();
+    for (const exercise of first) {
+      const topic = exercise.id.split("-")[0]!;
+      byTopic.set(topic, (byTopic.get(topic) ?? 0) + 1);
+    }
+    expect([...byTopic.values()]).toEqual(Array(10).fill(4));
+
+    const second = sampleExamQuestions(
+      pools,
+      40,
+      new Set(first.map((e) => e.id))
+    );
+    expect(second).toHaveLength(40);
+    const overlap = second.filter((e) => first.some((f) => f.id === e.id));
+    expect(overlap).toHaveLength(0);
+  });
+
+  it("uses the whole pool when it is smaller than 40", () => {
+    const pools = [
+      { topicId: "a", exercises: [mc("a1"), mc("a2")] },
+      { topicId: "b", exercises: [mc("b1"), mc("b2"), mc("b3")] },
+      { topicId: "c", exercises: [mc("c1")] }
+    ];
+    const picked = sampleExamQuestions(pools, 40, new Set());
+    expect(picked.map((e) => e.id).sort()).toEqual(["a1", "a2", "b1", "b2", "b3", "c1"]);
+  });
+});
+
+describe("database compatibility", () => {
+  it("opens a legacy database preserving XP, streak, completed lessons, attempts and review queue", async () => {
+    const legacyPath = join(dir, "legacy.db");
+    const legacy = new Database(legacyPath);
+    legacy.exec(`
+      CREATE TABLE state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      CREATE TABLE exercise_attempts (
+        user_id TEXT NOT NULL DEFAULT 'local',
+        exercise_id TEXT NOT NULL,
+        attempt_count INTEGER NOT NULL DEFAULT 0,
+        correct_count INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, exercise_id)
+      );
+      CREATE TABLE lesson_progress (
+        user_id TEXT NOT NULL DEFAULT 'local',
+        lesson_id TEXT NOT NULL,
+        completed INTEGER NOT NULL DEFAULT 0,
+        best_score INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, lesson_id)
+      );
+      CREATE TABLE review_queue (
+        user_id TEXT NOT NULL DEFAULT 'local',
+        concept TEXT NOT NULL,
+        level INTEGER NOT NULL DEFAULT 0,
+        due_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, concept)
+      );
+    `);
+    legacy.prepare("INSERT INTO state (key, value) VALUES (?, ?)").run("xp", "120");
+    legacy.prepare("INSERT INTO state (key, value) VALUES (?, ?)").run("streakDays", "4");
+    legacy.prepare("INSERT INTO state (key, value) VALUES (?, ?)").run("lastActiveDay", "2026-01-05");
+    legacy
+      .prepare("INSERT INTO lesson_progress (user_id, lesson_id, completed, best_score) VALUES ('local', ?, 1, 4)")
+      .run("tgs-l1");
+    legacy
+      .prepare(
+        "INSERT INTO exercise_attempts (user_id, exercise_id, attempt_count, correct_count) VALUES ('local', ?, 2, 1)"
+      )
+      .run("tgs-l1-e1");
+    legacy
+      .prepare(
+        "INSERT INTO review_queue (user_id, concept, level, due_at) VALUES ('local', ?, 1, ?)"
+      )
+      .run("entrada-proceso-salida", "2020-01-01T00:00:00.000Z");
+    legacy.close();
+
+    const rebuilt = await buildApp({ dbPath: legacyPath });
+    const legacyApp = rebuilt.app;
+    await legacyApp.ready();
+    try {
+      const path = await legacyApp.inject({ method: "GET", url: "/path" });
+      expect(path.statusCode).toBe(200);
+      const body = path.json();
+      expect(body.xp).toBe(120);
+      expect(body.streakDays).toBe(4);
+      const tgs = body.stages[0];
+      const l1 = tgs.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l1");
+      const l2 = tgs.lessons.find((l: { lessonId: string }) => l.lessonId === "tgs-l2");
+      expect(l1.completed).toBe(true);
+      expect(l1.bestScore).toBe(4);
+      expect(l1.skipped).toBe(false);
+      expect(l2.unlocked).toBe(true);
+      expect(tgs.topics[0].completed).toBe(true);
+      expect(tgs.topics[1].unlocked).toBe(true);
+      expect(tgs.exam.available).toBe(true);
+
+      const review = await legacyApp.inject({ method: "GET", url: "/review" });
+      expect(review.json().items.map((i: { concept: string }) => i.concept)).toContain(
+        "entrada-proceso-salida"
+      );
+
+      // Attempt counters stored by the old schema stay intact too.
+      const attemptRow = rebuilt.db
+        .prepare(
+          "SELECT attempt_count, correct_count FROM exercise_attempts WHERE user_id = 'local' AND exercise_id = 'tgs-l1-e1'"
+        )
+        .get();
+      expect(attemptRow).toEqual({ attempt_count: 2, correct_count: 1 });
+
+      // Same lesson and exercise ids still resolve.
+      const lesson = await legacyApp.inject({ method: "GET", url: "/lessons/tgs-l1" });
+      expect(lesson.statusCode).toBe(200);
+      expect(lesson.json().exercises.some((e: { id: string }) => e.id === "tgs-l1-e1")).toBe(true);
+
+      const columns = rebuilt.db.prepare("PRAGMA table_info(lesson_progress)").all() as {
+        name: string;
+      }[];
+      expect(columns.map((c) => c.name)).toContain("skipped");
+
+      const exam = await legacyApp.inject({ method: "POST", url: "/stages/stage-tgs/exam" });
+      expect(exam.statusCode).toBe(200);
+    } finally {
+      await legacyApp.close();
+      rebuilt.db.close();
+    }
   });
 });

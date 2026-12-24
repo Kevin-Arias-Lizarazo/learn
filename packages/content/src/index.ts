@@ -1,6 +1,6 @@
 import { Path, PlannedStage, validateStageGraph } from "@learn/shared";
-import { stageTGS } from "./stage1-tgs.js";
-import { stagePseudocode } from "./stage2-pseudocode.js";
+import { stageTGS } from "./systems/index.js";
+import { stagePseudocode } from "./pseudocode/index.js";
 
 export const CONTENT_VERSION = "0.3.0";
 
@@ -9,9 +9,8 @@ export const CONTENT_VERSION = "0.3.0";
  * Stages are authored data validated against the shared Zod schema, so a
  * content mistake fails loudly at load time instead of in the app.
  *
- * Only TGS and pseudocode are playable for now; the remaining authored
- * previews (data structures, algorithms) stay in the repo, unused, until
- * they are promoted into the path.
+ * Only TGS and pseudocode are playable for now. Each section lives in its
+ * own folder with one file per topic and an index that orders the topics.
  */
 export const LEARN_PATH = Path.parse({
   id: "learn-path",

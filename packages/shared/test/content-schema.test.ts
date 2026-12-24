@@ -3,6 +3,7 @@ import {
   Path,
   Lesson,
   Stage,
+  Topic,
   Exercise,
   EXERCISE_KINDS,
   Answer,
@@ -14,7 +15,14 @@ import {
   LESSON_CARD_VISUALS,
   LESSON_SOUNDSCAPES,
   validateStageGraph,
-  validateLearningOrder
+  validateLearningOrder,
+  validateContentIds,
+  validateDifficultyOrder,
+  stageLessons,
+  pathLessons,
+  ExamCreateResponse,
+  ExamAnswerResponse,
+  ExamStateResponse
 } from "../src/index.js";
 
 const mc = {
@@ -87,7 +95,7 @@ describe("content schema", () => {
     ).toThrow();
   });
 
-  it("validates a path with stages", () => {
+  it("validates a path with stages and topics", () => {
     const path = {
       id: "p1",
       title: "Camino",
@@ -98,20 +106,211 @@ describe("content schema", () => {
           title: "Pseudocódigo",
           description: "Lógica básica",
           dependsOn: [],
-          lessons: [
+          topics: [
             {
-              id: "l1",
-              title: "t",
-              summary: "s",
-              difficulty: 1,
-              cards: [{ title: "Mate", text: "Texto", teaches: ["aritmetica"] }],
-              exercises: [mc]
+              id: "t1",
+              title: "Algoritmos",
+              description: "Qué es un algoritmo",
+              lessons: [
+                {
+                  id: "l1",
+                  title: "t",
+                  summary: "s",
+                  difficulty: 1,
+                  cards: [{ title: "Mate", text: "Texto", teaches: ["aritmetica"] }],
+                  exercises: [mc]
+                }
+              ]
             }
           ]
         }
       ]
     };
     expect(() => Path.parse(path)).not.toThrow();
+  });
+
+  it("rejects a stage without topics or with an empty topic", () => {
+    expect(() =>
+      Stage.parse({
+        id: "s1",
+        title: "S",
+        description: "d",
+        dependsOn: [],
+        lessons: [{ id: "l1", title: "t", summary: "s", difficulty: 1, exercises: [mc] }]
+      } as unknown)
+    ).toThrow();
+    expect(() =>
+      Stage.parse({
+        id: "s1",
+        title: "S",
+        description: "d",
+        dependsOn: [],
+        topics: [{ id: "t1", title: "T", description: "d", lessons: [] }]
+      })
+    ).toThrow();
+  });
+
+  it("validates a Topic with lessons", () => {
+    const topic: Topic = Topic.parse({
+      id: "t1",
+      title: "Algoritmos",
+      description: "Qué es un algoritmo",
+      lessons: [{ id: "l1", title: "t", summary: "s", difficulty: 1, exercises: [mc] }]
+    });
+    expect(topic.lessons).toHaveLength(1);
+  });
+
+  it("flattens stage and path lessons in topic order", () => {
+    const stage = Stage.parse({
+      id: "s1",
+      title: "S",
+      description: "d",
+      dependsOn: [],
+      topics: [
+        {
+          id: "t1",
+          title: "T1",
+          description: "d",
+          lessons: [
+            { id: "l1", title: "a", summary: "s", difficulty: 1, exercises: [mc] },
+            { id: "l2", title: "b", summary: "s", difficulty: 2, exercises: [mc] }
+          ]
+        },
+        {
+          id: "t2",
+          title: "T2",
+          description: "d",
+          lessons: [{ id: "l3", title: "c", summary: "s", difficulty: 3, exercises: [mc] }]
+        }
+      ]
+    });
+    expect(stageLessons(stage).map((l) => l.id)).toEqual(["l1", "l2", "l3"]);
+    expect(pathLessons({ stages: [stage] }).map((l) => l.id)).toEqual(["l1", "l2", "l3"]);
+  });
+
+  it("rejects duplicate topic, lesson and exercise ids through Path.parse", () => {
+    const pathWith = (topics: unknown[]) => ({
+      id: "p1",
+      title: "Camino",
+      version: "0.1.0",
+      stages: [{ id: "s1", title: "S", description: "d", dependsOn: [], topics }]
+    });
+    const lesson = { id: "l1", title: "t", summary: "s", difficulty: 1, exercises: [mc] };
+    expect(() =>
+      Path.parse(
+        pathWith([
+          { id: "t1", title: "T", description: "d", lessons: [lesson] },
+          { id: "t1", title: "T2", description: "d", lessons: [{ ...lesson, id: "l2", exercises: [{ ...mc, id: "e2" }] }] }
+        ])
+      )
+    ).toThrow(/Duplicate topic id/i);
+    expect(() =>
+      Path.parse(
+        pathWith([
+          {
+            id: "t1",
+            title: "T",
+            description: "d",
+            lessons: [lesson, { ...lesson, exercises: [{ ...mc, id: "e2" }] }]
+          }
+        ])
+      )
+    ).toThrow(/Duplicate lesson id/i);
+    expect(() =>
+      Path.parse(
+        pathWith([
+          {
+            id: "t1",
+            title: "T",
+            description: "d",
+            lessons: [{ ...lesson, exercises: [mc, { ...mc }] }]
+          }
+        ])
+      )
+    ).toThrow(/Duplicate exercise id/i);
+  });
+
+  it("accepts non-decreasing difficulty and rejects a decrease along the path", () => {
+    const makePath = (difficulties: number[]) => ({
+      id: "p1",
+      title: "Camino",
+      version: "0.1.0",
+      stages: [
+        {
+          id: "s1",
+          title: "S",
+          description: "d",
+          dependsOn: [],
+          topics: [
+            {
+              id: "t1",
+              title: "T",
+              description: "d",
+              lessons: difficulties.slice(0, 2).map((difficulty, i) => ({
+                id: `l${i}`,
+                title: "t",
+                summary: "s",
+                difficulty,
+                cards: [{ title: "c", text: "texto", teaches: ["aritmetica"] }],
+                exercises: [{ ...mc, id: `e${i}` }]
+              }))
+            },
+            {
+              id: "t2",
+              title: "T2",
+              description: "d",
+              lessons: difficulties.slice(2).map((difficulty, i) => ({
+                id: `l${i + 2}`,
+                title: "t",
+                summary: "s",
+                difficulty,
+                cards: [{ title: "c", text: "texto", teaches: ["aritmetica"] }],
+                exercises: [{ ...mc, id: `e${i + 2}` }]
+              }))
+            }
+          ]
+        }
+      ]
+    });
+    expect(() => Path.parse(makePath([1, 2, 2, 5]))).not.toThrow();
+    expect(() => Path.parse(makePath([1, 3, 2, 5]))).toThrow(/difficulty/i);
+  });
+
+  it("validates ids and difficulty order through the exported helpers", () => {
+    const stages = [
+      {
+        id: "s1",
+        dependsOn: [],
+        topics: [
+          {
+            id: "t1",
+            title: "T",
+            description: "d",
+            lessons: [{ id: "l1", title: "t", summary: "s", difficulty: 2, exercises: [{ id: "e1" }] }]
+          }
+        ]
+      }
+    ];
+    expect(() => validateContentIds(stages)).not.toThrow();
+    expect(() => validateDifficultyOrder(stages)).not.toThrow();
+    const decreasing = [
+      {
+        id: "s1",
+        dependsOn: [],
+        topics: [
+          {
+            id: "t1",
+            title: "T",
+            description: "d",
+            lessons: [
+              { id: "l1", title: "t", summary: "s", difficulty: 2, exercises: [{ id: "e1" }] },
+              { id: "l2", title: "t", summary: "s", difficulty: 1, exercises: [{ id: "e2" }] }
+            ]
+          }
+        ]
+      }
+    ];
+    expect(() => validateDifficultyOrder(decreasing)).toThrow(/l2.*l1/);
   });
 
   it("accepts optional cards on a lesson with a closed visual enum", () => {
@@ -197,8 +396,13 @@ describe("content schema", () => {
       title: "Pseudocódigo",
       description: "d",
       dependsOn: ["stage-tgs"],
-      lessons: [
-        { id: "l1", title: "t", summary: "s", difficulty: 1, exercises: [mc] }
+      topics: [
+        {
+          id: "t1",
+          title: "T",
+          description: "d",
+          lessons: [{ id: "l1", title: "t", summary: "s", difficulty: 1, exercises: [mc] }]
+        }
       ]
     };
     expect(Stage.parse(stage).dependsOn).toEqual(["stage-tgs"]);
@@ -241,8 +445,22 @@ describe("learning order", () => {
       id: string;
       cards?: Array<{ teaches: string[] }>;
       exercises: Array<{ id: string; concept: string; requires: string[] }>;
+    }>,
+    topics?: Array<{
+      id: string;
+      lessons: Array<{
+        id: string;
+        cards?: Array<{ teaches: string[] }>;
+        exercises: Array<{ id: string; concept: string; requires: string[] }>;
+      }>;
     }>
-  ) => ({ id, dependsOn, lessons });
+  ) => ({
+    id,
+    dependsOn,
+    topics: topics ?? [
+      { id: `${id}-t1`, title: "T", description: "d", lessons },
+    ],
+  });
 
   it("accepts concepts taught in the same lesson or in a dependency stage", () => {
     expect(() =>
@@ -319,6 +537,61 @@ describe("learning order", () => {
     ).toThrow(/b-l1.*b-e1.*only-in-a/);
   });
 
+  it("teaches across topics in order and rejects a concept from a later topic", () => {
+    expect(() =>
+      validateLearningOrder([
+        stage("a", [], [], [
+          {
+            id: "t1",
+            lessons: [
+              {
+                id: "a-l1",
+                cards: [{ teaches: ["base"] }],
+                exercises: [{ id: "a-e1", concept: "base", requires: [] }]
+              }
+            ]
+          },
+          {
+            id: "t2",
+            lessons: [
+              {
+                id: "a-l2",
+                cards: [{ teaches: ["next"] }],
+                exercises: [{ id: "a-e2", concept: "next", requires: ["base"] }]
+              }
+            ]
+          }
+        ])
+      ])
+    ).not.toThrow();
+    expect(() =>
+      validateLearningOrder([
+        stage("a", [], [], [
+          {
+            id: "t1",
+            lessons: [
+              {
+                id: "a-l1",
+                cards: [{ teaches: ["first"] }],
+                exercises: [{ id: "a-e1", concept: "first", requires: ["later"] }]
+              }
+            ]
+          },
+          {
+            id: "t2",
+            lessons: [
+              {
+                id: "a-l2",
+                cards: [{ teaches: ["later"] }],
+                exercises: [{ id: "a-e2", concept: "later", requires: [] }]
+              }
+            ]
+          }
+        ])
+      ])
+    ).toThrow(/a-l1.*a-e1.*later/);
+  });
+
   it("makes Path.parse fail with lesson, exercise and concept in the message", () => {
     const badPath = {
       id: "p1",
@@ -330,23 +603,30 @@ describe("learning order", () => {
           title: "Stage",
           description: "d",
           dependsOn: [],
-          lessons: [
+          topics: [
             {
-              id: "bad-lesson",
-              title: "t",
-              summary: "s",
-              difficulty: 1,
-              cards: [{ title: "c", text: "texto", teaches: ["known"] }],
-              exercises: [
+              id: "t1",
+              title: "T",
+              description: "d",
+              lessons: [
                 {
-                  kind: "mc",
-                  id: "bad-exercise",
-                  prompt: "p",
-                  options: ["a", "b"],
-                  correctIndex: 0,
-                  explanation: "e",
-                  concept: "unknown-concept",
-                  requires: []
+                  id: "bad-lesson",
+                  title: "t",
+                  summary: "s",
+                  difficulty: 1,
+                  cards: [{ title: "c", text: "texto", teaches: ["known"] }],
+                  exercises: [
+                    {
+                      kind: "mc",
+                      id: "bad-exercise",
+                      prompt: "p",
+                      options: ["a", "b"],
+                      correctIndex: 0,
+                      explanation: "e",
+                      concept: "unknown-concept",
+                      requires: []
+                    }
+                  ]
                 }
               ]
             }
@@ -409,7 +689,16 @@ describe("answers and grading types", () => {
 });
 
 describe("protocol types", () => {
-  it("validates PathResponse", () => {
+  it("validates PathResponse with topics, totals, exam and the flat lessons array", () => {
+    const lessonProgress = {
+      lessonId: "l1",
+      title: "Primer algoritmo",
+      unlocked: true,
+      completed: false,
+      skipped: false,
+      bestScore: 0,
+      totalExercises: 4
+    };
     const response = {
       contentVersion: "0.1.0",
       xp: 10,
@@ -421,16 +710,29 @@ describe("protocol types", () => {
           description: "d",
           dependsOn: [],
           unlocked: true,
-          lessons: [
+          completedLessons: 0,
+          totalLessons: 1,
+          exam: {
+            available: true,
+            passed: false,
+            questionCount: 40,
+            maxMistakes: 8,
+            bestPercent: 0,
+            openAttempt: false
+          },
+          topics: [
             {
-              lessonId: "l1",
-              title: "Primer algoritmo",
+              topicId: "t1",
+              title: "Algoritmos",
+              description: "Qué es un algoritmo",
               unlocked: true,
               completed: false,
-              bestScore: 0,
-              totalExercises: 4
+              completedLessons: 0,
+              totalLessons: 1,
+              lessons: [lessonProgress]
             }
-          ]
+          ],
+          lessons: [lessonProgress]
         }
       ],
       planned: [
@@ -442,7 +744,86 @@ describe("protocol types", () => {
         }
       ]
     };
-    expect(() => PathResponse.parse(response)).not.toThrow();
+    const parsed = PathResponse.parse(response);
+    expect(parsed.stages[0]!.topics).toHaveLength(1);
+    expect(parsed.stages[0]!.exam.questionCount).toBe(40);
+    expect(parsed.stages[0]!.lessons).toHaveLength(1);
+  });
+
+  it("validates exam create, state and answer responses and strips hints from exam questions", () => {
+    const strippedMc = { kind: "mc", id: "e1", prompt: "p", options: ["a", "b"] };
+    const create = ExamCreateResponse.parse({
+      examId: "x1",
+      stageId: "stage-tgs",
+      status: "open",
+      answered: 0,
+      total: 17,
+      mistakes: 0,
+      maxMistakes: 3,
+      question: {
+        ...strippedMc,
+        correctIndex: 1,
+        explanation: "secret",
+        concept: "secret-concept",
+        requires: ["base"],
+        teaches: ["x"]
+      }
+    });
+    expect(create.question).not.toBeNull();
+    for (const key of ["correctIndex", "explanation", "concept", "requires", "teaches"]) {
+      expect(create.question).not.toHaveProperty(key);
+    }
+    expect(() =>
+      ExamStateResponse.parse({
+        examId: "x1",
+        stageId: "stage-tgs",
+        status: "passed",
+        answered: 17,
+        total: 17,
+        mistakes: 1,
+        maxMistakes: 3,
+        question: null,
+        result: {
+          passed: true,
+          percent: 94,
+          correctCount: 16,
+          answered: 17,
+          total: 17,
+          topics: [{ topicId: "t1", title: "T", correct: 16, answered: 17 }]
+        }
+      })
+    ).not.toThrow();
+    expect(() =>
+      ExamAnswerResponse.parse({
+        correct: true,
+        status: "open",
+        answered: 1,
+        total: 17,
+        mistakes: 0,
+        maxMistakes: 3,
+        question: strippedMc,
+        result: null
+      })
+    ).not.toThrow();
+    expect(() =>
+      ExamAnswerResponse.parse({
+        correct: true,
+        status: "passed",
+        answered: 17,
+        total: 17,
+        mistakes: 0,
+        maxMistakes: 3,
+        question: null,
+        result: {
+          passed: true,
+          percent: 100,
+          correctCount: 17,
+          answered: 17,
+          total: 17,
+          topics: []
+        }
+      })
+    ).not.toThrow();
   });
 
   it("validates LessonResponse without answer fields", () => {

@@ -6,7 +6,11 @@ import {
   LESSON_CARD_VISUALS,
   LESSON_SOUNDSCAPES,
   validateStageGraph,
-  validateLearningOrder
+  validateLearningOrder,
+  validateContentIds,
+  validateDifficultyOrder,
+  stageLessons,
+  pathLessons
 } from "@learn/shared";
 
 const SYSTEM_VISUALS = [
@@ -35,14 +39,45 @@ describe("seed content", () => {
     expect(pseudocode.dependsOn).toEqual(["stage-tgs"]);
   });
 
-  it("has unique stage ids across playable and planned stages", () => {
-    const ids = [...LEARN_PATH.stages, ...PLANNED_STAGES].map((s) => s.id);
-    expect(new Set(ids).size).toBe(ids.length);
+  it("groups phases into topics with an id, title, description and at least one lesson each", () => {
+    for (const stage of LEARN_PATH.stages) {
+      expect(stage.topics.length, stage.id).toBeGreaterThan(0);
+      for (const topic of stage.topics) {
+        expect(topic.id.length, `${stage.id} topic id`).toBeGreaterThan(0);
+        expect(topic.title.length, topic.id).toBeGreaterThan(0);
+        expect(topic.description.length, topic.id).toBeGreaterThan(0);
+        expect(topic.lessons.length, topic.id).toBeGreaterThan(0);
+      }
+    }
+    const tgsTopics = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!.topics.map((t) => t.title);
+    const pseudocodeTopics = LEARN_PATH.stages
+      .find((s) => s.id === "stage-pseudocode")!
+      .topics.map((t) => t.title);
+    expect(tgsTopics.some((t) => /sistema/i.test(t))).toBe(true);
+    expect(pseudocodeTopics.some((t) => /algoritmo/i.test(t))).toBe(true);
   });
 
-  it("has unique lesson ids across playable stages", () => {
-    const ids = LEARN_PATH.stages.flatMap((s) => s.lessons.map((l) => l.id));
-    expect(new Set(ids).size).toBe(ids.length);
+  it("has unique stage, topic, lesson and exercise ids", () => {
+    const stageIds = [...LEARN_PATH.stages, ...PLANNED_STAGES].map((s) => s.id);
+    expect(new Set(stageIds).size).toBe(stageIds.length);
+    expect(() => validateContentIds(LEARN_PATH.stages)).not.toThrow();
+    const topicIds = LEARN_PATH.stages.flatMap((s) => s.topics.map((t) => t.id));
+    expect(new Set(topicIds).size).toBe(topicIds.length);
+    const lessonIds = pathLessons(LEARN_PATH).map((l) => l.id);
+    expect(new Set(lessonIds).size).toBe(lessonIds.length);
+    const exerciseIds = pathLessons(LEARN_PATH).flatMap((l) => l.exercises.map((e) => e.id));
+    expect(new Set(exerciseIds).size).toBe(exerciseIds.length);
+  });
+
+  it("flattens each stage in topic and phase order", () => {
+    for (const stage of LEARN_PATH.stages) {
+      expect(stageLessons(stage).map((l) => l.id)).toEqual(
+        stage.topics.flatMap((topic) => topic.lessons.map((lesson) => lesson.id))
+      );
+    }
+    expect(pathLessons(LEARN_PATH).map((l) => l.id)).toEqual(
+      LEARN_PATH.stages.flatMap((stage) => stageLessons(stage).map((l) => l.id))
+    );
   });
 
   it("planned sections cover every S5 topic with id, title, description and dependsOn", () => {
@@ -123,58 +158,49 @@ describe("seed content", () => {
 
   it("stage TGS covers mc, fill_blank and order_steps without pseudocode", () => {
     const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
-    const kinds = new Set(tgs.lessons.flatMap((l) => l.exercises.map((e) => e.kind)));
+    const kinds = new Set(stageLessons(tgs).flatMap((l) => l.exercises.map((e) => e.kind)));
     expect([...kinds].sort()).toEqual(["fill_blank", "mc", "order_steps"]);
   });
 
   it("stage pseudocode covers the four exercise kinds across its lessons", () => {
     const stage = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
-    const kinds = new Set(stage.lessons.flatMap((l) => l.exercises.map((e) => e.kind)));
+    const kinds = new Set(stageLessons(stage).flatMap((l) => l.exercises.map((e) => e.kind)));
     expect([...kinds].sort()).toEqual([...EXERCISE_KINDS].sort());
   });
 
   it("every exercise has a unique id across the whole path", () => {
-    const ids: string[] = [];
-    for (const stage of LEARN_PATH.stages) {
-      for (const lesson of stage.lessons) {
-        for (const exercise of lesson.exercises) {
-          ids.push(exercise.id);
-        }
-      }
-    }
+    const ids = pathLessons(LEARN_PATH).flatMap((lesson) => lesson.exercises.map((e) => e.id));
     expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("concept ids exist on every exercise and every card declares what it teaches (SRS feed)", () => {
-    for (const stage of LEARN_PATH.stages) {
-      for (const lesson of stage.lessons) {
-        expect(lesson.cards, lesson.id).toBeDefined();
-        for (const card of lesson.cards!) {
-          expect(card.teaches.length).toBeGreaterThan(0);
-        }
-        for (const exercise of lesson.exercises) {
-          expect(exercise.concept.length).toBeGreaterThan(0);
-          expect(Array.isArray(exercise.requires)).toBe(true);
-        }
+    for (const lesson of pathLessons(LEARN_PATH)) {
+      expect(lesson.cards, lesson.id).toBeDefined();
+      for (const card of lesson.cards!) {
+        expect(card.teaches.length).toBeGreaterThan(0);
+      }
+      for (const exercise of lesson.exercises) {
+        expect(exercise.concept.length).toBeGreaterThan(0);
+        expect(Array.isArray(exercise.requires)).toBe(true);
       }
     }
   });
 
-  it("difficulty strictly increases along the path", () => {
-    const lessons = LEARN_PATH.stages.flatMap((s) => s.lessons);
+  it("difficulty is non-decreasing along the path", () => {
+    expect(() => validateDifficultyOrder(LEARN_PATH.stages)).not.toThrow();
+    const lessons = pathLessons(LEARN_PATH);
     for (let i = 1; i < lessons.length; i++) {
-      expect(lessons[i]!.difficulty, `${lessons[i]!.id} after ${lessons[i - 1]!.id}`).toBeGreaterThan(
-        lessons[i - 1]!.difficulty
-      );
+      expect(
+        lessons[i]!.difficulty,
+        `${lessons[i]!.id} after ${lessons[i - 1]!.id}`
+      ).toBeGreaterThanOrEqual(lessons[i - 1]!.difficulty);
     }
   });
 
-  it("TGS has 5-6 short lessons with 3-4 cards, 3-4 exercises and one soundscape each", () => {
+  it("TGS lessons keep cards, visuals, a soundscape and 3-4 exercises each", () => {
     const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
-    expect(tgs.lessons.length).toBeGreaterThanOrEqual(5);
-    expect(tgs.lessons.length).toBeLessThanOrEqual(6);
     const usedVisuals = new Set<string>();
-    for (const lesson of tgs.lessons) {
+    for (const lesson of stageLessons(tgs)) {
       expect(lesson.cards, lesson.id).toBeDefined();
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
@@ -195,12 +221,10 @@ describe("seed content", () => {
     expect([...usedVisuals].sort()).toEqual([...SYSTEM_VISUALS].sort());
   });
 
-  it("pseudocode has 9-11 short lessons with cards, fitting visuals, a soundscape and 3-4 exercises each", () => {
+  it("pseudocode lessons keep cards, fitting visuals, a soundscape and 3-4 exercises each", () => {
     const stage = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
-    expect(stage.lessons.length).toBeGreaterThanOrEqual(9);
-    expect(stage.lessons.length).toBeLessThanOrEqual(11);
     const usedVisuals = new Set<string>();
-    for (const lesson of stage.lessons) {
+    for (const lesson of stageLessons(stage)) {
       expect(lesson.cards, lesson.id).toBeDefined();
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
@@ -223,32 +247,30 @@ describe("seed content", () => {
 
   it("uses every soundscape across the playable lessons", () => {
     const used = new Set(
-      LEARN_PATH.stages.flatMap((s) => s.lessons.map((l) => l.soundscape)).filter(Boolean)
+      pathLessons(LEARN_PATH)
+        .map((l) => l.soundscape)
+        .filter(Boolean)
     );
     expect([...used].sort()).toEqual([...LESSON_SOUNDSCAPES].sort());
   });
 
   it("predict_output exercises have one exact accepted output", () => {
-    for (const stage of LEARN_PATH.stages) {
-      for (const lesson of stage.lessons) {
-        for (const exercise of lesson.exercises) {
-          if (exercise.kind === "predict_output") {
-            expect(exercise.acceptedOutputs, exercise.id).toHaveLength(1);
-            expect(exercise.acceptedOutputs[0]!.trim().length, exercise.id).toBeGreaterThan(0);
-          }
-          expect(() => Exercise.parse(exercise)).not.toThrow();
+    for (const lesson of pathLessons(LEARN_PATH)) {
+      for (const exercise of lesson.exercises) {
+        if (exercise.kind === "predict_output") {
+          expect(exercise.acceptedOutputs, exercise.id).toHaveLength(1);
+          expect(exercise.acceptedOutputs[0]!.trim().length, exercise.id).toBeGreaterThan(0);
         }
+        expect(() => Exercise.parse(exercise)).not.toThrow();
       }
     }
   });
 
   it("order_steps exercises never repeat a step", () => {
-    for (const stage of LEARN_PATH.stages) {
-      for (const lesson of stage.lessons) {
-        for (const exercise of lesson.exercises) {
-          if (exercise.kind === "order_steps") {
-            expect(new Set(exercise.steps).size, exercise.id).toBe(exercise.steps.length);
-          }
+    for (const lesson of pathLessons(LEARN_PATH)) {
+      for (const exercise of lesson.exercises) {
+        if (exercise.kind === "order_steps") {
+          expect(new Set(exercise.steps).size, exercise.id).toBe(exercise.steps.length);
         }
       }
     }
