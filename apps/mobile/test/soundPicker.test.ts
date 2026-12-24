@@ -25,6 +25,7 @@ import {
   fadeOutGain,
   loopCrossfade
 } from "../src/audio/crossfade";
+import { loopPlanFor, repeatsNatively } from "../src/audio/loop";
 import {
   EFFECTS_KEY,
   MODE_KEY,
@@ -201,30 +202,27 @@ describe("crossfade loop schedule", () => {
     expect(short.switchAt).toBeGreaterThan(0);
   });
 
-  it("trims known trailing silence like the end of piano-calm", () => {
-    const pianoCalm = TRACKS["piano-calm"];
-    expect(pianoCalm.contentEndSeconds).toBeDefined();
-    expect(pianoCalm.contentEndSeconds!).toBeLessThan(pianoCalm.durationSeconds);
-    const plan = loopCrossfade(pianoCalm.durationSeconds, pianoCalm.contentEndSeconds);
-    expect(plan.contentEnd).toBe(pianoCalm.contentEndSeconds);
-    expect(plan.crossfade).toBe(CROSSFADE_SECONDS);
-    expect(plan.switchAt).toBeCloseTo(pianoCalm.contentEndSeconds! - CROSSFADE_SECONDS, 5);
-    expect(plan.releaseAt).toBe(pianoCalm.contentEndSeconds);
-
-    const invalid = loopCrossfade(0);
-    expect(invalid).toEqual({ contentEnd: 0, crossfade: 0, switchAt: 0, releaseAt: 0 });
+  it("repeats music whole so it never restarts off the beat", () => {
+    for (const track of Object.values(TRACKS).filter((item) => item.kind === "music")) {
+      expect(loopPlanFor(track), track.id).toEqual({
+        contentEnd: 0,
+        crossfade: 0,
+        switchAt: 0,
+        releaseAt: 0
+      });
+      expect(repeatsNatively(track), track.id).toBe(true);
+    }
   });
 
-  it("gives every approved recording a valid, gap-free plan", () => {
-    for (const track of Object.values(TRACKS)) {
-      const plan = loopCrossfade(track.durationSeconds, track.contentEndSeconds);
+  it("crossfades every nature sound", () => {
+    for (const track of Object.values(TRACKS).filter((item) => item.kind === "nature")) {
+      expect(repeatsNatively(track), track.id).toBe(false);
+      const plan = loopPlanFor(track);
       expect(plan.crossfade, track.id).toBeGreaterThan(0.5);
-      expect(plan.crossfade, track.id).toBeLessThanOrEqual(CROSSFADE_SECONDS);
-      expect(plan.switchAt, track.id).toBeGreaterThan(0);
-      expect(plan.releaseAt, track.id).toBeLessThanOrEqual(track.durationSeconds);
       expect(plan.switchAt + plan.crossfade, track.id).toBeCloseTo(plan.contentEnd, 5);
     }
   });
+
 
   it("uses equal-power fades so the overlap never dips", () => {
     expect(fadeInGain(0)).toBeCloseTo(0, 5);

@@ -25,8 +25,6 @@ export interface TrackInfo {
   file: string;
   /** Measured length in seconds; used for the loop crossfade schedule. */
   durationSeconds: number;
-  /** End of audible content when the recording has trailing silence. */
-  contentEndSeconds?: number;
 }
 
 export const TRACKS: Record<TrackId, TrackInfo> = {
@@ -35,9 +33,8 @@ export const TRACKS: Record<TrackId, TrackInfo> = {
     kind: "music",
     label: "Piano calmo",
     file: "piano-calm.mp3",
-    durationSeconds: 109,
-    // The recording carries ~4.2 s of silence at the end; loop before it.
-    contentEndSeconds: 104.5
+    // Ends with about 4 s of silence that belong to the piece.
+    durationSeconds: 109
   },
   "piano-lofi": {
     id: "piano-lofi",

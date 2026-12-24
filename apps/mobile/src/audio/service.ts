@@ -26,9 +26,9 @@ import {
 import {
   fadeInGain,
   fadeOutGain,
-  loopCrossfade,
   type LoopCrossfade
 } from "./crossfade";
+import { loopPlanFor, repeatsNatively } from "./loop";
 import {
   EFFECTS_KEY,
   LEGACY_MUTE_KEY,
@@ -138,7 +138,7 @@ function createSlot(
   let player: Player;
   try {
     player = createAudioPlayer(TRACK_SOURCES[trackId]);
-    player.loop = false;
+    player.loop = repeatsNatively(TRACKS[trackId]);
     player.volume = 0;
     player.play();
   } catch {
@@ -176,7 +176,7 @@ function createChannel(
 ): void {
   const track = TRACKS[trackId];
   if (!track) return;
-  const plan = loopCrossfade(track.durationSeconds, track.contentEndSeconds);
+  const plan = loopPlanFor(track);
   const slot = createSlot(trackId, now, null);
   if (!slot) return;
   channels.set(key, {
