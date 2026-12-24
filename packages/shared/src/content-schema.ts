@@ -86,11 +86,41 @@ export type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 // Lesson / Stage / Path
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Theory cards
+// ---------------------------------------------------------------------------
+
+/** The closed set of animated diagrams a theory card may request. */
+export const LESSON_CARD_VISUALS = [
+  "parts-to-system",
+  "input-process-output",
+  "feedback-loop",
+  "boundary-environment",
+  "nested-subsystems",
+  "software-system"
+] as const;
+export type LessonCardVisual = (typeof LESSON_CARD_VISUALS)[number];
+
+/** Short theory card: one idea, about 40 words maximum. */
+export const LessonCard = z.object({
+  title: z.string().min(1),
+  text: z
+    .string()
+    .min(1)
+    .refine((value) => value.trim().split(/\s+/).length <= 40, {
+      message: "Lesson card text must be 40 words or fewer"
+    }),
+  visual: z.enum(LESSON_CARD_VISUALS).optional()
+});
+export type LessonCard = z.infer<typeof LessonCard>;
+
 export const Lesson = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
-  /** Short theory shown before the exercises. */
+  /** Short theory shown before the exercises; fallback when no cards exist. */
   summary: z.string().min(1),
+  /** Optional guided theory cards; lessons without them use `summary`. */
+  cards: z.array(LessonCard).min(1).optional(),
   /** Difficulty grows within a stage: 1 = easiest lesson. */
   difficulty: z.number().int().min(1),
   exercises: z.array(Exercise).min(1)

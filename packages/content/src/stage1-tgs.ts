@@ -14,6 +14,31 @@ export const stageTGS = {
       title: "¿Qué es un sistema?",
       summary:
         "Un sistema es un conjunto de partes que se relacionan entre sí para lograr un objetivo. Ninguna parte vale sola: una rueda no transporta, el auto sí. Todo sistema tiene entradas (lo que recibe), procesos (lo que transforma) y salidas (lo que produce), y vive dentro de un entorno con el que intercambia cosas.",
+      cards: [
+        {
+          title: "Partes que se conectan",
+          text: "Mirá una bici: ruedas, pedales y cadena. Sueltas no sirven; conectadas te llevan a destino. Un sistema son partes que se relacionan para lograr un objetivo.",
+          visual: "parts-to-system"
+        },
+        {
+          title: "Entrada, proceso y salida",
+          text: "Pensá en un pedido a una cocina: entra tu orden, la cocina la transforma y sale el plato. Todo sistema recibe algo, lo procesa y devuelve un resultado.",
+          visual: "input-process-output"
+        },
+        {
+          title: "Dentro y fuera",
+          text: "Un sistema tiene un límite que lo separa del entorno. En una app de delivery, el pedido entra al sistema; el restaurante, la red y el repartidor son parte de afuera.",
+          visual: "boundary-environment"
+        },
+        {
+          title: "Más que la suma",
+          text: "Un auto no es solo chapa, ruedas y motor: aparece la propiedad de transportar, que ninguna pieza tiene sola. Cuando las partes trabajan juntas, surge algo nuevo."
+        },
+        {
+          title: "Tu objetivo al estudiar",
+          text: "Antes de escribir código, preguntate: ¿qué recibe mi programa, qué hace con eso y qué devuelve? Esa mirada de sistema te guía y evita perderte en detalles."
+        }
+      ],
       difficulty: 1,
       exercises: [
         {
@@ -80,6 +105,32 @@ export const stageTGS = {
       title: "Partes de un sistema",
       summary:
         "Dentro de un sistema hay subsistemas (sistemas más pequeños que lo componen), límites (lo que separa el sistema de su entorno), y retroalimentación (la salida que vuelve para ajustar el funcionamiento). Un sistema es más que la suma de sus partes: emergen propiedades que ninguna parte tiene por sí sola.",
+      cards: [
+        {
+          title: "Subsistemas",
+          text: "Un sistema se arma con subsistemas, que son sistemas más chicos con su propio objetivo. La escuela es un sistema y el registro de notas es uno de sus subsistemas.",
+          visual: "nested-subsystems"
+        },
+        {
+          title: "La salida vuelve",
+          text: "Un termostato mide la temperatura y enciende o apaga la calefacción. La salida vuelve como entrada para corregir el rumbo: eso es retroalimentación, y también cuida tu app.",
+          visual: "feedback-loop"
+        },
+        {
+          title: "El límite",
+          text: "El límite te dice qué es parte del sistema y qué queda afuera. Si diseñás una app de pedidos, definí pronto si las compras las resuelve ella o otro sistema del entorno.",
+          visual: "boundary-environment"
+        },
+        {
+          title: "Partes y todo",
+          text: "Juntá las piezas y mirá el conjunto. Un sistema tiene propiedades que aparecen solo cuando las partes se conectan: el equipo de música suena, el auto transporta.",
+          visual: "parts-to-system"
+        },
+        {
+          title: "Una ayuda para tu app",
+          text: "Cuando una app te avisa que guardó tus datos, te está devolviendo una salida para que confíes y sigas usando el programa. Ese es el lazo de retroalimentación funcionando."
+        }
+      ],
       difficulty: 2,
       exercises: [
         {
@@ -139,6 +190,33 @@ export const stageTGS = {
       title: "Sistemas y software",
       summary:
         "El software es un sistema: tiene entradas (datos del usuario), procesos (funciones que transforman) y salidas (pantallas, reportes). Además vive en un entorno (otros sistemas, usuarios, la red) y necesita límites claros: saber qué es parte del programa y qué no. Pensar en sistemas antes de escribir código es lo que separa un programa de un programa bien diseñado.",
+      cards: [
+        {
+          title: "Software como sistema",
+          text: "Una app también recibe datos, los procesa y devuelve pantallas o informes. Pensá el programa como un sistema: tiene propósito, partes y reglas de funcionamiento claras.",
+          visual: "software-system"
+        },
+        {
+          title: "Entrada, proceso y salida",
+          text: "En una app de delivery, el pedido que cargás es la entrada; las funciones que calculan todo son el proceso; el seguimiento y la notificación son la salida.",
+          visual: "input-process-output"
+        },
+        {
+          title: "Marcar el límite",
+          text: "Antes de programar, definí qué resuelve tu sistema y qué queda en el entorno. Si la app de delivery no se encarga de los pagos, los pagos viven afuera.",
+          visual: "boundary-environment"
+        },
+        {
+          title: "Módulos anidados",
+          text: "Una app se divide en subsistemas: pantallas, datos y lógica de negocio. Cada uno tiene su tarea y entre todos cumplen el objetivo de la app.",
+          visual: "nested-subsystems"
+        },
+        {
+          title: "Probar y ajustar",
+          text: "Los reportes de error vuelven al equipo como entrada para corregir el sistema. Así el software aprende de su salida y mejora día a día.",
+          visual: "feedback-loop"
+        }
+      ],
       difficulty: 3,
       exercises: [
         {

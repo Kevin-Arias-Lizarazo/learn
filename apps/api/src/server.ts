@@ -57,6 +57,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
       lessonId: lesson.id,
       title: lesson.title,
       summary: lesson.summary,
+      ...(lesson.cards ? { cards: lesson.cards } : {}),
       exercises
     };
   });

@@ -5,7 +5,8 @@ import {
   FillBlankExercise,
   OrderStepsExercise,
   PredictOutputExercise,
-  PlannedStage
+  PlannedStage,
+  LessonCard
 } from "./content-schema.js";
 
 /**
@@ -77,6 +78,8 @@ export const LessonResponse = z.object({
   lessonId: z.string(),
   title: z.string(),
   summary: z.string(),
+  /** Guided theory cards; absent on lessons that fall back to `summary`. */
+  cards: z.array(LessonCard).optional(),
   exercises: z.array(ClientExercise)
 });
 export type LessonResponse = z.infer<typeof LessonResponse>;

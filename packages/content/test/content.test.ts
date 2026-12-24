@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { LEARN_PATH, PLANNED_STAGES, CONTENT_VERSION } from "../src/index.js";
-import { Exercise, EXERCISE_KINDS, validateStageGraph } from "@learn/shared";
+import { Exercise, EXERCISE_KINDS, LESSON_CARD_VISUALS, validateStageGraph } from "@learn/shared";
 
 describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
@@ -137,6 +137,27 @@ describe("seed content", () => {
     for (let i = 1; i < firsts.length; i++) {
       expect(firsts[i]!).toBeGreaterThan(firsts[i - 1]!);
     }
+  });
+
+  it("every TGS lesson has 4-6 short Spanish theory cards using visuals from the closed enum", () => {
+    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
+    const usedVisuals = new Set<string>();
+    for (const lesson of tgs.lessons) {
+      expect(lesson.cards, lesson.id).toBeDefined();
+      expect(lesson.cards!.length).toBeGreaterThanOrEqual(4);
+      expect(lesson.cards!.length).toBeLessThanOrEqual(6);
+      for (const card of lesson.cards!) {
+        expect(card.title.trim().length).toBeGreaterThan(0);
+        expect(card.text.trim().length).toBeGreaterThan(0);
+        const words = card.text.trim().split(/\s+/);
+        expect(words.length, `${lesson.id}: ${card.title}`).toBeLessThanOrEqual(40);
+        if (card.visual) {
+          expect(LESSON_CARD_VISUALS).toContain(card.visual);
+          usedVisuals.add(card.visual);
+        }
+      }
+    }
+    expect([...usedVisuals].sort()).toEqual([...LESSON_CARD_VISUALS].sort());
   });
 
   it("predict_output exercises have at least one accepted output", () => {

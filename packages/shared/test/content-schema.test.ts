@@ -10,6 +10,8 @@ import {
   LessonResponse,
   CompleteLessonResponse,
   ReviewItem,
+  LessonCard,
+  LESSON_CARD_VISUALS,
   validateStageGraph
 } from "../src/index.js";
 
@@ -103,6 +105,56 @@ describe("content schema", () => {
       ]
     };
     expect(() => Path.parse(path)).not.toThrow();
+  });
+
+  it("accepts optional cards on a lesson with a closed visual enum", () => {
+    const lesson = {
+      id: "l1",
+      title: "t",
+      summary: "s",
+      difficulty: 1,
+      cards: [
+        { title: "Partes", text: "Un sistema son partes conectadas.", visual: "parts-to-system" },
+        { title: "Idea", text: "Sin visual también vale." }
+      ],
+      exercises: [mc]
+    };
+    const parsed = Lesson.parse(lesson);
+    expect(parsed.cards).toHaveLength(2);
+    expect(parsed.cards?.[0]?.visual).toBe("parts-to-system");
+    expect(parsed.cards?.[1]).not.toHaveProperty("visual");
+  });
+
+  it("keeps cards optional for lessons that only have summary", () => {
+    const lesson = { id: "l1", title: "t", summary: "s", difficulty: 1, exercises: [mc] };
+    expect(Lesson.parse(lesson).cards).toBeUndefined();
+  });
+
+  it("rejects a card with an unknown visual", () => {
+    expect(() =>
+      LessonCard.parse({ title: "t", text: "texto", visual: "holograma" })
+    ).toThrow();
+  });
+
+  it("rejects a card over 40 words", () => {
+    const words = Array.from({ length: 41 }, (_, i) => `palabra${i}`).join(" ");
+    expect(() => LessonCard.parse({ title: "t", text: words })).toThrow();
+  });
+
+  it("rejects cards with empty title or text", () => {
+    expect(() => LessonCard.parse({ title: "", text: "ok" })).toThrow();
+    expect(() => LessonCard.parse({ title: "ok", text: "" })).toThrow();
+  });
+
+  it("exposes the closed list of card visuals", () => {
+    expect(LESSON_CARD_VISUALS).toEqual([
+      "parts-to-system",
+      "input-process-output",
+      "feedback-loop",
+      "boundary-environment",
+      "nested-subsystems",
+      "software-system"
+    ]);
   });
 
   it("validates Stage dependsOn", () => {
@@ -228,6 +280,21 @@ describe("protocol types", () => {
       exercises: [{ ...strippedMc, correctIndex: 1 }]
     });
     expect(parsed.exercises[0]).not.toHaveProperty("correctIndex");
+  });
+
+  it("validates LessonResponse cards passthrough", () => {
+    const response = {
+      lessonId: "l1",
+      title: "t",
+      summary: "s",
+      cards: [
+        { title: "Partes", text: "Texto corto", visual: "parts-to-system" },
+        { title: "Otra", text: "Otra idea" }
+      ],
+      exercises: []
+    };
+    expect(() => LessonResponse.parse(response)).not.toThrow();
+    expect(LessonResponse.parse(response).cards).toHaveLength(2);
   });
 
   it("validates CompleteLessonResponse", () => {

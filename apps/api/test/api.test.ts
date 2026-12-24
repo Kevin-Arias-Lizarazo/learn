@@ -80,6 +80,36 @@ describe("API integration", () => {
     }
   });
 
+  it("GET /lessons/:id passes authored theory cards through", async () => {
+    const res = await app.inject({ method: "GET", url: "/lessons/tgs-l1" });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(Array.isArray(body.cards)).toBe(true);
+    expect(body.cards.length).toBeGreaterThanOrEqual(4);
+    expect(body.cards.length).toBeLessThanOrEqual(6);
+    for (const card of body.cards) {
+      expect(typeof card.title).toBe("string");
+      expect(typeof card.text).toBe("string");
+      expect(card.text.trim().split(/\s+/).length).toBeLessThanOrEqual(40);
+      if (card.visual !== undefined) {
+        expect([
+          "parts-to-system",
+          "input-process-output",
+          "feedback-loop",
+          "boundary-environment",
+          "nested-subsystems",
+          "software-system"
+        ]).toContain(card.visual);
+      }
+    }
+  });
+
+  it("GET /lessons/:id omits cards when the lesson only has summary", async () => {
+    const res = await app.inject({ method: "GET", url: "/lessons/s1-l1" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).not.toHaveProperty("cards");
+  });
+
   it("GET /lessons/:id 404s for unknown lessons", async () => {
     const res = await app.inject({ method: "GET", url: "/lessons/nope" });
     expect(res.statusCode).toBe(404);
