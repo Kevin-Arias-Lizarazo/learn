@@ -27,11 +27,54 @@ type IconKind =
   | "loop"
   | "counter"
   | "function"
-  | "puzzle";
+  | "puzzle"
+  | "quality"
+  | "testCases"
+  | "list"
+  | "traverse"
+  | "linearSearch"
+  | "binarySearch"
+  | "sort"
+  | "growth"
+  | "recursion"
+  | "design";
+
+/** Topic ids of the algorithms section, keyed before keyword matching. */
+const ALGO_TOPIC_ICONS: Record<string, IconKind> = {
+  "algo-bueno": "quality",
+  "algo-casos": "testCases",
+  "algo-listas": "list",
+  "algo-recorrer": "traverse",
+  "algo-lineal": "linearSearch",
+  "algo-binaria": "binarySearch",
+  "algo-ordenar": "sort",
+  "algo-pasos": "growth",
+  "algo-recursion": "recursion",
+  "algo-recursividad": "recursion",
+  "algo-elegir": "design",
+  "algo-diseno": "design",
+  "algo-elegir-disenar": "design",
+  "algo-elegir-y-disenar": "design"
+};
 
 /** Deterministic icon choice from the topic name, falling back to its position. */
 export function iconKindFor(topicId: string, title: string): IconKind {
   const key = `${topicId} ${title}`.toLowerCase();
+  if (topicId.startsWith("algo-")) {
+    const mapped = ALGO_TOPIC_ICONS[topicId];
+    if (mapped) return mapped;
+    if (/recurs/.test(key)) return "recursion";
+    if (/binaria|binary/.test(key)) return "binarySearch";
+    if (/lineal|uno-por-uno|buscar/.test(key)) return "linearSearch";
+    if (/recorrer|recorrido|traverse/.test(key)) return "traverse";
+    if (/ordenar|orden|burbuja|seleccion|insercion|sort/.test(key)) return "sort";
+    if (/pasos|crecimiento|growth|contar/.test(key)) return "growth";
+    if (/caso|probar|prueba|test/.test(key)) return "testCases";
+    if (/elegir|disen|design/.test(key)) return "design";
+    if (/bueno|propiedad|calidad/.test(key)) return "quality";
+    if (/lista/.test(key)) return "list";
+    return "steps";
+  }
   if (/algoritmo|paso/.test(key)) return "steps";
   if (/variable/.test(key)) return "variable";
   if (/leer|entrada|input/.test(key)) return "input";
@@ -265,6 +308,104 @@ function renderIcon(kind: IconKind, color: string): React.ReactNode {
             d="M12 12h9a3 3 0 1 1 6 0h9v9a3 3 0 1 1 0 6v9H12v-9a3 3 0 1 0 0-6v-9Z"
             {...stroke}
           />
+        </>
+      );
+    case "quality":
+      return (
+        <>
+          <Path d="M24 6l14 5v11c0 9-6 15-14 20-8-5-14-11-14-20V11l14-5Z" {...stroke} />
+          <Polyline points="17,24 22,29 31,18" {...stroke} />
+        </>
+      );
+    case "testCases":
+      return (
+        <>
+          <Rect x={8} y={9} width={8} height={8} rx={2} {...stroke} />
+          <Polyline points="10,13 11.5,15 14,11" {...stroke} />
+          <Line x1={21} y1={13} x2={40} y2={13} {...stroke} />
+          <Rect x={8} y={20} width={8} height={8} rx={2} {...stroke} />
+          <Polyline points="10,24 11.5,26 14,22" {...stroke} />
+          <Line x1={21} y1={24} x2={40} y2={24} {...stroke} />
+          <Rect x={8} y={31} width={8} height={8} rx={2} {...stroke} />
+          <Line x1={21} y1={35} x2={40} y2={35} {...stroke} />
+        </>
+      );
+    case "list":
+      return (
+        <>
+          <Rect x={6} y={16} width={10} height={16} rx={2} {...stroke} />
+          <Rect x={19} y={16} width={10} height={16} rx={2} {...stroke} />
+          <Rect x={32} y={16} width={10} height={16} rx={2} {...stroke} />
+          <Line x1={11} y1={24} x2={11} y2={24} {...stroke} />
+          <Circle cx={11} cy={24} r={1.8} fill={color} />
+          <Circle cx={24} cy={24} r={1.8} fill={color} />
+          <Circle cx={37} cy={24} r={1.8} fill={color} />
+        </>
+      );
+    case "traverse":
+      return (
+        <>
+          <Rect x={6} y={23} width={9} height={14} rx={2} {...stroke} />
+          <Rect x={19} y={23} width={9} height={14} rx={2} {...stroke} />
+          <Rect x={32} y={23} width={9} height={14} rx={2} {...stroke} />
+          <Path d="M9 15h22" {...stroke} />
+          <Polyline points="27,11 31,15 27,19" {...stroke} />
+          <Circle cx={10} cy={15} r={3} fill={color} />
+        </>
+      );
+    case "linearSearch":
+      return (
+        <>
+          <Circle cx={20} cy={20} r={10} {...stroke} />
+          <Line x1={28} y1={28} x2={39} y2={39} {...stroke} />
+          <Circle cx={16} cy={20} r={2} fill={color} />
+          <Circle cx={21} cy={20} r={2} fill={color} />
+          <Circle cx={26} cy={20} r={2} fill={color} />
+        </>
+      );
+    case "binarySearch":
+      return (
+        <>
+          <Rect x={5} y={17} width={9} height={14} rx={2} {...stroke} strokeDasharray="3 3" />
+          <Rect x={16} y={17} width={9} height={14} rx={2} {...stroke} />
+          <Rect x={27} y={17} width={9} height={14} rx={2} {...stroke} />
+          <Rect x={38} y={17} width={5} height={14} rx={2} {...stroke} opacity={0.45} />
+          <Line x1={24} y1={9} x2={24} y2={43} {...stroke} />
+        </>
+      );
+    case "sort":
+      return (
+        <>
+          <Rect x={8} y={29} width={7} height={11} rx={2} {...stroke} />
+          <Rect x={20} y={21} width={7} height={19} rx={2} {...stroke} />
+          <Rect x={32} y={11} width={7} height={29} rx={2} {...stroke} />
+          <Polyline points="10,24 40,8" {...stroke} />
+        </>
+      );
+    case "growth":
+      return (
+        <>
+          <Line x1={8} y1={8} x2={8} y2={40} {...stroke} />
+          <Line x1={8} y1={40} x2={42} y2={40} {...stroke} />
+          <Path d="M11 35c9 0 17-4 28-24" {...stroke} />
+          <Circle cx={39} cy={11} r={2.5} fill={color} />
+        </>
+      );
+    case "recursion":
+      return (
+        <>
+          <Rect x={7} y={8} width={34} height={9} rx={2} {...stroke} />
+          <Rect x={12} y={20} width={24} height={8} rx={2} {...stroke} />
+          <Rect x={17} y={31} width={14} height={7} rx={2} {...stroke} />
+          <Path d="M24 40v3" {...stroke} />
+        </>
+      );
+    case "design":
+      return (
+        <>
+          <Path d="M12 35l4-11 18-18 6 6-18 18-11 4 1-9Z" {...stroke} />
+          <Line x1={30} y1={12} x2={36} y2={18} {...stroke} />
+          <Line x1={7} y1={41} x2={22} y2={41} {...stroke} />
         </>
       );
   }

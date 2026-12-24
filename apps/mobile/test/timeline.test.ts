@@ -12,6 +12,23 @@ import {
 } from "../src/logic/timeline";
 import { VISUAL_SPECS } from "../src/visuals/specs";
 
+const ALGORITHM_VISUALS = [
+  "list-boxes",
+  "list-traverse",
+  "list-maximum",
+  "linear-search",
+  "binary-search",
+  "selection-sort",
+  "bubble-sort",
+  "insertion-sort",
+  "growth-curves",
+  "step-counter",
+  "recursion-stack",
+  "divide-conquer",
+  "test-cases",
+  "algorithm-properties"
+] as const satisfies readonly (typeof LESSON_CARD_VISUALS)[number][];
+
 describe("timeline helper", () => {
   const timeline = buildTimeline([
     { caption: "uno", duration: 1000, sfx: "travel" },
@@ -129,6 +146,25 @@ describe("visual specs cover every shared visual with a staged story", () => {
             "unlock"
           ]).toContain(beat.sfx);
         }
+      }
+    }
+  });
+});
+
+
+describe("algorithms section visual specs", () => {
+  it("gives each algorithm visual 4-6 beats, 7-10 seconds and Spanish captions", () => {
+    for (const id of ALGORITHM_VISUALS) {
+      const spec = VISUAL_SPECS[id];
+      expect(spec.beats.length, id).toBeGreaterThanOrEqual(4);
+      expect(spec.beats.length, id).toBeLessThanOrEqual(6);
+      const timeline = buildTimeline(spec.beats);
+      expect(timeline.total, id).toBeGreaterThanOrEqual(7000);
+      expect(timeline.total, id).toBeLessThanOrEqual(10000);
+      expect(spec.label.trim().length, id).toBeGreaterThan(20);
+      for (const beat of spec.beats) {
+        expect(beat.caption.trim().split(/\s+/).length, `${id}: ${beat.caption}`).toBeLessThanOrEqual(12);
+        expect(beat.caption.trim().length, id).toBeGreaterThan(8);
       }
     }
   });

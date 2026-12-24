@@ -4,9 +4,22 @@ import type { LessonCardVisual } from "@learn/shared";
 import { markUserGesture } from "../../audio/service";
 import { colors, radii, spacing, typography } from "../../theme";
 import { AlgorithmStepsVisual, ScreenOutputVisual } from "./AlgorithmVisuals";
+import {
+  AlgorithmPropertiesVisual,
+  GrowthCurvesVisual,
+  StepCounterVisual,
+  TestCasesVisual
+} from "./AnalysisVisuals";
 import { BoundaryEnvironmentVisual } from "./BoundaryEnvironmentVisual";
 import { ConditionBranchVisual, RemainderVisual } from "./BranchVisuals";
 import { NestedConditionVisual, NestedLoopsVisual } from "./ControlVisuals";
+import {
+  BinarySearchVisual,
+  LinearSearchVisual,
+  ListBoxesVisual,
+  ListMaximumVisual,
+  ListTraverseVisual
+} from "./ListVisuals";
 import { FeedbackLoopVisual } from "./FeedbackLoopVisual";
 import {
   FunctionMachineVisual,
@@ -28,7 +41,16 @@ import {
   TraceTableVisual
 } from "./OutcomeVisuals";
 import { PartsToSystemVisual } from "./PartsToSystemVisual";
+import {
+  DivideConquerVisual,
+  RecursionStackVisual
+} from "./RecursionVisuals";
 import { SoftwareSystemVisual } from "./SoftwareSystemVisual";
+import {
+  BubbleSortVisual,
+  InsertionSortVisual,
+  SelectionSortVisual
+} from "./SortVisuals";
 import {
   EmergenceVisual,
   EntropyOrderVisual,
@@ -86,7 +108,21 @@ const VISUALS: Record<LessonCardVisual, VisualComponent> = {
   "function-return": FunctionReturnVisual,
   counter: CounterVisual,
   "trace-table": TraceTableVisual,
-  "problem-breakdown": ProblemBreakdownVisual
+  "problem-breakdown": ProblemBreakdownVisual,
+  "list-boxes": ListBoxesVisual,
+  "list-traverse": ListTraverseVisual,
+  "list-maximum": ListMaximumVisual,
+  "linear-search": LinearSearchVisual,
+  "binary-search": BinarySearchVisual,
+  "selection-sort": SelectionSortVisual,
+  "bubble-sort": BubbleSortVisual,
+  "insertion-sort": InsertionSortVisual,
+  "growth-curves": GrowthCurvesVisual,
+  "step-counter": StepCounterVisual,
+  "recursion-stack": RecursionStackVisual,
+  "divide-conquer": DivideConquerVisual,
+  "test-cases": TestCasesVisual,
+  "algorithm-properties": AlgorithmPropertiesVisual
 };
 
 /** Renders a card diagram story with replay; pause lives in the diagram frame. */

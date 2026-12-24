@@ -39,7 +39,7 @@ Topics: 1 qué hace bueno a un algoritmo; 2 probar con casos; 3 listas; 4 recorr
 ## Tasks
 
 - **T1** [S1 S2] Content: 50 phases with executed programs; section enabled in the path — commit pending
-- **T2** [S2] The 14 visuals above — commit pending
+- **T2** [S2] The 14 visuals above — code done, see commit "feat(mobile): fourteen algorithm diagrams"; browser check in T3
 - **T3** [S2] Independent reading as a beginner, fixes, browser walk with a test database — commit pending
 
 ## Log

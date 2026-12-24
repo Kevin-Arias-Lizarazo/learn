@@ -20,7 +20,7 @@ const VISUAL_FIRST_LESSON = Object.fromEntries(
     visual,
     LESSONS.find((lesson) => lesson.cards?.some((card) => card.visual === visual))?.id
   ])
-) as Record<LessonCardVisual, string>;
+) as Record<LessonCardVisual, string | undefined>;
 
 /** Concepts each visual really draws, read from its texts and captions. */
 const VISUAL_CONCEPTS: Record<LessonCardVisual, readonly string[]> = {
@@ -60,7 +60,53 @@ const VISUAL_CONCEPTS: Record<LessonCardVisual, readonly string[]> = {
   "function-return": ["funcion", "fin-funcion", "parametros", "retornar", "llamada-funcion", "asignacion", "expresiones-aritmeticas"],
   counter: ["contador-bucle", "variables"],
   "trace-table": ["rastreo-tabla", "variables"],
-  "problem-breakdown": ["dividir-problema"]
+  "problem-breakdown": ["dividir-problema"],
+  "list-boxes": ["listas", "posicion-lista"],
+  "list-traverse": ["recorrido-lista", "posicion-lista", "longitud-lista"],
+  "list-maximum": ["maximo-lista", "recorrido-lista", "comparaciones"],
+  "linear-search": ["busqueda-lineal", "recorrido-lista", "posicion-lista"],
+  "binary-search": [
+    "busqueda-binaria",
+    "lista-ordenada",
+    "division-entera",
+    "comparaciones"
+  ],
+  "selection-sort": ["ordenar-lista", "orden-seleccion", "comparaciones"],
+  "bubble-sort": ["ordenar-lista", "orden-burbuja", "comparaciones"],
+  "insertion-sort": ["ordenar-lista", "orden-insercion", "comparaciones"],
+  "growth-curves": [
+    "crecimiento-constante",
+    "crecimiento-logaritmico",
+    "crecimiento-lineal",
+    "crecimiento-cuadratico",
+    "contar-pasos"
+  ],
+  "step-counter": ["contar-pasos", "variables", "asignacion", "expresiones-aritmeticas", "escribir-salida"],
+  "recursion-stack": [
+    "recursion",
+    "caso-base",
+    "funcion",
+    "parametros",
+    "llamada-funcion",
+    "retornar",
+    "expresiones-aritmeticas"
+  ],
+  "divide-conquer": ["dividir-conquistar", "dividir-problema"],
+  "test-cases": [
+    "casos-prueba",
+    "caso-normal",
+    "caso-borde",
+    "caso-invalido",
+    "resultado-esperado",
+    "llamada-funcion",
+    "expresiones-aritmeticas"
+  ],
+  "algorithm-properties": [
+    "algoritmo-preciso",
+    "algoritmo-finito",
+    "algoritmo-correcto",
+    "buen-algoritmo"
+  ]
 };
 
 /** Same case-sensitive pseudocode syntax rules used by the content guard. */
@@ -79,7 +125,10 @@ const SYNTAX_RULES: ReadonlyArray<{ concept: string; pattern: RegExp }> = [
   { concept: "llamada-funcion", pattern: /\b[a-záéíóúñ]\w*\([^)]*\)/ },
   { concept: "parametros", pattern: /\bFUNCION\s+\w+\([^)]+\)/ },
   { concept: "retornar", pattern: /\bRETORNAR\b/ },
-  { concept: "arreglos", pattern: /\bARREGLO\b|\bARRAY\b|\[[^\]]+\]/ },
+  { concept: "arreglos", pattern: /\bARREGLO\b|\bARRAY\b/ },
+  { concept: "listas", pattern: /\[[^\]]+\]/ },
+  { concept: "longitud-lista", pattern: /\bLONGITUD\b/ },
+  { concept: "division-entera", pattern: /\bDIV\b/ },
   { concept: "comparaciones", pattern: /==|!=|>=|<=|(?<![-])<(?!-)|(?<![-])>(?!-)/ },
   {
     concept: "expresiones-aritmeticas",
@@ -117,25 +166,32 @@ function visualTexts(visual: LessonCardVisual): string[] {
 }
 
 describe("visuals respect the teaching order", () => {
-  it("assigns every visual a first lesson in the content order", () => {
+  it("assigns every visual a first lesson in the content order when content uses it", () => {
     expect(Object.keys(VISUAL_FIRST_LESSON).sort()).toEqual(
       [...LESSON_CARD_VISUALS].sort()
     );
     for (const lessonId of Object.values(VISUAL_FIRST_LESSON)) {
+      if (lessonId === undefined) continue;
       expect(LESSON_ORDER).toContain(lessonId);
     }
   });
 
-  it("teaches every concept a visual draws by its first lesson", () => {
+  it("declares concepts for every visual, used or waiting for content", () => {
     expect(Object.keys(VISUAL_CONCEPTS).sort()).toEqual(
       [...LESSON_CARD_VISUALS].sort()
     );
+    for (const visual of LESSON_CARD_VISUALS) {
+      expect(VISUAL_CONCEPTS[visual].length, `${visual}: declared concepts`).toBeGreaterThan(0);
+    }
+  });
+
+  it("teaches every concept a used visual draws by its first lesson", () => {
     const violations: string[] = [];
     for (const visual of Object.keys(VISUAL_FIRST_LESSON) as LessonCardVisual[]) {
       const lessonId = VISUAL_FIRST_LESSON[visual];
+      if (!lessonId) continue;
       const taught = taughtUpTo(lessonId);
       const declared = VISUAL_CONCEPTS[visual];
-      expect(declared.length, `${visual}: declared concepts`).toBeGreaterThan(0);
       const concepts = new Set<string>(declared);
       for (const text of visualTexts(visual)) {
         for (const concept of detectConcepts(text)) concepts.add(concept);
