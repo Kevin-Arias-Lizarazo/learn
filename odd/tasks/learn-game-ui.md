@@ -23,8 +23,8 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 - **T2** [S1 S6] Upgrade Expo from SDK 52 to the current stable SDK; install Reanimated 4, gesture-handler, SVG, haptics and audio with the versions that SDK selects; app still runs on web — done, see commit "build(mobile): upgrade to Expo SDK 58"
 - **T3** [S1 S7] Animation foundation: `theme.ts` tokens, reusable animated kit, sound/haptics with mute, reduced motion — done, see commit "feat(mobile): animated guided lessons"
 - **T4** [S1 S2 S7] Guided lesson: short theory cards with animated diagrams, animated progress bar, correct/wrong feedback, combo, drag to order; render every `___` when a line has several blanks — done, see commits "feat: add theory cards to lessons" and "feat(mobile): animated guided lessons"
-- **T5** [S3 S7] Roadmap as an animated galaxy map, reachable from a menu — commit pending
-- **T6** [S1 S7] Lesson-end celebration, streak and level, animated welcome, robot mascot — commit pending
+- **T5** [S3 S7] Roadmap as an animated galaxy map, reachable from a menu — done, see commit "feat(mobile): galaxy roadmap, rewards and Orbit the robot"
+- **T6** [S1 S7] Lesson-end celebration, streak and level, animated welcome, robot mascot — done, see commit "feat(mobile): galaxy roadmap, rewards and Orbit the robot"
 - **T7** [S2 S10] Re-sequence content: more, shorter lessons; cards declare what they teach, exercises what they need, validated by tests; remove code from the systems section — done, see commit "feat(content): teach every concept before asking it"
 - **T8** [S1] Measure smoothness on Android and walk the whole flow on web and Android — commit pending
 - **T9** [S1 S8] Longer, richer and more numerous animations in lesson, path and welcome; visuals for every pseudocode card — done, see commit "feat(mobile): longer diagram stories and lesson soundscapes"
@@ -41,3 +41,4 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 - **L7** (user feedback after playing the first lesson): "mas animaciones a mi parecer hay pocas o son muy cortas, agregar sonido segun la leccion, mala categorizacion de informacion en una parte se preguntan condicionales sin haberlos visto y asi"
 - **L8** (evidence): tgs-l2-e3 shows SI/SI NO before pseudocode; s1-l1 uses variables before s1-l2; MOD, Y/O, PASO, accumulators and swap variables are asked without a card. s1-l4-e4 repeats the step "LEER n".
 - **L9** (evidence, web only): final frame of all 18 visuals reviewed in the browser; 7 ambients play one at a time, stop on leaving, music and effects mute separately; all 56 exercises accept their stored answer. Not listened to by a human yet, not run on Android. `apps/mobile/src/visuals/layout.ts` mirrors component coordinates by hand: update both together.
+- **L10** (evidence, browser, audio blocked): intro and greeting, wrong and right feedback, end of phase with real XP and next phase, levels in the sidebar, galaxy map, unlock after passing the exam, planet sheets. T8 (Android) waits for a running device: the device tool of this environment is missing.

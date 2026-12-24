@@ -367,9 +367,11 @@ export default function PathScreen({ navigation, route }: Props) {
       <QuickMenu
         visible={sheet === "menu"}
         onClose={closeSheet}
-        path={path}
         stage={selectedStage}
         onOpenReview={() => navigateAway(() => navigation.navigate("Review"))}
+        onOpenRoadmap={() =>
+          navigateAway(() => navigation.navigate("Roadmap"))
+        }
         onOpenExam={() =>
           navigateAway(() =>
             navigation.navigate("Exam", { stageId: selectedStage.stageId })

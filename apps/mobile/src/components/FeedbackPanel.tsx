@@ -17,6 +17,9 @@ import { Pressable3D } from "./kit/Pressable3D";
 import { Reveal } from "./kit/Reveal";
 import { ShakeView } from "./kit/ShakeView";
 import { XPFloat } from "./kit/XPFloat";
+import { MascotLine, RobotMascot } from "./mascot/RobotMascot";
+import { useMascotLine } from "./mascot/useMascotLine";
+import { moodForSituation } from "../logic/mascot";
 
 interface Props {
   correct: boolean;
@@ -53,6 +56,9 @@ export function FeedbackPanel({
   const anchorRef = useRef<React.ComponentRef<typeof View>>(null);
   const onFlyRef = useRef(onXPFly);
   onFlyRef.current = onXPFly;
+  const situation = correct ? "correct" : "wrong";
+  const mascotMood = moodForSituation(situation);
+  const mascotLine = useMascotLine(situation, triggerKey);
 
   useEffect(() => {
     if (!correct || xpEarned <= 0 || triggerKey <= 0 || reduced) return;
@@ -81,9 +87,13 @@ export function FeedbackPanel({
       ) : null}
 
       <View style={styles.headerRow}>
-        <Text style={[styles.title, correct ? styles.correctTitle : styles.wrongTitle]}>
-          {correct ? correctTitle : wrongTitle}
-        </Text>
+        <RobotMascot mood={mascotMood} size={52} />
+        <View style={styles.headerText}>
+          <Text style={[styles.title, correct ? styles.correctTitle : styles.wrongTitle]}>
+            {correct ? correctTitle : wrongTitle}
+          </Text>
+          <MascotLine>{mascotLine}</MascotLine>
+        </View>
         {correct ? <ComboBadge combo={combo} triggerKey={triggerKey} /> : null}
       </View>
 
@@ -191,9 +201,13 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: spacing.sm,
     flexWrap: "wrap"
+  },
+  headerText: {
+    flex: 1,
+    minWidth: 150,
+    gap: spacing.xxs
   },
   title: { ...typography.subtitle },
   correctTitle: { color: colors.success },

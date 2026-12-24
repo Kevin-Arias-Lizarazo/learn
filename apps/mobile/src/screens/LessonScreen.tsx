@@ -11,7 +11,8 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type {
   AttemptResponse,
   CompleteLessonResponse,
-  LessonResponse
+  LessonResponse,
+  PathResponse
 } from "@learn/shared";
 import { api, ApiError } from "../api";
 import type { RootStackParamList } from "../../App";
@@ -33,12 +34,92 @@ import { playFeedback } from "../feedback";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
 import { nextCombo, showComboBadge } from "../logic/combo";
 import { lessonProgress } from "../logic/progress";
+import { sectionsUnlockedByPassing } from "../logic/exam";
 import { locateLesson, type LessonLocation } from "../logic/section";
 import type { Answer } from "../logic/types";
 import { colors, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Lesson">;
 type Phase = "theory" | "exercise" | "done";
+
+interface CompletionContext {
+  streakDays?: number;
+  topicCompleted: boolean;
+  sectionCompleted: boolean;
+  unlockedTitle: string | null;
+}
+
+function findProgress(pathData: PathResponse | null, lessonId: string) {
+  if (!pathData) return null;
+  for (const stage of pathData.stages) {
+    for (const topic of stage.topics) {
+      const lesson = topic.lessons.find((item) => item.lessonId === lessonId);
+      if (lesson) return { stage, topic, lesson };
+    }
+  }
+  return null;
+}
+
+function completionContextFromPath(
+  pathData: PathResponse,
+  previousPath: PathResponse | null,
+  lessonId: string,
+  unlockedLessonId: string | null
+): CompletionContext {
+  const current = locateLesson(pathData, lessonId);
+  const found = findProgress(pathData, lessonId);
+  const before = findProgress(previousPath, lessonId);
+  const stage = found?.stage ?? null;
+  const topic = found?.topic ?? null;
+  const sectionDoneNow = Boolean(
+    stage && stage.totalLessons > 0 && stage.completedLessons >= stage.totalLessons
+  );
+  const sectionDoneBefore = Boolean(
+    before &&
+      before.stage.totalLessons > 0 &&
+      before.stage.completedLessons >= before.stage.totalLessons
+  );
+  const topicDoneNow = topic?.completed ?? false;
+  const sectionCompleted = sectionDoneNow && !sectionDoneBefore;
+  const topicCompleted = topicDoneNow && !(before?.topic.completed ?? false);
+  let unlockedTitle: string | null = null;
+
+  if (sectionCompleted && current && stage) {
+    const unlockedSections = sectionsUnlockedByPassing(pathData.stages, current.stageId);
+    if (unlockedSections.length > 0) {
+      unlockedTitle = `Se desbloqueó la sección «${unlockedSections.join(" y ")}»`;
+    } else {
+      unlockedTitle = `Se completó la sección «${stage.title}»`;
+    }
+  } else if (topicCompleted && topic) {
+    unlockedTitle = `Se completó el tema «${topic.title}»`;
+  } else if (unlockedLessonId) {
+    const next = locateLesson(pathData, unlockedLessonId);
+    if (next) {
+      const nextStage = pathData.stages.find((item) => item.stageId === next.stageId);
+      const nextTopic = nextStage?.topics.find((item) => item.topicId === next.topicId);
+      const firstInTopic = nextTopic?.lessons[0]?.lessonId === unlockedLessonId;
+      const nextWasUnlocked = findProgress(previousPath, unlockedLessonId)?.lesson.unlocked;
+      const verb = nextWasUnlocked ? "Siguiente fase" : "Se desbloqueó";
+      if (nextTopic && firstInTopic && next.topicId !== current?.topicId) {
+        unlockedTitle = nextWasUnlocked
+          ? `Siguiente tema: «${nextTopic.title}»`
+          : `Se desbloqueó el tema «${nextTopic.title}»`;
+      } else {
+        unlockedTitle = `${verb === "Se desbloqueó" ? "Se desbloqueó la fase" : "Siguiente fase"} «${next.lessonTitle}»`;
+      }
+    } else {
+      unlockedTitle = "Se desbloqueó la siguiente fase";
+    }
+  }
+
+  return {
+    streakDays: pathData.streakDays,
+    topicCompleted,
+    sectionCompleted,
+    unlockedTitle
+  };
+}
 
 export default function LessonScreen({ route, navigation }: Props) {
   const { lessonId } = route.params;
@@ -54,6 +135,7 @@ export default function LessonScreen({ route, navigation }: Props) {
   const [combo, setCombo] = useState(0);
   const [feedbackKey, setFeedbackKey] = useState(0);
   const [finished, setFinished] = useState<CompleteLessonResponse | null>(null);
+  const [completionContext, setCompletionContext] = useState<CompletionContext | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -73,6 +155,7 @@ export default function LessonScreen({ route, navigation }: Props) {
   const rootRef = useRef<React.ComponentRef<typeof View>>(null);
   const progressWrapRef = useRef<React.ComponentRef<typeof View>>(null);
   const flightKeyRef = useRef(0);
+  const initialPathRef = useRef<PathResponse | null>(null);
   const comboTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Ambient soundscape follows the loaded lesson; stops on unmount/leave.
@@ -90,6 +173,7 @@ export default function LessonScreen({ route, navigation }: Props) {
         ]);
         if (cancelled) return;
         setLesson(data);
+        initialPathRef.current = pathData;
         setLocation(pathData ? locateLesson(pathData, lessonId) : null);
         setPhase("theory");
         setCardIndex(0);
@@ -99,6 +183,7 @@ export default function LessonScreen({ route, navigation }: Props) {
         setCorrectCount(0);
         setCombo(0);
         setFinished(null);
+        setCompletionContext(null);
         setTransitioning(false);
         setFlight(null);
       } catch (e) {
@@ -254,11 +339,30 @@ export default function LessonScreen({ route, navigation }: Props) {
     setCompleting(true);
     setCompleteError(null);
     try {
-      const completion = await api.completeLesson(lesson.lessonId, {
-        correctCount,
-        totalExercises: lesson.exercises.length
-      });
+      const [completion, pathData] = await Promise.all([
+        api.completeLesson(lesson.lessonId, {
+          correctCount,
+          totalExercises: lesson.exercises.length
+        }),
+        api.getPath().catch(() => null)
+      ]);
       setFinished(completion);
+      setCompletionContext(
+        pathData
+          ? completionContextFromPath(
+              pathData,
+              initialPathRef.current,
+              lesson.lessonId,
+              completion.unlockedLessonId
+            )
+          : {
+              topicCompleted: false,
+              sectionCompleted: false,
+              unlockedTitle: completion.unlockedLessonId
+                ? "Siguiente fase disponible"
+                : null
+            }
+      );
       setPhase("done");
     } catch (e) {
       // Keep result and answer so the retry button resubmits completion.
@@ -272,6 +376,25 @@ export default function LessonScreen({ route, navigation }: Props) {
       setCompleting(false);
     }
   }, [lesson, exercise, isLast, index, correctCount]);
+
+  const retryPhase = useCallback(() => {
+    if (!lesson) return;
+    advanceLock.current = false;
+    setPhase("theory");
+    setCardIndex(0);
+    setIndex(0);
+    setAnswer(null);
+    setResult(null);
+    setCorrectCount(0);
+    setCombo(0);
+    setFeedbackKey(0);
+    setFinished(null);
+    setCompletionContext(null);
+    setSubmitError(null);
+    setCompleteError(null);
+    setTransitioning(false);
+    setFlight(null);
+  }, [lesson]);
 
   if (loading) {
     return (
@@ -385,6 +508,19 @@ export default function LessonScreen({ route, navigation }: Props) {
             correctCount={correctCount}
             totalExercises={lesson.exercises.length}
             onBack={() => navigation.goBack()}
+            onNext={
+              finished.unlockedLessonId
+                ? () =>
+                    navigation.replace("Lesson", {
+                      lessonId: finished.unlockedLessonId as string
+                    })
+                : undefined
+            }
+            onRetry={retryPhase}
+            streakDays={completionContext?.streakDays}
+            topicCompleted={completionContext?.topicCompleted}
+            sectionCompleted={completionContext?.sectionCompleted}
+            unlockedTitle={completionContext?.unlockedTitle}
           />
         ) : null}
       </ScrollView>

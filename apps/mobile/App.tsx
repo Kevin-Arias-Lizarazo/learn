@@ -14,6 +14,7 @@ import LessonScreen from "./src/screens/LessonScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
 import WelcomeScreen from "./src/screens/WelcomeScreen";
 import ExamScreen from "./src/screens/ExamScreen";
+import RoadmapScreen from "./src/screens/RoadmapScreen";
 import { markUserGesture, useAudioRuntime } from "./src/audio/service";
 import { ACTIVE_EXAM_KEY, parseActiveExam } from "./src/logic/exam";
 import { colors } from "./src/theme";
@@ -23,6 +24,7 @@ export type RootStackParamList = {
   Path: { stageId?: string; focusTopicId?: string } | undefined;
   Lesson: { lessonId: string };
   Review: undefined;
+  Roadmap: undefined;
   Exam: { stageId: string; resume?: boolean; examId?: string };
 };
 
@@ -43,7 +45,8 @@ export const linking: LinkingOptions<RootStackParamList> = {
         path: "leccion/:lessonId",
         parse: { lessonId: String }
       },
-      Review: "repaso"
+      Review: "repaso",
+      Roadmap: "hoja-de-ruta"
     }
   }
 };
@@ -120,6 +123,11 @@ export default function App() {
               name="Review"
               component={ReviewScreen}
               options={{ title: "Repaso", headerBackTitle: "Volver al camino" }}
+            />
+            <Stack.Screen
+              name="Roadmap"
+              component={RoadmapScreen}
+              options={{ title: "Hoja de ruta", headerShown: false }}
             />
             <Stack.Screen
               name="Exam"

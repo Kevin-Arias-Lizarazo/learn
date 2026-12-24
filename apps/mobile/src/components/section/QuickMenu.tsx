@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import type { PathResponse, StageProgress } from "@learn/shared";
-import { buildRoadmap } from "../../logic/section";
+import type { StageProgress } from "@learn/shared";
 import { colors, radii, spacing, typography } from "../../theme";
 import * as SoundModule from "../sound/SoundPicker";
 import { Sheet } from "./Sheet";
@@ -14,13 +13,11 @@ const SoundPicker: React.ComponentType =
 interface Props {
   visible: boolean;
   onClose: () => void;
-  path: PathResponse;
   stage: StageProgress;
   onOpenReview: () => void;
+  onOpenRoadmap: () => void;
   onOpenExam: () => void;
 }
-
-type MenuView = "menu" | "roadmap";
 
 function examMenuDetail(stage: StageProgress): { detail: string; enabled: boolean } {
   const { exam } = stage;
@@ -45,99 +42,48 @@ function examMenuDetail(stage: StageProgress): { detail: string; enabled: boolea
   return { detail: "No disponible por ahora", enabled: false };
 }
 
-/** Quick menu: review, skip exam, sound picker and simple roadmap. */
+/** Quick menu: review, skip exam, sound picker and the roadmap entry. */
 export function QuickMenu({
   visible,
   onClose,
-  path,
   stage,
   onOpenReview,
+  onOpenRoadmap,
   onOpenExam
 }: Props) {
-  const [view, setView] = useState<MenuView>("menu");
-
-  useEffect(() => {
-    if (!visible) setView("menu");
-  }, [visible]);
-
   const exam = examMenuDetail(stage);
-  const roadmap = buildRoadmap(path);
 
   return (
-    <Sheet
-      visible={visible}
-      onClose={onClose}
-      side="bottom"
-      title={view === "roadmap" ? "Hoja de ruta" : "Menú rápido"}
-    >
+    <Sheet visible={visible} onClose={onClose} side="bottom" title="Menú rápido">
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        {view === "menu" ? (
-          <>
-            <MenuRow
-              title="Repasar conceptos"
-              detail="Los conceptos que fallaste vuelven cuando toca."
-              onPress={() => {
-                onOpenReview();
-              }}
-            />
-            <MenuRow
-              title="Examen para saltar la sección"
-              detail={exam.detail}
-              disabled={!exam.enabled}
-              onPress={() => {
-                if (!exam.enabled) return;
-                onOpenExam();
-              }}
-            />
-            <View style={styles.soundBlock}>
-              <SoundPicker />
-            </View>
-            <MenuRow
-              title="Hoja de ruta"
-              detail="Qué secciones hay y qué desbloquea cada una."
-              onPress={() => setView("roadmap")}
-            />
-          </>
-        ) : (
-          <>
-            <Pressable
-              onPress={() => setView("menu")}
-              focusable
-              accessibilityRole="button"
-              accessibilityLabel="Volver al menú rápido"
-              style={styles.backButton}
-            >
-              <Text style={styles.backText}>← Volver al menú</Text>
-            </Pressable>
-            {roadmap.map((entry) => (
-              <View key={entry.id} style={styles.roadmapRow}>
-                <View style={styles.roadmapHeader}>
-                  <Text style={styles.roadmapTitle}>{entry.title}</Text>
-                  <Text
-                    style={[
-                      styles.roadmapBadge,
-                      entry.status === "available" && styles.roadmapBadgeOpen,
-                      entry.status === "complete" && styles.roadmapBadgeDone
-                    ]}
-                  >
-                    {entry.status === "available"
-                      ? "Disponible"
-                      : entry.status === "complete"
-                        ? "Completada"
-                        : entry.status === "locked"
-                          ? "Bloqueada"
-                          : "Próximamente"}
-                  </Text>
-                </View>
-                <Text style={styles.roadmapUnlock}>{entry.unlockText}</Text>
-              </View>
-            ))}
-          </>
-        )}
+        <MenuRow
+          title="Repasar conceptos"
+          detail="Los conceptos que fallaste vuelven cuando toca."
+          onPress={() => {
+            onOpenReview();
+          }}
+        />
+        <MenuRow
+          title="Examen para saltar la sección"
+          detail={exam.detail}
+          disabled={!exam.enabled}
+          onPress={() => {
+            if (!exam.enabled) return;
+            onOpenExam();
+          }}
+        />
+        <View style={styles.soundBlock}>
+          <SoundPicker />
+        </View>
+        <MenuRow
+          title="Hoja de ruta"
+          detail="El mapa de la galaxia: qué secciones hay y qué desbloquea cada una."
+          onPress={onOpenRoadmap}
+        />
       </ScrollView>
     </Sheet>
   );
@@ -205,62 +151,5 @@ const styles = StyleSheet.create({
   },
   soundBlock: {
     marginTop: spacing.xs
-  },
-  backButton: {
-    alignSelf: "flex-start",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.xs
-  },
-  backText: {
-    ...typography.caption,
-    color: colors.textSoft
-  },
-  roadmapRow: {
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.xs
-  },
-  roadmapHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm
-  },
-  roadmapTitle: {
-    ...typography.bodyStrong,
-    fontSize: 15,
-    color: colors.text,
-    flex: 1
-  },
-  roadmapBadge: {
-    ...typography.caption,
-    fontSize: 11,
-    color: colors.textDim,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    overflow: "hidden"
-  },
-  roadmapBadgeOpen: {
-    color: colors.accent,
-    borderColor: colors.accentDeep
-  },
-  roadmapBadgeDone: {
-    color: colors.success,
-    borderColor: colors.successDeep
-  },
-  roadmapUnlock: {
-    ...typography.caption,
-    color: colors.textMuted
   }
 });

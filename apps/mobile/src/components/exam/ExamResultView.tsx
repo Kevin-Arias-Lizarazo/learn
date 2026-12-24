@@ -8,6 +8,9 @@ import { BounceView } from "../kit/BounceView";
 import { ParticleBurst } from "../kit/ParticleBurst";
 import { Pressable3D } from "../kit/Pressable3D";
 import { ProgressBar } from "../kit/ProgressBar";
+import { MascotLine, RobotMascot } from "../mascot/RobotMascot";
+import { useMascotLine } from "../mascot/useMascotLine";
+import { moodForSituation } from "../../logic/mascot";
 
 interface Props {
   result: ExamResult;
@@ -33,10 +36,17 @@ export function ExamResultView({
 }: Props) {
   const passed = result.passed;
   const weak = weakestTopic(result.topics);
+  const situation = passed ? "examPassed" : "examFailed";
+  const mascotLine = useMascotLine(situation, 1);
+  const mascotMood = moodForSituation(situation);
 
   const body = (
     <View style={[styles.card, passed ? styles.cardPassed : styles.cardFailed]}>
       {passed ? <ParticleBurst burstKey={1} count={22} /> : null}
+      <View style={styles.mascotRow}>
+        <RobotMascot mood={mascotMood} size={58} />
+        <MascotLine style={styles.mascotLine}>{mascotLine}</MascotLine>
+      </View>
       <Text style={styles.emoji}>{passed ? "🪐" : "🌙"}</Text>
       <Text style={styles.title}>
         {passed ? "¡Aprobaste el examen!" : "El examen terminó acá"}
@@ -163,6 +173,15 @@ const styles = StyleSheet.create({
   },
   cardFailed: {
     borderColor: colors.border
+  },
+  mascotRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginBottom: spacing.sm
+  },
+  mascotLine: {
+    flex: 1
   },
   emoji: {
     fontSize: 46,

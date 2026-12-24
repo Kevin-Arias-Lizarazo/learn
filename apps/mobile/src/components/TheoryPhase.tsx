@@ -7,6 +7,8 @@ import { AnimatedCard } from "./kit/AnimatedCard";
 import { Pressable3D } from "./kit/Pressable3D";
 import { Reveal } from "./kit/Reveal";
 import { LessonVisual } from "./visuals/LessonVisual";
+import { MascotLine, RobotMascot } from "./mascot/RobotMascot";
+import { useMascotLine } from "./mascot/useMascotLine";
 
 interface Props {
   lessonTitle: string;
@@ -32,6 +34,7 @@ export function TheoryPhase({
   const card = hasCards ? cards![safeIndex] : undefined;
   const isFirst = !hasCards || safeIndex === 0;
   const isLast = !hasCards || safeIndex === cardCount - 1;
+  const mascotLine = useMascotLine("reading", safeIndex);
 
   const goBack = () => {
     if (isFirst) return;
@@ -50,6 +53,10 @@ export function TheoryPhase({
 
   return (
     <View>
+      <View style={styles.mascotRow}>
+        <RobotMascot mood="thinking" size={46} still />
+        <MascotLine>{mascotLine}</MascotLine>
+      </View>
       {hasCards ? (
         <AnimatedCard key={`card-${safeIndex}`} style={styles.card}>
           <Reveal delay={0} slide={10}>
@@ -130,6 +137,12 @@ export function TheoryPhase({
 }
 
 const styles = StyleSheet.create({
+  mascotRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginBottom: spacing.md
+  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.xl,

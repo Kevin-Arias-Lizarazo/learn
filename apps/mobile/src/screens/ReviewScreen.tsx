@@ -21,7 +21,10 @@ import { markUserGesture } from "../audio/service";
 import { playFeedback } from "../feedback";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
 import { nextCombo, showComboBadge } from "../logic/combo";
+import { moodForSituation } from "../logic/mascot";
 import type { Answer } from "../logic/types";
+import { MascotLine, RobotMascot } from "../components/mascot/RobotMascot";
+import { useMascotLine } from "../components/mascot/useMascotLine";
 import { colors, radii, spacing, typography } from "../theme";
 
 export default function ReviewScreen() {
@@ -37,6 +40,7 @@ export default function ReviewScreen() {
   const [combo, setCombo] = useState(0);
   const submitLock = useRef(false);
   const comboTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const emptyMascotLine = useMascotLine("reviewEmpty", items.length === 0 ? 0 : 1);
 
   useEffect(() => {
     return () => {
@@ -134,7 +138,8 @@ export default function ReviewScreen() {
       <View style={[styles.root, styles.center]}>
         <Starfield />
         <AnimatedCard style={styles.emptyCard}>
-          <Text style={styles.bigEmoji}>🌙</Text>
+          <RobotMascot mood={moodForSituation("reviewEmpty")} size={72} />
+          <MascotLine style={styles.emptyLine}>{emptyMascotLine}</MascotLine>
           <Text style={styles.resultTitle}>Nada para repasar ahora</Text>
           <Text style={styles.resultText}>
             Los conceptos que falles en las lecciones aparecen acá para repasarlos.
@@ -283,6 +288,10 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginTop: spacing.sm,
     textAlign: "center"
+  },
+  emptyLine: {
+    textAlign: "center",
+    marginTop: spacing.sm
   },
   resultText: {
     ...typography.body,

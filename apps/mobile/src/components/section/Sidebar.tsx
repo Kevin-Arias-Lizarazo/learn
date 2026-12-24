@@ -2,9 +2,11 @@ import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { PathResponse } from "@learn/shared";
 import { buildSidebar } from "../../logic/section";
+import { levelForXp, streakMessage } from "../../logic/rewards";
 import { colors, radii, spacing, typography } from "../../theme";
 import { CountingNumber } from "../kit/CountingNumber";
 import { ProgressBar } from "../kit/ProgressBar";
+import { StreakFlame } from "../rewards/StreakFlame";
 import { Sheet } from "./Sheet";
 
 interface Props {
@@ -24,6 +26,8 @@ export function Sidebar({
   onSelectStage
 }: Props) {
   const entries = buildSidebar(path);
+  const level = levelForXp(path.xp);
+  const levelPercent = Math.round(level.progress * 100);
 
   return (
     <Sheet visible={visible} onClose={onClose} side="left" title="Secciones">
@@ -32,14 +36,44 @@ export function Sidebar({
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
+        <View style={styles.levelCard}>
+          <View style={styles.levelHeader}>
+            <Text style={styles.levelBadge}>NIVEL {level.level}</Text>
+            <Text style={styles.levelName}>{level.name}</Text>
+          </View>
+          <ProgressBar
+            value={level.progress}
+            height={7}
+            accessibilityLabel={`Progreso al nivel ${level.level + 1}`}
+            accessibilityValue={{
+              min: 0,
+              max: 100,
+              now: levelPercent,
+              text: level.isMax
+                ? "Nivel máximo"
+                : `${level.xpIntoLevel} XP de ${level.xpIntoLevel + (level.xpToNext ?? 0)} XP`
+            }}
+          />
+          <Text style={styles.levelDetail}>
+            {level.isMax || level.xpToNext === null || !level.nextName
+              ? "Nivel máximo alcanzado"
+              : `Faltan ${level.xpToNext} XP para ${level.nextName}`}
+          </Text>
+        </View>
+
         <View style={styles.statsRow}>
           <View style={styles.statPill}>
             <Text style={styles.statText}>
               ⭐ <CountingNumber value={path.xp} suffix=" XP" style={styles.statText} />
             </Text>
           </View>
-          <View style={styles.statPill}>
-            <Text style={styles.statText}>🔥 {path.streakDays} días</Text>
+          <View
+            style={styles.statPill}
+            accessible
+            accessibilityLabel={streakMessage(path.streakDays)}
+          >
+            <StreakFlame days={path.streakDays} size={18} />
+            <Text style={styles.streakStatText}>{streakMessage(path.streakDays)}</Text>
           </View>
         </View>
 
@@ -107,6 +141,34 @@ export function Sidebar({
 const styles = StyleSheet.create({
   scroll: { flexShrink: 1, minHeight: 0 },
   content: { paddingBottom: spacing.xxl, gap: spacing.md },
+  levelCard: {
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: spacing.xs
+  },
+  levelHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    flexWrap: "wrap"
+  },
+  levelBadge: {
+    ...typography.label,
+    color: colors.accent
+  },
+  levelName: {
+    ...typography.bodyStrong,
+    fontSize: 15,
+    color: colors.text,
+    flex: 1
+  },
+  levelDetail: {
+    ...typography.caption,
+    color: colors.textMuted
+  },
   statsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -114,6 +176,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs
   },
   statPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
     backgroundColor: colors.surfaceRaised,
     borderRadius: radii.pill,
     borderWidth: 1,
@@ -124,6 +189,10 @@ const styles = StyleSheet.create({
   statText: {
     ...typography.caption,
     color: colors.warning
+  },
+  streakStatText: {
+    ...typography.caption,
+    color: colors.textSoft
   },
   entry: {
     backgroundColor: colors.surfaceRaised,
