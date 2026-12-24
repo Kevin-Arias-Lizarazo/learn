@@ -13,7 +13,7 @@ import type {
   CompleteLessonResponse,
   LessonResponse
 } from "@learn/shared";
-import { api } from "../api";
+import { api, ApiError } from "../api";
 import type { RootStackParamList } from "../../App";
 import { markUserGesture, useLessonAudio } from "../audio/service";
 import { ExercisePhase } from "../components/ExercisePhase";
@@ -33,6 +33,7 @@ import { playFeedback } from "../feedback";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
 import { nextCombo, showComboBadge } from "../logic/combo";
 import { lessonProgress } from "../logic/progress";
+import { locateLesson, type LessonLocation } from "../logic/section";
 import type { Answer } from "../logic/types";
 import { colors, spacing, typography } from "../theme";
 
@@ -43,6 +44,7 @@ export default function LessonScreen({ route, navigation }: Props) {
   const { lessonId } = route.params;
   const reduced = useReducedMotion();
   const [lesson, setLesson] = useState<LessonResponse | null>(null);
+  const [location, setLocation] = useState<LessonLocation | null>(null);
   const [phase, setPhase] = useState<Phase>("theory");
   const [cardIndex, setCardIndex] = useState(0);
   const [index, setIndex] = useState(0);
@@ -82,9 +84,13 @@ export default function LessonScreen({ route, navigation }: Props) {
     setLoadError(null);
     (async () => {
       try {
-        const data = await api.getLesson(lessonId);
+        const [data, pathData] = await Promise.all([
+          api.getLesson(lessonId),
+          api.getPath().catch(() => null)
+        ]);
         if (cancelled) return;
         setLesson(data);
+        setLocation(pathData ? locateLesson(pathData, lessonId) : null);
         setPhase("theory");
         setCardIndex(0);
         setIndex(0);
@@ -95,8 +101,14 @@ export default function LessonScreen({ route, navigation }: Props) {
         setFinished(null);
         setTransitioning(false);
         setFlight(null);
-      } catch {
-        if (!cancelled) setLoadError("No se pudo cargar la lección. Revisá la conexión y volvé a intentar.");
+      } catch (e) {
+        if (!cancelled) {
+          setLoadError(
+            e instanceof ApiError && e.status === 403
+              ? "Esta fase está bloqueada. Completá la fase anterior para desbloquearla."
+              : "No se pudo cargar la lección. Revisá la conexión y volvé a intentar."
+          );
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -204,9 +216,13 @@ export default function LessonScreen({ route, navigation }: Props) {
         setCombo(0);
         playFeedback("wrong");
       }
-    } catch {
+    } catch (e) {
       // Keep the learner's answer intact so they can retry.
-      setSubmitError("No se pudo corregir. Revisá la conexión y probá de nuevo.");
+      setSubmitError(
+        e instanceof ApiError && e.status === 403
+          ? "Esta fase está bloqueada. Completá la fase anterior para desbloquearla."
+          : "No se pudo corregir. Revisá la conexión y probá de nuevo."
+      );
     } finally {
       submitLock.current = false;
       setSubmitting(false);
@@ -244,9 +260,13 @@ export default function LessonScreen({ route, navigation }: Props) {
       });
       setFinished(completion);
       setPhase("done");
-    } catch {
+    } catch (e) {
       // Keep result and answer so the retry button resubmits completion.
-      setCompleteError("No se pudo completar la lección. Revisá la conexión y reintentá.");
+      setCompleteError(
+        e instanceof ApiError && e.status === 403
+          ? "Esta fase está bloqueada. Completá la fase anterior para desbloquearla."
+          : "No se pudo completar la lección. Revisá la conexión y reintentá."
+      );
     } finally {
       completeLock.current = false;
       setCompleting(false);
@@ -294,6 +314,11 @@ export default function LessonScreen({ route, navigation }: Props) {
     >
       <Starfield />
       <View style={styles.topBar}>
+        {location ? (
+          <Text style={styles.locationText} numberOfLines={2}>
+            {location.topicTitle} · Fase {location.phaseIndex + 1} de {location.phaseCount}
+          </Text>
+        ) : null}
         <Text style={styles.lessonTitle} numberOfLines={2}>
           {lesson.title}
         </Text>
@@ -396,6 +421,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.md,
     marginBottom: spacing.sm
+  },
+  locationText: {
+    ...typography.caption,
+    color: colors.primaryBright,
+    marginBottom: spacing.xxs
   },
   lessonTitle: {
     ...typography.subtitle,

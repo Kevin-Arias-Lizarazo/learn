@@ -20,13 +20,20 @@ const SYNTAX_RULES: ReadonlyArray<{ concept: string; pattern: RegExp }> = [
   { concept: "para-bucle", pattern: /\bPARA\b/ },
   { concept: "para-paso", pattern: /\bPASO\b/ },
   { concept: "operador-mod", pattern: /\bMOD\b/ },
-  { concept: "operadores-logicos", pattern: /\bY\b|\bO\b/ },
+  { concept: "operadores-logicos", pattern: /\bY\b|\bO\b|(?<!SI )\bNO\b/ },
+  { concept: "funcion", pattern: /\bFUNCION\b/ },
+  { concept: "fin-funcion", pattern: /\bFIN\s+FUNCION\b/ },
+  { concept: "retornar", pattern: /\bRETORNAR\b/ },
+  {
+    concept: "parentesis-precedencia",
+    pattern: /\([^()]*[+\-*/<>=!][^()]*\)/
+  },
   { concept: "arreglos", pattern: /\bARREGLO\b|\bARRAY\b|\[[^\]]+\]/ },
   { concept: "comparaciones", pattern: /==|!=|>=|<=|(?<![-])<(?!-)|(?<![-])>(?!-)/ },
   {
     concept: "expresiones-aritmeticas",
     pattern:
-      /\b[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*\s*[+*]\s*[A-Za-z0-9_(]|\b[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*\s+-\s+[A-Za-z0-9_(]|[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w+-\d|\d-\w|\b[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*\s+\/\s+[A-Za-z0-9_(]|\b[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*\/\d|\d\/[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*/
+      /\b[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*\s*[+*]\s*[A-Za-z0-9_(]|\b[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*\s+-\s+[A-Za-z0-9_(]|[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w+-\d|\d-\w|\b[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*\s+\/\s+[A-Za-z0-9_(]|\b[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*\/\d|\d\/[A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*|\d+\s*[+*/]\s*[A-Za-z0-9_(]|[A-Za-z0-9_)]\s*[+*/]\s*\d+|\d+\s+-\s+[A-Za-z0-9_(]/
   }
 ];
 
@@ -258,6 +265,76 @@ describe("pseudocode syntax guard", () => {
     );
     const message = pseudocodeGuardViolations([fixtureStage]).join("\n");
     expect(message).not.toMatch(/operadores-logicos/);
+  });
+});
+
+describe("pseudocode syntax guard: funciones, lógica y precedencia", () => {
+  it("detects FUNCION, FIN FUNCION, RETORNAR, Y, O, NO and grouping parentheses", () => {
+    expect(detectPseudocodeConcepts("FUNCION sumar(a, b)")).toContain("funcion");
+    expect([...detectPseudocodeConcepts("FIN FUNCION")]).toEqual(
+      expect.arrayContaining(["funcion", "fin-funcion"])
+    );
+    expect([...detectPseudocodeConcepts("RETORNAR a + b")]).toEqual(
+      expect.arrayContaining(["retornar", "expresiones-aritmeticas"])
+    );
+    expect([...detectPseudocodeConcepts("SI a > 1 Y NO b == 2 ENTONCES")]).toEqual(
+      expect.arrayContaining(["condicion-si", "operadores-logicos", "comparaciones"])
+    );
+    expect(detectPseudocodeConcepts("x <- a O b")).toContain("operadores-logicos");
+    expect([...detectPseudocodeConcepts("x <- (2 + 3) * 4")]).toEqual(
+      expect.arrayContaining(["parentesis-precedencia", "expresiones-aritmeticas"])
+    );
+  });
+
+  it("does not treat SI NO as the logical NO", () => {
+    expect(detectPseudocodeConcepts("SI NO")).not.toContain("operadores-logicos");
+  });
+
+  it("rejects function syntax used before a card teaches it", () => {
+    const fixtureStage: GuardStage = {
+      id: "stage-func",
+      dependsOn: [],
+      topics: [
+        {
+          id: "func-t1",
+          lessons: [
+            {
+              id: "func-l1",
+              cards: [
+                {
+                  title: "Función",
+                  text: "Una función es un bloque con nombre. Se escribe entre FUNCION y FIN FUNCION y devuelve un valor con RETORNAR.",
+                  teaches: ["funcion", "fin-funcion", "retornar"]
+                }
+              ],
+              exercises: [
+                {
+                  id: "func-l1-e1",
+                  kind: "predict_output",
+                  prompt: "¿Qué muestra?",
+                  code: [
+                    "FUNCION doble(n)",
+                    "  RETORNAR n * 2",
+                    "FIN FUNCION",
+                    "INICIO",
+                    "  ESCRIBIR doble(3)",
+                    "FIN"
+                  ],
+                  explanation: "Primero se define la función y después se llama. El error típico es olvidar FIN FUNCION.",
+                  concept: "funcion",
+                  requires: []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+    const violations = pseudocodeGuardViolations([fixtureStage]).join("\n");
+    expect(violations).toContain("func-l1-e1");
+    expect(violations).toMatch(/estructura-algoritmo/);
+    expect(violations).toMatch(/escribir-salida/);
+    expect(violations).toMatch(/expresiones-aritmeticas/);
   });
 });
 

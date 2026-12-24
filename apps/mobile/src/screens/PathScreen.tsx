@@ -1,81 +1,290 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  View,
-  Text,
-  FlatList,
-  Pressable,
-  StyleSheet,
   ActivityIndicator,
-  RefreshControl
+  BackHandler,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
 } from "react-native";
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming
-} from "react-native-reanimated";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useReducedMotion } from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { PathResponse, StageProgress, LessonProgress } from "@learn/shared";
+import type { PathResponse, StageProgress, TopicProgress } from "@learn/shared";
 import { api, ApiError } from "../api";
 import type { RootStackParamList } from "../../App";
-import { markUserGesture, playFeedback } from "../audio/service";
+import { markUserGesture, playSfx } from "../audio/service";
+import { Pressable3D, Starfield } from "../components/kit";
+import { QuickMenu } from "../components/section/QuickMenu";
+import { SectionHeader } from "../components/section/SectionHeader";
+import { Sidebar } from "../components/section/Sidebar";
+import { TopicPath } from "../components/section/TopicPath";
+import { TopicSheet } from "../components/section/TopicSheet";
 import {
-  AnimatedCard,
-  CountingNumber,
-  Pressable3D,
-  Reveal,
-  ShakeView,
-  Starfield
-} from "../components/kit";
-import { colors, motion, radii, spacing, typography } from "../theme";
+  LAST_STAGE_KEY,
+  resolveStageSelection,
+  scrollTargetTopicIndex,
+  topicStates,
+  type TopicState
+} from "../logic/section";
+import { colors, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Path">;
+type SheetKind = "sidebar" | "menu" | "topic";
 
-/** First unlocked, not yet completed lesson in path order. */
-function nextAvailableLessonId(stages: StageProgress[]): string | null {
-  for (const stage of stages) {
-    if (!stage.unlocked) continue;
-    for (const lesson of stage.lessons) {
-      if (lesson.unlocked && !lesson.completed) return lesson.lessonId;
-    }
-  }
-  return null;
+interface TopicSnapshot {
+  unlocked: boolean;
+  completed: boolean;
+  completedLessons: number;
 }
 
-export default function PathScreen({ navigation }: Props) {
+function snapshotTopics(path: PathResponse): Record<string, TopicSnapshot> {
+  const snapshot: Record<string, TopicSnapshot> = {};
+  for (const stage of path.stages) {
+    for (const topic of stage.topics) {
+      snapshot[topic.topicId] = {
+        unlocked: topic.unlocked,
+        completed: topic.completed,
+        completedLessons: topic.completedLessons
+      };
+    }
+  }
+  return snapshot;
+}
+
+function pathErrorMessage(error: unknown): string {
+  return error instanceof ApiError
+    ? `Error de API (${error.status})`
+    : "No se pudo conectar con la API. ¿Está corriendo? (pnpm --filter @learn/api dev)";
+}
+
+export default function PathScreen({ navigation, route }: Props) {
+  const reduced = useReducedMotion();
   const [path, setPath] = useState<PathResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [selectedStageId, setSelectedStageId] = useState("");
+  const [sheet, setSheet] = useState<SheetKind | null>(null);
+  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
+  const [pulseKeys, setPulseKeys] = useState<Record<string, number>>({});
 
-  const load = useCallback(async () => {
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const rowY = useRef<Record<number, number>>({});
+  const pendingScroll = useRef(false);
+  const previousSnapshot = useRef<Record<string, TopicSnapshot> | null>(null);
+  const navigateAwayRef = useRef(false);
+
+  const applySnapshot = useCallback((data: PathResponse) => {
+    const previous = previousSnapshot.current;
+    if (previous) {
+      const newlyUnlocked: string[] = [];
+      for (const stage of data.stages) {
+        for (const topic of stage.topics) {
+          const before = previous[topic.topicId];
+          if (before && !before.unlocked && topic.unlocked) {
+            newlyUnlocked.push(topic.topicId);
+          }
+        }
+      }
+      if (newlyUnlocked.length > 0) {
+        setPulseKeys((keys) => {
+          const next = { ...keys };
+          for (const id of newlyUnlocked) next[id] = (next[id] ?? 0) + 1;
+          return next;
+        });
+        playSfx("unlock");
+      }
+    }
+    previousSnapshot.current = snapshotTopics(data);
+  }, []);
+
+  const loadInitial = useCallback(async () => {
+    setLoading(true);
     setError(null);
     try {
-      setPath(await api.getPath());
+      const [data, remembered] = await Promise.all([
+        api.getPath(),
+        AsyncStorage.getItem(LAST_STAGE_KEY).catch(() => null)
+      ]);
+      previousSnapshot.current = snapshotTopics(data);
+      setPath(data);
+
+      const paramStage = route.params?.stageId;
+      const paramStageValid =
+        paramStage !== undefined &&
+        data.stages.some((stage) => stage.stageId === paramStage && stage.unlocked);
+      const resolved =
+        (paramStageValid ? paramStage : null) ??
+        resolveStageSelection(data.stages, remembered) ??
+        data.stages[0]?.stageId ??
+        "";
+
+      const focusTopicId = route.params?.focusTopicId;
+      let focusStageId: string | null = null;
+      if (focusTopicId) {
+        for (const stage of data.stages) {
+          if (stage.unlocked && stage.topics.some((topic) => topic.topicId === focusTopicId)) {
+            focusStageId = stage.stageId;
+            break;
+          }
+        }
+      }
+      const initialStage = focusStageId ?? resolved;
+      setSelectedStageId(initialStage);
+      pendingScroll.current = true;
+      rowY.current = {};
+      if (initialStage) {
+        AsyncStorage.setItem(LAST_STAGE_KEY, initialStage).catch(() => {
+          // Best-effort persistence.
+        });
+      }
+      if (focusTopicId && focusStageId) {
+        setActiveTopicId(focusTopicId);
+        navigateAwayRef.current = false;
+        setSheet("topic");
+      }
     } catch (e) {
-      setError(
-        e instanceof ApiError
-          ? `Error de API (${e.status})`
-          : "No se pudo conectar con la API. ¿Está corriendo? (pnpm --filter @learn/api dev)"
-      );
+      setError(pathErrorMessage(e));
     } finally {
       setLoading(false);
     }
+  }, [route.params?.stageId, route.params?.focusTopicId]);
+
+  useEffect(() => {
+    void loadInitial();
+  }, [loadInitial]);
+
+  const refresh = useCallback(async () => {
+    try {
+      const data = await api.getPath();
+      applySnapshot(data);
+      setPath(data);
+      setError(null);
+    } catch (e) {
+      setError(pathErrorMessage(e));
+    }
+  }, [applySnapshot]);
+
+  // Reload progress and detect newly unlocked topics after a lesson or exam.
+  useEffect(() => {
+    const unsub = navigation.addListener("focus", () => {
+      void refresh();
+    });
+    return unsub;
+  }, [navigation, refresh]);
+
+  const closeSheet = useCallback(() => {
+    setSheet(null);
+    setActiveTopicId(null);
   }, []);
 
+  // Android hardware back and browser back close an open sheet first.
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (sheet === null) return;
+    const close = () => closeSheet();
+    const backSub = Platform.OS === "web" ? null : BackHandler.addEventListener("hardwareBackPress", () => {
+      close();
+      return true;
+    });
+    const unsub = navigation.addListener("beforeRemove", (event) => {
+      if (navigateAwayRef.current) return;
+      event.preventDefault();
+      close();
+    });
+    let onKey: ((event: KeyboardEvent) => void) | null = null;
+    let onPop: (() => void) | null = null;
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      onKey = (event) => {
+        if (event.key === "Escape") close();
+      };
+      onPop = () => {
+        if (!navigateAwayRef.current) close();
+      };
+      window.addEventListener("keydown", onKey);
+      window.addEventListener("popstate", onPop);
+    }
+    return () => {
+      backSub?.remove();
+      unsub();
+      if (onKey) window.removeEventListener("keydown", onKey);
+      if (onPop) window.removeEventListener("popstate", onPop);
+    };
+  }, [sheet, closeSheet, navigation]);
 
-  // Refresh progress when returning from a lesson.
+  const openSheet = (next: SheetKind) => {
+    navigateAwayRef.current = false;
+    setSheet(next);
+  };
+
+  const navigateAway = (action: () => void) => {
+    navigateAwayRef.current = true;
+    setSheet(null);
+    setActiveTopicId(null);
+    action();
+  };
+
+  const selectStage = (stageId: string) => {
+    setSelectedStageId(stageId);
+    rowY.current = {};
+    pendingScroll.current = true;
+    setSheet(null);
+    setActiveTopicId(null);
+    AsyncStorage.setItem(LAST_STAGE_KEY, stageId).catch(() => {
+      // Best-effort persistence.
+    });
+  };
+
+  const openTopic = (topic: TopicProgress) => {
+    navigateAwayRef.current = false;
+    setActiveTopicId(topic.topicId);
+    setSheet("topic");
+  };
+
+  const selectedStage: StageProgress | null =
+    path?.stages.find((stage) => stage.stageId === selectedStageId) ??
+    path?.stages.find((stage) => stage.unlocked) ??
+    path?.stages[0] ??
+    null;
+
+  const activeTopic =
+    selectedStage?.topics.find((topic) => topic.topicId === activeTopicId) ?? null;
+  const activeTopicState: TopicState = (() => {
+    if (!selectedStage || !activeTopic) return "locked";
+    const states = topicStates(selectedStage);
+    const index = selectedStage.topics.findIndex(
+      (topic) => topic.topicId === activeTopic.topicId
+    );
+    return states[index] ?? "locked";
+  })();
+
+  const scrollToCurrentIfPending = useCallback(
+    (stage: StageProgress | null) => {
+      if (!stage || !pendingScroll.current) return;
+      const target = scrollTargetTopicIndex(stage);
+      const y = rowY.current[target];
+      if (y === undefined) return;
+      pendingScroll.current = false;
+      const targetY = Math.max(0, y - spacing.sm);
+      setTimeout(() => {
+        scrollRef.current?.scrollTo({ y: targetY, animated: !reduced });
+      }, 0);
+    },
+    [reduced]
+  );
+
+  const handleRowLayout = (index: number, y: number) => {
+    rowY.current[index] = y;
+    scrollToCurrentIfPending(selectedStage);
+  };
+
   useEffect(() => {
-    const unsub = navigation.addListener("focus", () => void load());
-    return unsub;
-  }, [navigation, load]);
+    scrollToCurrentIfPending(selectedStage);
+  }, [selectedStage, selectedStageId, path, scrollToCurrentIfPending]);
 
-  if (loading) {
+  if (loading && !path) {
     return (
       <View style={[styles.root, styles.center]}>
         <Starfield drift />
@@ -84,252 +293,140 @@ export default function PathScreen({ navigation }: Props) {
     );
   }
 
-  if (error || !path) {
+  if (error && !path) {
     return (
       <View style={[styles.root, styles.center]}>
         <Starfield drift />
-        <Text style={styles.errorText}>{error ?? "Error desconocido"}</Text>
+        <Text style={styles.errorText}>{error}</Text>
+        <Pressable3D
+          label="Reintentar"
+          onPress={() => void loadInitial()}
+          style={styles.retryButton}
+        />
       </View>
     );
   }
 
-  const nextId = nextAvailableLessonId(path.stages);
+  if (!path || !selectedStage) {
+    return (
+      <View style={[styles.root, styles.center]}>
+        <Starfield drift />
+        <Text style={styles.errorText}>No hay secciones disponibles.</Text>
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} onTouchStart={markUserGesture}>
       <Starfield drift />
-      <FlatList
-        style={styles.list}
-        contentContainerStyle={styles.listContent}
-        data={path.stages}
-        keyExtractor={(s) => s.stageId}
+      <SectionHeader
+        stage={selectedStage}
+        onOpenSidebar={() => openSheet("sidebar")}
+        onOpenMenu={() => openSheet("menu")}
+      />
+
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl
-            refreshing={loading}
-            onRefresh={load}
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              void refresh().finally(() => setRefreshing(false));
+            }}
             tintColor={colors.accent}
           />
         }
-        ListHeaderComponent={
-          <Reveal delay={0} slide={12}>
-            <View style={styles.header}>
-              <Text style={styles.xpText}>
-                ⭐ <CountingNumber value={path.xp} suffix=" XP" style={styles.xpText} />
-              </Text>
-              <Text style={styles.streakText}>🔥 {path.streakDays} días</Text>
-              <Pressable3D
-                label="Repasar conceptos"
-                size="sm"
-                variant="primary"
-                onPress={() => navigation.navigate("Review")}
-                style={styles.reviewButton}
-              />
-            </View>
-          </Reveal>
-        }
-        renderItem={({ item, index }) => (
-          <StageCard
-            stage={item}
-            index={index}
-            nextLessonId={nextId}
-            navigation={navigation}
-          />
-        )}
-      />
-    </View>
-  );
-}
-
-function StageCard({
-  stage,
-  index,
-  nextLessonId,
-  navigation
-}: {
-  stage: StageProgress;
-  index: number;
-  nextLessonId: string | null;
-  navigation: Props["navigation"];
-}) {
-  return (
-    <AnimatedCard delay={index * motion.stagger.normal} style={[styles.stage, !stage.unlocked && styles.stageLocked]}>
-      <Text style={styles.stageTitle}>
-        {stage.unlocked ? "📖" : "🔒"} {stage.title}
-      </Text>
-      <Text style={styles.stageDescription}>{stage.description}</Text>
-      {stage.lessons.map((lesson, lessonIndex) => (
-        <Reveal
-          key={lesson.lessonId}
-          delay={index * motion.stagger.normal + 80 + lessonIndex * motion.stagger.fast}
-          slide={12}
-        >
-          <LessonButton
-            lesson={lesson}
-            stageUnlocked={stage.unlocked}
-            breathing={lesson.lessonId === nextLessonId}
-            navigation={navigation}
-          />
-        </Reveal>
-      ))}
-    </AnimatedCard>
-  );
-}
-
-const LOCKED_REASON_STAGE = "Este planeta todavía no se desbloqueó. Completá la misión anterior.";
-const LOCKED_REASON_LESSON = "Completá la lección anterior para desbloquear esta.";
-const REASON_MS = 2800;
-
-function LessonButton({
-  lesson,
-  stageUnlocked,
-  breathing,
-  navigation
-}: {
-  lesson: LessonProgress;
-  stageUnlocked: boolean;
-  breathing: boolean;
-  navigation: Props["navigation"];
-}) {
-  const reduced = useReducedMotion();
-  const enabled = stageUnlocked && lesson.unlocked;
-  const icon = lesson.completed ? "✅" : enabled ? "▶️" : "🔒";
-  const lockReason = stageUnlocked ? LOCKED_REASON_LESSON : LOCKED_REASON_STAGE;
-  const [reason, setReason] = useState<string | null>(null);
-  const [shakeKey, setShakeKey] = useState(0);
-  const reasonTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const breath = useSharedValue(0);
-
-  useEffect(() => {
-    cancelAnimation(breath);
-    if (!breathing || !enabled || reduced) {
-      breath.value = 0;
-      return;
-    }
-    breath.value = 0;
-    breath.value = withRepeat(
-      withTiming(1, { duration: motion.breathing.cycle, easing: Easing.inOut(Easing.quad) }),
-      -1,
-      true
-    );
-    return () => {
-      cancelAnimation(breath);
-    };
-  }, [breathing, enabled, reduced, breath]);
-
-  useEffect(() => {
-    return () => {
-      if (reasonTimer.current !== null) clearTimeout(reasonTimer.current);
-    };
-  }, []);
-
-  const breathStyle = useAnimatedStyle(() => ({
-    transform: reduced || !breathing ? [] : [{ scale: 1 + breath.value * 0.03 }],
-    opacity: reduced || !breathing ? 1 : 0.92 + breath.value * 0.08
-  }));
-
-  const onPress = () => {
-    if (!enabled) {
-      playFeedback("tap");
-      if (!reduced) setShakeKey((key) => key + 1);
-      setReason(lockReason);
-      if (reasonTimer.current !== null) clearTimeout(reasonTimer.current);
-      reasonTimer.current = setTimeout(() => setReason(null), REASON_MS);
-      return;
-    }
-    playFeedback("tap");
-    navigation.navigate("Lesson", { lessonId: lesson.lessonId });
-  };
-
-  return (
-    <View>
-      <Animated.View style={breathStyle}>
-        <ShakeView shakeKey={shakeKey}>
-          <Pressable
-            onPress={onPress}
-            onPressIn={markUserGesture}
-            accessibilityRole="button"
-            accessibilityLabel={
-              enabled
-                ? `${lesson.title} · ${lesson.bestScore}/${lesson.totalExercises}`
-                : `Lección bloqueada: ${lesson.title}`
-            }
-            accessibilityHint={enabled ? undefined : lockReason}
-            style={[styles.lessonButton, enabled ? styles.lessonEnabled : styles.lessonDisabled]}
-          >
-            <Text style={styles.lessonText}>
-              {icon} {lesson.title} · {lesson.bestScore}/
-              {lesson.totalExercises}
-            </Text>
-          </Pressable>
-        </ShakeView>
-      </Animated.View>
-      {reason ? (
-        <Text style={styles.lockReason} accessibilityLiveRegion="polite">
-          {reason}
+      >
+        {error ? (
+          <Text style={styles.bannerError} accessibilityLiveRegion="polite">
+            {error}
+          </Text>
+        ) : null}
+        <TopicPath
+          key={selectedStage.stageId}
+          stage={selectedStage}
+          pulseKeys={pulseKeys}
+          onOpenTopic={openTopic}
+          onRowLayout={handleRowLayout}
+        />
+        <Text style={styles.endHint} accessibilityElementsHidden importantForAccessibility="no">
+          ↓
         </Text>
-      ) : null}
+      </ScrollView>
+
+      <Sidebar
+        visible={sheet === "sidebar"}
+        onClose={closeSheet}
+        path={path}
+        selectedStageId={selectedStage.stageId}
+        onSelectStage={selectStage}
+      />
+      <QuickMenu
+        visible={sheet === "menu"}
+        onClose={closeSheet}
+        path={path}
+        stage={selectedStage}
+        onOpenReview={() => navigateAway(() => navigation.navigate("Review"))}
+        onOpenExam={() =>
+          navigateAway(() =>
+            navigation.navigate("Exam", { stageId: selectedStage.stageId })
+          )
+        }
+      />
+      <TopicSheet
+        visible={sheet === "topic"}
+        topic={activeTopic}
+        topicState={activeTopicState}
+        onClose={closeSheet}
+        onOpenLesson={(lessonId) =>
+          navigateAway(() => navigation.navigate("Lesson", { lessonId }))
+        }
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  center: { alignItems: "center", justifyContent: "center", padding: spacing.xxl },
-  list: { flex: 1 },
-  listContent: { padding: spacing.lg, paddingBottom: spacing.xxxl },
-  header: {
-    flexDirection: "row",
+  center: {
     alignItems: "center",
-    gap: spacing.md,
-    marginBottom: spacing.lg,
-    flexWrap: "wrap"
+    justifyContent: "center",
+    padding: spacing.xxl,
+    gap: spacing.lg
   },
-  xpText: { ...typography.bodyStrong, fontSize: 18, color: colors.warning },
-  streakText: { ...typography.bodyStrong, fontSize: 18, color: colors.warning },
-  reviewButton: { marginLeft: "auto" },
+  scroll: { flex: 1 },
+  content: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxxl
+  },
   errorText: {
     ...typography.body,
     color: colors.danger,
     textAlign: "center"
   },
-  stage: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    marginBottom: spacing.lg
-  },
-  stageLocked: { opacity: 0.55 },
-  stageTitle: {
-    ...typography.subtitle,
-    color: colors.text,
-    marginBottom: spacing.xs
-  },
-  stageDescription: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginBottom: spacing.md
-  },
-  lessonButton: {
-    borderRadius: radii.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    backgroundColor: colors.surfaceRaised,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  lessonEnabled: {
-    backgroundColor: colors.surfaceSoft,
-    borderColor: colors.primary
-  },
-  lessonDisabled: { opacity: 0.6 },
-  lessonText: { ...typography.body, color: colors.text },
-  lockReason: {
+  retryButton: { alignSelf: "stretch", maxWidth: 420, width: "100%" },
+  bannerError: {
     ...typography.caption,
     color: colors.warning,
-    marginTop: -spacing.xs,
-    marginBottom: spacing.sm,
-    paddingHorizontal: spacing.xs
+    backgroundColor: colors.surface,
+    borderRadius: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.warning,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    maxWidth: 560,
+    alignSelf: "center",
+    width: "100%"
+  },
+  endHint: {
+    color: colors.textDim,
+    fontSize: 18,
+    textAlign: "center",
+    marginTop: -spacing.sm,
+    opacity: 0.7
   }
 });

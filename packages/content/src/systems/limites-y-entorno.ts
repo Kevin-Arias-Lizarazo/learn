@@ -8,79 +8,431 @@ export const limitesYEntorno: Topic = {
   lessons: [
     {
       id: "tgs-l4",
-      title: "Límites y entorno",
+      title: "Dentro y fuera",
       summary:
-        "El límite marca qué es parte del sistema y qué queda afuera, en el entorno. Definirlo antes de programar evita que el proyecto crezca sin rumbo.",
+        "El límite marca qué es parte del sistema y qué queda afuera, en el entorno. Definirlo antes de construir evita que el proyecto crezca sin rumbo.",
       cards: [
         {
           title: "Dentro y fuera",
-          text: "Un sistema tiene un límite que lo separa del entorno. En una app de delivery, el pedido entra al sistema; el restaurante, la red y el repartidor quedan afuera.",
-          visual: "boundary-environment",
-          teaches: ["limites-sistema"]
-        },
-        {
-          title: "El límite de una app",
-          text: "Antes de programar, definí qué resuelve tu app y qué queda en el entorno. Si la app de delivery no cobra, los pagos viven afuera.",
+          text: "Un sistema tiene un límite: una frontera que marca qué es parte del sistema y qué queda afuera, en el entorno. En una escuela, las aulas están adentro; la familia y el barrio quedan en el entorno.",
           visual: "boundary-environment",
           teaches: ["limites-sistema"]
         },
         {
           title: "El entorno",
-          text: "El entorno son otros sistemas, personas y redes que rodean al sistema. Tu app de delivery depende del restaurante, del repartidor y de la conexión.",
+          text: "El entorno son otros sistemas, personas y redes que rodean al sistema. Una app de delivery depende del restaurante, del repartidor y de la conexión.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        },
+        {
+          title: "El límite de un proyecto",
+          text: "Antes de construir, definí qué resuelve tu sistema y qué queda en el entorno. Si el sistema de una biblioteca solo presta libros, el reparto a domicilio queda afuera.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        },
+        {
+          title: "El entorno cambia",
+          text: "El entorno no está quieto: cambian las personas, las reglas y otros sistemas. Un sistema que ignora esos cambios se queda sin entradas o sin salidas útiles.",
           visual: "boundary-environment",
           teaches: ["limites-sistema"]
         }
       ],
       soundscape: "crossroads",
-      difficulty: 4,
+      difficulty: 16,
       exercises: [
-        {
-          kind: "mc",
-          id: "tgs-l3-e2",
-          prompt: "¿Por qué conviene definir el LÍMITE de un sistema de software antes de programarlo?",
-          options: [
-            "Para que el programa compile más rápido",
-            "Para saber qué resuelve el programa y qué queda fuera (en el entorno)",
-            "Para que la interfaz sea más bonita",
-            "No conviene: el límite se descubre programando"
-          ],
-          correctIndex: 1,
-          explanation:
-            "El límite define el alcance: qué entra en el diseño y qué se asume externo. Sin límite claro, el proyecto crece sin rumbo (scope creep).",
-          concept: "limites-sistema",
-          requires: ["software-como-sistema", "definicion-sistema"]
-        },
         {
           kind: "mc",
           id: "tgs-l4-e1",
           prompt: "En una app de pedidos, ¿qué queda en el entorno?",
           options: [
-            "El pedido del usuario",
+            "El pedido que carga el usuario",
             "Los restaurantes y la red",
-            "La función que calcula el total",
-            "La pantalla de inicio"
+            "La parte que calcula el total",
+            "La pantalla de seguimiento del pedido"
           ],
           correctIndex: 1,
           explanation:
-            "El entorno son los sistemas y actores externos que rodean a la app: restaurantes, repartidores y la red. El pedido y las funciones son parte del sistema.",
+            "El entorno son los sistemas y actores externos que rodean a la app: restaurantes, repartidores y la red. El pedido y lo que la app calcula o muestra son parte del sistema.",
           concept: "limites-sistema",
-          requires: ["software-como-sistema"]
+          requires: ["definicion-sistema"]
         },
         {
           kind: "mc",
           id: "tgs-l4-e2",
           prompt: "¿Qué pasa si el límite de un proyecto no está claro?",
           options: [
-            "El proyecto crece sin rumbo",
-            "El programa compila más rápido",
-            "La app tiene más colores",
-            "El sistema pierde todas sus entradas"
+            "El proyecto necesita menos partes",
+            "El proyecto cambia de objetivo sin querer",
+            "El proyecto crece sin rumbo definido",
+            "El proyecto se ordena solo al empezar"
+          ],
+          correctIndex: 2,
+          explanation:
+            "Sin un límite claro no se sabe qué entra en el trabajo y qué se asume externo, y el alcance crece sin control. Un límite difuso no ordena nada por sí mismo.",
+          concept: "limites-sistema",
+          requires: ["definicion-sistema"]
+        },
+        {
+          kind: "mc",
+          id: "tgs-l3-e2",
+          prompt: "¿Por qué conviene definir el límite de un sistema antes de construirlo?",
+          options: [
+            "Para que el sistema tenga más componentes",
+            "Para que el objetivo cambie según el entorno",
+            "No conviene: el límite aparece al terminar",
+            "Para saber qué resuelve y qué queda afuera"
+          ],
+          correctIndex: 3,
+          explanation:
+            "El límite define el alcance: qué entra en el diseño y qué se asume externo. Sin límite claro, el trabajo crece sin rumbo.",
+          concept: "limites-sistema",
+          requires: ["definicion-sistema"]
+        }
+      ]
+    },
+    {
+      id: "tgs-limites-y-entorno-2",
+      title: "Reconocer la frontera",
+      summary:
+        "El límite de un sistema no siempre es una pared: está en quién o qué es parte del sistema. Trazarlo es una elección del análisis.",
+      cards: [
+        {
+          title: "Dónde trazar la línea",
+          text: "En un club de fútbol, la cancha y los jugadores están dentro del sistema; la liga, los árbitros y los clubes rivales quedan en el entorno.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        },
+        {
+          title: "Un límite que no es una pared",
+          text: "El límite de un equipo de fútbol no es una pared: está en quién está en la lista y quién no. El límite de una app está en qué hace y qué deja para otros sistemas.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        },
+        {
+          title: "Una frontera que se decide",
+          text: "Cuando analizás un sistema, el límite no viene dado: lo elegís vos. Elegir qué queda adentro cambia qué partes, entradas y salidas analizás.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        }
+      ],
+      soundscape: "crossroads",
+      difficulty: 17,
+      exercises: [
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-2-e1",
+          prompt: "En una cabina de peaje, ¿qué queda en el entorno?",
+          options: [
+            "La ruta y los autos que pasan",
+            "La caja que guarda el dinero",
+            "La máquina que lee el pase",
+            "La barrera que se levanta y baja"
           ],
           correctIndex: 0,
           explanation:
-            "Sin un límite claro no se sabe qué entra en el trabajo y qué se asume externo; el alcance se desborda (scope creep).",
+            "La ruta y los autos rodean a la cabina y no son parte de su sistema: quedan en el entorno. La caja, la máquina y la barrera están adentro.",
           concept: "limites-sistema",
-          requires: ["software-como-sistema"]
+          requires: ["limites-sistema"]
+        },
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-2-e2",
+          prompt: "¿Qué significa que el límite de un sistema se elige?",
+          options: [
+            "Que el entorno deja de existir cuando se elige un límite",
+            "Que quien analiza decide qué queda adentro y qué queda afuera",
+            "Que el sistema no tiene partes hasta que alguien lo elige",
+            "Que el límite siempre coincide con las paredes del edificio"
+          ],
+          correctIndex: 1,
+          explanation:
+            "Analizar un sistema empieza por decidir dónde trazar el límite: qué partes entran y qué queda en el entorno. El límite no siempre coincide con una pared visible.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
+        },
+        {
+          kind: "fill_blank",
+          id: "tgs-limites-y-entorno-2-e3",
+          prompt: "Completá la frontera de un kiosco:",
+          codeTemplate: [
+            "Dentro del kiosco: el mostrador, la caja y las ___ que se venden.",
+            "Fuera del kiosco, en el ___: los clientes y el proveedor."
+          ],
+          blanks: [
+            { options: ["Golosinas", "Paredes", "Sillas"], correctIndex: 0 },
+            { options: ["Límite", "Entorno", "Sistema"], correctIndex: 1 }
+          ],
+          explanation:
+            "Las golosinas se venden dentro del kiosco; los clientes y el proveedor están en el entorno. El límite marca justamente esa separación.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
+        },
+        {
+          kind: "predict_output",
+          id: "tgs-limites-y-entorno-2-e4",
+          prompt: "¿Cómo se llama la frontera que separa el sistema del entorno? Escribí una palabra.",
+          code: ["La frontera entre el sistema y el entorno es el ___."],
+          acceptedOutputs: ["límite", "limite"],
+          explanation: "El límite marca qué es parte del sistema y qué queda en el entorno. El entorno es lo que rodea, no la frontera misma.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
+        }
+      ]
+    },
+    {
+      id: "tgs-limites-y-entorno-3",
+      title: "Cómo se cruza el límite",
+      summary:
+        "Las entradas y las salidas cruzan el límite. El límite además filtra: cada sistema acepta ciertas entradas y rechaza otras.",
+      cards: [
+        {
+          title: "Por dónde pasa el flujo",
+          text: "Lo que entra y lo que sale cruza el límite del sistema. En una juguera, la fruta entra por la puerta; el jugo sale por el mostrador.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema", "flujo-sistema"]
+        },
+        {
+          title: "El límite filtra",
+          text: "El límite no deja pasar cualquier cosa: la juguera recibe fruta y no recibe piedras. Cada sistema acepta ciertas entradas y rechaza otras.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        },
+        {
+          title: "Límite y flujo juntos",
+          text: "Si no sabés dónde está el límite, no sabés qué son entradas y qué es entorno. Trazar el límite es lo que permite ordenar el flujo del sistema.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema", "flujo-sistema"]
+        },
+        {
+          title: "Tres preguntas sobre el límite",
+          text: "Para revisar un límite, preguntate: ¿qué trabajo hace el sistema?, ¿qué depende de otros?, ¿dónde empieza y dónde termina?",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        }
+      ],
+      soundscape: "crossroads",
+      difficulty: 18,
+      exercises: [
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-3-e1",
+          prompt: "En una juguera, ¿qué cruza el límite como entrada?",
+          options: [
+            "El motor que está dentro de la máquina de jugos",
+            "El mostrador donde se atiende al público",
+            "La fruta que llega del proveedor cada mañana",
+            "El jugo que se lleva el cliente en la mañana"
+          ],
+          correctIndex: 2,
+          explanation:
+            "La fruta entra al sistema desde el entorno: cruza el límite como entrada. El jugo es la salida, y el motor y el mostrador son partes internas.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema", "entrada-proceso-salida"]
+        },
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-3-e2",
+          prompt: "¿Qué significa que el límite filtra lo que pasa?",
+          options: [
+            "Que el sistema acepta algunas entradas y otras no",
+            "Que ninguna entrada puede cruzar el límite jamás",
+            "Que el entorno cambia el objetivo del sistema solo",
+            "Que todas las salidas vuelven como entradas nuevas"
+          ],
+          correctIndex: 0,
+          explanation:
+            "El límite deja pasar ciertas entradas y rechaza otras: una juguera recibe fruta y no recibe piedras. Que nada cruce el límite dejaría al sistema sin entradas ni salidas.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
+        },
+        {
+          kind: "order_steps",
+          id: "tgs-limites-y-entorno-3-e3",
+          prompt: "Ordená cómo analizar el límite de una verdulería:",
+          steps: [
+            "Identificar qué trabajo hace la verdulería",
+            "Separar lo que depende de otros, como el proveedor",
+            "Marcar dónde empieza lo de la verdulería y dónde termina",
+            "Revisar qué entra y qué sale por ese límite"
+          ],
+          explanation:
+            "Primero se define el trabajo del sistema, después se separa lo que depende de otros y recién ahí se traza el límite. Con el límite marcado se puede mirar qué cruza como entrada y salida.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema", "flujo-sistema"]
+        }
+      ]
+    },
+    {
+      id: "tgs-limites-y-entorno-4",
+      title: "Un caso nuevo: elegir el límite",
+      summary:
+        "Elegir el límite de una app de turnos cambia qué partes, entradas y salidas tiene. Definirlo primero evita prometer trabajo que el sistema no hace.",
+      cards: [
+        {
+          title: "El límite de una app de turnos",
+          text: "En una app de turnos médicos, decidí el límite: ¿la app solo reserva turnos o también cobra? Lo que decidís que quede adentro cambia qué partes necesitás.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        },
+        {
+          title: "Dos límites posibles",
+          text: "Si el límite de una app de turnos deja afuera los pagos, esos pagos son parte del entorno. El mismo sistema, con otro límite, tiene más entradas, salidas y partes.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        },
+        {
+          title: "Por qué conviene decidirlo primero",
+          text: "Definir el límite antes de construir evita prometer trabajo que el sistema no hace. Primero se marca adentro y afuera; después se arman las partes.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        }
+      ],
+      soundscape: "crossroads",
+      difficulty: 19,
+      exercises: [
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-4-e1",
+          prompt: "Una app de turnos médicos solo reserva turnos y no cobra. ¿Qué queda en el entorno?",
+          options: [
+            "El cobro del turno y la obra social del paciente",
+            "El calendario de turnos disponibles",
+            "La pantalla donde se elige el día",
+            "La confirmación del turno en el teléfono"
+          ],
+          correctIndex: 0,
+          explanation:
+            "Si el límite de la app deja afuera el cobro, el cobro y la obra social quedan en el entorno. El calendario, la pantalla y la confirmación son parte del sistema.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
+        },
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-4-e2",
+          prompt: "El mismo sistema con otro límite, ¿qué cambia?",
+          options: [
+            "No cambia nada: el límite es siempre el mismo",
+            "Cambia qué partes, entradas y salidas tiene el sistema",
+            "Cambia solo el nombre que el sistema usa por dentro",
+            "Cambia el objetivo sin cambiar ninguna de sus partes"
+          ],
+          correctIndex: 1,
+          explanation:
+            "Mover el límite cambia qué partes entran, qué recibís del entorno y qué devolvés. El límite es una elección del análisis, no algo fijo.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
+        },
+        {
+          kind: "order_steps",
+          id: "tgs-limites-y-entorno-4-e3",
+          prompt: "Ordená cómo decidir el límite de una app nueva:",
+          steps: [
+            "Escribir en una frase qué problema resuelve la app",
+            "Decidir qué tareas quedan adentro de la app",
+            "Dejar en el entorno lo que dependa de otros sistemas",
+            "Revisar qué entradas y salidas cruzan ese límite"
+          ],
+          explanation:
+            "Primero se dice qué problema resuelve, después qué tareas entran, qué queda afuera y por último qué cruza la frontera. Si empezás por las pantallas, el límite queda desordenado.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema", "flujo-sistema"]
+        }
+      ]
+    },
+    {
+      id: "tgs-limites-y-entorno-5",
+      title: "Mezcla: el límite y el flujo",
+      summary:
+        "Límite, partes y flujo se miran juntos: el límite separa el sistema del entorno, adentro se conectan las partes y el flujo transforma entradas en salidas.",
+      cards: [
+        {
+          title: "Límite, partes y flujo",
+          text: "El límite separa el sistema del entorno; adentro, las partes se conectan y el flujo transforma las entradas en salidas. Las tres ideas se miran juntas.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema", "estructura-sistema", "flujo-sistema"]
+        },
+        {
+          title: "Un caso con las tres ideas",
+          text: "En un hospital, el límite deja afuera a las obras sociales; adentro, las guardias y los estudios se conectan; el flujo va del paciente que llega al alta.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema", "estructura-sistema", "flujo-sistema"]
+        },
+        {
+          title: "Si el límite está mal",
+          text: "Si el límite de una huerta deja afuera la lluvia, no podés analizar por qué se seca. El límite decide qué parte del problema estás mirando.",
+          visual: "boundary-environment",
+          teaches: ["limites-sistema"]
+        }
+      ],
+      soundscape: "crossroads",
+      difficulty: 20,
+      exercises: [
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-5-e1",
+          prompt: "En un hospital, ¿qué queda afuera del límite?",
+          options: [
+            "Las guardias que atienden de noche",
+            "Las camas donde se interna al paciente",
+            "La obra social que paga la atención",
+            "Los estudios que se hacen adentro"
+          ],
+          correctIndex: 2,
+          explanation:
+            "La obra social es otro sistema que paga la atención: queda en el entorno. Las guardias, los estudios y las camas son partes del hospital.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
+        },
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-5-e2",
+          prompt: "Una clínica deja afuera los estudios de laboratorio. ¿Qué muestra eso?",
+          options: [
+            "Que la clínica no tiene entradas ni salidas posibles",
+            "Que la estructura de la clínica pierde sus conexiones",
+            "Que el objetivo de la clínica deja de existir por eso",
+            "Que el límite elegido deja los estudios fuera del análisis"
+          ],
+          correctIndex: 3,
+          explanation:
+            "Si los estudios de laboratorio quedan en el entorno, la clínica los trata como un sistema externo. Elegir otro límite los traería adentro como parte del sistema.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
+        },
+        {
+          kind: "mc",
+          id: "tgs-limites-y-entorno-5-e3",
+          prompt: "En un sistema, ¿cómo se relacionan el límite y las entradas?",
+          options: [
+            "Las entradas cruzan el límite desde el entorno hacia adentro",
+            "Las entradas quedan siempre dentro sin cruzar el límite",
+            "El límite es otra entrada que el sistema recibe de afuera",
+            "El límite impide que existan salidas hacia el entorno"
+          ],
+          correctIndex: 0,
+          explanation:
+            "El límite separa el sistema del entorno y las entradas lo cruzan para llegar adentro. El límite no es una entrada más: es la frontera que las ordena.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema", "entrada-proceso-salida"]
+        },
+        {
+          kind: "fill_blank",
+          id: "tgs-limites-y-entorno-5-e4",
+          prompt: "Completá el resumen de fronteras:",
+          codeTemplate: [
+            "El ___ separa el sistema de lo que lo rodea.",
+            "Lo que rodea al sistema se llama ___.",
+            "Las entradas y salidas ___ esa frontera."
+          ],
+          blanks: [
+            { options: ["Enlace", "Límite", "Precio"], correctIndex: 1 },
+            { options: ["Entorno", "Control", "Suelo"], correctIndex: 0 },
+            { options: ["Cruzan", "Cierran", "Copian"], correctIndex: 0 }
+          ],
+          explanation:
+            "El límite separa el sistema del entorno, y las entradas y salidas cruzan esa frontera. Reconocerla ayuda a saber qué es parte del sistema y qué no.",
+          concept: "limites-sistema",
+          requires: ["limites-sistema"]
         }
       ]
     }

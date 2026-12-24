@@ -1,5 +1,5 @@
 import React from "react";
-import type { ClientExercise } from "@learn/shared";
+import type { ClientExercise, ExamQuestion } from "@learn/shared";
 import type { Answer } from "../../logic/types";
 import { FillBlankExercise } from "./FillBlankExercise";
 import { MultipleChoiceExercise } from "./MultipleChoiceExercise";
@@ -7,19 +7,19 @@ import { OrderStepsExercise } from "./OrderStepsExercise";
 import { PredictOutputExercise } from "./PredictOutputExercise";
 
 interface Props {
-  exercise: ClientExercise;
+  exercise: ClientExercise | ExamQuestion;
   answer: Answer | null;
   onChange: (answer: Answer) => void;
   disabled: boolean;
 }
 
-/** Shared exercise renderer used by both LessonScreen and ReviewScreen. */
+/** Shared exercise renderer used by lessons, review and the section exam. */
 export function ExerciseBody({ exercise, answer, onChange, disabled }: Props) {
   switch (exercise.kind) {
     case "mc":
       return (
         <MultipleChoiceExercise
-          exercise={exercise}
+          exercise={exercise as Extract<ClientExercise, { kind: "mc" }>}
           answer={answer}
           onChange={onChange}
           disabled={disabled}
@@ -28,7 +28,7 @@ export function ExerciseBody({ exercise, answer, onChange, disabled }: Props) {
     case "fill_blank":
       return (
         <FillBlankExercise
-          exercise={exercise}
+          exercise={exercise as Extract<ClientExercise, { kind: "fill_blank" }>}
           answer={answer}
           onChange={onChange}
           disabled={disabled}
@@ -37,7 +37,7 @@ export function ExerciseBody({ exercise, answer, onChange, disabled }: Props) {
     case "predict_output":
       return (
         <PredictOutputExercise
-          exercise={exercise}
+          exercise={exercise as Extract<ClientExercise, { kind: "predict_output" }>}
           answer={answer}
           onChange={onChange}
           disabled={disabled}

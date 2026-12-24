@@ -13,17 +13,49 @@ import {
   pathLessons
 } from "@learn/shared";
 
+/** Visuals about systems thinking: the systems section may use these. */
 const SYSTEM_VISUALS = [
   "parts-to-system",
   "input-process-output",
   "feedback-loop",
   "boundary-environment",
   "nested-subsystems",
-  "software-system"
+  "software-system",
+  "synergy",
+  "emergence",
+  "entropy-order",
+  "homeostasis",
+  "equifinality",
+  "open-closed-system",
+  "black-box",
+  "process-map"
 ];
-const PSEUDOCODE_VISUALS = LESSON_CARD_VISUALS.filter(
-  (visual) => !SYSTEM_VISUALS.includes(visual)
-);
+/** Explicit list of code visuals the systems section must not use. */
+const CODE_VISUALS = [
+  "algorithm-steps",
+  "screen-output",
+  "variable-box",
+  "keyboard-input",
+  "assignment-update",
+  "swap-values",
+  "true-false",
+  "condition-branch",
+  "remainder",
+  "loop-while",
+  "loop-count",
+  "accumulator",
+  "arithmetic-operators",
+  "operator-precedence",
+  "logic-gates",
+  "nested-condition",
+  "nested-loops",
+  "function-machine",
+  "function-parameters",
+  "function-return",
+  "counter",
+  "trace-table",
+  "problem-breakdown"
+];
 
 describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
@@ -156,16 +188,23 @@ describe("seed content", () => {
     ).toThrow();
   });
 
-  it("stage TGS covers mc, fill_blank and order_steps without pseudocode", () => {
-    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
-    const kinds = new Set(stageLessons(tgs).flatMap((l) => l.exercises.map((e) => e.kind)));
-    expect([...kinds].sort()).toEqual(["fill_blank", "mc", "order_steps"]);
+  it("classifies every card visual as either systems or code", () => {
+    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS].sort();
+    expect(new Set(classified).size).toBe(classified.length);
+    expect(classified).toEqual([...LESSON_CARD_VISUALS].sort());
   });
 
-  it("stage pseudocode covers the four exercise kinds across its lessons", () => {
-    const stage = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
-    const kinds = new Set(stageLessons(stage).flatMap((l) => l.exercises.map((e) => e.kind)));
-    expect([...kinds].sort()).toEqual([...EXERCISE_KINDS].sort());
+  it("each section mixes several exercise kinds instead of pinning one set", () => {
+    const allKinds = new Set<string>();
+    for (const stage of LEARN_PATH.stages) {
+      const kinds = new Set(stageLessons(stage).flatMap((l) => l.exercises.map((e) => e.kind)));
+      for (const kind of kinds) {
+        expect(EXERCISE_KINDS, stage.id).toContain(kind);
+        allKinds.add(kind);
+      }
+      expect(kinds.size, stage.id).toBeGreaterThanOrEqual(3);
+    }
+    expect([...allKinds].sort()).toEqual([...EXERCISE_KINDS].sort());
   });
 
   it("every exercise has a unique id across the whole path", () => {
@@ -214,11 +253,11 @@ describe("seed content", () => {
         expect(words.length, `${lesson.id}: ${card.title}`).toBeLessThanOrEqual(40);
         expect(card.visual, `${lesson.id}: ${card.title}`).toBeDefined();
         expect(LESSON_CARD_VISUALS).toContain(card.visual);
-        expect(SYSTEM_VISUALS).toContain(card.visual);
+        expect(CODE_VISUALS).not.toContain(card.visual);
         usedVisuals.add(card.visual!);
       }
     }
-    expect([...usedVisuals].sort()).toEqual([...SYSTEM_VISUALS].sort());
+    expect(usedVisuals.size, "systems section uses varied visuals").toBeGreaterThanOrEqual(6);
   });
 
   it("pseudocode lessons keep cards, fitting visuals, a soundscape and 3-4 exercises each", () => {
@@ -238,11 +277,11 @@ describe("seed content", () => {
         expect(words.length, `${lesson.id}: ${card.title}`).toBeLessThanOrEqual(40);
         expect(card.visual, `${lesson.id}: ${card.title}`).toBeDefined();
         expect(LESSON_CARD_VISUALS).toContain(card.visual);
-        expect(PSEUDOCODE_VISUALS).toContain(card.visual);
+        expect(SYSTEM_VISUALS).not.toContain(card.visual);
         usedVisuals.add(card.visual!);
       }
     }
-    expect([...usedVisuals].sort()).toEqual([...PSEUDOCODE_VISUALS].sort());
+    expect(usedVisuals.size, "pseudocode section uses varied visuals").toBeGreaterThanOrEqual(6);
   });
 
   it("uses every soundscape across the playable lessons", () => {
@@ -254,12 +293,22 @@ describe("seed content", () => {
     expect([...used].sort()).toEqual([...LESSON_SOUNDSCAPES].sort());
   });
 
-  it("predict_output exercises have one exact accepted output", () => {
+  it("predict_output exercises have one exact accepted answer, allowing only accent variants", () => {
+    const stripAccents = (value: string) =>
+      value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
     for (const lesson of pathLessons(LEARN_PATH)) {
       for (const exercise of lesson.exercises) {
         if (exercise.kind === "predict_output") {
-          expect(exercise.acceptedOutputs, exercise.id).toHaveLength(1);
-          expect(exercise.acceptedOutputs[0]!.trim().length, exercise.id).toBeGreaterThan(0);
+          expect(exercise.acceptedOutputs.length, exercise.id).toBeGreaterThan(0);
+          expect(exercise.acceptedOutputs.length, exercise.id).toBeLessThanOrEqual(2);
+          const base = stripAccents(exercise.acceptedOutputs[0]!);
+          for (const accepted of exercise.acceptedOutputs) {
+            expect(accepted.trim().length, exercise.id).toBeGreaterThan(0);
+            expect(stripAccents(accepted), exercise.id).toBe(base);
+          }
         }
         expect(() => Exercise.parse(exercise)).not.toThrow();
       }

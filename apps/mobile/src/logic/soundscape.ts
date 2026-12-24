@@ -15,7 +15,6 @@ import {
   type SoundMix,
   type SoundMode,
   type TrackId,
-  type TrackKind
 } from "../audio/catalog";
 
 /**
@@ -25,11 +24,6 @@ import {
  */
 
 export type AppStatus = "active" | "background" | "inactive";
-
-export interface PreviewTarget {
-  kind: TrackKind;
-  id: TrackId;
-}
 
 export interface SoundState {
   /** Browser autoplay rules: no audio starts before the first user gesture. */
@@ -46,7 +40,7 @@ export interface SoundState {
   effectsEnabled: boolean;
   effectsPlaying: number;
   /** Audition outside lessons; cleared when the picker unmounts. */
-  preview: PreviewTarget | null;
+  previewing: boolean;
 }
 
 export type SoundAction =
@@ -80,13 +74,8 @@ export const initialSoundState: SoundState = {
   natureVolume: DEFAULT_NATURE_VOLUME,
   effectsEnabled: true,
   effectsPlaying: 0,
-  preview: null
+  previewing: false
 };
-
-function previewFor(kind: TrackKind, choice: MusicChoice | NatureChoice): PreviewTarget | null {
-  if (choice === "none" || !isTrackId(choice)) return null;
-  return { kind, id: choice };
-}
 
 /** The music/nature pair that should sound for the current state (before gating). */
 export function resolveSelection(state: SoundState): SoundMix {
@@ -106,7 +95,7 @@ export function soundReducer(state: SoundState, action: SoundAction): SoundState
         screenActive: true,
         lessonSoundscape: action.soundscape,
         effectsPlaying: 0,
-        preview: null
+        previewing: false
       };
     case "leaveLesson":
       return {
@@ -114,7 +103,7 @@ export function soundReducer(state: SoundState, action: SoundAction): SoundState
         screenActive: false,
         lessonSoundscape: null,
         effectsPlaying: 0,
-        preview: null
+        previewing: false
       };
     case "appStatus":
       return {
@@ -132,13 +121,13 @@ export function soundReducer(state: SoundState, action: SoundAction): SoundState
           mode: "manual",
           music: current ? current.music : state.music,
           nature: current ? current.nature : state.nature,
-          preview: null
+          previewing: false
         };
       }
-      return { ...state, mode: "auto", preview: null };
+      return { ...state, mode: "auto", previewing: false };
     }
     case "setMusic":
-      return { ...state, music: action.enabled ? DEFAULT_MUSIC : "none", preview: null };
+      return { ...state, music: action.enabled ? DEFAULT_MUSIC : "none", previewing: false };
     case "selectMusic": {
       if (!isMusicChoice(action.choice)) return state;
       const seed =
@@ -150,7 +139,7 @@ export function soundReducer(state: SoundState, action: SoundAction): SoundState
         mode: "manual",
         music: action.choice,
         nature: seed.nature,
-        preview: state.screenActive ? null : previewFor("music", action.choice)
+        previewing: !state.screenActive
       };
     }
     case "selectNature": {
@@ -164,7 +153,7 @@ export function soundReducer(state: SoundState, action: SoundAction): SoundState
         mode: "manual",
         music: seed.music,
         nature: action.choice,
-        preview: state.screenActive ? null : previewFor("nature", action.choice)
+        previewing: !state.screenActive
       };
     }
     case "setMusicVolume":
@@ -178,25 +167,17 @@ export function soundReducer(state: SoundState, action: SoundAction): SoundState
     case "effectEnded":
       return { ...state, effectsPlaying: Math.max(0, state.effectsPlaying - 1) };
     case "stopPreview":
-      return state.preview === null ? state : { ...state, preview: null };
+      return state.previewing ? { ...state, previewing: false } : state;
     default:
       return state;
   }
 }
 
-export interface ActivePreview {
-  kind: TrackKind;
-  id: TrackId;
-  volume: number;
-}
-
 export interface SoundOutput {
-  /** Lesson mix audible right now, or null for silence. */
+  /** Mix audible right now (lesson, or the picker preview), or null for silence. */
   ambient: SoundMix | null;
   /** Per-track target volumes (0..1) after ducking; 0 for `none` or silence. */
   ambientVolumes: { music: number; nature: number };
-  /** Audition track while no lesson is active. */
-  preview: ActivePreview | null;
   /** Whether short effects/feedback sounds may play. */
   effectsAllowed: boolean;
   effectsPlaying: number;
@@ -206,7 +187,7 @@ export function soundOutput(state: SoundState): SoundOutput {
   const foreground = state.appStatus === "active";
   const duck = state.effectsPlaying > 0 ? DUCK_FACTOR : 1;
   const selection = resolveSelection(state);
-  const audible = state.gestureSeen && state.screenActive && foreground;
+  const audible = state.gestureSeen && foreground && (state.screenActive || state.previewing);
   const ambient: SoundMix | null =
     audible && (selection.music !== "none" || selection.nature !== "none")
       ? selection
@@ -216,22 +197,6 @@ export function soundOutput(state: SoundState): SoundOutput {
     nature: ambient && ambient.nature !== "none" ? clampVolume(state.natureVolume) * duck : 0
   };
 
-  let preview: ActivePreview | null = null;
-  if (
-    state.gestureSeen &&
-    foreground &&
-    !state.screenActive &&
-    state.preview &&
-    isTrackId(state.preview.id)
-  ) {
-    const raw = state.preview.kind === "music" ? state.musicVolume : state.natureVolume;
-    preview = {
-      kind: state.preview.kind,
-      id: state.preview.id,
-      volume: clampVolume(raw) * duck
-    };
-  }
-
   const effectsAllowed = state.gestureSeen && foreground && state.effectsEnabled;
-  return { ambient, ambientVolumes, preview, effectsAllowed, effectsPlaying: state.effectsPlaying };
+  return { ambient, ambientVolumes, effectsAllowed, effectsPlaying: state.effectsPlaying };
 }

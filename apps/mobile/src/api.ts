@@ -10,7 +10,10 @@ import {
   CompleteLessonResponse,
   CompleteLessonRequest,
   ReviewResponse,
-  ReviewAttemptRequest
+  ReviewAttemptRequest,
+  ExamCreateResponse,
+  ExamStateResponse,
+  ExamAnswerResponse
 } from "@learn/shared";
 
 export const API_BASE_URL: string =
@@ -51,5 +54,16 @@ export const api = {
     request<{ ok: boolean; correct: boolean }>("/review/attempts", {
       method: "POST",
       body: JSON.stringify(payload)
+    }),
+  startExam: (stageId: string) =>
+    request<ExamCreateResponse>(`/stages/${stageId}/exam`, {
+      method: "POST",
+      body: JSON.stringify({})
+    }),
+  getExam: (examId: string) => request<ExamStateResponse>(`/exams/${examId}`),
+  submitExamAnswer: (examId: string, exerciseId: string, answer: unknown) =>
+    request<ExamAnswerResponse>(`/exams/${examId}/answers`, {
+      method: "POST",
+      body: JSON.stringify({ exerciseId, answer })
     })
 };

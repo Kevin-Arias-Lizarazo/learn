@@ -64,8 +64,8 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 
 - **T1** [S2 S3 S6] Topics in the content model, progress per topic, exam API; move current lessons into topics without losing progress — done, see commit "feat: organize sections into topics and add the skip exam API"
 - **T2** [S1 S7] Replace generated ambients with the approved recordings; a selector for music and nature sound, combinable, with volumes; credits in the repo — code done in commit "feat(mobile): relaxing music with a selector"; browser check pending in T7
-- **T3** [S4] Section screen from the drawing: sidebar, section title, quick menu, vertical path of topics with their phases — commit pending
-- **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — commit pending
+- **T3** [S4] Section screen from the drawing: sidebar, section title, quick menu, vertical path of topics with their phases — done and checked in the browser
+- **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — done and checked in the browser
 - **T5** [S3 S5] Systems content: 50 phases — commit pending
 - **T6** [S3 S5] Pseudocode content: 50 phases — commit pending
 - **T8** [S3 S5] Animated visuals for the new topics (list above), same story format as the existing ones — code done in commit "feat(mobile): nineteen new diagram stories"; browser check pending in T7
@@ -77,3 +77,5 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **L2** (choices made by the agent, open to change by the user): 40 questions and 80% to pass; the topic lists above beyond the five names in the drawing; the sidebar lists sections with progress; the quick menu holds review, exam, sound and roadmap.
 - **L3** (exam rules changed by the user): "si pero para el examen si te cuente las faltas en caliente pero no puedas devolverte y si erras en mas del 20% directamente te saque del examen"
 - **L4** (after listening to the audition page): "me gustaron estos menos ambiente estereo ... has un selector donde puedas seleccionar la musica"
+- **L5** (user): "podrias mover la musica al final, es que estoy usando el canal de audio" — no test may play audio until the user says so; remaining music checks go last.
+- **L6** (evidence, browser with a test database): drawing layout, sidebar, quick menu, exam intro; 8 mistakes stay in, the 9th ends the exam; a pass with exactly 8 mistakes completes 50/50 and unlocks the next section. Independent readers found concept errors in both sections; fixes in progress.

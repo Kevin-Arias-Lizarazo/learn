@@ -26,18 +26,19 @@ export const leerDatos: Topic = {
         },
         {
           title: "Leer y mostrar",
-          text: "Podés combinar LEER y ESCRIBIR: primero LEER nombre guarda lo que la persona escribe y después ESCRIBIR \"Hola, \", nombre muestra el saludo.",
+          text: "Podés combinar LEER y ESCRIBIR: primero LEER nombre guarda lo que la persona escribe y después ESCRIBIR \"Hola, \", nombre muestra el saludo. Ejemplo completo: INICIO, LEER nombre, ESCRIBIR \"Hola, \", nombre, FIN.",
           visual: "screen-output",
           teaches: ["leer-entrada", "escribir-salida"]
         }
       ],
       soundscape: "terminal",
-      difficulty: 8,
+      difficulty: 66,
       exercises: [
         {
           kind: "fill_blank",
           id: "s1-l1-e3",
-          prompt: "Completa el algoritmo que saluda al usuario por su nombre:",
+          prompt:
+            "Si la persona escribe \"Ana\", completá el algoritmo que saluda al usuario por su nombre:",
           codeTemplate: [
             "INICIO",
             "  ESCRIBIR \"¿Cómo te llamás?\"",
@@ -45,19 +46,20 @@ export const leerDatos: Topic = {
             "  ESCRIBIR \"Hola, \", nombre",
             "FIN"
           ],
-          blanks: [{ options: ["LEER", "ESCRIBIR", "SUMAR"], correctIndex: 0 }],
+          blanks: [{ options: ["FIN", "ESCRIBIR", "LEER"], correctIndex: 2 }],
           explanation:
-            "Para recibir el nombre del usuario usamos LEER: toma lo que la persona teclea y lo guarda en la variable nombre.",
+            "Para recibir el nombre del usuario usamos LEER: toma lo que la persona teclea y lo guarda en la variable nombre. El error típico es usar ESCRIBIR, que muestra en lugar de recibir.",
           concept: "leer-entrada",
           requires: ["variables", "estructura-algoritmo", "escribir-salida"]
         },
         {
           kind: "order_steps",
           id: "s1-l1-e4",
-          prompt: "Ordená los pasos de un algoritmo que pregunta tu edad y la muestra:",
+          prompt:
+            "Si la persona escribe \"18\", ordená los pasos de un algoritmo que pregunta tu edad y la muestra:",
           steps: ["INICIO", "LEER edad", "ESCRIBIR \"Tu edad es: \", edad", "FIN"],
           explanation:
-            "Todo algoritmo empieza con INICIO y termina con FIN. Entre medio, los pasos van en el orden en que se ejecutan: primero se lee el dato, después se usa.",
+            "Todo algoritmo empieza con INICIO y termina con FIN; entre medio primero se lee el dato y después se usa. El error típico es mostrar la variable antes de leerla.",
           concept: "estructura-algoritmo",
           requires: ["leer-entrada", "escribir-salida", "variables"]
         },
@@ -66,27 +68,431 @@ export const leerDatos: Topic = {
           id: "s1-leer-e2",
           prompt: "¿Qué hace LEER edad en pseudocódigo?",
           options: [
-            "Muestra el valor de edad en pantalla",
+            "Muestra el valor de edad en la pantalla",
             "Espera un dato de la persona y lo guarda en edad",
-            "Borra la variable edad",
-            "Suma 1 a edad"
+            "Borra el contenido que tenía la variable edad",
+            "Repite la variable edad dos veces seguidas"
           ],
           correctIndex: 1,
           explanation:
-            "LEER recibe un dato de la persona y lo guarda en la variable que le indicás, en este caso edad.",
+            "LEER recibe un dato de la persona y lo guarda en la variable que le indicás, en este caso edad. El error típico es confundir LEER con ESCRIBIR, que hace lo contrario.",
           concept: "leer-entrada",
           requires: ["variables"]
         },
         {
           kind: "predict_output",
           id: "s1-leer-e3",
-          prompt: "Si la persona escribe Ana, ¿qué muestra este algoritmo?",
+          prompt: "Si la persona escribe \"Ana\", ¿qué saludo aparece en pantalla?",
           code: ["INICIO", "  LEER nombre", "  ESCRIBIR \"Hola, \", nombre", "FIN"],
           acceptedOutputs: ["Hola, Ana"],
           explanation:
-            "LEER guarda Ana en nombre y ESCRIBIR muestra el saludo completo: Hola, Ana.",
+            "LEER guarda Ana en nombre y ESCRIBIR muestra el saludo completo con ese valor. El error típico es olvidar el espacio después de la coma o mostrar la palabra nombre.",
           concept: "leer-entrada",
           requires: ["variables", "estructura-algoritmo", "escribir-salida"]
+        }
+      ]
+    },
+    {
+      id: "pseudo-leer-datos-2",
+      title: "Leer la entrada",
+      summary:
+        "Leer la entrada es seguir qué valor disponible llega en cada LEER y en qué variable queda guardado.",
+      cards: [
+        {
+          title: "El dato llega en LEER",
+          text: "Cuando el algoritmo llega a LEER, toma el dato que escribe la persona y lo guarda en la variable. Ejemplo completo: INICIO, LEER nombre, ESCRIBIR nombre, FIN con entrada Ana muestra Ana.",
+          visual: "keyboard-input",
+          teaches: ["seguimiento-entrada", "leer-entrada", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          title: "Un LEER por cada valor",
+          text: "Cada LEER consume el siguiente dato que escribe la persona. Si hay dos LEER, el primero toma el primer valor y el segundo el que sigue.",
+          visual: "keyboard-input",
+          teaches: ["seguimiento-entrada"]
+        },
+        {
+          title: "El orden de los datos",
+          text: "Si el programa pide dos datos, el orden de los LEER decide qué variable recibe cada uno. Cambiar los LEER cambia el resultado.",
+          visual: "keyboard-input",
+          teaches: ["seguimiento-entrada"]
+        }
+      ],
+      soundscape: "memory",
+      difficulty: 67,
+      exercises: [
+        {
+          kind: "predict_output",
+          id: "pseudo-leer-datos-2-e1",
+          prompt: "Si la persona escribe \"Luz\" y después \"Mora\", ¿qué frase muestra el algoritmo?",
+          code: [
+            "INICIO",
+            "  LEER a",
+            "  LEER b",
+            "  ESCRIBIR \"Gana \", a, \" y \", b",
+            "FIN"
+          ],
+          acceptedOutputs: ["Gana Luz y Mora"],
+          explanation:
+            "El primer LEER toma Luz y el segundo toma Mora, en el orden en que llegan. El error típico es invertir los datos y mostrar Gana Mora y Luz.",
+          concept: "seguimiento-entrada",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "mc",
+          id: "pseudo-leer-datos-2-e2",
+          prompt: "Si se ingresan \"5\" y \"9\", con LEER a seguido de LEER b, ¿qué variable recibe 9?",
+          options: [
+            "Ninguna variable recibe 9",
+            "La variable a recibe 9",
+            "La variable b recibe 9",
+            "Las dos variables reciben 9"
+          ],
+          correctIndex: 2,
+          explanation:
+            "El primer LEER toma el primer dato y el segundo LEER toma el siguiente, así que b recibe 9. El error típico es asignar el segundo dato a la primera variable del código.",
+          concept: "seguimiento-entrada",
+          requires: ["leer-entrada", "variables"]
+        },
+        {
+          kind: "order_steps",
+          id: "pseudo-leer-datos-2-e3",
+          prompt:
+            "Si la persona escribe \"Ana\" y \"Mora\", ordená el algoritmo que pide dos nombres y los muestra juntos:",
+          steps: [
+            "INICIO",
+            "LEER primero",
+            "LEER segundo",
+            "ESCRIBIR \"Hola \", primero, \" y \", segundo",
+            "FIN"
+          ],
+          explanation:
+            "Primero se lee primero, después segundo y al final se muestran juntos con el orden pedido. El error típico es invertir los LEER y saludar con los nombres cruzados.",
+          concept: "seguimiento-entrada",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "mc",
+          id: "pseudo-leer-datos-2-e4",
+          prompt: "Si la persona escribe \"7\", ¿qué muestra INICIO, LEER n, ESCRIBIR n, FIN?",
+          options: [
+            "No muestra ningún valor",
+            "Muestra la letra n",
+            "Muestra el texto \"7\"",
+            "Muestra el valor 7"
+          ],
+          correctIndex: 3,
+          explanation:
+            "LEER guarda 7 en n y ESCRIBIR muestra el valor que quedó en la variable. El error típico es creer que ESCRIBIR muestra el nombre de la variable.",
+          concept: "seguimiento-entrada",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        }
+      ]
+    },
+    {
+      id: "pseudo-leer-datos-3",
+      title: "Escribir un LEER",
+      summary:
+        "Para escribir un LEER se pone la palabra LEER seguida del nombre de la variable, y conviene avisar antes con ESCRIBIR.",
+      cards: [
+        {
+          title: "LEER y el nombre",
+          text: "Se escribe LEER seguido de la variable que recibe el dato, sin comillas ni paréntesis: LEER edad. Ejemplo completo: INICIO, LEER edad, ESCRIBIR edad, FIN.",
+          visual: "keyboard-input",
+          teaches: ["escritura-leer", "leer-entrada", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          title: "Avisar qué se pide",
+          text: "Antes de LEER conviene mostrar un mensaje que diga qué escribir, con ESCRIBIR. Después LEER guarda el dato en la variable indicada.",
+          visual: "screen-output",
+          teaches: ["escritura-leer"]
+        },
+        {
+          title: "Un dato, una variable",
+          text: "Cada LEER guarda su dato en una variable distinta si vas a necesitar los dos. Si repetís la misma variable, el segundo dato reemplaza al primero.",
+          visual: "variable-box",
+          teaches: ["escritura-leer", "asignacion-sobrescribe"]
+        }
+      ],
+      soundscape: "machine",
+      difficulty: 68,
+      exercises: [
+        {
+          kind: "fill_blank",
+          id: "pseudo-leer-datos-3-e1",
+          prompt:
+            "Si la persona escribe \"4\" y después \"9\", completá el algoritmo que lee dos valores y los muestra:",
+          codeTemplate: [
+            "INICIO",
+            "  ESCRIBIR \"Primer número: \"",
+            "  ___ a",
+            "  LEER b",
+            "  ESCRIBIR \"a = \", a, \", b = \", b",
+            "FIN"
+          ],
+          blanks: [{ options: ["LEER", "ESCRIBIR", "FIN"], correctIndex: 0 }],
+          explanation:
+            "La línea que recibe el primer dato debe empezar con LEER y guardarlo en a. El error típico es usar ESCRIBIR, que confirma el valor en lugar de leerlo.",
+          concept: "escritura-leer",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "mc",
+          id: "pseudo-leer-datos-3-e2",
+          prompt: "¿Cuál línea pide un dato y lo guarda en edad?",
+          options: [
+            "LEER edad",
+            "ESCRIBIR edad",
+            "edad <- LEER",
+            "LEER \"edad\""
+          ],
+          correctIndex: 0,
+          explanation:
+            "LEER se escribe seguido del nombre de la variable, sin comillas ni flechas. El error típico es poner comillas o usar <- en lugar de la palabra LEER.",
+          concept: "escritura-leer",
+          requires: ["variables", "asignacion", "leer-entrada", "escribir-salida"]
+        },
+        {
+          kind: "mc",
+          id: "pseudo-leer-datos-3-e3",
+          prompt: "¿Qué conviene escribir antes de un LEER para indicar qué dato pedís?",
+          options: [
+            "Un FIN que cierre el algoritmo",
+            "Un ESCRIBIR que muestre el pedido",
+            "Otra asignación cualquiera",
+            "Un LEER adicional vacío"
+          ],
+          correctIndex: 1,
+          explanation:
+            "Un ESCRIBIR antes avisa a la persona qué tiene que escribir. El error típico es dejar el LEER sin mensaje y que no se entienda qué dato se espera.",
+          concept: "escritura-leer",
+          requires: ["leer-entrada", "escribir-salida", "estructura-algoritmo"]
+        },
+        {
+          kind: "order_steps",
+          id: "pseudo-leer-datos-3-e4",
+          prompt:
+            "Si la persona escribe \"20\", ordená el algoritmo que lee la edad y muestra dos mensajes:",
+          steps: [
+            "INICIO",
+            "LEER edad",
+            "ESCRIBIR \"Edad: \", edad",
+            "ESCRIBIR \"Listo\"",
+            "FIN"
+          ],
+          explanation:
+            "Primero se lee la edad y después se muestran los dos mensajes en el orden pedido. El error típico es mostrar antes de leer o invertir las salidas.",
+          concept: "escritura-leer",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        }
+      ]
+    },
+    {
+      id: "pseudo-leer-datos-4",
+      title: "Usar lo leído",
+      summary:
+        "Un dato leído se puede mostrar, copiar en otra variable o guardar para intercambiar después.",
+      cards: [
+        {
+          title: "Leer para usar",
+          text: "Un dato leído sirve para mostrarlo o guardarlo en otra variable. Ejemplo completo: INICIO, LEER ciudad, ESCRIBIR ciudad, FIN.",
+          visual: "keyboard-input",
+          teaches: ["uso-entrada", "leer-entrada", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          title: "Leer y copiar",
+          text: "Después de LEER, podés copiar el dato en otra variable con una asignación, como copia <- nombre. El dato queda en las dos variables.",
+          visual: "variable-box",
+          teaches: ["uso-entrada", "asignacion"]
+        },
+        {
+          title: "Leer para intercambiar",
+          text: "Con dos LEER podés cargar dos variables y después intercambiarlas con una variable auxiliar. Ejemplo: INICIO, LEER a, LEER b, temp <- a, a <- b, b <- temp, FIN.",
+          visual: "swap-values",
+          teaches: ["uso-entrada", "variables-auxiliares"]
+        }
+      ],
+      soundscape: "engine",
+      difficulty: 69,
+      exercises: [
+        {
+          kind: "predict_output",
+          id: "pseudo-leer-datos-4-e1",
+          prompt: "Si la persona escribe \"Rosario\", ¿qué frase arma el algoritmo con el dato?",
+          code: ["INICIO", "  LEER ciudad", "  ESCRIBIR \"Vivís en \", ciudad", "FIN"],
+          acceptedOutputs: ["Vivís en Rosario"],
+          explanation:
+            "LEER guarda Rosario en ciudad y ESCRIBIR arma la frase con ese valor. El error típico es olvidar el espacio del texto y mostrar Vivís enRosario.",
+          concept: "uso-entrada",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "mc",
+          id: "pseudo-leer-datos-4-e2",
+          prompt:
+            "Si la persona escribe \"Ana\", después de LEER nombre y copia <- nombre, ¿qué muestra ESCRIBIR copia?",
+          options: [
+            "Muestra la palabra copia",
+            "Muestra la palabra nombre",
+            "Muestra el valor Ana",
+            "Muestra el texto \"Ana\""
+          ],
+          correctIndex: 2,
+          explanation:
+            "copia recibe el mismo valor que tenía nombre, así que ESCRIBIR muestra Ana. El error típico es creer que muestra el nombre de la variable copia.",
+          concept: "uso-entrada",
+          requires: ["leer-entrada", "variables", "asignacion", "escribir-salida"]
+        },
+        {
+          kind: "fill_blank",
+          id: "pseudo-leer-datos-4-e3",
+          prompt:
+            "Si la persona escribe \"Ana\", completá la línea que copia el nombre leído:",
+          codeTemplate: [
+            "INICIO",
+            "  LEER nombre",
+            "  copia <- ___",
+            "  ESCRIBIR \"Hola, \", copia",
+            "FIN"
+          ],
+          blanks: [{ options: ["copia", "nombre", "LEER"], correctIndex: 1 }],
+          explanation:
+            "copia debe recibir la variable nombre que acaba de leerse para que el saludo use el dato. El error típico es escribir copia <- copia, que no tiene valor todavía.",
+          concept: "uso-entrada",
+          requires: [
+            "leer-entrada",
+            "variables",
+            "asignacion",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "order_steps",
+          id: "pseudo-leer-datos-4-e4",
+          prompt:
+            "Si la persona escribe \"3\" y \"7\", ordená el algoritmo que muestra el segundo dato:",
+          steps: [
+            "INICIO",
+            "LEER a",
+            "LEER b",
+            "ESCRIBIR \"b = \", b",
+            "FIN"
+          ],
+          explanation:
+            "Primero se lee a, después b y al final se muestra el segundo valor recibido. El error típico es invertir los LEER y mostrar el primer dato como si fuera el segundo.",
+          concept: "uso-entrada",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        }
+      ]
+    },
+    {
+      id: "pseudo-leer-datos-5",
+      title: "Entrada y variables",
+      summary:
+        "Esta fase mezcla leer, guardar y mostrar: el LEER va antes de usar la variable y el pedido se avisa con ESCRIBIR.",
+      cards: [
+        {
+          title: "Leer, guardar, mostrar",
+          text: "Un programa con entrada suele pedir un dato, guardarlo en una variable y mostrarlo. Ejemplo completo: INICIO, LEER nombre, ESCRIBIR \"Hola, \", nombre, FIN.",
+          visual: "keyboard-input",
+          teaches: ["repaso-entrada", "leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          title: "Cada LEER en su lugar",
+          text: "El LEER tiene que ir antes de usar la variable leída. Si ESCRIBIR aparece antes, la variable todavía no tiene valor y el programa falla.",
+          visual: "keyboard-input",
+          teaches: ["repaso-entrada"]
+        },
+        {
+          title: "Revisar el pedido",
+          text: "Antes de LEER, avisá con ESCRIBIR qué dato esperás. Así la persona sabe qué escribir y el programa se entiende mejor.",
+          visual: "screen-output",
+          teaches: ["repaso-entrada"]
+        }
+      ],
+      soundscape: "crossroads",
+      difficulty: 70,
+      exercises: [
+        {
+          kind: "mc",
+          id: "pseudo-leer-datos-5-e1",
+          prompt: "¿Qué error tiene INICIO, ESCRIBIR nombre, LEER nombre, FIN?",
+          options: [
+            "Sobra el INICIO al principio del algoritmo",
+            "Se lee nombre después de mostrarlo y funciona",
+            "Falta FIN al final del algoritmo",
+            "Se muestra nombre antes de leerlo"
+          ],
+          correctIndex: 3,
+          explanation:
+            "ESCRIBIR se ejecuta antes del LEER, así que nombre todavía no tiene ningún valor. El error típico es poner la salida antes de la entrada.",
+          concept: "repaso-entrada",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "predict_output",
+          id: "pseudo-leer-datos-5-e2",
+          prompt: "Si la persona escribe \"Ana\" y después \"Mora\", ¿qué dos nombres se muestran?",
+          code: [
+            "INICIO",
+            "  LEER nombre",
+            "  copia <- nombre",
+            "  LEER nombre",
+            "  ESCRIBIR copia, \" y \", nombre",
+            "FIN"
+          ],
+          acceptedOutputs: ["Ana y Mora"],
+          explanation:
+            "copia guarda Ana antes de que el segundo LEER reemplace nombre por Mora. El error típico es creer que copia también cambia cuando llega el segundo dato.",
+          concept: "repaso-entrada",
+          requires: [
+            "leer-entrada",
+            "variables",
+            "asignacion",
+            "asignacion-sobrescribe",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "fill_blank",
+          id: "pseudo-leer-datos-5-e3",
+          prompt: "Si la persona escribe \"8\", completá el valor que se muestra:",
+          codeTemplate: [
+            "INICIO",
+            "  LEER numero",
+            "  ESCRIBIR \"Tu número: \", ___",
+            "FIN"
+          ],
+          blanks: [{ options: ["LEER", "\"numero\"", "numero"], correctIndex: 2 }],
+          explanation:
+            "Para mostrar el dato recibido se usa la variable numero sin comillas. El error típico es mostrar la palabra numero como texto en lugar del valor.",
+          concept: "repaso-entrada",
+          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "order_steps",
+          id: "pseudo-leer-datos-5-e4",
+          prompt:
+            "Si la persona escribe \"Ana\", ordená el algoritmo que lee el nombre y lo muestra usando dos copias:",
+          steps: [
+            "INICIO",
+            "LEER nombre",
+            "primero <- nombre",
+            "segundo <- primero",
+            "ESCRIBIR \"Hola, \", segundo",
+            "FIN"
+          ],
+          explanation:
+            "Primero se lee el nombre, después se copia en primero y en segundo, y al final se muestra el saludo con ese valor. El error típico es usar una copia antes de asignarla.",
+          concept: "repaso-entrada",
+          requires: [
+            "leer-entrada",
+            "variables",
+            "asignacion",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         }
       ]
     }

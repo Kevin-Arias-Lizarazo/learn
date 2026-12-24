@@ -4,18 +4,18 @@ import type { Topic } from "@learn/shared";
 export const operadores: Topic = {
   id: "pseudo-operadores",
   title: "Operadores",
-  description: "Cuentas y comparaciones para calcular y decidir.",
+  description: "Cuentas, precedencia, MOD, comparaciones y lógica para calcular y decidir.",
   lessons: [
     {
       id: "s1-aritmetica",
-      title: "Cuentas y actualizar variables",
+      title: "Operadores aritméticos",
       summary:
         "Podés calcular valores con variables y números usando +, -, * y /. En una asignación, primero se calcula el lado derecho y después se guarda en la variable de la izquierda.",
       cards: [
         {
           title: "Operaciones básicas",
           text: "Podés calcular con variables y números: sumar, restar, multiplicar y dividir. Por ejemplo, n + 1 suma 1 a la variable n y produce un valor nuevo.",
-          visual: "assignment-update",
+          visual: "arithmetic-operators",
           teaches: ["expresiones-aritmeticas"]
         },
         {
@@ -26,128 +26,268 @@ export const operadores: Topic = {
         },
         {
           title: "El lado derecho primero",
-          text: "En una asignación, primero se calcula lo que está a la derecha de <- y después se guarda en la variable de la izquierda. Por eso n <- n * 2 usa el valor viejo de n.",
+          text: "En una asignación, primero se calcula lo que está a la derecha de <- y después se guarda en la variable de la izquierda. Ejemplo: INICIO, doble <- 4 * 2, ESCRIBIR doble, FIN muestra 8.",
           visual: "variable-box",
           teaches: ["expresiones-aritmeticas", "asignacion", "asignacion-sobrescribe"]
         }
       ],
       soundscape: "machine",
-      difficulty: 9,
+      difficulty: 71,
       exercises: [
         {
           kind: "mc",
           id: "s1-l2-e1",
           prompt: "Después de ejecutar edad <- 15, edad <- edad + 1, ¿cuánto vale edad?",
-          options: ["15", "16", "1", "No se puede: edad no puede cambiar"],
+          options: ["15", "16", "1", "0"],
           correctIndex: 1,
           explanation:
-            "La asignación sobrescribe: edad pasa a valer 15, luego se calcula 15 + 1 = 16 y se guarda de nuevo en edad.",
+            "La asignación sobrescribe: edad pasa a valer 15, luego se calcula 15 + 1 y se guarda 16. El error típico es creer que la primera asignación queda como resultado final.",
           concept: "asignacion-sobrescribe",
           requires: ["variables", "asignacion", "expresiones-aritmeticas"]
         },
         {
           kind: "predict_output",
           id: "s1-l2-e2",
-          prompt: "¿Qué imprime este algoritmo?",
-          code: ["x <- 3", "x <- x * 2", "ESCRIBIR x"],
+          prompt: "Luego de duplicar x, ¿qué número imprime el algoritmo?",
+          code: ["INICIO", "  x <- 3", "  x <- x * 2", "  ESCRIBIR x", "FIN"],
           acceptedOutputs: ["6"],
-          explanation: "x vale 3, luego 3 * 2 = 6. ESCRIBIR muestra 6.",
+          explanation:
+            "x vale 3, luego se calcula 3 * 2 y ESCRIBIR muestra 6. El error típico es sumar 3 + 2 o usar el valor viejo después de actualizar.",
           concept: "asignacion-sobrescribe",
-          requires: ["variables", "asignacion", "expresiones-aritmeticas", "escribir-salida"]
+          requires: [
+            "variables",
+            "asignacion",
+            "expresiones-aritmeticas",
+            "escribir-salida",
+            "estructura-algoritmo"
+          ]
         },
         {
           kind: "fill_blank",
           id: "s1-l2-e3",
-          prompt: "Completa: guardar el doble de un número en otra variable:",
-          codeTemplate: ["INICIO", "  LEER n", "  doble <- ___", "  ESCRIBIR doble", "FIN"],
-          blanks: [{ options: ["n * 2", "doble * 2", "ESCRIBIR n"], correctIndex: 0 }],
-          explanation: "El doble de n se calcula con n * 2 y se guarda en la variable doble.",
+          prompt:
+            "Si la persona escribe \"5\", completá el algoritmo que guarda el doble de n en doble:",
+          codeTemplate: [
+            "INICIO",
+            "  LEER n",
+            "  doble <- ___",
+            "  ESCRIBIR doble",
+            "FIN"
+          ],
+          blanks: [{ options: ["doble * 2", "n * 2", "ESCRIBIR n"], correctIndex: 1 }],
+          explanation:
+            "El doble de n se calcula con n * 2 y se guarda en doble. El error típico es usar doble * 2, que todavía no tiene valor.",
           concept: "expresiones-aritmeticas",
-          requires: ["variables", "asignacion", "leer-entrada", "estructura-algoritmo", "escribir-salida"]
+          requires: [
+            "variables",
+            "asignacion",
+            "leer-entrada",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         }
       ]
     },
     {
-      id: "s1-intercambio",
-      title: "Intercambiar dos valores",
+      id: "pseudo-operadores-2",
+      title: "Leer expresiones",
       summary:
-        "Para intercambiar los valores de dos variables sin perder ninguno se usa una variable auxiliar, que es una variable de apoyo. Primero se guarda un valor, después se copia el otro y al final se recupera el guardado.",
+        "Para leer una expresión hay que respetar la precedencia: primero paréntesis, después multiplicación y división, y por último suma y resta.",
       cards: [
         {
-          title: "El problema del intercambio",
-          text: "Querés cambiar los valores de a y b. Si hacés a <- b, perdés el valor viejo de a. Necesitás guardarlo antes en una variable auxiliar, que es una variable de apoyo.",
-          visual: "swap-values",
-          teaches: ["variables-auxiliares"]
+          title: "Primero multiplicar y dividir",
+          text: "En una expresión, la multiplicación y la división se resuelven antes que la suma y la resta. Ejemplo completo: INICIO, x <- 3 + 2 * 5, ESCRIBIR x, FIN muestra 13.",
+          visual: "operator-precedence",
+          teaches: [
+            "precedencia-operatoria",
+            "expresiones-aritmeticas",
+            "asignacion",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         },
         {
-          title: "Tres pasos con temp",
-          text: "Usá temp como apoyo: primero temp <- a guarda el valor de a, después a <- b copia b en a y por último b <- temp devuelve el valor guardado.",
-          visual: "swap-values",
-          teaches: ["variables-auxiliares", "asignacion"]
+          title: "Mismo nivel, de izquierda a derecha",
+          text: "Las operaciones del mismo nivel se resuelven de izquierda a derecha. Primero 10 - 3 + 2 da 9, no 5.",
+          visual: "operator-precedence",
+          teaches: ["precedencia-operatoria"]
         },
         {
-          title: "Por qué funciona",
-          text: "Al terminar, a tiene el valor que tenía b y b tiene el valor que tenía a. temp guarda el valor original para que no se pierda en el camino.",
-          visual: "variable-box",
-          teaches: ["variables-auxiliares"]
+          title: "Paréntesis mandan",
+          text: "Los paréntesis se resuelven primero: (2 + 3) * 4 da 20, mientras 2 + 3 * 4 da 14. Usalos para dejar clara la precedencia.",
+          visual: "operator-precedence",
+          teaches: ["precedencia-operatoria", "parentesis-precedencia"]
         }
       ],
       soundscape: "memory",
-      difficulty: 10,
+      difficulty: 72,
       exercises: [
         {
-          kind: "order_steps",
-          id: "s1-l2-e4",
-          prompt: "Ordená el algoritmo que intercambia los valores de a y b usando una variable auxiliar:",
-          steps: ["temp <- a", "a <- b", "b <- temp"],
+          kind: "predict_output",
+          id: "pseudo-operadores-2-e1",
+          prompt: "¿Qué resultado queda en x al respetar la precedencia?",
+          code: ["INICIO", "  x <- 2 + 3 * 4", "  ESCRIBIR x", "FIN"],
+          acceptedOutputs: ["14"],
           explanation:
-            "Para intercambiar sin perder datos: guardá a en temp, copiá b en a y por último recuperá el valor original de a desde temp.",
-          concept: "variables-auxiliares",
-          requires: ["variables", "asignacion"]
+            "Primero se resuelve 3 * 4 = 12 y después se suma 2, así que x vale 14. El error típico es sumar 2 + 3 primero y obtener 20.",
+          concept: "precedencia-operatoria",
+          requires: [
+            "variables",
+            "asignacion",
+            "expresiones-aritmeticas",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         },
         {
           kind: "mc",
-          id: "s1-intercambio-e2",
-          prompt: "¿Para qué sirve la variable temp al intercambiar a y b?",
-          options: [
-            "Para guardar el valor de a antes de pisarlo",
-            "Para sumar los valores",
-            "Para mostrar el resultado en pantalla",
-            "Para borrar la variable b"
-          ],
+          id: "pseudo-operadores-2-e2",
+          prompt: "¿Cuál expresión da 20 como resultado?",
+          options: ["(2 + 3) * 4", "2 + 3 * 4", "2 * 3 + 4", "2 + (3 * 4)"],
           correctIndex: 0,
           explanation:
-            "temp guarda el valor original de a para recuperarlo al final; sin ella, a <- b lo perdería.",
-          concept: "variables-auxiliares",
-          requires: ["variables", "asignacion"]
+            "Los paréntesis fuerzan a resolver 2 + 3 antes de multiplicar por 4. El error típico es ignorar los paréntesis o multiplicar primero aunque agrupen distinto.",
+          concept: "parentesis-precedencia",
+          requires: ["expresiones-aritmeticas", "precedencia-operatoria"]
         },
         {
           kind: "fill_blank",
-          id: "s1-intercambio-e3",
-          prompt: "Completá el intercambio de a y b:",
-          codeTemplate: [
-            "INICIO",
-            "  LEER a",
-            "  LEER b",
-            "  temp <- a",
-            "  a <- ___",
-            "  b <- temp",
-            "  ESCRIBIR a, b",
-            "FIN"
-          ],
-          blanks: [{ options: ["b", "a", "temp"], correctIndex: 0 }],
+          id: "pseudo-operadores-2-e3",
+          prompt: "Completá la expresión para que x valga 20:",
+          codeTemplate: ["INICIO", "  x <- ___ * 4", "  ESCRIBIR x", "FIN"],
+          blanks: [{ options: ["(2 * 3)", "2 + 3", "(2 + 3)"], correctIndex: 2 }],
           explanation:
-            "Primero se guarda a en temp; después a recibe b y por último b recupera el valor guardado en temp.",
-          concept: "variables-auxiliares",
-          requires: ["leer-entrada", "variables", "asignacion", "escribir-salida", "estructura-algoritmo"]
+            "Con paréntesis, (2 + 3) da 5 y 5 * 4 da 20; sin paréntesis se multiplica primero. El error típico es olvidar los paréntesis y obtener 14.",
+          concept: "parentesis-precedencia",
+          requires: [
+            "variables",
+            "asignacion",
+            "expresiones-aritmeticas",
+            "precedencia-operatoria",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "mc",
+          id: "pseudo-operadores-2-e4",
+          prompt: "En la expresión 10 - 3 + 2, ¿cuál es el resultado y por qué?",
+          options: [
+            "15, porque se ignoran los signos",
+            "5, porque primero se suma 3 + 2",
+            "9, resolviendo de izquierda a derecha",
+            "2, porque se resta 10 - 3 - 2"
+          ],
+          correctIndex: 2,
+          explanation:
+            "La resta y la suma tienen el mismo nivel, así que se resuelven de izquierda a derecha: 10 - 3 = 7 y 7 + 2 = 9. El error típico es sumar primero 3 + 2 por leerlo al revés.",
+          concept: "precedencia-operatoria",
+          requires: ["expresiones-aritmeticas"]
+        }
+      ]
+    },
+    {
+      id: "pseudo-operadores-3",
+      title: "Escribir con MOD",
+      summary:
+        "MOD devuelve el resto de una división entera. Se escribe entre dos valores y se puede guardar o mostrar.",
+      cards: [
+        {
+          title: "Qué es MOD",
+          text: "MOD devuelve el resto de una división entera: 7 MOD 2 da 1 porque 7 es 3 por 2 y sobra 1. Ejemplo completo: INICIO, r <- 7 MOD 2, ESCRIBIR r, FIN muestra 1.",
+          visual: "remainder",
+          teaches: [
+            "operador-mod",
+            "escritura-operadores",
+            "expresiones-aritmeticas",
+            "asignacion",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          title: "Pensar la división entera",
+          text: "Antes de usar MOD, pensá la división entera: 9 dividido 3 es 3 y sobra 0, así que 9 MOD 3 da 0. Con 10 dividido 3, el resto es 1.",
+          visual: "remainder",
+          teaches: ["operador-mod"]
+        },
+        {
+          title: "Escribir el resto",
+          text: "MOD se escribe entre dos números o expresiones, como 17 MOD 5. El resultado se puede guardar en una variable o mostrar con ESCRIBIR.",
+          visual: "remainder",
+          teaches: ["operador-mod", "escritura-operadores"]
+        }
+      ],
+      soundscape: "machine",
+      difficulty: 73,
+      exercises: [
+        {
+          kind: "mc",
+          id: "pseudo-operadores-3-e1",
+          prompt: "¿Cuánto vale 10 MOD 3?",
+          options: ["1", "3", "0", "10"],
+          correctIndex: 0,
+          explanation:
+            "10 dividido 3 da 3 y sobra 1, así que MOD devuelve 1. El error típico es responder el cociente 3 en lugar del resto.",
+          concept: "operador-mod",
+          requires: []
+        },
+        {
+          kind: "predict_output",
+          id: "pseudo-operadores-3-e2",
+          prompt: "¿Qué resto guarda r con 17 MOD 5?",
+          code: ["INICIO", "  r <- 17 MOD 5", "  ESCRIBIR r", "FIN"],
+          acceptedOutputs: ["2"],
+          explanation:
+            "17 dividido 5 da 3 y sobran 2, así que r vale 2. El error típico es quedarse con el cociente 3 y olvidar que MOD entrega el resto.",
+          concept: "operador-mod",
+          requires: [
+            "variables",
+            "asignacion",
+            "escritura-operadores",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "fill_blank",
+          id: "pseudo-operadores-3-e3",
+          prompt: "Completá el operador que devuelve el resto de 14 dividido 4:",
+          codeTemplate: ["INICIO", "  resto <- 14 ___ 4", "  ESCRIBIR resto", "FIN"],
+          blanks: [{ options: ["MOD", "-", "*"], correctIndex: 0 }],
+          explanation:
+            "Para obtener el resto de 14 dividido 4 se usa MOD, que da 2. El error típico es restar 4 a 14 y quedarse con 10.",
+          concept: "operador-mod",
+          requires: [
+            "variables",
+            "asignacion",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "mc",
+          id: "pseudo-operadores-3-e4",
+          prompt: "¿Qué operación conviene para saber cuánto sobra al repartir 13 en grupos de 4?",
+          options: [
+            "13 * 4, porque sobra 52",
+            "13 - 4, porque sobra 9",
+            "13 + 4, porque sobra 17",
+            "13 MOD 4, porque sobra 1"
+          ],
+          correctIndex: 3,
+          explanation:
+            "MOD devuelve exactamente lo que sobra al repartir en grupos iguales: 13 MOD 4 da 1. El error típico es usar una resta suelta o confundir el resto con el total.",
+          concept: "operador-mod",
+          requires: ["expresiones-aritmeticas"]
         }
       ]
     },
     {
       id: "s1-condiciones",
-      title: "Verdadero o falso y comparaciones",
+      title: "Comparar y combinar",
       summary:
-        "Una comparación devuelve un valor booleano: verdadero o falso. Se usan >, <, >=, <=, == y !=; ojo con no confundir == (comparar) con <- (guardar).",
+        "Una comparación devuelve verdadero o falso. Se usan >, <, >=, <=, == y !=, y se pueden combinar con Y, O y NO.",
       cards: [
         {
           title: "Verdadero o falso",
@@ -163,13 +303,19 @@ export const operadores: Topic = {
         },
         {
           title: "Comparar variables",
-          text: "Las comparaciones pueden usar variables. Si a vale 4 y b vale 9, entonces a < b es verdadero. Se evalúa con los valores actuales que tienen las variables.",
+          text: "Las comparaciones pueden usar variables. Ejemplo completo: INICIO, a <- 4, b <- 9, ESCRIBIR a < b, FIN muestra verdadero.",
           visual: "true-false",
           teaches: ["comparaciones", "variables"]
+        },
+        {
+          title: "Combinar condiciones",
+          text: "Podés unir comparaciones con Y, O y NO. Y exige que las dos sean verdaderas, O que alcance una, y NO invierte verdadero por falso.",
+          visual: "logic-gates",
+          teaches: ["operadores-logicos"]
         }
       ],
       soundscape: "crossroads",
-      difficulty: 11,
+      difficulty: 74,
       exercises: [
         {
           kind: "mc",
@@ -178,7 +324,7 @@ export const operadores: Topic = {
           options: ["a > b", "a == b", "a < b", "a >= b"],
           correctIndex: 2,
           explanation:
-            "4 es menor que 9, así que a < b es verdadero; las demás comparaciones dan falso.",
+            "4 es menor que 9, así que a < b es verdadero; las demás comparaciones dan falso. El error típico es confundir el signo y elegir a > b.",
           concept: "comparaciones",
           requires: ["variables", "asignacion"]
         },
@@ -187,21 +333,166 @@ export const operadores: Topic = {
           id: "s1-condiciones-e2",
           prompt: "Completá la comparación que da verdadero si a y b valen lo mismo:",
           codeTemplate: ["INICIO", "  a <- 5", "  b <- 5", "  ESCRIBIR a ___ b", "FIN"],
-          blanks: [{ options: ["==", "<-", ">"], correctIndex: 0 }],
+          blanks: [{ options: ["<-", "==", ">"], correctIndex: 1 }],
           explanation:
-            "== compara si dos valores son iguales; 5 == 5 es verdadero. <- se usa para guardar, no para comparar.",
+            "== compara si dos valores son iguales y con 5 y 5 da verdadero. El error típico es usar <-, que guarda un valor en lugar de comparar.",
           concept: "comparaciones",
           requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
         },
         {
           kind: "predict_output",
           id: "s1-condiciones-e3",
-          prompt: "¿Qué muestra este algoritmo?",
+          prompt: "Con a <- 3 y b <- 7, ¿qué valor booleano muestra ESCRIBIR a < b?",
           code: ["INICIO", "  a <- 3", "  b <- 7", "  ESCRIBIR a < b", "FIN"],
           acceptedOutputs: ["verdadero"],
-          explanation: "3 < 7 es verdadero; ESCRIBIR muestra esa palabra.",
+          explanation:
+            "3 < 7 es verdadero, así que ESCRIBIR muestra la palabra verdadero. El error típico es responder en inglés o escribir la comparación en lugar del resultado.",
           concept: "comparaciones",
           requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "mc",
+          id: "s1-condiciones-e4",
+          prompt: "Si a <- 5 y b <- 8, ¿qué expresión es verdadera?",
+          options: [
+            "a < b Y b > 0",
+            "a > b O b < a",
+            "NO (a < b)",
+            "a == b Y a < b"
+          ],
+          correctIndex: 0,
+          explanation:
+            "a < b es verdadero y b > 0 también, así que la combinación con Y resulta verdadera. El error típico es confundir Y con O o aplicar mal el NO.",
+          concept: "operadores-logicos",
+          requires: [
+            "variables",
+            "asignacion",
+            "comparaciones",
+            "parentesis-precedencia"
+          ]
+        }
+      ]
+    },
+    {
+      id: "pseudo-operadores-5",
+      title: "Operadores combinados",
+      summary:
+        "Esta fase mezcla cuentas, paréntesis, MOD, comparaciones y lógica con variables y entrada.",
+      cards: [
+        {
+          title: "Una expresión completa",
+          text: "Podés mezclar cuentas, paréntesis y comparaciones en una misma línea. Ejemplo completo: INICIO, a <- (2 + 3) * 2, ESCRIBIR a == 10, FIN muestra verdadero.",
+          visual: "arithmetic-operators",
+          teaches: [
+            "operadores-combinados",
+            "expresiones-aritmeticas",
+            "parentesis-precedencia",
+            "comparaciones",
+            "asignacion",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          title: "MOD junto al resto",
+          text: "MOD se puede combinar con sumas y restas: 10 + 7 MOD 5 da 12 porque primero se calcula 7 MOD 5 y después la suma.",
+          visual: "remainder",
+          teaches: ["operadores-combinados", "operador-mod", "precedencia-operatoria"]
+        },
+        {
+          title: "Leer y comparar",
+          text: "Un dato leído se puede operar y comparar como cualquier otro valor. Ejemplo: LEER n y después ESCRIBIR n MOD 2 == 0 muestra verdadero o falso.",
+          visual: "true-false",
+          teaches: ["operadores-combinados"]
+        }
+      ],
+      soundscape: "engine",
+      difficulty: 75,
+      exercises: [
+        {
+          kind: "predict_output",
+          id: "pseudo-operadores-5-e1",
+          prompt: "¿Qué número produce la expresión con paréntesis?",
+          code: ["INICIO", "  total <- (2 + 4) * 3", "  ESCRIBIR total", "FIN"],
+          acceptedOutputs: ["18"],
+          explanation:
+            "Primero se resuelve el paréntesis 2 + 4 = 6 y después 6 * 3 = 18. El error típico es multiplicar 4 * 3 antes de sumar y obtener 14.",
+          concept: "operadores-combinados",
+          requires: [
+            "variables",
+            "asignacion",
+            "expresiones-aritmeticas",
+            "parentesis-precedencia",
+            "precedencia-operatoria",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "predict_output",
+          id: "pseudo-operadores-5-e2",
+          prompt: "Si la persona escribe \"8\", ¿qué resultado lógico muestra el algoritmo?",
+          code: [
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR (n MOD 2 == 0) Y n > 5",
+            "FIN"
+          ],
+          acceptedOutputs: ["verdadero"],
+          explanation:
+            "Con n = 8, n MOD 2 da 0 y la comparación es verdadera; además 8 > 5 es verdadero, así que el Y da verdadero. El error típico es evaluar el Y como si alcanzara una sola parte verdadera.",
+          concept: "operadores-combinados",
+          requires: [
+            "leer-entrada",
+            "variables",
+            "operador-mod",
+            "comparaciones",
+            "operadores-logicos",
+            "parentesis-precedencia",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "fill_blank",
+          id: "pseudo-operadores-5-e3",
+          prompt: "Completá el operador para que x valga 3:",
+          codeTemplate: ["INICIO", "  x <- 1 + 12 ___ 5", "  ESCRIBIR x", "FIN"],
+          blanks: [{ options: ["*", "-", "MOD"], correctIndex: 2 }],
+          explanation:
+            "Con MOD, 12 MOD 5 da 2 y 1 + 2 da 3. El error típico es elegir la resta o la multiplicación y obtener 8 o 61.",
+          concept: "operadores-combinados",
+          requires: [
+            "variables",
+            "asignacion",
+            "expresiones-aritmeticas",
+            "operador-mod",
+            "precedencia-operatoria",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "mc",
+          id: "pseudo-operadores-5-e4",
+          prompt: "Si a <- 6 y b <- 4, ¿qué expresión es verdadera?",
+          options: [
+            "a < b O a == b",
+            "a > b Y NO a == b",
+            "NO (a > b)",
+            "a == b Y b < a"
+          ],
+          correctIndex: 1,
+          explanation:
+            "a > b es verdadero y NO a == b también, porque 6 y 4 son distintos, así que el Y da verdadero. El error típico es olvidar el NO o cambiar el Y por un O.",
+          concept: "operadores-combinados",
+          requires: [
+            "variables",
+            "asignacion",
+            "comparaciones",
+            "operadores-logicos",
+            "parentesis-precedencia"
+          ]
         }
       ]
     }

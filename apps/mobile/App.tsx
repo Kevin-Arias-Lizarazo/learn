@@ -1,23 +1,32 @@
-import React from "react";
+import React, { useCallback, useRef } from "react";
 import { View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { NavigationContainer, DarkTheme } from "@react-navigation/native";
+import {
+  NavigationContainer,
+  DarkTheme,
+  createNavigationContainerRef
+} from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import PathScreen from "./src/screens/PathScreen";
 import LessonScreen from "./src/screens/LessonScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
 import WelcomeScreen from "./src/screens/WelcomeScreen";
+import ExamScreen from "./src/screens/ExamScreen";
 import { markUserGesture, useAudioRuntime } from "./src/audio/service";
+import { ACTIVE_EXAM_KEY, parseActiveExam } from "./src/logic/exam";
 import { colors } from "./src/theme";
 
 export type RootStackParamList = {
   Welcome: undefined;
-  Path: undefined;
+  Path: { stageId?: string; focusTopicId?: string } | undefined;
   Lesson: { lessonId: string };
   Review: undefined;
+  Exam: { stageId: string; resume?: boolean; examId?: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 const navigationTheme = {
   ...DarkTheme,
@@ -34,23 +43,70 @@ const navigationTheme = {
 
 export default function App() {
   useAudioRuntime();
+  const bootChecked = useRef(false);
+
+  // Reloading while an exam is open returns straight to the open question.
+  const restoreOpenExam = useCallback(() => {
+    if (bootChecked.current) return;
+    bootChecked.current = true;
+    AsyncStorage.getItem(ACTIVE_EXAM_KEY)
+      .then((raw) => {
+        const active = parseActiveExam(raw);
+        if (active && navigationRef.isReady()) {
+          navigationRef.navigate("Exam", {
+            stageId: active.stageId,
+            resume: true,
+            examId: active.examId
+          });
+        }
+      })
+      .catch(() => {
+        // Best-effort restore.
+      });
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ flex: 1 }} onTouchStart={markUserGesture}>
-      <NavigationContainer theme={navigationTheme}>
-        <Stack.Navigator
-          screenOptions={{
-            headerStyle: { backgroundColor: colors.surface },
-            headerTintColor: colors.text,
-            headerTitleStyle: { color: colors.text }
-          }}
+        <NavigationContainer
+          ref={navigationRef}
+          theme={navigationTheme}
+          onReady={restoreOpenExam}
         >
-          <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Path" component={PathScreen} options={{ title: "Camino" }} />
-          <Stack.Screen name="Lesson" component={LessonScreen} options={{ title: "Lección" }} />
-          <Stack.Screen name="Review" component={ReviewScreen} options={{ title: "Repaso" }} />
-        </Stack.Navigator>
-      </NavigationContainer>
+          <Stack.Navigator
+            screenOptions={{
+              headerStyle: { backgroundColor: colors.surface },
+              headerTintColor: colors.text,
+              headerTitleStyle: { color: colors.text }
+            }}
+          >
+            <Stack.Screen
+              name="Welcome"
+              component={WelcomeScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="Path"
+              component={PathScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="Lesson"
+              component={LessonScreen}
+              options={{ title: "Lección" }}
+            />
+            <Stack.Screen
+              name="Review"
+              component={ReviewScreen}
+              options={{ title: "Repaso" }}
+            />
+            <Stack.Screen
+              name="Exam"
+              component={ExamScreen}
+              options={{ headerShown: false }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
       </View>
     </GestureHandlerRootView>
   );

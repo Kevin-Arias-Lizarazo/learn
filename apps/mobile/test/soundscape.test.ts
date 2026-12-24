@@ -31,7 +31,7 @@ describe("soundscape state machine", () => {
     expect(initialSoundState.musicVolume).toBeLessThan(1);
     expect(initialSoundState.natureVolume).toBeGreaterThan(0);
     expect(initialSoundState.natureVolume).toBeLessThan(1);
-    expect(initialSoundState.preview).toBeNull();
+    expect(initialSoundState.previewing).toBe(false);
   });
 
   it("stays silent in a lesson until a user gesture happened", () => {
@@ -125,7 +125,7 @@ describe("soundscape state machine", () => {
     expect(soundOutput(playing).ambient).toEqual(autoMix("memory"));
     const left = soundReducer(playing, { type: "leaveLesson" });
     expect(soundOutput(left).ambient).toBeNull();
-    expect(soundOutput(left).preview).toBeNull();
+    expect(left.previewing).toBe(false);
   });
 
   it("stops on app background and on set to none, then resumes", () => {
@@ -195,71 +195,41 @@ describe("soundscape state machine", () => {
     expect(soundOutput(ended).effectsPlaying).toBe(0);
   });
 
-  it("previews an option at once outside a lesson and stops on stopPreview", () => {
-    const beforeGesture = soundReducer(initialSoundState, {
-      type: "selectMusic",
-      choice: "piano-lofi"
-    });
-    expect(soundOutput(beforeGesture).preview).toBeNull();
+  it("previews the whole combination outside a lesson and stops on stopPreview", () => {
+    const beforeGesture = soundReducer(initialSoundState, { type: "selectMusic", choice: "piano-lofi" });
+    expect(soundOutput(beforeGesture).ambient).toBeNull();
 
-    const state = run([
-      { type: "gesture" },
-      { type: "selectMusic", choice: "piano-lofi" }
-    ]);
-    expect(state.mode).toBe("manual");
-    expect(soundOutput(state).ambient).toBeNull();
-    expect(soundOutput(state).preview).toEqual({
-      kind: "music",
-      id: "piano-lofi",
-      volume: DEFAULT_MUSIC_VOLUME
+    const piano = run([{ type: "gesture" }, { type: "selectMusic", choice: "piano-lofi" }]);
+    expect(piano.mode).toBe("manual");
+    expect(soundOutput(piano).ambient).toEqual({ music: "piano-lofi", nature: "none" });
+
+    const both = soundReducer(piano, { type: "selectNature", choice: "rain" });
+    expect(soundOutput(both).ambient).toEqual({ music: "piano-lofi", nature: "rain" });
+    expect(soundOutput(both).ambientVolumes).toEqual({
+      music: DEFAULT_MUSIC_VOLUME,
+      nature: DEFAULT_NATURE_VOLUME
     });
 
-    const stopped = soundReducer(state, { type: "stopPreview" });
-    expect(soundOutput(stopped).preview).toBeNull();
+    const onlyRain = soundReducer(both, { type: "selectMusic", choice: "none" });
+    expect(soundOutput(onlyRain).ambient).toEqual({ music: "none", nature: "rain" });
 
-    const nature = soundReducer(stopped, { type: "selectNature", choice: "forest" });
-    expect(soundOutput(nature).preview).toEqual({
-      kind: "nature",
-      id: "forest",
-      volume: DEFAULT_NATURE_VOLUME
-    });
-
-    const silence = soundReducer(nature, { type: "selectMusic", choice: "none" });
-    expect(soundOutput(silence).preview).toBeNull();
+    const stopped = soundReducer(both, { type: "stopPreview" });
+    expect(soundOutput(stopped).ambient).toBeNull();
+    expect(stopped.music).toBe("piano-lofi");
+    expect(stopped.nature).toBe("rain");
   });
 
-  it("stops previews in background and never plays preview while a lesson is active", () => {
-    const previewing = run([
-      { type: "gesture" },
-      { type: "selectNature", choice: "lake" }
-    ]);
+  it("silences the preview in background and ends it when a lesson starts", () => {
+    const previewing = run([{ type: "gesture" }, { type: "selectNature", choice: "lake" }]);
     const background = soundReducer(previewing, { type: "appStatus", status: "background" });
-    expect(soundOutput(background).preview).toBeNull();
+    expect(soundOutput(background).ambient).toBeNull();
     const foreground = soundReducer(background, { type: "appStatus", status: "active" });
-    expect(soundOutput(foreground).preview).toEqual({
-      kind: "nature",
-      id: "lake",
-      volume: DEFAULT_NATURE_VOLUME
-    });
+    expect(soundOutput(foreground).ambient).toEqual({ music: "none", nature: "lake" });
 
-    const inLesson = soundReducer(foreground, {
-      type: "enterLesson",
-      soundscape: "network"
-    });
-    // The manual audition choice persists into the lesson; no preview target.
-    expect(inLesson.preview).toBeNull();
-    expect(soundOutput(inLesson).preview).toBeNull();
+    const inLesson = soundReducer(foreground, { type: "enterLesson", soundscape: "network" });
     expect(soundOutput(inLesson).ambient).toEqual({ music: "none", nature: "lake" });
-
     const selected = soundReducer(inLesson, { type: "selectNature", choice: "rain" });
-    expect(selected.preview).toBeNull();
-    expect(soundOutput(selected).ambient).toEqual({
-      music: "none",
-      nature: "rain"
-    });
-
-    const left = soundReducer(selected, { type: "leaveLesson" });
-    expect(soundOutput(left).ambient).toBeNull();
-    expect(soundOutput(left).preview).toBeNull();
+    expect(soundOutput(selected).ambient).toEqual({ music: "none", nature: "rain" });
+    expect(soundOutput(soundReducer(selected, { type: "leaveLesson" })).ambient).toBeNull();
   });
 });

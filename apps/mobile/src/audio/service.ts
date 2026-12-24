@@ -61,7 +61,7 @@ import {
  */
 
 type Player = ReturnType<typeof createAudioPlayer>;
-type ChannelKey = "music" | "nature" | "preview";
+type ChannelKey = "music" | "nature";
 
 let state: SoundState = initialSoundState;
 const listeners = new Set<() => void>();
@@ -312,23 +312,6 @@ function syncAudio(): void {
       });
     }
   }
-  if (output.preview) {
-    desired.set("preview", {
-      trackId: output.preview.id,
-      volume: output.preview.volume
-    });
-  }
-
-  // Never play two copies of the same recording outside the crossfade window.
-  const previewTrack = desired.get("preview")?.trackId;
-  if (previewTrack) {
-    for (const [key, channel] of [...channels.entries()]) {
-      if (key !== "preview" && channel.track.id === previewTrack) {
-        releaseChannel(key);
-      }
-    }
-  }
-
   for (const [key, channel] of [...channels.entries()]) {
     const want = desired.get(key);
     if (!want) {
