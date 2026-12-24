@@ -13,6 +13,10 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 - **S6** (method): "mejor busca como enrutar y todo desde la documentacion en lugar de inventarte soluciones" — check official docs for the installed version before using a library API.
 - **S7** (approved plan): space theme (each section is a planet, the map is a galaxy); a small robot mascot drawn in code; the screen stays still while the learner reads; celebration size matches the achievement; reduced motion respected; sound can be muted.
 
+- **S8** (feedback, more motion): "mas animaciones a mi parecer hay pocas o son muy cortas"
+- **S9** (feedback, sound): "agregar sonido segun la leccion"
+- **S10** (feedback, order of teaching): "mala categorizacion de informacion en una parte se preguntan condicionales sin haberlos visto y asi" — nothing may be asked, shown in code or needed by an exercise before a card has taught it.
+
 ## Tasks
 
 - **T1** [S3 S4 S5] Unique stage ids with a test; unlock by `dependsOn` graph instead of list position; only TGS and pseudocode playable, everything else planned — done, see commit "feat: unlock sections by dependency graph"
@@ -21,8 +25,10 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 - **T4** [S1 S2 S7] Guided lesson: short theory cards with animated diagrams, animated progress bar, correct/wrong feedback, combo, drag to order; render every `___` when a line has several blanks — done, see commits "feat: add theory cards to lessons" and "feat(mobile): animated guided lessons"
 - **T5** [S3 S7] Roadmap as an animated galaxy map, reachable from a menu — commit pending
 - **T6** [S1 S7] Lesson-end celebration, streak and level, animated welcome, robot mascot — commit pending
-- **T7** [S2] Calmer content: more, shorter lessons; fix pseudocode difficulties (4,5,6,4); replace ambiguous `tgs-l2-e3` — commit pending
+- **T7** [S2 S10] Re-sequence content: more, shorter lessons; cards declare what they teach, exercises what they need, validated by tests; remove code from the systems section — done, see commit "feat(content): teach every concept before asking it"
 - **T8** [S1] Measure smoothness on Android and walk the whole flow on web and Android — commit pending
+- **T9** [S1 S8] Longer, richer and more numerous animations in lesson, path and welcome; visuals for every pseudocode card — commit pending
+- **T10** [S9] Soundscape per lesson plus effects synchronized with each diagram — commit pending
 
 ## Log
 
@@ -32,3 +38,5 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 - **L4** (evidence): on SDK 58 in the web browser, welcome -> path -> theory -> wrong answer -> correct answer works and XP persists (10). Android not run yet. Found: only the first `___` of a line is rendered as a blank.
 - **L5** (evidence, web only): full tgs-l1 lesson played: 5 cards, wrong answer, multi-blank, combo x3, drag first->last, arrow reorder, completion and unlock of tgs-l2; mute survives reload. Not run on Android; reduced motion and audible sound not checked. Reorder gesture needs `runOnJS: true` (callbacks set React state).
 - **L6** (follow-up for T6): completion shows xpEarned as correctCount * 10, which is wrong on retries or replays; it must report the XP really earned.
+- **L7** (user feedback after playing the first lesson): "mas animaciones a mi parecer hay pocas o son muy cortas, agregar sonido segun la leccion, mala categorizacion de informacion en una parte se preguntan condicionales sin haberlos visto y asi"
+- **L8** (evidence): tgs-l2-e3 shows SI/SI NO before pseudocode; s1-l1 uses variables before s1-l2; MOD, Y/O, PASO, accumulators and swap variables are asked without a card. s1-l4-e4 repeats the step "LEER n".

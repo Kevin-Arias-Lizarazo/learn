@@ -12,7 +12,9 @@ import {
   ReviewItem,
   LessonCard,
   LESSON_CARD_VISUALS,
-  validateStageGraph
+  LESSON_SOUNDSCAPES,
+  validateStageGraph,
+  validateLearningOrder
 } from "../src/index.js";
 
 const mc = {
@@ -22,7 +24,8 @@ const mc = {
   options: ["3", "4"],
   correctIndex: 1,
   explanation: "2+2 = 4",
-  concept: "aritmetica"
+  concept: "aritmetica",
+  requires: []
 };
 
 describe("content schema", () => {
@@ -40,7 +43,8 @@ describe("content schema", () => {
         codeTemplate: ["INICIO", "  ESCRIBIR ___", "FIN"],
         blanks: [{ options: ["\"hola\"", "hola"], correctIndex: 0 }],
         explanation: "ESCRIBIR muestra texto entre comillas",
-        concept: "escribir"
+        concept: "escribir",
+        requires: []
       },
       {
         kind: "order_steps",
@@ -48,7 +52,8 @@ describe("content schema", () => {
         prompt: "Ordena",
         steps: ["INICIO", "LEER n", "ESCRIBIR n", "FIN"],
         explanation: "Un algoritmo empieza con INICIO y termina con FIN",
-        concept: "estructura-algoritmo"
+        concept: "estructura-algoritmo",
+        requires: []
       },
       {
         kind: "predict_output",
@@ -57,7 +62,8 @@ describe("content schema", () => {
         code: ["x <- 3", "x <- x + 1", "ESCRIBIR x"],
         acceptedOutputs: ["4"],
         explanation: "x pasa de 3 a 4",
-        concept: "asignacion"
+        concept: "asignacion",
+        requires: ["aritmetica"]
       }
     ];
     const lesson: Lesson = {
@@ -98,6 +104,7 @@ describe("content schema", () => {
               title: "t",
               summary: "s",
               difficulty: 1,
+              cards: [{ title: "Mate", text: "Texto", teaches: ["aritmetica"] }],
               exercises: [mc]
             }
           ]
@@ -114,8 +121,8 @@ describe("content schema", () => {
       summary: "s",
       difficulty: 1,
       cards: [
-        { title: "Partes", text: "Un sistema son partes conectadas.", visual: "parts-to-system" },
-        { title: "Idea", text: "Sin visual también vale." }
+        { title: "Partes", text: "Un sistema son partes conectadas.", visual: "parts-to-system", teaches: ["definicion-sistema"] },
+        { title: "Idea", text: "Sin visual también vale.", teaches: ["definicion-sistema"] }
       ],
       exercises: [mc]
     };
@@ -132,28 +139,55 @@ describe("content schema", () => {
 
   it("rejects a card with an unknown visual", () => {
     expect(() =>
-      LessonCard.parse({ title: "t", text: "texto", visual: "holograma" })
+      LessonCard.parse({ title: "t", text: "texto", visual: "holograma", teaches: ["x"] })
     ).toThrow();
   });
 
   it("rejects a card over 40 words", () => {
     const words = Array.from({ length: 41 }, (_, i) => `palabra${i}`).join(" ");
-    expect(() => LessonCard.parse({ title: "t", text: words })).toThrow();
+    expect(() => LessonCard.parse({ title: "t", text: words, teaches: ["x"] })).toThrow();
   });
 
   it("rejects cards with empty title or text", () => {
-    expect(() => LessonCard.parse({ title: "", text: "ok" })).toThrow();
-    expect(() => LessonCard.parse({ title: "ok", text: "" })).toThrow();
+    expect(() => LessonCard.parse({ title: "", text: "ok", teaches: ["x"] })).toThrow();
+    expect(() => LessonCard.parse({ title: "ok", text: "", teaches: ["x"] })).toThrow();
   });
 
-  it("exposes the closed list of card visuals", () => {
+  it("requires cards to declare what they teach", () => {
+    expect(() => LessonCard.parse({ title: "t", text: "texto" })).toThrow();
+    const card = LessonCard.parse({ title: "t", text: "texto", teaches: ["concepto"] });
+    expect(card.teaches).toEqual(["concepto"]);
+  });
+
+  it("exposes the closed list of card visuals and soundscapes", () => {
     expect(LESSON_CARD_VISUALS).toEqual([
       "parts-to-system",
       "input-process-output",
       "feedback-loop",
       "boundary-environment",
       "nested-subsystems",
-      "software-system"
+      "software-system",
+      "algorithm-steps",
+      "screen-output",
+      "variable-box",
+      "keyboard-input",
+      "assignment-update",
+      "swap-values",
+      "true-false",
+      "condition-branch",
+      "remainder",
+      "loop-while",
+      "loop-count",
+      "accumulator"
+    ]);
+    expect(LESSON_SOUNDSCAPES).toEqual([
+      "orbit",
+      "machine",
+      "network",
+      "terminal",
+      "memory",
+      "crossroads",
+      "engine"
     ]);
   });
 
@@ -168,6 +202,159 @@ describe("content schema", () => {
       ]
     };
     expect(Stage.parse(stage).dependsOn).toEqual(["stage-tgs"]);
+  });
+
+  it("rejects duplicate steps inside order_steps", () => {
+    expect(() =>
+      Exercise.parse({
+        kind: "order_steps",
+        id: "e3",
+        prompt: "Ordena",
+        steps: ["LEER n", "LEER n", "ESCRIBIR n"],
+        explanation: "x",
+        concept: "c",
+        requires: []
+      })
+    ).toThrow(/repeat|duplic/i);
+  });
+
+  it("accepts distinct steps inside order_steps", () => {
+    expect(() =>
+      Exercise.parse({
+        kind: "order_steps",
+        id: "e3",
+        prompt: "Ordena",
+        steps: ["LEER n", "ESCRIBIR n"],
+        explanation: "x",
+        concept: "c",
+        requires: []
+      })
+    ).not.toThrow();
+  });
+});
+
+describe("learning order", () => {
+  const stage = (
+    id: string,
+    dependsOn: string[],
+    lessons: Array<{
+      id: string;
+      cards?: Array<{ teaches: string[] }>;
+      exercises: Array<{ id: string; concept: string; requires: string[] }>;
+    }>
+  ) => ({ id, dependsOn, lessons });
+
+  it("accepts concepts taught in the same lesson or in a dependency stage", () => {
+    expect(() =>
+      validateLearningOrder([
+        stage("a", [], [
+          {
+            id: "a-l1",
+            cards: [{ teaches: ["base"] }],
+            exercises: [{ id: "a-e1", concept: "base", requires: [] }]
+          }
+        ]),
+        stage("b", ["a"], [
+          {
+            id: "b-l1",
+            cards: [{ teaches: ["next"] }],
+            exercises: [{ id: "b-e1", concept: "next", requires: ["base"] }]
+          }
+        ])
+      ])
+    ).not.toThrow();
+  });
+
+  it("rejects an exercise whose concept no card taught yet, naming lesson, exercise and concept", () => {
+    expect(() =>
+      validateLearningOrder([
+        stage("a", [], [
+          {
+            id: "lesson-a",
+            cards: [{ teaches: ["other"] }],
+            exercises: [{ id: "exercise-a", concept: "missing-concept", requires: [] }]
+          }
+        ])
+      ])
+    ).toThrow(/lesson-a.*exercise-a.*missing-concept/);
+  });
+
+  it("rejects a required concept taught only in a later lesson", () => {
+    expect(() =>
+      validateLearningOrder([
+        stage("a", [], [
+          {
+            id: "lesson-1",
+            cards: [{ teaches: ["first"] }],
+            exercises: [{ id: "ex-1", concept: "first", requires: ["later"] }]
+          },
+          {
+            id: "lesson-2",
+            cards: [{ teaches: ["later"] }],
+            exercises: [{ id: "ex-2", concept: "later", requires: [] }]
+          }
+        ])
+      ])
+    ).toThrow(/lesson-1.*ex-1.*later/);
+  });
+
+  it("rejects a concept borrowed from a stage that is not a dependency", () => {
+    expect(() =>
+      validateLearningOrder([
+        stage("a", [], [
+          {
+            id: "a-l1",
+            cards: [{ teaches: ["only-in-a"] }],
+            exercises: [{ id: "a-e1", concept: "only-in-a", requires: [] }]
+          }
+        ]),
+        stage("b", [], [
+          {
+            id: "b-l1",
+            cards: [{ teaches: ["own"] }],
+            exercises: [{ id: "b-e1", concept: "only-in-a", requires: ["own"] }]
+          }
+        ])
+      ])
+    ).toThrow(/b-l1.*b-e1.*only-in-a/);
+  });
+
+  it("makes Path.parse fail with lesson, exercise and concept in the message", () => {
+    const badPath = {
+      id: "p1",
+      title: "Camino",
+      version: "0.1.0",
+      stages: [
+        {
+          id: "s1",
+          title: "Stage",
+          description: "d",
+          dependsOn: [],
+          lessons: [
+            {
+              id: "bad-lesson",
+              title: "t",
+              summary: "s",
+              difficulty: 1,
+              cards: [{ title: "c", text: "texto", teaches: ["known"] }],
+              exercises: [
+                {
+                  kind: "mc",
+                  id: "bad-exercise",
+                  prompt: "p",
+                  options: ["a", "b"],
+                  correctIndex: 0,
+                  explanation: "e",
+                  concept: "unknown-concept",
+                  requires: []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+    expect(() => Path.parse(badPath)).toThrow(/bad-lesson.*bad-exercise.*unknown-concept/);
   });
 });
 
@@ -282,19 +469,41 @@ describe("protocol types", () => {
     expect(parsed.exercises[0]).not.toHaveProperty("correctIndex");
   });
 
-  it("validates LessonResponse cards passthrough", () => {
+  it("validates LessonResponse cards and soundscape passthrough, stripping teaches", () => {
     const response = {
       lessonId: "l1",
       title: "t",
       summary: "s",
+      soundscape: "orbit",
       cards: [
-        { title: "Partes", text: "Texto corto", visual: "parts-to-system" },
-        { title: "Otra", text: "Otra idea" }
+        { title: "Partes", text: "Texto corto", visual: "parts-to-system", teaches: ["definicion-sistema"] },
+        { title: "Otra", text: "Otra idea", teaches: ["otra"] }
       ],
       exercises: []
     };
-    expect(() => LessonResponse.parse(response)).not.toThrow();
-    expect(LessonResponse.parse(response).cards).toHaveLength(2);
+    const parsed = LessonResponse.parse(response);
+    expect(parsed.soundscape).toBe("orbit");
+    expect(parsed.cards).toHaveLength(2);
+    expect(parsed.cards?.[0]).not.toHaveProperty("teaches");
+  });
+
+  it("strips requires from LessonResponse exercises", () => {
+    const exercise = {
+      kind: "mc",
+      id: "e1",
+      prompt: "p",
+      options: ["a", "b"],
+      explanation: "e",
+      concept: "c",
+      requires: ["base"]
+    };
+    const parsed = LessonResponse.parse({
+      lessonId: "l1",
+      title: "t",
+      summary: "s",
+      exercises: [exercise]
+    });
+    expect(parsed.exercises[0]).not.toHaveProperty("requires");
   });
 
   it("validates CompleteLessonResponse", () => {

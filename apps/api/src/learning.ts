@@ -23,24 +23,25 @@ import { LEARN_PATH, PLANNED_STAGES, CONTENT_VERSION } from "@learn/content";
 /** Client-facing exercise shape: answer fields stripped, order shuffled. */
 export function stripExercise(exercise: Exercise): ClientExercise {
   if (exercise.kind === "mc") {
-    const { correctIndex, ...rest } = exercise;
+    const { correctIndex: _correctIndex, requires: _requires, ...rest } = exercise;
     return rest;
   }
   if (exercise.kind === "fill_blank") {
-    const { blanks, ...rest } = exercise;
-    return { ...rest, blanks: blanks.map(({ correctIndex, ...b }) => b) };
+    const { blanks, requires: _requires, ...rest } = exercise;
+    return { ...rest, blanks: blanks.map(({ correctIndex: _correctIndex, ...b }) => b) };
   }
   if (exercise.kind === "predict_output") {
-    const { acceptedOutputs, ...rest } = exercise;
+    const { acceptedOutputs: _acceptedOutputs, requires: _requires, ...rest } = exercise;
     return rest;
   }
   // order_steps: the stored order IS the answer; send shuffled steps.
-  const steps = [...exercise.steps];
+  const { requires: _requires, steps: storedSteps, ...rest } = exercise;
+  const steps = [...storedSteps];
   for (let i = steps.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [steps[i], steps[j]] = [steps[j]!, steps[i]!];
   }
-  return { ...exercise, steps };
+  return { ...rest, steps };
 }
 
 /**

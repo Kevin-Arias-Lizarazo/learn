@@ -34,7 +34,7 @@ describe("API integration", () => {
     const res = await app.inject({ method: "GET", url: "/path" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.contentVersion).toBe("0.2.0");
+    expect(body.contentVersion).toBe("0.3.0");
     expect(body.xp).toBe(0);
     expect(body.stages).toHaveLength(2);
     expect(body.stages.map((s: { stageId: string }) => s.stageId)).toEqual([
@@ -85,8 +85,8 @@ describe("API integration", () => {
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(Array.isArray(body.cards)).toBe(true);
-    expect(body.cards.length).toBeGreaterThanOrEqual(4);
-    expect(body.cards.length).toBeLessThanOrEqual(6);
+    expect(body.cards.length).toBeGreaterThanOrEqual(3);
+    expect(body.cards.length).toBeLessThanOrEqual(4);
     for (const card of body.cards) {
       expect(typeof card.title).toBe("string");
       expect(typeof card.text).toBe("string");
@@ -98,16 +98,42 @@ describe("API integration", () => {
           "feedback-loop",
           "boundary-environment",
           "nested-subsystems",
-          "software-system"
+          "software-system",
+          "algorithm-steps",
+          "screen-output",
+          "variable-box",
+          "keyboard-input",
+          "assignment-update",
+          "swap-values",
+          "true-false",
+          "condition-branch",
+          "remainder",
+          "loop-while",
+          "loop-count",
+          "accumulator"
         ]).toContain(card.visual);
       }
     }
   });
 
-  it("GET /lessons/:id omits cards when the lesson only has summary", async () => {
+  it("GET /lessons/:id passes soundscape through and strips internal teaches/requires metadata", async () => {
     const res = await app.inject({ method: "GET", url: "/lessons/s1-l1" });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).not.toHaveProperty("cards");
+    const body = res.json();
+    expect(body.soundscape).toBe("orbit");
+    expect(Array.isArray(body.cards)).toBe(true);
+    for (const card of body.cards) {
+      expect(card).not.toHaveProperty("teaches");
+    }
+    for (const exercise of body.exercises) {
+      expect(exercise).not.toHaveProperty("requires");
+    }
+  });
+
+  it("GET /lessons/:id passes each lesson's authored soundscape through", async () => {
+    const res = await app.inject({ method: "GET", url: "/lessons/s1-l4" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().soundscape).toBe("engine");
   });
 
   it("GET /lessons/:id 404s for unknown lessons", async () => {

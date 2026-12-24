@@ -6,7 +6,8 @@ import {
   OrderStepsExercise,
   PredictOutputExercise,
   PlannedStage,
-  LessonCard
+  LESSON_SOUNDSCAPES,
+  LessonCard,
 } from "./content-schema.js";
 
 /**
@@ -16,13 +17,20 @@ import {
  * `POST /review/attempts`.
  */
 
-/** Exercise as the client sees it: answer fields stripped, steps shuffled. */
-const ClientMcExercise = MultipleChoiceExercise.omit({ correctIndex: true });
-const ClientFillBlankExercise = FillBlankExercise.omit({ blanks: true }).extend({
+/** Exercise as the client sees it: answer fields and internal metadata stripped. */
+const ClientMcExercise = MultipleChoiceExercise.omit({ correctIndex: true, requires: true });
+const ClientFillBlankExercise = FillBlankExercise.omit({ blanks: true, requires: true }).extend({
   blanks: z.array(FillBlankExercise.shape.blanks.element.omit({ correctIndex: true }))
 });
-const ClientPredictOutputExercise = PredictOutputExercise.omit({ acceptedOutputs: true });
-const ClientOrderStepsExercise = OrderStepsExercise; // steps arrive shuffled
+const ClientPredictOutputExercise = PredictOutputExercise.omit({
+  acceptedOutputs: true,
+  requires: true
+});
+const ClientOrderStepsExercise = OrderStepsExercise.omit({ requires: true }); // steps arrive shuffled
+
+/** Card as the client sees it: internal `teaches` metadata stripped. */
+export const ClientLessonCard = LessonCard.omit({ teaches: true });
+export type ClientLessonCard = z.infer<typeof ClientLessonCard>;
 
 export const ClientExercise = z.discriminatedUnion("kind", [
   ClientMcExercise,
@@ -79,7 +87,9 @@ export const LessonResponse = z.object({
   title: z.string(),
   summary: z.string(),
   /** Guided theory cards; absent on lessons that fall back to `summary`. */
-  cards: z.array(LessonCard).optional(),
+  cards: z.array(ClientLessonCard).optional(),
+  /** Ambient sound theme of the lesson; absent means silent. */
+  soundscape: z.enum(LESSON_SOUNDSCAPES).optional(),
   exercises: z.array(ClientExercise)
 });
 export type LessonResponse = z.infer<typeof LessonResponse>;

@@ -19,7 +19,9 @@ export const MultipleChoiceExercise = z.object({
   correctIndex: z.number().int().nonnegative(),
   explanation: z.string().min(1),
   /** Concept this exercise teaches/drills; feeds the SRS queue on failure. */
-  concept: z.string().min(1)
+  concept: z.string().min(1),
+  /** Concepts needed beyond `concept`; declared and validated for teaching order. */
+  requires: z.array(z.string().min(1))
 });
 export type MultipleChoiceExercise = z.infer<typeof MultipleChoiceExercise>;
 
@@ -40,7 +42,8 @@ export const FillBlankExercise = z.object({
     )
     .min(1),
   explanation: z.string().min(1),
-  concept: z.string().min(1)
+  concept: z.string().min(1),
+  requires: z.array(z.string().min(1))
 });
 export type FillBlankExercise = z.infer<typeof FillBlankExercise>;
 
@@ -50,9 +53,15 @@ export const OrderStepsExercise = z.object({
   id: z.string().min(1),
   prompt: z.string().min(1),
   /** Shown shuffled to the learner; stored in the correct order. */
-  steps: z.array(z.string().min(1)).min(2),
+  steps: z
+    .array(z.string().min(1))
+    .min(2)
+    .refine((steps) => new Set(steps).size === steps.length, {
+      message: "Order steps exercise must not repeat a step"
+    }),
   explanation: z.string().min(1),
-  concept: z.string().min(1)
+  concept: z.string().min(1),
+  requires: z.array(z.string().min(1))
 });
 export type OrderStepsExercise = z.infer<typeof OrderStepsExercise>;
 
@@ -66,7 +75,8 @@ export const PredictOutputExercise = z.object({
   /** Accepted outputs, trimmed and case-insensitive compared. */
   acceptedOutputs: z.array(z.string().min(1)).min(1),
   explanation: z.string().min(1),
-  concept: z.string().min(1)
+  concept: z.string().min(1),
+  requires: z.array(z.string().min(1))
 });
 export type PredictOutputExercise = z.infer<typeof PredictOutputExercise>;
 
@@ -97,9 +107,33 @@ export const LESSON_CARD_VISUALS = [
   "feedback-loop",
   "boundary-environment",
   "nested-subsystems",
-  "software-system"
+  "software-system",
+  "algorithm-steps",
+  "screen-output",
+  "variable-box",
+  "keyboard-input",
+  "assignment-update",
+  "swap-values",
+  "true-false",
+  "condition-branch",
+  "remainder",
+  "loop-while",
+  "loop-count",
+  "accumulator"
 ] as const;
 export type LessonCardVisual = (typeof LESSON_CARD_VISUALS)[number];
+
+/** Ambient sound theme of a lesson; the app maps each one to its own audio. */
+export const LESSON_SOUNDSCAPES = [
+  "orbit",
+  "machine",
+  "network",
+  "terminal",
+  "memory",
+  "crossroads",
+  "engine"
+] as const;
+export type LessonSoundscape = (typeof LESSON_SOUNDSCAPES)[number];
 
 /** Short theory card: one idea, about 40 words maximum. */
 export const LessonCard = z.object({
@@ -110,7 +144,9 @@ export const LessonCard = z.object({
     .refine((value) => value.trim().split(/\s+/).length <= 40, {
       message: "Lesson card text must be 40 words or fewer"
     }),
-  visual: z.enum(LESSON_CARD_VISUALS).optional()
+  visual: z.enum(LESSON_CARD_VISUALS).optional(),
+  /** Concept ids this card teaches; used to validate learning order. */
+  teaches: z.array(z.string().min(1)).min(1)
 });
 export type LessonCard = z.infer<typeof LessonCard>;
 
@@ -121,6 +157,8 @@ export const Lesson = z.object({
   summary: z.string().min(1),
   /** Optional guided theory cards; lessons without them use `summary`. */
   cards: z.array(LessonCard).min(1).optional(),
+  /** Ambient sound theme; lessons without one stay silent. */
+  soundscape: z.enum(LESSON_SOUNDSCAPES).optional(),
   /** Difficulty grows within a stage: 1 = easiest lesson. */
   difficulty: z.number().int().min(1),
   exercises: z.array(Exercise).min(1)
@@ -184,6 +222,86 @@ export function validateStageGraph(
   for (const stage of stages) visit(stage.id, []);
 }
 
+/**
+ * Validate that every exercise concept and requirement is taught by a card
+ * in the same lesson or earlier, along stages in dependency order and lessons
+ * in order. A dependency stage is guaranteed complete before this one unlocks;
+ * an unrelated sibling stage is not.
+ */
+export function validateLearningOrder(
+  stages: ReadonlyArray<{
+    id: string;
+    dependsOn: readonly string[];
+    lessons: ReadonlyArray<{
+      id: string;
+      cards?: ReadonlyArray<{ teaches: readonly string[] }>;
+      exercises: ReadonlyArray<{
+        id: string;
+        concept: string;
+        requires?: readonly string[];
+      }>;
+    }>;
+  }>
+): void {
+  validateStageGraph(stages);
+  const byId = new Map(stages.map((stage) => [stage.id, stage]));
+
+  const ownTaught = new Map<string, Set<string>>();
+  for (const stage of stages) {
+    const taught = new Set<string>();
+    for (const lesson of stage.lessons) {
+      for (const card of lesson.cards ?? []) {
+        for (const concept of card.teaches) taught.add(concept);
+      }
+    }
+    ownTaught.set(stage.id, taught);
+  }
+
+  const closureTaught = new Map<string, Set<string>>();
+  const taughtWithDependencies = (stageId: string): Set<string> => {
+    const cached = closureTaught.get(stageId);
+    if (cached) return cached;
+    const taught = new Set(ownTaught.get(stageId) ?? []);
+    for (const dep of byId.get(stageId)?.dependsOn ?? []) {
+      for (const concept of taughtWithDependencies(dep)) taught.add(concept);
+    }
+    closureTaught.set(stageId, taught);
+    return taught;
+  };
+
+  const order: string[] = [];
+  const visited = new Set<string>();
+  const visit = (id: string): void => {
+    if (visited.has(id)) return;
+    visited.add(id);
+    for (const dep of byId.get(id)?.dependsOn ?? []) visit(dep);
+    order.push(id);
+  };
+  for (const stage of stages) visit(stage.id);
+
+  for (const stageId of order) {
+    const stage = byId.get(stageId)!;
+    const taught = new Set<string>();
+    for (const dep of stage.dependsOn) {
+      for (const concept of taughtWithDependencies(dep)) taught.add(concept);
+    }
+    for (const lesson of stage.lessons) {
+      for (const card of lesson.cards ?? []) {
+        for (const concept of card.teaches) taught.add(concept);
+      }
+      for (const exercise of lesson.exercises) {
+        for (const concept of [exercise.concept, ...(exercise.requires ?? [])]) {
+          if (!taught.has(concept)) {
+            throw new Error(
+              `Lesson "${lesson.id}" exercise "${exercise.id}" uses concept "${concept}" before any card teaches it`
+            );
+          }
+        }
+      }
+    }
+  }
+}
+
 export const Path = z
   .object({
     id: z.string().min(1),
@@ -192,13 +310,15 @@ export const Path = z
     stages: z.array(Stage).min(1)
   })
   .superRefine((path, ctx) => {
-    try {
-      validateStageGraph(path.stages);
-    } catch (err) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: err instanceof Error ? err.message : String(err)
-      });
+    for (const validate of [validateStageGraph, validateLearningOrder]) {
+      try {
+        validate(path.stages);
+      } catch (err) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: err instanceof Error ? err.message : String(err)
+        });
+      }
     }
   });
 export type Path = z.infer<typeof Path>;

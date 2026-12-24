@@ -51,13 +51,16 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     const { lessonId } = req.params as { lessonId: string };
     const lesson = LEARN_PATH.stages.flatMap((s) => s.lessons).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
-    // Strip answer fields: the client never receives correct answers.
+    // Strip answer fields and internal teaching metadata: the client never
+    // receives correct answers, `teaches` or `requires`.
     const exercises = lesson.exercises.map(stripExercise);
+    const cards = lesson.cards?.map(({ teaches: _teaches, ...card }) => card);
     return {
       lessonId: lesson.id,
       title: lesson.title,
       summary: lesson.summary,
-      ...(lesson.cards ? { cards: lesson.cards } : {}),
+      ...(cards ? { cards } : {}),
+      ...(lesson.soundscape ? { soundscape: lesson.soundscape } : {}),
       exercises
     };
   });

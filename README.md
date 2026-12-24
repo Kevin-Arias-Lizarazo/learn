@@ -22,9 +22,9 @@ Etapas jugables (por ahora solo las dos primeras):
 
 El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`), con su propio `dependsOn` en grafo: bases de algoritmos, estructuras de datos, paradigmas de programación, programación orientada a objetos, programación funcional, requerimientos y procesos, arquitecturas y patrones de diseño. Todas dependen eventualmente de pseudocódigo. Las lecciones ya escritas de estructuras de datos y algoritmia quedan en el repo, sin usar todavía por el camino.
 
-Cada lección mezcla 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida.
+Las lecciones usan 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida. La etapa de Sistemas no usa pseudocódigo (opción múltiple, completar y ordenar); la de Pseudocódigo cubre los cuatro.
 
-En la app, las lecciones de TGS arrancan con tarjetas cortas de teoría (4-6 por lección) con diagramas animados que se reproducen una vez al entrar y se pueden repetir; las lecciones sin tarjetas caen a su `summary`. El tema espacial, los componentes animados, el feedback con sonido/háptica silenciable y la reducción de movimiento viven en `apps/mobile/src/theme.ts`, `apps/mobile/src/components/kit` y `apps/mobile/src/feedback.ts`.
+En la app, todas las lecciones arrancan con tarjetas cortas de teoría (3-4 por lección) con diagramas animados que se reproducen una vez al entrar y se pueden repetir, y cada lección declara un `soundscape` ambiental. El tema espacial, los componentes animados, el feedback con sonido/háptica silenciable y la reducción de movimiento viven en `apps/mobile/src/theme.ts`, `apps/mobile/src/components/kit` y `apps/mobile/src/feedback.ts`.
 
 ## Cómo corre
 
@@ -78,4 +78,9 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 
 ## Contenido
 
-El contenido es dato, no código: se declara en `packages/content/src/stage*.ts`, se valida contra el schema Zod al cargar (`Path.parse`) y un test garantiza IDs únicos, conceptos presentes y dificultad creciente. Agregar una lección es agregar un objeto; el motor, la API y la app lo toman sin cambios.
+El contenido es dato, no código: se declara en `packages/content/src/stage*.ts` y se valida contra el schema Zod al cargar (`Path.parse`). Agregar una lección es agregar un objeto; el motor, la API y la app lo toman sin cambios.
+
+- **Orden de enseñanza (S10)**: cada tarjeta declara qué conceptos enseña (`teaches`) y cada ejercicio qué conceptos necesita además del propio (`requires`). `validateLearningOrder` en `packages/shared` recorre las etapas en orden de dependencias y las lecciones en orden, y falla al cargar con lección, ejercicio y concepto si algo se pide antes de enseñarse. `teaches` y `requires` son internos: la API los quita de las respuestas.
+- **Guarda independiente de la metadata**: un test de contenido (`packages/content/test/pseudocode-guard.test.ts`) detecta sintaxis de pseudocódigo en prompts, opciones, código, plantillas, pasos, huecos y texto de tarjetas (palabras clave en mayúscula, `<-`, comparaciones, aritmética sobre variables, etc.) y exige que el concepto correspondiente esté declarado y ya enseñado; el español común en minúscula (`si`, `para`, `y`, `leer`) no dispara nada. Hay un fixture que reproduce el viejo `tgs-l2-e3` como caso que debe fallar.
+- **Sistemas y TGS** tiene 5 lecciones cortas sin pseudocódigo alguno; **Pseudocódigo** tiene 11 lecciones cortas en orden (algoritmo, INICIO/FIN y ESCRIBIR, variables y `<-`, LEER, aritmética y actualización, intercambio con auxiliar, comparaciones, SI/SI NO, MOD, MIENTRAS, PARA y acumuladores). Cada lección tiene 3-4 tarjetas con `visual` de la lista cerrada y 3-4 ejercicios.
+- **Calidad**: los pasos de `order_steps` no se repiten (validado en el schema), cada `predict_output` tiene una única salida aceptada exacta y la dificultad crece de forma estricta a lo largo de todo el camino. `CONTENT_VERSION` es `0.3.0`.
