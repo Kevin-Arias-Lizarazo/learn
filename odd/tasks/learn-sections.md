@@ -11,7 +11,7 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **S6** (exam rules, replaces the earlier "graded only at the end"): "si pero para el examen si te cuente las faltas en caliente pero no puedas devolverte y si erras en mas del 20% directamente te saque del examen"
 - **S3** (amount): "mas niveles por seccion actualmente hay 5 niveles por seccion algo insuficiente a mi parecer para interiorizar conceptos y explicar todo lo relacionado, deberia ser por ahi unas 50"
 - **S4** (view): "para que no se haga tan pesado me gustaria redefinir la vista de secciones con un dibujo". The drawing, titled "Pantalla", top to bottom:
-  - Header row: diamond on the left "boton para brra lateral"; wide box in the middle "pseudo codigo(Seccion)"; diamond on the right "boton menu rapido".
+  - Header row (buttons are rectangles, see L7): diamond on the left "boton para brra lateral"; wide box in the middle "pseudo codigo(Seccion)"; diamond on the right "boton menu rapido".
   - Below, one vertical column of circles in the center, each with its label at the right: "Variames (fase 1 que es, fase 2 como leer...)", "operadores", "condicionales", "bucles", "funciones".
   - An arrow pointing down: "resto de lecciones de la seccion".
 - **S5** (carried over, still binding): nothing is asked, shown in code or drawn before a card has taught it; calm rioplatense Spanish; reading areas stay still; animation everywhere else.
@@ -79,3 +79,4 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **L4** (after listening to the audition page): "me gustaron estos menos ambiente estereo ... has un selector donde puedas seleccionar la musica"
 - **L5** (user): "podrias mover la musica al final, es que estoy usando el canal de audio" — no test may play audio until the user says so; remaining music checks go last.
 - **L6** (evidence, browser with a test database): drawing layout, sidebar, quick menu, exam intro; 8 mistakes stay in, the 9th ends the exam; a pass with exactly 8 mistakes completes 50/50 and unlocks the next section. Independent readers found concept errors in both sections; fixes in progress.
+- **L7** (user): "si, solo una cosa el hecho de que los menos (barra lateral y menu rapido los haya dibujado de rectangulos no significa que deberian serlo era para que se identificaran rapidos, si me preguntas a mi deberian ser rectangulos por un tema de visibilidad" — the diamonds were only markers in the drawing; both buttons are now labelled rectangles. The rest of this version is approved.

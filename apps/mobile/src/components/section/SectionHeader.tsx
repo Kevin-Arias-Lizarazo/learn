@@ -11,7 +11,7 @@ interface Props {
   onOpenMenu: () => void;
 }
 
-/** Fixed section header: diamond sidebar button, section name and progress, diamond quick menu. */
+/** Fixed section header: sidebar button, section name and progress, quick menu button. */
 export function SectionHeader({ stage, onOpenSidebar, onOpenMenu }: Props) {
   const percent = progressPercent(stage.completedLessons, stage.totalLessons);
   const progressText = sectionProgressLabel(stage);
@@ -19,8 +19,9 @@ export function SectionHeader({ stage, onOpenSidebar, onOpenMenu }: Props) {
   return (
     <View style={styles.outer}>
       <View style={styles.inner}>
-        <DiamondButton
+        <HeaderButton
           glyph="☰"
+          text="Secciones"
           label="Abrir secciones"
           onPress={onOpenSidebar}
         />
@@ -43,18 +44,25 @@ export function SectionHeader({ stage, onOpenSidebar, onOpenMenu }: Props) {
             }}
           />
         </View>
-        <DiamondButton glyph="⋮" label="Abrir menú rápido" onPress={onOpenMenu} />
+        <HeaderButton
+          glyph="⋮"
+          text="Menú"
+          label="Abrir menú rápido"
+          onPress={onOpenMenu}
+        />
       </View>
     </View>
   );
 }
 
-function DiamondButton({
+function HeaderButton({
   glyph,
+  text,
   label,
   onPress
 }: {
   glyph: string;
+  text: string;
   label: string;
   onPress: () => void;
 }) {
@@ -64,12 +72,13 @@ function DiamondButton({
       focusable
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={6}
-      style={styles.diamondHit}
+      hitSlop={4}
+      style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
     >
-      <View style={styles.diamond}>
-        <Text style={styles.diamondGlyph}>{glyph}</Text>
-      </View>
+      <Text style={styles.buttonGlyph}>{glyph}</Text>
+      <Text style={styles.buttonText} numberOfLines={1}>
+        {text}
+      </Text>
     </Pressable>
   );
 }
@@ -92,28 +101,33 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm
   },
-  diamondHit: {
-    width: 46,
-    height: 46,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  diamond: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surfaceRaised,
-    borderWidth: 1.5,
-    borderColor: colors.primaryBright,
+  button: {
+    width: 66,
+    minHeight: 56,
+    alignSelf: "stretch",
     alignItems: "center",
     justifyContent: "center",
-    transform: [{ rotate: "45deg" }]
+    gap: spacing.xxs,
+    borderRadius: radii.md,
+    borderWidth: 1.5,
+    borderColor: colors.primaryBright,
+    backgroundColor: colors.surfaceRaised
   },
-  diamondGlyph: {
+  buttonPressed: {
+    backgroundColor: colors.surfacePressed,
+    transform: [{ scale: 0.96 }]
+  },
+  buttonGlyph: {
     color: colors.text,
-    fontSize: 17,
-    fontWeight: "800",
-    transform: [{ rotate: "-45deg" }]
+    fontSize: 20,
+    lineHeight: 22,
+    fontWeight: "800"
+  },
+  buttonText: {
+    ...typography.caption,
+    fontSize: 11,
+    lineHeight: 14,
+    color: colors.text
   },
   centerBox: {
     flex: 1,
