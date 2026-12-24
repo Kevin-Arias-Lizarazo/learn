@@ -6,6 +6,7 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 ## Specs
 
 - **S1** (sound): "el sonido es horrible se deberia buscar un sonido mas parecidos de estos que te tranquiliza y relaja" — use real relaxing recordings with a licence that allows it, not generated tones.
+- **S7** (sound choice, about the audition page): "me gustaron estos menos ambiente estereo" and "has un selector donde puedas seleccionar la musica" — approved: piano-calm, piano-lofi, calm-melody, rain, lake, forest, river.
 - **S2** (skip exam): "poco dinamico, ejemplo si ya me se toda la parte de tgs entonces deberia podermela saltar haciendo un examen largo y sin ayudas de ningun tipo"
 - **S6** (exam rules, replaces the earlier "graded only at the end"): "si pero para el examen si te cuente las faltas en caliente pero no puedas devolverte y si erras en mas del 20% directamente te saque del examen"
 - **S3** (amount): "mas niveles por seccion actualmente hay 5 niveles por seccion algo insuficiente a mi parecer para interiorizar conceptos y explicar todo lo relacionado, deberia ser por ahi unas 50"
@@ -33,14 +34,41 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **Sistemas y TGS**, 10 topics x 5 phases: qué es un sistema; entradas, proceso y salidas; partes y relaciones; límites y entorno; retroalimentación; subsistemas y jerarquía; propiedades (sinergia, emergencia, entropía, homeostasis, equifinalidad); tipos de sistemas; modelar un sistema; el software como sistema.
 - **Pseudocódigo**, 10 topics x 5 phases: algoritmos; mostrar en pantalla; variables; leer datos; operadores; condicionales; bucles; contadores y acumuladores; funciones; resolver problemas.
 
+## New card visuals
+
+- `synergy`: separate parts lift little; together they lift the load
+- `emergence`: simple dots move and a pattern appears that no dot has
+- `entropy-order`: an ordered set drifts into disorder; energy put in restores it
+- `homeostasis`: a value is pushed away and the system brings it back to its range
+- `equifinality`: different paths reach the same goal
+- `open-closed-system`: one system exchanges with its environment, the other does not
+- `black-box`: inputs and outputs are visible, the inside is hidden, then opened
+- `process-map`: a start, steps, a decision and an end connected by arrows
+- `arithmetic-operators`: two numbers go through + - * / and give results
+- `operator-precedence`: 2 + 3 * 4: the product resolves first, then the sum
+- `logic-gates`: Y needs both true, O needs one, NO flips the value
+- `nested-condition`: a second question opens only inside one branch
+- `nested-loops`: for each outer turn the inner loop runs completely
+- `function-machine`: a named machine is called, does its steps and goes back to the caller
+- `function-parameters`: values enter the named slots of a function
+- `function-return`: a function gives a value back and the caller stores it
+- `counter`: a counter goes up by one only when something happens
+- `trace-table`: a table fills line by line with the value of each variable
+- `problem-breakdown`: a big problem splits into small ones that are solved and joined
+
+## Pseudocode syntax for functions
+
+`FUNCION sumar(a, b)` / body / `RETORNAR a + b` / `FIN FUNCION`; call: `total <- sumar(2, 3)`. A function without a value has no `RETORNAR` and is called on its own line: `saludar("Ana")`. Logical operators are `Y`, `O`, `NO`. No arrays: they belong to a later section.
+
 ## Tasks
 
 - **T1** [S2 S3 S6] Topics in the content model, progress per topic, exam API; move current lessons into topics without losing progress — done, see commit "feat: organize sections into topics and add the skip exam API"
-- **T2** [S1] Replace generated ambients with real relaxing audio the user picked by ear; credits and licences in the repo — commit pending
+- **T2** [S1 S7] Replace generated ambients with the approved recordings; a selector for music and nature sound, combinable, with volumes; credits in the repo — commit pending
 - **T3** [S4] Section screen from the drawing: sidebar, section title, quick menu, vertical path of topics with their phases — commit pending
 - **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — commit pending
 - **T5** [S3 S5] Systems content: 50 phases — commit pending
 - **T6** [S3 S5] Pseudocode content: 50 phases — commit pending
+- **T8** [S3 S5] Animated visuals for the new topics (list above), same story format as the existing ones — commit pending
 - **T7** [S1 S2 S3 S4] Walk the whole result in the browser and on Android — commit pending
 
 ## Log
@@ -48,3 +76,4 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **L1**: "el sonido es horrible se deberia buscar un sonido mas parecidos de estos que te tranquiliza y relaja , el aprendizaje tiene mejor pinta pero parece poco dinamico, ejemplo si ya me se toda la parte de tgs entonces deberia podermela saltar haciendo un examen largo y sin ayudas de ningun tipo, mas niveles por seccion actualmente hay 5 niveles por seccion algo insuficiente a mi parecer para interiorizar conceptos y explicar todo lo relacionado, deberia ser por ahi unas 50, para que no se haga tan pesado me gustaria redefinir la vista de secciones con un dibujo" (drawing described in S4)
 - **L2** (choices made by the agent, open to change by the user): 40 questions and 80% to pass; the topic lists above beyond the five names in the drawing; the sidebar lists sections with progress; the quick menu holds review, exam, sound and roadmap.
 - **L3** (exam rules changed by the user): "si pero para el examen si te cuente las faltas en caliente pero no puedas devolverte y si erras en mas del 20% directamente te saque del examen"
+- **L4** (after listening to the audition page): "me gustaron estos menos ambiente estereo ... has un selector donde puedas seleccionar la musica"

@@ -119,7 +119,26 @@ export const LESSON_CARD_VISUALS = [
   "remainder",
   "loop-while",
   "loop-count",
-  "accumulator"
+  "accumulator",
+  "synergy",
+  "emergence",
+  "entropy-order",
+  "homeostasis",
+  "equifinality",
+  "open-closed-system",
+  "black-box",
+  "process-map",
+  "arithmetic-operators",
+  "operator-precedence",
+  "logic-gates",
+  "nested-condition",
+  "nested-loops",
+  "function-machine",
+  "function-parameters",
+  "function-return",
+  "counter",
+  "trace-table",
+  "problem-breakdown"
 ] as const;
 export type LessonCardVisual = (typeof LESSON_CARD_VISUALS)[number];
 
