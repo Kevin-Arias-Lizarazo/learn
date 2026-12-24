@@ -3,6 +3,7 @@ import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated
 import { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
 import { colors, svgFontFamily } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import { dashArray, lineLength, roundedRectPerimeter } from "../../visuals/geometry";
 import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -13,6 +14,11 @@ interface Props {
   replayKey: number;
 }
 
+const OUTER_LENGTH = roundedRectPerimeter(284, 142, 26);
+const MIDDLE_LENGTH = roundedRectPerimeter(132, 94, 18);
+const SECOND_LENGTH = roundedRectPerimeter(78, 82, 16);
+const SPAN_LENGTH = lineLength(140, 108, 226, 120);
+
 /** Nested levels: system, subsystems and components, revealed from outside in. */
 export function NestedSubsystemsVisual({ replayKey }: Props) {
   const story = useVisualStory(VISUAL_SPECS["nested-subsystems"], replayKey);
@@ -20,19 +26,19 @@ export function NestedSubsystemsVisual({ replayKey }: Props) {
 
   const outerProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 0, 1600);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [856, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [OUTER_LENGTH, 0]) };
   });
   const middleProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 1900, 3100);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [456, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [MIDDLE_LENGTH, 0]) };
   });
   const secondProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 2300, 3600);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [324, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [SECOND_LENGTH, 0]) };
   });
   const spanProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 3900, 5500);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [120, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [SPAN_LENGTH, 0]) };
   });
   const innerProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 2500, 3600);
@@ -71,7 +77,7 @@ export function NestedSubsystemsVisual({ replayKey }: Props) {
         fillOpacity={0.55}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="856 856"
+        strokeDasharray={dashArray(OUTER_LENGTH)}
         animatedProps={outerProps}
       />
       <AnimatedRect
@@ -83,7 +89,7 @@ export function NestedSubsystemsVisual({ replayKey }: Props) {
         fill={colors.surfaceRaised}
         stroke={colors.accent}
         strokeWidth={2}
-        strokeDasharray="456 456"
+        strokeDasharray={dashArray(MIDDLE_LENGTH)}
         animatedProps={middleProps}
       />
       <AnimatedRect
@@ -95,7 +101,7 @@ export function NestedSubsystemsVisual({ replayKey }: Props) {
         fill={colors.surfaceRaised}
         stroke={colors.success}
         strokeWidth={2}
-        strokeDasharray="324 324"
+        strokeDasharray={dashArray(SECOND_LENGTH)}
         animatedProps={secondProps}
       />
       <Rect x={82} y={70} width={84} height={54} rx={12} fill={colors.bgGlow} stroke={colors.border} strokeWidth={1.5} />
@@ -106,7 +112,7 @@ export function NestedSubsystemsVisual({ replayKey }: Props) {
         y2={120}
         stroke={colors.warning}
         strokeWidth={2}
-        strokeDasharray="120 120"
+        strokeDasharray={dashArray(SPAN_LENGTH)}
         animatedProps={spanProps}
       />
       <AnimatedCircle cx={124} cy={97} fill={colors.warning} animatedProps={innerProps} />

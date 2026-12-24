@@ -3,6 +3,7 @@ import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated
 import { Circle, Line, Rect } from "react-native-svg";
 import { colors } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import { dashArray, lineLength, roundedRectPerimeter } from "../../visuals/geometry";
 import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -13,6 +14,9 @@ interface Props {
   replayKey: number;
 }
 
+const BOUNDARY_LENGTH = roundedRectPerimeter(180, 126, 26);
+const ARROW_LENGTH = lineLength(18, 95, 64, 95);
+
 /** Boundary and environment: inside parts process an input; output leaves. */
 export function BoundaryEnvironmentVisual({ replayKey }: Props) {
   const story = useVisualStory(VISUAL_SPECS["boundary-environment"], replayKey);
@@ -22,7 +26,7 @@ export function BoundaryEnvironmentVisual({ replayKey }: Props) {
     const p = windowProgress(time.value, 0, 1500);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [140, 0])
+      strokeDashoffset: interpolate(p, [0, 1], [BOUNDARY_LENGTH, 0])
     };
   });
   const insideProps = useAnimatedProps(() => {
@@ -80,7 +84,7 @@ export function BoundaryEnvironmentVisual({ replayKey }: Props) {
         fillOpacity={0.65}
         stroke={colors.accent}
         strokeWidth={2.5}
-        strokeDasharray="24 10"
+        strokeDasharray={dashArray(BOUNDARY_LENGTH)}
         animatedProps={boundaryProps}
       />
       <AnimatedCircle cx={126} cy={82} fill={colors.planetA} animatedProps={insideProps} />
@@ -101,7 +105,7 @@ export function BoundaryEnvironmentVisual({ replayKey }: Props) {
         y2={95}
         stroke={colors.accent}
         strokeWidth={2}
-        strokeDasharray="60 60"
+        strokeDasharray={dashArray(ARROW_LENGTH)}
         animatedProps={arrowProps}
       />
       <AnimatedLine
@@ -111,7 +115,7 @@ export function BoundaryEnvironmentVisual({ replayKey }: Props) {
         y2={95}
         stroke={colors.success}
         strokeWidth={2}
-        strokeDasharray="60 60"
+        strokeDasharray={dashArray(ARROW_LENGTH)}
         animatedProps={arrowProps}
       />
 

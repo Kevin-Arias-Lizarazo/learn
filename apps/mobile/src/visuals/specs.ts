@@ -213,5 +213,215 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
       { caption: "Llega 6 y el total pasa a 10.", duration: 1750, sfx: "tick" },
       { caption: "Llega 2 y el total termina en 12.", duration: 1750, sfx: "arrive" }
     ]
+  },
+  synergy: {
+    id: "synergy",
+    label:
+      "Diagrama: tres partes separadas levantan poco la carga, pero juntas y conectadas levantan la carga mucho más alto",
+    beats: [
+      { caption: "Las partes aparecen separadas.", duration: 1600, sfx: "drop" },
+      { caption: "Cada una sola levanta poco.", duration: 1900, sfx: "tick" },
+      { caption: "Juntas se conectan y levantan la carga.", duration: 2000, sfx: "travel" },
+      { caption: "El sistema logra más que sus partes.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  emergence: {
+    id: "emergence",
+    label:
+      "Diagrama: varios puntos simples se mueven por separado y al juntarse forman un patrón que ningún punto tiene solo",
+    beats: [
+      { caption: "Puntos simples se mueven sin patrón.", duration: 1600, sfx: "travel" },
+      { caption: "Cada punto sigue solo su regla.", duration: 1700, sfx: "tick" },
+      { caption: "Al moverse juntos aparece una forma.", duration: 2000, sfx: "process" },
+      { caption: "El patrón emerge del conjunto.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "entropy-order": {
+    id: "entropy-order",
+    label:
+      "Diagrama: un conjunto ordenado se desordena solo, y cuando recibe energía vuelve a quedar ordenado",
+    beats: [
+      { caption: "Un conjunto ordenado, cada punto en su lugar.", duration: 1600, sfx: "process" },
+      { caption: "Sin energía, el desorden crece solo.", duration: 1900, sfx: "travel" },
+      { caption: "Si le agregás energía, el orden vuelve.", duration: 2000, sfx: "drop" },
+      { caption: "El orden se mantiene con esfuerzo.", duration: 1800, sfx: "arrive" }
+    ]
+  },
+  homeostasis: {
+    id: "homeostasis",
+    label:
+      "Diagrama: un valor es empujado fuera de su rango y el sistema lo corrige hasta devolverlo al rango estable",
+    beats: [
+      { caption: "Un valor se mantiene dentro de su rango.", duration: 1700, sfx: "process" },
+      { caption: "Algo lo empuja y lo saca del rango.", duration: 1900, sfx: "travel" },
+      { caption: "El sistema lo detecta y corrige.", duration: 1900, sfx: "process" },
+      { caption: "El valor vuelve y se queda en rango.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  equifinality: {
+    id: "equifinality",
+    label:
+      "Diagrama: desde un mismo inicio salen tres caminos distintos que llegan todos a la misma meta",
+    beats: [
+      { caption: "Hay un punto de partida.", duration: 1600, sfx: "drop" },
+      { caption: "Por caminos distintos, cada uno avanza.", duration: 2000, sfx: "travel" },
+      { caption: "Los caminos se acercan y llegan a la meta.", duration: 2100, sfx: "travel" },
+      { caption: "Distintos caminos, mismo resultado final.", duration: 2000, sfx: "arrive" }
+    ]
+  },
+  "open-closed-system": {
+    id: "open-closed-system",
+    label:
+      "Diagrama: un sistema abierto intercambia materia con su entorno, mientras que un sistema cerrado no intercambia nada",
+    beats: [
+      { caption: "Dos sistemas con su entorno alrededor.", duration: 1600, sfx: "drop" },
+      { caption: "El sistema abierto intercambia materia con el entorno.", duration: 2100, sfx: "travel" },
+      { caption: "El sistema cerrado no intercambia materia con el entorno.", duration: 2300, sfx: "process" },
+      { caption: "Abierto: entra y sale. Cerrado: nada cruza.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "black-box": {
+    id: "black-box",
+    label:
+      "Diagrama: de una caja negra se ven las entradas y las salidas pero no su interior, hasta que se abre y muestra lo que hace adentro",
+    beats: [
+      { caption: "Entran datos y salen resultados.", duration: 1700, sfx: "travel" },
+      { caption: "No se ve qué pasa adentro: es una caja negra.", duration: 2100, sfx: "process" },
+      { caption: "La caja se abre y muestra su interior.", duration: 1900, sfx: "drop" },
+      { caption: "Con la caja abierta se entiende el proceso.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "process-map": {
+    id: "process-map",
+    label:
+      "Diagrama: un mapa de proceso conecta con flechas un inicio, dos pasos, una decisión y un fin",
+    beats: [
+      { caption: "El mapa empieza en el inicio.", duration: 1500, sfx: "drop" },
+      { caption: "Dos pasos se conectan con flechas.", duration: 1700, sfx: "travel" },
+      { caption: "Una decisión elige qué camino sigue.", duration: 1900, sfx: "branch" },
+      { caption: "Todo termina en el fin del proceso.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "arithmetic-operators": {
+    id: "arithmetic-operators",
+    label:
+      "Diagrama: con a igual a 8 y b igual a 2, los operadores suma, resta, multiplicación y división dan 10, 6, 16 y 4",
+    beats: [
+      { caption: "Dos números, a y b, entran a las operaciones.", duration: 1800, sfx: "drop" },
+      { caption: "La suma y la resta dan sus resultados.", duration: 1800, sfx: "process" },
+      { caption: "La multiplicación y la división, también.", duration: 1800, sfx: "tick" },
+      { caption: "Cada operador transforma los números.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "operator-precedence": {
+    id: "operator-precedence",
+    label:
+      "Diagrama: en 2 + 3 * 4 primero se resuelve la multiplicación 3 * 4 igual a 12, y después la suma 2 + 12 igual a 14",
+    beats: [
+      { caption: "Mirá la expresión: 2 + 3 * 4.", duration: 1700, sfx: "process" },
+      { caption: "Primero se resuelve la multiplicación: 3 * 4.", duration: 2000, sfx: "tick" },
+      { caption: "Ese resultado reemplaza a 3 * 4.", duration: 1900, sfx: "process" },
+      { caption: "Recién al final se hace la suma: 14.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "logic-gates": {
+    id: "logic-gates",
+    label:
+      "Diagrama: la puerta Y necesita dos valores verdaderos, la puerta O necesita uno, y la puerta NO invierte el valor",
+    beats: [
+      { caption: "La puerta Y solo deja pasar si ambas son verdaderas.", duration: 2100, sfx: "process" },
+      { caption: "La puerta O deja pasar si una es verdadera.", duration: 2000, sfx: "process" },
+      { caption: "La puerta NO invierte el valor.", duration: 1700, sfx: "tick" },
+      { caption: "Y exige dos, O una, NO cambia el valor.", duration: 2200, sfx: "arrive" }
+    ]
+  },
+  "nested-condition": {
+    id: "nested-condition",
+    label:
+      "Diagrama: una condición exterior pregunta si la edad es mayor o igual a 18, y solo dentro de la rama SÍ se abre una segunda condición",
+    beats: [
+      { caption: "Primero se pregunta si edad es mayor o igual a 18.", duration: 2100, sfx: "process" },
+      { caption: "Si la respuesta es SÍ, se abre otra pregunta.", duration: 1900, sfx: "branch" },
+      { caption: "Si la respuesta es NO, no hay más preguntas.", duration: 1900, sfx: "branch" },
+      { caption: "La condición anidada vive dentro de una sola rama.", duration: 2000, sfx: "arrive" }
+    ]
+  },
+  "nested-loops": {
+    id: "nested-loops",
+    label:
+      "Diagrama: un bucle externo con i igual a 1 y 2 repite un bucle interno de j igual a 1, 2 y 3 completo en cada vuelta",
+    beats: [
+      { caption: "El bucle externo repite con i igual a 1 y 2.", duration: 1600, sfx: "process" },
+      { caption: "En la primera vuelta el interno hace 1, 2 y 3.", duration: 1800, sfx: "tick" },
+      { caption: "En la segunda vuelta el interno se repite completo.", duration: 1900, sfx: "tick" },
+      { caption: "Cada vuelta externa completa el bucle interno.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "function-machine": {
+    id: "function-machine",
+    label:
+      "Diagrama: el programa llama a la función sumar con 2 y 3, la función ejecuta sus pasos adentro y con RETORNAR devuelve 5 a quien la llamó",
+    beats: [
+      { caption: "El programa llama a la función sumar con 2 y 3.", duration: 2000, sfx: "travel" },
+      { caption: "La ejecución entra en la máquina llamada sumar.", duration: 1900, sfx: "process" },
+      { caption: "Adentro ejecuta sus pasos y calcula la suma.", duration: 1900, sfx: "tick" },
+      { caption: "Con RETORNAR vuelve el resultado a quien llamó.", duration: 2100, sfx: "arrive" }
+    ]
+  },
+  "function-parameters": {
+    id: "function-parameters",
+    label:
+      "Diagrama: la función sumar declara los lugares a y b, y al llamarla con 2 y 3 cada valor entra en su lugar",
+    beats: [
+      { caption: "La función declara dos lugares: a y b.", duration: 1700, sfx: "drop" },
+      { caption: "El valor 2 entra en el lugar a.", duration: 1700, sfx: "travel" },
+      { caption: "El valor 3 entra en el lugar b.", duration: 1700, sfx: "travel" },
+      { caption: "Cada parámetro ocupa su lugar con su valor.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "function-return": {
+    id: "function-return",
+    label:
+      "Diagrama: la función sumar calcula a + b, con RETORNAR devuelve el valor al programa que la llamó y quien llamó lo guarda en total",
+    beats: [
+      { caption: "La función sumar recibe a y b y calcula.", duration: 1900, sfx: "process" },
+      { caption: "Al llegar a RETORNAR, devuelve a + b.", duration: 1900, sfx: "tick" },
+      { caption: "El valor vuelve al programa que la llamó.", duration: 1900, sfx: "travel" },
+      { caption: "Quien llamó guarda el resultado en total.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  counter: {
+    id: "counter",
+    label:
+      "Diagrama: un contador arranca en 0 y sube de a uno cada vez que pasa un evento, hasta llegar a 3",
+    beats: [
+      { caption: "Un contador arranca en 0.", duration: 1500, sfx: "drop" },
+      { caption: "Pasa un evento y sube a 1.", duration: 1700, sfx: "tick" },
+      { caption: "Pasa otro evento y sube a 2.", duration: 1700, sfx: "tick" },
+      { caption: "Solo cambia cuando algo pasa: ahora vale 3.", duration: 2100, sfx: "arrive" }
+    ]
+  },
+  "trace-table": {
+    id: "trace-table",
+    label:
+      "Diagrama: una tabla de seguimiento se llena fila por fila con los valores de paso, i y total en cada vuelta",
+    beats: [
+      { caption: "Una tabla de seguimiento anota cada paso.", duration: 1500, sfx: "drop" },
+      { caption: "En cada fila se copia el valor de cada variable.", duration: 1700, sfx: "process" },
+      { caption: "Primera vuelta: i vale 1 y total vale 1.", duration: 1700, sfx: "tick" },
+      { caption: "Segunda vuelta: i vale 2 y total vale 3.", duration: 1700, sfx: "tick" },
+      { caption: "Tercera vuelta: i vale 3 y total vale 6.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "problem-breakdown": {
+    id: "problem-breakdown",
+    label:
+      "Diagrama: un problema grande se divide en tres problemas chicos, cada uno se resuelve y las soluciones se juntan en una solución final",
+    beats: [
+      { caption: "Un problema grande parece demasiado.", duration: 1600, sfx: "drop" },
+      { caption: "Se divide en problemas pequeños y manejables.", duration: 1900, sfx: "process" },
+      { caption: "Cada parte chica se resuelve por separado.", duration: 1900, sfx: "tick" },
+      { caption: "Las soluciones se juntan y resuelven el grande.", duration: 2100, sfx: "arrive" }
+    ]
   }
 };

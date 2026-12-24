@@ -6,13 +6,41 @@ import { colors, radii, spacing, typography } from "../../theme";
 import { AlgorithmStepsVisual, ScreenOutputVisual } from "./AlgorithmVisuals";
 import { BoundaryEnvironmentVisual } from "./BoundaryEnvironmentVisual";
 import { ConditionBranchVisual, RemainderVisual } from "./BranchVisuals";
+import { NestedConditionVisual, NestedLoopsVisual } from "./ControlVisuals";
 import { FeedbackLoopVisual } from "./FeedbackLoopVisual";
+import {
+  FunctionMachineVisual,
+  FunctionParametersVisual,
+  FunctionReturnVisual
+} from "./FunctionVisuals";
 import { InputProcessOutputVisual } from "./InputProcessOutputVisual";
 import { KeyboardInputVisual, TrueFalseVisual } from "./InputVisuals";
 import { AccumulatorVisual, LoopCountVisual, LoopWhileVisual } from "./LoopVisuals";
 import { NestedSubsystemsVisual } from "./NestedSubsystemsVisual";
+import {
+  ArithmeticOperatorsVisual,
+  LogicGatesVisual,
+  OperatorPrecedenceVisual
+} from "./OperatorVisuals";
+import {
+  CounterVisual,
+  ProblemBreakdownVisual,
+  TraceTableVisual
+} from "./OutcomeVisuals";
 import { PartsToSystemVisual } from "./PartsToSystemVisual";
 import { SoftwareSystemVisual } from "./SoftwareSystemVisual";
+import {
+  EmergenceVisual,
+  EntropyOrderVisual,
+  EquifinalityVisual,
+  HomeostasisVisual,
+  SynergyVisual
+} from "./SystemPropertyVisuals";
+import {
+  BlackBoxVisual,
+  OpenClosedSystemVisual,
+  ProcessMapVisual
+} from "./SystemTypeVisuals";
 import {
   AssignmentUpdateVisual,
   SwapValuesVisual,
@@ -39,7 +67,26 @@ const VISUALS: Record<LessonCardVisual, VisualComponent> = {
   remainder: RemainderVisual,
   "loop-while": LoopWhileVisual,
   "loop-count": LoopCountVisual,
-  accumulator: AccumulatorVisual
+  accumulator: AccumulatorVisual,
+  synergy: SynergyVisual,
+  emergence: EmergenceVisual,
+  "entropy-order": EntropyOrderVisual,
+  homeostasis: HomeostasisVisual,
+  equifinality: EquifinalityVisual,
+  "open-closed-system": OpenClosedSystemVisual,
+  "black-box": BlackBoxVisual,
+  "process-map": ProcessMapVisual,
+  "arithmetic-operators": ArithmeticOperatorsVisual,
+  "operator-precedence": OperatorPrecedenceVisual,
+  "logic-gates": LogicGatesVisual,
+  "nested-condition": NestedConditionVisual,
+  "nested-loops": NestedLoopsVisual,
+  "function-machine": FunctionMachineVisual,
+  "function-parameters": FunctionParametersVisual,
+  "function-return": FunctionReturnVisual,
+  counter: CounterVisual,
+  "trace-table": TraceTableVisual,
+  "problem-breakdown": ProblemBreakdownVisual
 };
 
 /** Renders a card diagram story with replay; pause lives in the diagram frame. */

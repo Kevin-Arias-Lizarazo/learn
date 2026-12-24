@@ -3,6 +3,7 @@ import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated
 import { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
 import { colors, svgFontFamily } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import { dashArray, lineLength, roundedRectPerimeter } from "../../visuals/geometry";
 import { ambientDrift, ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -14,6 +15,12 @@ interface VisualProps {
   replayKey: number;
 }
 
+const STEP_ARROW_LENGTH = lineLength(160, 0, 160, 10);
+const CODE_LENGTH = roundedRectPerimeter(132, 98, 14);
+const CODE_ARROW_LENGTH = lineLength(154, 82, 200, 82);
+const SCREEN_LENGTH = roundedRectPerimeter(100, 94, 14);
+const UNDERLINE_LENGTH = lineLength(232, 122, 276, 122);
+
 /** Algorithm: ordered steps revealed, then executed one by one in order. */
 export function AlgorithmStepsVisual({ replayKey }: VisualProps) {
   const story = useVisualStory(VISUAL_SPECS["algorithm-steps"], replayKey);
@@ -24,7 +31,7 @@ export function AlgorithmStepsVisual({ replayKey }: VisualProps) {
   }));
   const arrowProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 350, 1400);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [26, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [STEP_ARROW_LENGTH, 0]) };
   });
   const tokenProps = useAnimatedProps(() => {
     const done = windowProgress(time.value, 6500, 7000);
@@ -75,7 +82,7 @@ export function AlgorithmStepsVisual({ replayKey }: VisualProps) {
           y2={step.y + 52}
           stroke={colors.accent}
           strokeWidth={2.5}
-          strokeDasharray="26 26"
+          strokeDasharray={dashArray(STEP_ARROW_LENGTH)}
           animatedProps={arrowProps}
         />
       ))}
@@ -155,7 +162,7 @@ export function ScreenOutputVisual({ replayKey }: VisualProps) {
 
   const codeProps = useAnimatedProps(() => ({
     opacity: windowProgress(time.value, 0, 700),
-    strokeDashoffset: interpolate(windowProgress(time.value, 0, 900), [0, 1], [464, 0])
+    strokeDashoffset: interpolate(windowProgress(time.value, 0, 900), [0, 1], [CODE_LENGTH, 0])
   }));
   const inicioFocusProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 200, 1500);
@@ -171,7 +178,7 @@ export function ScreenOutputVisual({ replayKey }: VisualProps) {
   });
   const arrowProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 1600, 2700);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [90, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [CODE_ARROW_LENGTH, 0]) };
   });
   const tokenProps = useAnimatedProps(() => {
     const t = time.value;
@@ -187,7 +194,7 @@ export function ScreenOutputVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: visible,
-      strokeDashoffset: interpolate(visible, [0, 1], [392, 0]),
+      strokeDashoffset: interpolate(visible, [0, 1], [SCREEN_LENGTH, 0]),
       fillOpacity: 0.6 + pulse * 0.3
     };
   });
@@ -196,7 +203,7 @@ export function ScreenOutputVisual({ replayKey }: VisualProps) {
   }));
   const underlineProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 5000, 6200);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [44, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [UNDERLINE_LENGTH, 0]) };
   });
 
   return (
@@ -210,7 +217,7 @@ export function ScreenOutputVisual({ replayKey }: VisualProps) {
         fill={colors.surface}
         stroke={colors.border}
         strokeWidth={2}
-        strokeDasharray="464 464"
+        strokeDasharray={dashArray(CODE_LENGTH)}
         animatedProps={codeProps}
       />
       <AnimatedRect x={24} y={45} width={116} height={18} rx={6} fill={colors.primaryDeep} animatedProps={inicioFocusProps} />
@@ -232,7 +239,7 @@ export function ScreenOutputVisual({ replayKey }: VisualProps) {
         y2={82}
         stroke={colors.accent}
         strokeWidth={3}
-        strokeDasharray="90 90"
+        strokeDasharray={dashArray(CODE_ARROW_LENGTH)}
         animatedProps={arrowProps}
       />
       <AnimatedCircle cx={148} cy={82} r={7} fill={colors.accent} animatedProps={tokenProps} />
@@ -246,7 +253,7 @@ export function ScreenOutputVisual({ replayKey }: VisualProps) {
         fill={colors.successSoft}
         stroke={colors.success}
         strokeWidth={2.5}
-        strokeDasharray="392 392"
+        strokeDasharray={dashArray(SCREEN_LENGTH)}
         animatedProps={screenProps}
       />
       <AnimatedText
@@ -268,7 +275,7 @@ export function ScreenOutputVisual({ replayKey }: VisualProps) {
         stroke={colors.success}
         strokeWidth={2.5}
         strokeLinecap="round"
-        strokeDasharray="44 44"
+        strokeDasharray={dashArray(UNDERLINE_LENGTH)}
         animatedProps={underlineProps}
       />
     </VisualStoryFrame>

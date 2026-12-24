@@ -68,7 +68,7 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — commit pending
 - **T5** [S3 S5] Systems content: 50 phases — commit pending
 - **T6** [S3 S5] Pseudocode content: 50 phases — commit pending
-- **T8** [S3 S5] Animated visuals for the new topics (list above), same story format as the existing ones — commit pending
+- **T8** [S3 S5] Animated visuals for the new topics (list above), same story format as the existing ones — code done in commit "feat(mobile): nineteen new diagram stories"; browser check pending in T7
 - **T7** [S1 S2 S3 S4] Walk the whole result in the browser and on Android — commit pending
 
 ## Log

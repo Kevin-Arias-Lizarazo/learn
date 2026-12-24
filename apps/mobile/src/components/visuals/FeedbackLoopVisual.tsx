@@ -3,12 +3,14 @@ import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated
 import { Circle, Line } from "react-native-svg";
 import { colors } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import { circleCircumference, dashArray } from "../../visuals/geometry";
 import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 
 const LOOP_RADIUS = 72;
+const RING_LENGTH = circleCircumference(LOOP_RADIUS);
 
 interface Props {
   replayKey: number;
@@ -22,7 +24,7 @@ export function FeedbackLoopVisual({ replayKey }: Props) {
   const ringProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 0, 1800);
     return {
-      strokeDashoffset: interpolate(p, [0, 1], [440, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [RING_LENGTH, 0]),
       opacity: p > 0 ? 1 : 0
     };
   });
@@ -76,7 +78,7 @@ export function FeedbackLoopVisual({ replayKey }: Props) {
         fill="none"
         stroke={colors.accent}
         strokeWidth={3}
-        strokeDasharray="440 440"
+        strokeDasharray={dashArray(RING_LENGTH)}
         animatedProps={ringProps}
       />
       <AnimatedCircle

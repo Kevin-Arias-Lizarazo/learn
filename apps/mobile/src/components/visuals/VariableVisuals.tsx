@@ -3,6 +3,7 @@ import Animated, { interpolate, useAnimatedProps, type SharedValue } from "react
 import { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
 import { colors, svgFontFamily } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import { dashArray, lineLength, roundedRectPerimeter } from "../../visuals/geometry";
 import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -13,6 +14,11 @@ const AnimatedText = Animated.createAnimatedComponent(SvgText);
 interface VisualProps {
   replayKey: number;
 }
+
+const VARIABLE_BOX_LENGTH = roundedRectPerimeter(100, 84, 16);
+const ASSIGN_VAR_LENGTH = roundedRectPerimeter(108, 80, 14);
+const ASSIGN_EXPR_LENGTH = roundedRectPerimeter(132, 86, 14);
+const SWAP_ARROW_LENGTH = lineLength(248, 42, 68, 42);
 
 /** Variable box: named box receives 5, later 9 replaces it. */
 export function VariableBoxVisual({ replayKey }: VisualProps) {
@@ -25,7 +31,7 @@ export function VariableBoxVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [372, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [VARIABLE_BOX_LENGTH, 0]),
       fillOpacity: 0.55 + pulse * 0.25
     };
   });
@@ -98,7 +104,7 @@ export function VariableBoxVisual({ replayKey }: VisualProps) {
         fill={colors.surfaceRaised}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="372 372"
+        strokeDasharray={dashArray(VARIABLE_BOX_LENGTH)}
         animatedProps={boxProps}
       />
       <AnimatedCircle cx={160} cy={96} fill="none" stroke={colors.accent} strokeWidth={2} animatedProps={ringProps} />
@@ -153,13 +159,13 @@ export function AssignmentUpdateVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [380, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [ASSIGN_VAR_LENGTH, 0]),
       fillOpacity: 0.55 + pulse * 0.25
     };
   });
   const exprProps = useAnimatedProps(() => ({
     opacity: windowProgress(time.value, 3600, 4300),
-    strokeDashoffset: interpolate(windowProgress(time.value, 3600, 4500), [0, 1], [440, 0])
+    strokeDashoffset: interpolate(windowProgress(time.value, 3600, 4500), [0, 1], [ASSIGN_EXPR_LENGTH, 0])
   }));
   const oldValueProps = useAnimatedProps(() => {
     const t = time.value;
@@ -208,7 +214,7 @@ export function AssignmentUpdateVisual({ replayKey }: VisualProps) {
   });
   const arrowProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 800, 1600);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [180, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [SWAP_ARROW_LENGTH, 0]) };
   });
 
   return (
@@ -225,7 +231,7 @@ export function AssignmentUpdateVisual({ replayKey }: VisualProps) {
         fill={colors.surfaceRaised}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="380 380"
+        strokeDasharray={dashArray(ASSIGN_VAR_LENGTH)}
         animatedProps={boxProps}
       />
       <SvgText x={88} y={116} fill={colors.primaryBright} fontSize={11} fontWeight="800" textAnchor="middle" fontFamily={svgFontFamily}>
@@ -263,7 +269,7 @@ export function AssignmentUpdateVisual({ replayKey }: VisualProps) {
         fill={colors.surface}
         stroke={colors.accent}
         strokeWidth={2}
-        strokeDasharray="440 440"
+        strokeDasharray={dashArray(ASSIGN_EXPR_LENGTH)}
         animatedProps={exprProps}
       />
       <SvgText x={234} y={112} fill={colors.accent} fontSize={11} fontWeight="800" textAnchor="middle" fontFamily={svgFontFamily}>
@@ -319,7 +325,7 @@ export function AssignmentUpdateVisual({ replayKey }: VisualProps) {
         y2={42}
         stroke={colors.warning}
         strokeWidth={2.5}
-        strokeDasharray="180 180"
+        strokeDasharray={dashArray(SWAP_ARROW_LENGTH)}
         animatedProps={arrowProps}
       />
     </VisualStoryFrame>

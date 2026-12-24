@@ -3,6 +3,7 @@ import Animated, { interpolate, useAnimatedProps, type SharedValue } from "react
 import { Circle, Line, Rect } from "react-native-svg";
 import { colors } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import { dashArray, lineLength, roundedRectPerimeter } from "../../visuals/geometry";
 import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -16,6 +17,8 @@ const PARTS = [
   { cx: 252, cy: 144, color: colors.planetD }
 ] as const;
 
+const FRAME_LENGTH = roundedRectPerimeter(112, 72, 22);
+
 interface Props {
   replayKey: number;
 }
@@ -27,7 +30,7 @@ export function PartsToSystemVisual({ replayKey }: Props) {
 
   const frameProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 5300, 6200);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [372, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [FRAME_LENGTH, 0]) };
   });
   const coreProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 6000, 6900);
@@ -68,7 +71,7 @@ export function PartsToSystemVisual({ replayKey }: Props) {
         fillOpacity={0.85}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="372 372"
+        strokeDasharray={dashArray(FRAME_LENGTH)}
         animatedProps={frameProps}
       />
       <AnimatedCircle cx={160} cy={95} fill={colors.accent} animatedProps={coreProps} />
@@ -93,11 +96,12 @@ function ConnectLine({
   time: SharedValue<number>;
   index: number;
 }) {
+  const length = lineLength(part.cx, part.cy, 160, 95);
   const props = useAnimatedProps(() => {
     const p = windowProgress(time.value, 3500 + index * 60, 5200 + index * 60);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [160, 0])
+      strokeDashoffset: interpolate(p, [0, 1], [length, 0])
     };
   });
   return (
@@ -108,7 +112,7 @@ function ConnectLine({
       y2={95}
       stroke={colors.border}
       strokeWidth={2}
-      strokeDasharray="160 160"
+      strokeDasharray={dashArray(length)}
       animatedProps={props}
     />
   );

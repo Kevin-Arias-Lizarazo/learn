@@ -3,6 +3,12 @@ import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated
 import { Circle, Path, Rect, Text as SvgText } from "react-native-svg";
 import { colors, svgFontFamily } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import {
+  cubicBezierLength,
+  dashArray,
+  lineLength,
+  roundedRectPerimeter
+} from "../../visuals/geometry";
 import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -13,6 +19,18 @@ const AnimatedText = Animated.createAnimatedComponent(SvgText);
 interface VisualProps {
   replayKey: number;
 }
+
+const LOOP_PATH_LENGTH = cubicBezierLength(
+  [68, 155],
+  [34, 155],
+  [34, 40],
+  [104, 40]
+);
+const LOOP_COND_LENGTH = roundedRectPerimeter(112, 48, 14);
+const LOOP_BODY_LENGTH = roundedRectPerimeter(172, 42, 14);
+const PARA_LENGTH = roundedRectPerimeter(92, 60, 14);
+const PARA_ARROW_LENGTH = lineLength(120, 68, 144, 55);
+const ACCUMULATOR_LENGTH = roundedRectPerimeter(116, 98, 16);
 
 /** MIENTRAS loop: checks the condition at the top, repeats until false. */
 export function LoopWhileVisual({ replayKey }: VisualProps) {
@@ -25,7 +43,7 @@ export function LoopWhileVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [324, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [LOOP_COND_LENGTH, 0]),
       fillOpacity: 0.55 + pulse * 0.25
     };
   });
@@ -33,7 +51,7 @@ export function LoopWhileVisual({ replayKey }: VisualProps) {
     const p = windowProgress(time.value, 900, 2100);
     return {
       opacity: p * 0.8,
-      strokeDashoffset: interpolate(p, [0, 1], [160, 0])
+      strokeDashoffset: interpolate(p, [0, 1], [LOOP_PATH_LENGTH, 0])
     };
   });
   const bodyProps = useAnimatedProps(() => {
@@ -41,7 +59,7 @@ export function LoopWhileVisual({ replayKey }: VisualProps) {
     const active = windowProgress(time.value, 4200, 6300);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [432, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [LOOP_BODY_LENGTH, 0]),
       fillOpacity: 0.45 + Math.sin(active * Math.PI) * 0.35
     };
   });
@@ -79,7 +97,7 @@ export function LoopWhileVisual({ replayKey }: VisualProps) {
         fill="none"
         stroke={colors.accent}
         strokeWidth={2.5}
-        strokeDasharray="160 160"
+        strokeDasharray={dashArray(LOOP_PATH_LENGTH)}
         animatedProps={loopProps}
       />
       <SvgText x={8} y={58} fill={colors.accent} fontSize={9} fontWeight="700" fontFamily={svgFontFamily}>
@@ -95,7 +113,7 @@ export function LoopWhileVisual({ replayKey }: VisualProps) {
         fill={colors.primaryDeep}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="324 324"
+        strokeDasharray={dashArray(LOOP_COND_LENGTH)}
         animatedProps={condProps}
       />
       <SvgText x={160} y={34} fill={colors.text} fontSize={12} fontWeight="800" textAnchor="middle" fontFamily={svgFontFamily}>
@@ -120,7 +138,7 @@ export function LoopWhileVisual({ replayKey }: VisualProps) {
         fill={colors.surfaceRaised}
         stroke={colors.accent}
         strokeWidth={2.5}
-        strokeDasharray="432 432"
+        strokeDasharray={dashArray(LOOP_BODY_LENGTH)}
         animatedProps={bodyProps}
       />
       <SvgText x={154} y={160} fill={colors.text} fontSize={10} fontWeight="700" textAnchor="middle" fontFamily={svgFontFamily}>
@@ -180,7 +198,7 @@ export function LoopCountVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [308, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [PARA_LENGTH, 0]),
       fillOpacity: 0.55 + pulse * 0.25
     };
   });
@@ -192,7 +210,7 @@ export function LoopCountVisual({ replayKey }: VisualProps) {
   }));
   const arrowProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 1400, 2200);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [28, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [PARA_ARROW_LENGTH, 0]) };
   });
 
   return (
@@ -210,7 +228,7 @@ export function LoopCountVisual({ replayKey }: VisualProps) {
         fill={colors.surfaceRaised}
         stroke={colors.warning}
         strokeWidth={2.5}
-        strokeDasharray="308 308"
+        strokeDasharray={dashArray(PARA_LENGTH)}
         animatedProps={boxProps}
       />
       <SvgText x={70} y={58} fill={colors.warning} fontSize={11} fontWeight="800" textAnchor="middle" fontFamily={svgFontFamily}>
@@ -229,7 +247,7 @@ export function LoopCountVisual({ replayKey }: VisualProps) {
         fill="none"
         stroke={colors.border}
         strokeWidth={2}
-        strokeDasharray="28 28"
+        strokeDasharray={dashArray(PARA_ARROW_LENGTH)}
         animatedProps={arrowProps}
       />
 
@@ -356,7 +374,7 @@ export function AccumulatorVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [432, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [ACCUMULATOR_LENGTH, 0]),
       fillOpacity: 0.55 + pulse * 0.25
     };
   });
@@ -389,7 +407,7 @@ export function AccumulatorVisual({ replayKey }: VisualProps) {
         fill={colors.surfaceRaised}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="432 432"
+        strokeDasharray={dashArray(ACCUMULATOR_LENGTH)}
         animatedProps={boxProps}
       />
       <SvgText x={246} y={66} fill={colors.primaryBright} fontSize={11} fontWeight="800" textAnchor="middle" fontFamily={svgFontFamily}>

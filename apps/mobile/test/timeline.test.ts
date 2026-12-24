@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { LESSON_CARD_VISUALS } from "@learn/shared";
 import {
@@ -68,6 +68,30 @@ describe("visual implementation registry", () => {
     );
     for (const id of LESSON_CARD_VISUALS) {
       expect(source, id).toContain(id);
+    }
+  });
+});
+
+describe("visual source hygiene", () => {
+  const dir = join(__dirname, "..", "src", "components", "visuals");
+  const files = readdirSync(dir).filter((file) => file.endsWith(".tsx"));
+
+  it("uses svgFontFamily in every SVG text element", () => {
+    for (const file of files) {
+      const source = readFileSync(join(dir, file), "utf8");
+      const tags = source.match(/<(?:SvgText|AnimatedText)\b[\s\S]*?>/g) ?? [];
+      for (const tag of tags) {
+        expect(tag, `${file}: ${tag.slice(0, 60)}`).toContain(
+          "fontFamily={svgFontFamily}"
+        );
+      }
+    }
+  });
+
+  it("has no hand-typed reveal dash arrays", () => {
+    for (const file of files) {
+      const source = readFileSync(join(dir, file), "utf8");
+      expect(source, file).not.toMatch(/strokeDasharray="\d+(?:\.\d+)? \d+(?:\.\d+)?"/);
     }
   });
 });

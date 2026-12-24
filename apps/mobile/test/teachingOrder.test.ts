@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LessonCardVisual } from "@learn/shared";
+import { LESSON_CARD_VISUALS, type LessonCardVisual } from "@learn/shared";
 import { VISUAL_SPECS } from "../src/visuals/specs";
 import { VISUAL_LAYOUTS } from "../src/visuals/layout";
 
@@ -14,17 +14,27 @@ const LESSON_ORDER = [
   "tgs-l3",
   "tgs-l4",
   "tgs-l5",
+  "tgs-propiedades",
+  "tgs-tipos",
+  "tgs-modelar",
   "s1-l1",
   "s1-l2",
   "s1-leer",
   "s1-aritmetica",
+  "pseudo-operadores-2",
   "s1-intercambio",
   "s1-condiciones",
   "s1-l3",
   "s1-mod",
+  "pseudo-condicionales-5",
   "s1-l4",
   "s1-para",
-  "s1-acumulador"
+  "pseudo-bucles-5",
+  "s1-contador",
+  "s1-acumulador",
+  "s1-trazas",
+  "s1-funciones",
+  "s1-problemas"
 ] as const;
 
 const LESSON_TAUGHT: Record<string, readonly string[]> = {
@@ -33,17 +43,32 @@ const LESSON_TAUGHT: Record<string, readonly string[]> = {
   "tgs-l3": [],
   "tgs-l4": [],
   "tgs-l5": [],
+  "tgs-propiedades": [],
+  "tgs-tipos": [],
+  "tgs-modelar": [],
   "s1-l1": ["estructura-algoritmo", "escribir-salida"],
   "s1-l2": ["variables", "asignacion", "asignacion-sobrescribe"],
   "s1-leer": ["leer-entrada"],
   "s1-aritmetica": ["expresiones-aritmeticas", "asignacion"],
+  "pseudo-operadores-2": ["expresiones-aritmeticas", "precedencia-operatoria"],
   "s1-intercambio": ["variables-auxiliares", "asignacion"],
-  "s1-condiciones": ["comparaciones"],
+  "s1-condiciones": ["comparaciones", "operadores-logicos"],
   "s1-l3": ["condicion-si"],
   "s1-mod": ["operador-mod", "condicion-si"],
+  "pseudo-condicionales-5": ["condicional-anidada", "condicion-si", "comparaciones"],
   "s1-l4": ["mientras-bucle"],
   "s1-para": ["para-bucle", "para-paso"],
-  "s1-acumulador": ["acumulador-bucle"]
+  "pseudo-bucles-5": ["bucle-anidado", "para-bucle", "asignacion"],
+  "s1-contador": ["variables", "asignacion", "expresiones-aritmeticas"],
+  "s1-acumulador": ["acumulador-bucle"],
+  "s1-trazas": ["variables", "asignacion", "acumulador-bucle"],
+  "s1-funciones": ["funciones", "asignacion", "expresiones-aritmeticas"],
+  "s1-problemas": [
+    "funciones",
+    "asignacion",
+    "expresiones-aritmeticas",
+    "variables"
+  ]
 };
 
 const VISUAL_FIRST_LESSON: Record<LessonCardVisual, string> = {
@@ -64,7 +89,26 @@ const VISUAL_FIRST_LESSON: Record<LessonCardVisual, string> = {
   remainder: "s1-mod",
   "loop-while": "s1-l4",
   "loop-count": "s1-para",
-  accumulator: "s1-acumulador"
+  accumulator: "s1-acumulador",
+  synergy: "tgs-propiedades",
+  emergence: "tgs-propiedades",
+  "entropy-order": "tgs-propiedades",
+  homeostasis: "tgs-propiedades",
+  equifinality: "tgs-propiedades",
+  "open-closed-system": "tgs-tipos",
+  "black-box": "tgs-tipos",
+  "process-map": "tgs-modelar",
+  "arithmetic-operators": "s1-aritmetica",
+  "operator-precedence": "pseudo-operadores-2",
+  "logic-gates": "s1-condiciones",
+  "nested-condition": "pseudo-condicionales-5",
+  "nested-loops": "pseudo-bucles-5",
+  "function-machine": "s1-funciones",
+  "function-parameters": "s1-funciones",
+  "function-return": "s1-funciones",
+  counter: "s1-contador",
+  "trace-table": "s1-trazas",
+  "problem-breakdown": "s1-problemas"
 };
 
 /** Same case-sensitive pseudocode syntax rules used by the content guard. */
@@ -79,6 +123,7 @@ const SYNTAX_RULES: ReadonlyArray<{ concept: string; pattern: RegExp }> = [
   { concept: "para-paso", pattern: /\bPASO\b/ },
   { concept: "operador-mod", pattern: /\bMOD\b/ },
   { concept: "operadores-logicos", pattern: /\bY\b|\bO\b/ },
+  { concept: "funciones", pattern: /\bFUNCION\b|\bRETORNAR\b/ },
   { concept: "arreglos", pattern: /\bARREGLO\b|\bARRAY\b|\[[^\]]+\]/ },
   { concept: "comparaciones", pattern: /==|!=|>=|<=|(?<![-])<(?!-)|(?<![-])>(?!-)/ },
   {
@@ -119,7 +164,7 @@ function visualTexts(visual: LessonCardVisual): string[] {
 describe("visuals respect the teaching order", () => {
   it("assigns every visual a first lesson in the content order", () => {
     expect(Object.keys(VISUAL_FIRST_LESSON).sort()).toEqual(
-      Object.keys(VISUAL_SPECS).sort()
+      [...LESSON_CARD_VISUALS].sort()
     );
     for (const lessonId of Object.values(VISUAL_FIRST_LESSON)) {
       expect(LESSON_ORDER).toContain(lessonId as (typeof LESSON_ORDER)[number]);
@@ -180,6 +225,64 @@ describe("visuals respect the teaching order", () => {
     expect(captions).toContain("a <- b");
     expect(captions).toContain("b <- temp");
     expect(captions).not.toContain("auxiliar");
+  });
+
+  it("keeps every systems visual free of any pseudocode", () => {
+    const systemVisuals: readonly LessonCardVisual[] = [
+      "synergy",
+      "emergence",
+      "entropy-order",
+      "homeostasis",
+      "equifinality",
+      "open-closed-system",
+      "black-box",
+      "process-map"
+    ];
+    const codePattern =
+      /\b(INICIO|FIN|ESCRIBIR|LEER|SI|SI NO|MIENTRAS|PARA|FUNCION|RETORNAR)\b|<-|←|\[.*\]/;
+    for (const visual of systemVisuals) {
+      for (const text of visualTexts(visual)) {
+        expect(detectConcepts(text).size, `${visual}: "${text}"`).toBe(0);
+        expect(text, `${visual}: "${text}"`).not.toMatch(codePattern);
+      }
+    }
+  });
+
+  it("keeps arithmetic-operators and counter to variables and numbers", () => {
+    for (const visual of ["arithmetic-operators", "counter"] as const) {
+      const layout = VISUAL_LAYOUTS[visual];
+      for (const text of [...layout.texts.map((t) => t.text), ...(layout.extraTexts ?? [])]) {
+        expect(detectConcepts(text).size, `${visual}: "${text}"`).toBe(0);
+        expect(text, `${visual}: "${text}"`).not.toMatch(
+          /\b(INICIO|FIN|ESCRIBIR|LEER|SI|MIENTRAS|PARA|FUNCION|RETORNAR)\b/
+        );
+      }
+    }
+    const arithmetic = visualTexts("arithmetic-operators").join("\n");
+    for (const op of ["+", "-", "*", "/"]) {
+      expect(arithmetic).toContain(op);
+    }
+    expect(arithmetic).toMatch(/\d/);
+    expect(visualTexts("counter").join("\n")).toContain("contador");
+  });
+
+  it("uses the spec function syntax and no arrays in function visuals", () => {
+    const functionVisuals = [
+      "function-machine",
+      "function-parameters",
+      "function-return"
+    ] as const;
+    for (const visual of functionVisuals) {
+      const texts = visualTexts(visual).join("\n");
+      expect(texts, visual).toContain("FUNCION sumar(a, b)");
+      expect(texts, visual).toMatch(/RETORNAR a \+ b|sumar\(2, 3\)/);
+      expect(texts, visual).not.toMatch(/\bARREGLO\b|\bARRAY\b|\[[^\]]*\]/);
+    }
+    const machine = visualTexts("function-machine").join("\n");
+    expect(machine).toContain("FUNCION sumar(a, b)");
+    expect(machine).toContain("RETORNAR a + b");
+    expect(machine).toContain("FIN FUNCION");
+    expect(machine).toContain("total <- sumar(2, 3)");
   });
 
   it("condition-branch speaks of executions, not loop rounds", () => {

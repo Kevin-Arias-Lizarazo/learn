@@ -19,6 +19,8 @@ export interface VisualBox {
 export type TextAnchor = "start" | "middle" | "end";
 
 export interface VisualText {
+  /** Stable id so components read their drawn coordinates from this layout. */
+  id?: string;
   text: string;
   x: number;
   y: number;
@@ -57,6 +59,18 @@ export function estimateTextBounds(text: VisualText): Bounds {
     top: text.y - text.fontSize * 0.95,
     bottom: text.y + text.fontSize * 0.25
   };
+}
+
+export function layoutBox(layout: VisualLayout, id: string): VisualBox {
+  const box = layout.boxes.find((item) => item.id === id);
+  if (!box) throw new Error(`Missing visual box layout: ${id}`);
+  return box;
+}
+
+export function layoutText(layout: VisualLayout, id: string): VisualText {
+  const text = layout.texts.find((item) => item.id === id);
+  if (!text) throw new Error(`Missing visual text layout: ${id}`);
+  return text;
 }
 
 export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
@@ -298,5 +312,286 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
       { text: "0 + 4 + 6 + 2 = 12", x: 160, y: 176, fontSize: 11, anchor: "middle" }
     ],
     extraTexts: ["—", "0", "4", "10"]
+  },
+  synergy: {
+    boxes: [
+      { id: "separadas", x: 12, y: 24, w: 132, h: 136 },
+      { id: "juntas", x: 176, y: 24, w: 132, h: 136 },
+      { id: "loadLeft", x: 54, y: 112, w: 48, h: 26 },
+      { id: "loadRight", x: 216, y: 58, w: 52, h: 26 }
+    ],
+    texts: [
+      { id: "titleLeft", text: "Separadas", x: 78, y: 44, fontSize: 12, anchor: "middle", box: "separadas" },
+      { id: "titleRight", text: "Juntas", x: 242, y: 44, fontSize: 12, anchor: "middle", box: "juntas" },
+      { id: "loadLeftText", text: "carga", x: 78, y: 129, fontSize: 10, anchor: "middle", box: "loadLeft" },
+      { id: "loadRightText", text: "carga", x: 242, y: 75, fontSize: 10, anchor: "middle", box: "loadRight" },
+      { id: "note", text: "Juntas levantan más", x: 160, y: 181, fontSize: 11, anchor: "middle" }
+    ]
+  },
+  emergence: {
+    boxes: [],
+    texts: [
+      { id: "top", text: "cada punto: una regla simple", x: 160, y: 20, fontSize: 11, anchor: "middle" },
+      { id: "center", text: "patrón", x: 160, y: 99, fontSize: 16, anchor: "middle" },
+      { id: "bottom", text: "el patrón no vive en un punto", x: 160, y: 180, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "entropy-order": {
+    boxes: [{ id: "grid", x: 116, y: 56, w: 88, h: 88 }],
+    texts: [
+      { id: "title", text: "orden", x: 160, y: 20, fontSize: 12, anchor: "middle" },
+      { id: "energy", text: "energía", x: 42, y: 116, fontSize: 10, anchor: "middle" },
+      { id: "bottom", text: "con energía vuelve el orden", x: 160, y: 181, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  homeostasis: {
+    boxes: [{ id: "range", x: 116, y: 88, w: 88, h: 60 }],
+    texts: [
+      { id: "title", text: "el sistema se autorregula", x: 160, y: 22, fontSize: 12, anchor: "middle" },
+      { id: "range", text: "rango", x: 160, y: 110, fontSize: 11, anchor: "middle", box: "range" },
+      { id: "bottom", text: "volvió a su rango", x: 160, y: 170, fontSize: 12, anchor: "middle" }
+    ]
+  },
+  equifinality: {
+    boxes: [
+      { id: "start", x: 14, y: 76, w: 56, h: 38 },
+      { id: "goal", x: 250, y: 76, w: 56, h: 38 }
+    ],
+    texts: [
+      { id: "top", text: "distintos caminos", x: 160, y: 26, fontSize: 12, anchor: "middle" },
+      { id: "start", text: "inicio", x: 42, y: 100, fontSize: 11, anchor: "middle", box: "start" },
+      { id: "goal", text: "meta", x: 278, y: 100, fontSize: 12, anchor: "middle", box: "goal" },
+      { id: "bottom", text: "llegan al mismo lugar", x: 160, y: 172, fontSize: 11, anchor: "middle" }
+    ]
+  },
+  "open-closed-system": {
+    boxes: [
+      { id: "open", x: 12, y: 26, w: 140, h: 136 },
+      { id: "closed", x: 168, y: 26, w: 140, h: 136 },
+      { id: "openSystem", x: 46, y: 72, w: 72, h: 46 },
+      { id: "closedSystem", x: 202, y: 72, w: 72, h: 46 }
+    ],
+    texts: [
+      { id: "titleOpen", text: "abierto", x: 82, y: 46, fontSize: 12, anchor: "middle", box: "open" },
+      { id: "titleClosed", text: "cerrado", x: 238, y: 46, fontSize: 12, anchor: "middle", box: "closed" },
+      { id: "sysOpen", text: "sistema", x: 82, y: 101, fontSize: 10, anchor: "middle", box: "openSystem" },
+      { id: "sysClosed", text: "sistema", x: 238, y: 101, fontSize: 10, anchor: "middle", box: "closedSystem" },
+      { id: "noteOpen", text: "entra y sale", x: 82, y: 142, fontSize: 10, anchor: "middle", box: "open" },
+      { id: "noteClosed", text: "no intercambia", x: 238, y: 142, fontSize: 10, anchor: "middle", box: "closed" }
+    ]
+  },
+  "black-box": {
+    boxes: [
+      { id: "input", x: 12, y: 76, w: 66, h: 40 },
+      { id: "output", x: 242, y: 76, w: 66, h: 40 },
+      { id: "box", x: 100, y: 52, w: 120, h: 88 },
+      { id: "inside", x: 112, y: 66, w: 96, h: 60 }
+    ],
+    texts: [
+      { id: "title", text: "caja negra", x: 160, y: 22, fontSize: 13, anchor: "middle" },
+      { id: "inputText", text: "entrada", x: 45, y: 101, fontSize: 11, anchor: "middle", box: "input" },
+      { id: "outputText", text: "salida", x: 275, y: 101, fontSize: 11, anchor: "middle", box: "output" },
+      { id: "insideText", text: "adentro", x: 160, y: 102, fontSize: 12, anchor: "middle", box: "inside" },
+      { id: "bottom", text: "al abrirla se ven sus pasos", x: 160, y: 170, fontSize: 11, anchor: "middle" }
+    ],
+    extraTexts: ["?"]
+  },
+  "process-map": {
+    boxes: [
+      { id: "start", x: 88, y: 8, w: 120, h: 24 },
+      { id: "step1", x: 88, y: 44, w: 120, h: 24 },
+      { id: "step2", x: 88, y: 80, w: 120, h: 24 },
+      { id: "decision", x: 88, y: 116, w: 120, h: 24 },
+      { id: "end", x: 88, y: 152, w: 120, h: 24 }
+    ],
+    texts: [
+      { id: "startText", text: "inicio", x: 160, y: 24, fontSize: 11, anchor: "middle", box: "start" },
+      { id: "step1Text", text: "paso 1", x: 160, y: 60, fontSize: 11, anchor: "middle", box: "step1" },
+      { id: "step2Text", text: "paso 2", x: 160, y: 96, fontSize: 11, anchor: "middle", box: "step2" },
+      { id: "decisionText", text: "decisión", x: 160, y: 132, fontSize: 11, anchor: "middle", box: "decision" },
+      { id: "endText", text: "fin", x: 160, y: 168, fontSize: 11, anchor: "middle", box: "end" }
+    ]
+  },
+  "arithmetic-operators": {
+    boxes: [
+      { id: "opAdd", x: 18, y: 52, w: 136, h: 44 },
+      { id: "opSub", x: 166, y: 52, w: 136, h: 44 },
+      { id: "opMul", x: 18, y: 116, w: 136, h: 44 },
+      { id: "opDiv", x: 166, y: 116, w: 136, h: 44 }
+    ],
+    texts: [
+      { id: "a", text: "a = 8", x: 88, y: 28, fontSize: 14, anchor: "middle" },
+      { id: "b", text: "b = 2", x: 232, y: 28, fontSize: 14, anchor: "middle" },
+      { id: "add", text: "8 + 2 = 10", x: 86, y: 80, fontSize: 14, anchor: "middle", box: "opAdd" },
+      { id: "sub", text: "8 - 2 = 6", x: 234, y: 80, fontSize: 14, anchor: "middle", box: "opSub" },
+      { id: "mul", text: "8 * 2 = 16", x: 86, y: 144, fontSize: 14, anchor: "middle", box: "opMul" },
+      { id: "div", text: "8 / 2 = 4", x: 234, y: 144, fontSize: 14, anchor: "middle", box: "opDiv" },
+      { id: "bottom", text: "cada operador da un resultado", x: 160, y: 180, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "operator-precedence": {
+    boxes: [
+      { id: "first", x: 84, y: 44, w: 152, h: 46 },
+      { id: "second", x: 84, y: 104, w: 152, h: 46 }
+    ],
+    texts: [
+      { id: "expr", text: "2 + 3 * 4", x: 160, y: 28, fontSize: 16, anchor: "middle" },
+      { id: "firstLabel", text: "primero", x: 160, y: 60, fontSize: 10, anchor: "middle", box: "first" },
+      { id: "firstValue", text: "3 * 4 = 12", x: 160, y: 80, fontSize: 13, anchor: "middle", box: "first" },
+      { id: "secondLabel", text: "después", x: 160, y: 120, fontSize: 10, anchor: "middle", box: "second" },
+      { id: "secondValue", text: "2 + 12 = 14", x: 160, y: 140, fontSize: 13, anchor: "middle", box: "second" },
+      { id: "bottom", text: "el resultado es 14", x: 160, y: 174, fontSize: 12, anchor: "middle" }
+    ]
+  },
+  "logic-gates": {
+    boxes: [
+      { id: "gateY", x: 10, y: 44, w: 92, h: 100 },
+      { id: "gateO", x: 114, y: 44, w: 92, h: 100 },
+      { id: "gateNO", x: 218, y: 44, w: 92, h: 100 }
+    ],
+    texts: [
+      { id: "legend", text: "V = verdadero · F = falso", x: 160, y: 22, fontSize: 10, anchor: "middle" },
+      { id: "yTitle", text: "Y", x: 56, y: 68, fontSize: 18, anchor: "middle", box: "gateY" },
+      { id: "yInputs", text: "V Y V", x: 56, y: 96, fontSize: 12, anchor: "middle", box: "gateY" },
+      { id: "yResult", text: "V", x: 56, y: 128, fontSize: 18, anchor: "middle", box: "gateY" },
+      { id: "oTitle", text: "O", x: 160, y: 68, fontSize: 18, anchor: "middle", box: "gateO" },
+      { id: "oInputs", text: "F O V", x: 160, y: 96, fontSize: 12, anchor: "middle", box: "gateO" },
+      { id: "oResult", text: "V", x: 160, y: 128, fontSize: 18, anchor: "middle", box: "gateO" },
+      { id: "noTitle", text: "NO", x: 264, y: 68, fontSize: 18, anchor: "middle", box: "gateNO" },
+      { id: "noInputs", text: "V", x: 264, y: 96, fontSize: 12, anchor: "middle", box: "gateNO" },
+      { id: "noResult", text: "F", x: 264, y: 128, fontSize: 18, anchor: "middle", box: "gateNO" },
+      { id: "bottom", text: "Y: las dos · O: una · NO: al revés", x: 160, y: 168, fontSize: 11, anchor: "middle" }
+    ]
+  },
+  "nested-condition": {
+    boxes: [
+      { id: "outer", x: 92, y: 18, w: 136, h: 38 },
+      { id: "yes", x: 24, y: 72, w: 132, h: 94 },
+      { id: "no", x: 178, y: 72, w: 118, h: 94 },
+      { id: "inner", x: 38, y: 104, w: 104, h: 38 }
+    ],
+    texts: [
+      { id: "outerText", text: "SI edad >= 18", x: 160, y: 43, fontSize: 12, anchor: "middle", box: "outer" },
+      { id: "yesTitle", text: "SI", x: 90, y: 90, fontSize: 12, anchor: "middle", box: "yes" },
+      { id: "innerText", text: "SI pagó", x: 90, y: 128, fontSize: 12, anchor: "middle", box: "inner" },
+      { id: "noTitle", text: "NO", x: 237, y: 90, fontSize: 12, anchor: "middle", box: "no" },
+      { id: "noNote", text: "sigue directo", x: 237, y: 132, fontSize: 10, anchor: "middle", box: "no" },
+      { id: "bottom", text: "la segunda pregunta solo vive en una rama", x: 160, y: 181, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "nested-loops": {
+    boxes: [
+      { id: "row1Outer", x: 16, y: 48, w: 80, h: 46 },
+      { id: "row2Outer", x: 16, y: 104, w: 80, h: 46 },
+      { id: "row1Inner", x: 108, y: 48, w: 196, h: 46 },
+      { id: "row2Inner", x: 108, y: 104, w: 196, h: 46 }
+    ],
+    texts: [
+      { id: "header", text: "PARA i ← 1 HASTA 2", x: 160, y: 22, fontSize: 12, anchor: "middle" },
+      { id: "colOuter", text: "externo", x: 56, y: 40, fontSize: 10, anchor: "middle" },
+      { id: "colInner", text: "interno", x: 206, y: 40, fontSize: 10, anchor: "middle" },
+      { id: "row1OuterText", text: "i = 1", x: 56, y: 74, fontSize: 13, anchor: "middle", box: "row1Outer" },
+      { id: "row1InnerText", text: "j = 1, 2, 3 ✓", x: 206, y: 74, fontSize: 12, anchor: "middle", box: "row1Inner" },
+      { id: "row2OuterText", text: "i = 2", x: 56, y: 130, fontSize: 13, anchor: "middle", box: "row2Outer" },
+      { id: "row2InnerText", text: "j = 1, 2, 3 ✓", x: 206, y: 130, fontSize: 12, anchor: "middle", box: "row2Inner" },
+      { id: "bottom", text: "el interno se completa en cada vuelta externa", x: 160, y: 176, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "function-machine": {
+    boxes: [
+      { id: "caller", x: 14, y: 12, w: 292, h: 50 },
+      { id: "machine", x: 48, y: 72, w: 224, h: 102 }
+    ],
+    texts: [
+      { id: "call", text: "total <- sumar(2, 3)", x: 160, y: 32, fontSize: 13, anchor: "middle", box: "caller" },
+      { id: "result", text: "total = 5", x: 160, y: 53, fontSize: 12, anchor: "middle", box: "caller" },
+      { id: "header", text: "FUNCION sumar(a, b)", x: 160, y: 94, fontSize: 12, anchor: "middle", box: "machine" },
+      { id: "step", text: "paso 1: a + b", x: 160, y: 120, fontSize: 11, anchor: "middle", box: "machine" },
+      { id: "return", text: "RETORNAR a + b", x: 160, y: 145, fontSize: 12, anchor: "middle", box: "machine" },
+      { id: "end", text: "FIN FUNCION", x: 160, y: 165, fontSize: 11, anchor: "middle", box: "machine" }
+    ]
+  },
+  "function-parameters": {
+    boxes: [
+      { id: "header", x: 40, y: 12, w: 240, h: 38 },
+      { id: "slotA", x: 52, y: 70, w: 88, h: 62 },
+      { id: "slotB", x: 180, y: 70, w: 88, h: 62 }
+    ],
+    texts: [
+      { id: "headerText", text: "FUNCION sumar(a, b)", x: 160, y: 37, fontSize: 14, anchor: "middle", box: "header" },
+      { id: "slotALabel", text: "a", x: 96, y: 88, fontSize: 12, anchor: "middle", box: "slotA" },
+      { id: "slotAValue", text: "2", x: 96, y: 118, fontSize: 20, anchor: "middle", box: "slotA" },
+      { id: "slotBLabel", text: "b", x: 224, y: 88, fontSize: 12, anchor: "middle", box: "slotB" },
+      { id: "slotBValue", text: "3", x: 224, y: 118, fontSize: 20, anchor: "middle", box: "slotB" },
+      { id: "callText", text: "sumar(2, 3)", x: 160, y: 156, fontSize: 13, anchor: "middle" },
+      { id: "bottom", text: "cada valor entra en su lugar", x: 160, y: 180, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "function-return": {
+    boxes: [
+      { id: "func", x: 40, y: 8, w: 240, h: 114 },
+      { id: "caller", x: 14, y: 134, w: 292, h: 48 }
+    ],
+    texts: [
+      { id: "header", text: "FUNCION sumar(a, b)", x: 160, y: 30, fontSize: 12, anchor: "middle", box: "func" },
+      { id: "calc", text: "calcula a + b", x: 160, y: 62, fontSize: 11, anchor: "middle", box: "func" },
+      { id: "return", text: "RETORNAR a + b", x: 160, y: 88, fontSize: 12, anchor: "middle", box: "func" },
+      { id: "end", text: "FIN FUNCION", x: 160, y: 110, fontSize: 11, anchor: "middle", box: "func" },
+      { id: "call", text: "total <- sumar(2, 3)", x: 112, y: 164, fontSize: 11, anchor: "middle", box: "caller" },
+      { id: "result", text: "total = 5", x: 250, y: 164, fontSize: 13, anchor: "middle", box: "caller" }
+    ]
+  },
+  counter: {
+    boxes: [{ id: "counterBox", x: 112, y: 44, w: 112, h: 88 }],
+    texts: [
+      { id: "value", text: "3", x: 168, y: 110, fontSize: 28, anchor: "middle", box: "counterBox" },
+      { id: "label", text: "contador", x: 168, y: 64, fontSize: 12, anchor: "middle", box: "counterBox" },
+      { id: "events", text: "evento", x: 54, y: 36, fontSize: 11, anchor: "middle" },
+      { id: "bottom", text: "solo sube cuando pasa algo", x: 160, y: 172, fontSize: 11, anchor: "middle" }
+    ],
+    extraTexts: ["0", "1", "2"]
+  },
+  "trace-table": {
+    boxes: [
+      { id: "table", x: 20, y: 16, w: 280, h: 140 },
+      { id: "head", x: 24, y: 20, w: 272, h: 28 },
+      { id: "row1", x: 24, y: 52, w: 272, h: 30 },
+      { id: "row2", x: 24, y: 86, w: 272, h: 30 },
+      { id: "row3", x: 24, y: 120, w: 272, h: 30 }
+    ],
+    texts: [
+      { id: "headPaso", text: "paso", x: 68, y: 39, fontSize: 11, anchor: "middle", box: "head" },
+      { id: "headI", text: "i", x: 160, y: 39, fontSize: 11, anchor: "middle", box: "head" },
+      { id: "headTotal", text: "total", x: 252, y: 39, fontSize: 11, anchor: "middle", box: "head" },
+      { id: "r1Paso", text: "1", x: 68, y: 72, fontSize: 12, anchor: "middle", box: "row1" },
+      { id: "r1I", text: "1", x: 160, y: 72, fontSize: 12, anchor: "middle", box: "row1" },
+      { id: "r1Total", text: "1", x: 252, y: 72, fontSize: 12, anchor: "middle", box: "row1" },
+      { id: "r2Paso", text: "2", x: 68, y: 106, fontSize: 12, anchor: "middle", box: "row2" },
+      { id: "r2I", text: "2", x: 160, y: 106, fontSize: 12, anchor: "middle", box: "row2" },
+      { id: "r2Total", text: "3", x: 252, y: 106, fontSize: 12, anchor: "middle", box: "row2" },
+      { id: "r3Paso", text: "3", x: 68, y: 140, fontSize: 12, anchor: "middle", box: "row3" },
+      { id: "r3I", text: "3", x: 160, y: 140, fontSize: 12, anchor: "middle", box: "row3" },
+      { id: "r3Total", text: "6", x: 252, y: 140, fontSize: 12, anchor: "middle", box: "row3" },
+      { id: "bottom", text: "cada fila es una vuelta", x: 160, y: 174, fontSize: 11, anchor: "middle" }
+    ]
+  },
+  "problem-breakdown": {
+    boxes: [
+      { id: "big", x: 96, y: 14, w: 128, h: 34 },
+      { id: "part1", x: 16, y: 68, w: 88, h: 46 },
+      { id: "part2", x: 116, y: 68, w: 88, h: 46 },
+      { id: "part3", x: 216, y: 68, w: 88, h: 46 },
+      { id: "solution", x: 96, y: 140, w: 128, h: 36 }
+    ],
+    texts: [
+      { id: "bigText", text: "problema grande", x: 160, y: 37, fontSize: 11, anchor: "middle", box: "big" },
+      { id: "part1Title", text: "parte 1", x: 60, y: 85, fontSize: 11, anchor: "middle", box: "part1" },
+      { id: "part1Check", text: "✓", x: 60, y: 105, fontSize: 12, anchor: "middle", box: "part1" },
+      { id: "part2Title", text: "parte 2", x: 160, y: 85, fontSize: 11, anchor: "middle", box: "part2" },
+      { id: "part2Check", text: "✓", x: 160, y: 105, fontSize: 12, anchor: "middle", box: "part2" },
+      { id: "part3Title", text: "parte 3", x: 260, y: 85, fontSize: 11, anchor: "middle", box: "part3" },
+      { id: "part3Check", text: "✓", x: 260, y: 105, fontSize: 12, anchor: "middle", box: "part3" },
+      { id: "solutionText", text: "solución", x: 160, y: 163, fontSize: 13, anchor: "middle", box: "solution" }
+    ]
   }
 };

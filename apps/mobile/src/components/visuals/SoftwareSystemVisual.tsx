@@ -3,6 +3,7 @@ import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated
 import { Circle, Line, Rect } from "react-native-svg";
 import { colors } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import { dashArray, roundedRectPerimeter } from "../../visuals/geometry";
 import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -12,6 +13,8 @@ interface Props {
   replayKey: number;
 }
 
+const FRAME_LENGTH = roundedRectPerimeter(236, 122, 20);
+
 /** Software system: data enters the app, functions process it, screen shows output. */
 export function SoftwareSystemVisual({ replayKey }: Props) {
   const story = useVisualStory(VISUAL_SPECS["software-system"], replayKey);
@@ -19,7 +22,7 @@ export function SoftwareSystemVisual({ replayKey }: Props) {
 
   const frameProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 600, 1700);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [720, 0]) };
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [FRAME_LENGTH, 0]) };
   });
   const processProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 1900, 2800);
@@ -81,7 +84,7 @@ export function SoftwareSystemVisual({ replayKey }: Props) {
         fillOpacity={0.8}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="720 720"
+        strokeDasharray={dashArray(FRAME_LENGTH)}
         animatedProps={frameProps}
       />
       <Line x1={42} y1={62} x2={278} y2={62} stroke={colors.border} strokeWidth={1.5} />

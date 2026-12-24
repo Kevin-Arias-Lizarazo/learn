@@ -3,6 +3,7 @@ import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated
 import { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
 import { colors, svgFontFamily } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
+import { dashArray, roundedRectPerimeter } from "../../visuals/geometry";
 import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -13,6 +14,9 @@ const AnimatedText = Animated.createAnimatedComponent(SvgText);
 interface VisualProps {
   replayKey: number;
 }
+
+const COND_LENGTH = roundedRectPerimeter(112, 44, 14);
+const BRANCH_LENGTH = roundedRectPerimeter(112, 54, 14);
 
 /** Condition branch: evaluates n > 10, sends 12 down SÍ and 4 down NO. */
 export function ConditionBranchVisual({ replayKey }: VisualProps) {
@@ -25,7 +29,7 @@ export function ConditionBranchVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [316, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [COND_LENGTH, 0]),
       fillOpacity: 0.55 + pulse * 0.25
     };
   });
@@ -39,7 +43,7 @@ export function ConditionBranchVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [336, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [BRANCH_LENGTH, 0]),
       fillOpacity: 0.45 + Math.sin(active * Math.PI) * 0.35 + done * pulse * 0.25
     };
   });
@@ -50,7 +54,7 @@ export function ConditionBranchVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [336, 0]),
+      strokeDashoffset: interpolate(p, [0, 1], [BRANCH_LENGTH, 0]),
       fillOpacity: 0.45 + Math.sin(active * Math.PI) * 0.35 + done * (1 - pulse) * 0.25
     };
   });
@@ -105,7 +109,7 @@ export function ConditionBranchVisual({ replayKey }: VisualProps) {
         fill={colors.primaryDeep}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="316 316"
+        strokeDasharray={dashArray(COND_LENGTH)}
         animatedProps={condProps}
       />
       <SvgText x={160} y={45} fill={colors.text} fontSize={14} fontWeight="800" textAnchor="middle" fontFamily={svgFontFamily}>
@@ -124,7 +128,7 @@ export function ConditionBranchVisual({ replayKey }: VisualProps) {
         fill={colors.successSoft}
         stroke={colors.success}
         strokeWidth={2.5}
-        strokeDasharray="336 336"
+        strokeDasharray={dashArray(BRANCH_LENGTH)}
         animatedProps={siProps}
       />
       <SvgText x={80} y={140} fill={colors.success} fontSize={14} fontWeight="800" textAnchor="middle" fontFamily={svgFontFamily}>
@@ -143,7 +147,7 @@ export function ConditionBranchVisual({ replayKey }: VisualProps) {
         fill={colors.surfaceRaised}
         stroke={colors.accent}
         strokeWidth={2.5}
-        strokeDasharray="336 336"
+        strokeDasharray={dashArray(BRANCH_LENGTH)}
         animatedProps={noProps}
       />
       <SvgText x={240} y={140} fill={colors.accent} fontSize={14} fontWeight="800" textAnchor="middle" fontFamily={svgFontFamily}>
