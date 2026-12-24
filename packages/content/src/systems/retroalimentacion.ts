@@ -45,10 +45,10 @@ export const retroalimentacion: Topic = {
           id: "tgs-retroalimentacion-1-e1",
           prompt: "En la ducha, girás la canilla, sentís de nuevo el agua y volvés a ajustar. ¿Qué es eso?",
           options: [
-            "Un componente que reemplaza a la canilla",
+            "Un límite que deja pasar el agua hacia el entorno",
             "Retroalimentación: la salida vuelve como entrada",
-            "Una entrada que no tiene salida en el sistema",
-            "Un límite que separa el agua del entorno"
+            "Un flujo simple en el que la salida no vuelve a entrar",
+            "Una entrada inicial que llega una sola vez al sistema"
           ],
           correctIndex: 1,
           explanation:
@@ -61,12 +61,12 @@ export const retroalimentacion: Topic = {
           id: "tgs-retroalimentacion-1-e2",
           prompt: "El cocinero prueba la salsa y agrega sal. ¿Qué es la prueba en el lazo?",
           options: [
-            "La salida que vuelve como entrada para ajustar",
-            "El proceso que mezcla los tomates con la cebolla",
             "El objetivo del sistema de la cocina",
-            "La entrada inicial que llega del proveedor"
+            "La entrada inicial que llega del proveedor",
+            "La salida que vuelve como entrada para ajustar",
+            "El proceso que mezcla los tomates con la cebolla"
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "Probar la salsa es recibir un resultado que vuelve como entrada para corregir el sabor. Los tomates que llegan del proveedor son la entrada inicial del flujo.",
           concept: "retroalimentacion",
@@ -80,8 +80,8 @@ export const retroalimentacion: Topic = {
             "La retroalimentación es la ___ que vuelve como ___ para ajustar el sistema."
           ],
           blanks: [
-            { options: ["Pregunta", "Entrada", "Salida"], correctIndex: 2 },
-            { options: ["Entrada", "Moneda", "Fecha"], correctIndex: 0 }
+            { options: ["Respuesta", "Entrada", "Salida"], correctIndex: 2 },
+            { options: ["Entrada", "Señal", "Salida"], correctIndex: 0 }
           ],
           explanation:
             "La salida vuelve como entrada para ajustar el funcionamiento del sistema. Si la salida no vuelve, no hay retroalimentación.",
@@ -138,14 +138,14 @@ export const retroalimentacion: Topic = {
           id: "tgs-retroalimentacion-2-e1",
           prompt: "¿Cuál de estos casos es retroalimentación?",
           options: [
-            "Una lámpara que se prende y se apaga con un botón fijo",
-            "Una llave que abre la canilla una sola vez al día",
-            "Un cartel que muestra el nombre de una calle siempre igual",
-            "Un técnico de fútbol que cambia jugadores según el resultado"
+            "Un cartel que muestra el nombre de la calle siempre igual",
+            "Una lámpara que se prende y se apaga con un mismo botón fijo",
+            "Una impresora que recibe el mismo archivo cada mañana temprano",
+            "Una app de idiomas que repasa los temas en que te equivocaste"
           ],
           correctIndex: 3,
           explanation:
-            "El técnico usa el resultado del partido como entrada para cambiar su plan: la salida vuelve al sistema. La lámpara y el cartel no ajustan nada según su resultado.",
+            "La app usa el resultado de tus respuestas para cambiar lo que te propone después: la salida vuelve como entrada. El cartel y la lámpara no ajustan nada según su resultado.",
           concept: "retroalimentacion",
           requires: ["retroalimentacion"]
         },
@@ -170,14 +170,14 @@ export const retroalimentacion: Topic = {
           id: "tgs-retroalimentacion-2-e3",
           prompt: "¿Cuál de estos sistemas trabaja solo con un flujo simple, sin usar su resultado?",
           options: [
-            "Una ducha que vuelve a sentir el agua que dejó salir",
-            "Una lámpara que se prende con un botón y no cambia según su luz",
-            "Un equipo que cambia su táctica según el marcador del partido",
-            "Una panadería que agrega sal según prueba la masa"
+            "Un equipo que cambia su táctica según el marcador",
+            "Un cartel luminoso que se prende con un interruptor fijo",
+            "Una app que propone repasar según tus errores",
+            "Un horno que vuelve a medir la temperatura tras encender"
           ],
           correctIndex: 1,
           explanation:
-            "La lámpara no usa su resultado como entrada nueva: solo hay un flujo simple. Los otros tres casos ajustan lo que hacen con lo que devuelve el sistema.",
+            "El cartel no usa su resultado como entrada nueva: solo hay un flujo simple. Los otros tres casos ajustan lo que hacen con lo que devuelve el sistema.",
           concept: "retroalimentacion",
           requires: ["retroalimentacion"]
         },
@@ -186,7 +186,7 @@ export const retroalimentacion: Topic = {
           id: "tgs-retroalimentacion-2-e4",
           prompt: "¿Cómo se llama la salida que vuelve como entrada para ajustar el sistema? Escribí una palabra.",
           code: ["La salida que vuelve como entrada para ajustar es la ___."],
-          acceptedOutputs: ["retroalimentación", "retroalimentacion"],
+          acceptedOutputs: ["retroalimentación", "retroalimentacion", "realimentación", "realimentacion"],
           explanation: "Cuando la salida vuelve como entrada para corregir lo que sigue, hay retroalimentación. Un flujo simple no tiene esa vuelta.",
           concept: "retroalimentacion",
           requires: ["retroalimentacion"]
@@ -230,32 +230,32 @@ export const retroalimentacion: Topic = {
         {
           kind: "mc",
           id: "tgs-retroalimentacion-3-e1",
-          prompt: "El horno de barro se enfría y le agregás leña hasta volver al calor buscado. ¿Qué tipo de retroalimentación es?",
+          prompt: "La heladera no enfría lo suficiente y enciende el motor hasta volver a la temperatura elegida. ¿Qué tipo de retroalimentación es?",
           options: [
             "Un flujo simple sin ninguna vuelta del resultado",
-            "Un límite que impide la entrada de leña al horno",
+            "Un límite que impide la entrada de frío a la heladera",
             "Negativa: corrige el resultado que se alejó del objetivo",
             "Positiva: amplifica el cambio que ya está pasando"
           ],
           correctIndex: 2,
           explanation:
-            "La corrección acerca el horno al calor buscado: retroalimentación negativa. La positiva no corrige: refuerza el mismo cambio que ya ocurre.",
+            "La corrección acerca la heladera al frío buscado: retroalimentación negativa. La positiva no corrige: refuerza el mismo cambio que ya ocurre.",
           concept: "retroalimentacion-negativa",
           requires: ["retroalimentacion"]
         },
         {
           kind: "mc",
           id: "tgs-retroalimentacion-3-e2",
-          prompt: "Un rumor que cada vez más gente repite se va agrandando. ¿Qué tipo de retroalimentación es?",
+          prompt: "Un video tiene muchas reproducciones y aparece en la portada, lo que le da todavía más reproducciones. ¿Qué tipo de retroalimentación es?",
           options: [
-            "Negativa: corrige el rumor hasta dejarlo en nada",
+            "Negativa: corrige las reproducciones hasta bajarlas",
             "Un flujo simple que no depende del resultado",
-            "Un objetivo que el sistema cambia sin vuelta",
+            "Una relación de paso entre la portada y el video",
             "Positiva: refuerza el mismo cambio y lo hace crecer"
           ],
           correctIndex: 3,
           explanation:
-            "Cada repetición refuerza el rumor y lo agranda: retroalimentación positiva. La negativa traería el efecto de vuelta hacia un objetivo.",
+            "Cada reproducción empuja el video a la portada, y la portada trae más reproducciones: retroalimentación positiva. La negativa lo corregiría para acercarlo a un objetivo.",
           concept: "retroalimentacion-positiva",
           requires: ["retroalimentacion"]
         },
@@ -267,7 +267,7 @@ export const retroalimentacion: Topic = {
             "La negativa corrige hacia el objetivo y la positiva amplifica el cambio",
             "La negativa amplifica el cambio y la positiva corrige hacia el objetivo",
             "La negativa no tiene vuelta y la positiva sí tiene vuelta",
-            "La negativa se usa en máquinas y la positiva solo en personas"
+            "La negativa y la positiva sirven para lo mismo en el sistema"
           ],
           correctIndex: 0,
           explanation:
@@ -323,32 +323,32 @@ export const retroalimentacion: Topic = {
         {
           kind: "mc",
           id: "tgs-retroalimentacion-4-e1",
-          prompt: "La app de transporte avisa que el viaje tardó y ofrece otro camino. ¿Qué tipo de retroalimentación usa?",
+          prompt: "Una app de riego prende la bomba cuando el suelo está seco y la apaga cuando se humedece. ¿Qué tipo de retroalimentación usa?",
           options: [
-            "Un flujo simple: el aviso no cambia ninguna entrada",
-            "Negativa: usa el aviso para acercar el próximo viaje al objetivo",
-            "Positiva: agranda el problema que ya apareció en el viaje",
-            "Ninguna: el aviso es una salida que no vuelve al sistema"
+            "Ninguna: la bomba es una salida que no vuelve al sistema",
+            "Negativa: corrige para acercar el riego al objetivo",
+            "Positiva: amplifica el cambio que ya está pasando",
+            "Un flujo simple: la humedad no vuelve a entrar"
           ],
           correctIndex: 1,
           explanation:
-            "El aviso del viaje tardío vuelve como entrada para corregir el siguiente viaje: retroalimentación negativa. La positiva agrandaría el problema en vez de acercarse al objetivo.",
+            "La humedad medida vuelve como entrada para prender o apagar la bomba: retroalimentación negativa. La positiva agrandaría el cambio en vez de acercarse al objetivo.",
           concept: "retroalimentacion-negativa",
           requires: ["retroalimentacion", "entrada-proceso-salida"]
         },
         {
           kind: "mc",
           id: "tgs-retroalimentacion-4-e2",
-          prompt: "La app da más descuentos a quien más pide viajes. ¿Qué efecto tiene esa retroalimentación?",
+          prompt: "Una app de recetas muestra primero las recetas más guardadas, y eso hace que se guarden todavía más. ¿Qué efecto tiene esa retroalimentación?",
           options: [
-            "Ninguna: los descuentos no dependen de los pedidos",
-            "Un límite: separa los pedidos del entorno de la app",
-            "Positiva: refuerza el cambio y los pedidos crecen",
-            "Negativa: corrige los pedidos hasta bajarlos"
+            "Ninguna: los guardados no dependen de la portada",
+            "Un flujo simple: la portada no recibe ninguna entrada",
+            "Positiva: refuerza el cambio y lo hace crecer",
+            "Negativa: corrige los guardados hasta bajarlos"
           ],
           correctIndex: 2,
           explanation:
-            "Más pedidos traen más descuentos, y más descuentos traen más pedidos: la vuelta amplifica el cambio. Es retroalimentación positiva, no negativa.",
+            "Más guardados llevan la receta a la portada, y la portada trae más guardados: la vuelta amplifica el cambio. Es retroalimentación positiva, no negativa.",
           concept: "retroalimentacion-positiva",
           requires: ["retroalimentacion"]
         },
@@ -358,7 +358,7 @@ export const retroalimentacion: Topic = {
           prompt: "¿Para qué sirve recibir la vuelta del resultado en un sistema?",
           options: [
             "Para que el sistema no reciba más entradas del entorno",
-            "Para que el límite del sistema desaparezca por completo",
+            "Para que el límite del sistema deje pasar todos los cambios",
             "Para cambiar el objetivo sin mirar lo que el sistema logra",
             "Para decidir si conviene corregir o amplificar lo que pasa"
           ],
@@ -393,6 +393,12 @@ export const retroalimentacion: Topic = {
           text: "Un sistema puede tener varias vueltas a la vez: una corrige el rumbo y otra amplifica lo que funciona. Mirar cada vuelta por separado ayuda a entender el sistema completo.",
           visual: "feedback-loop",
           teaches: ["retroalimentacion"]
+        },
+        {
+          title: "La vuelta puede tardar",
+          text: "En una biblioteca, si un libro se rompe y muchos socios se quejan, la biblioteca cambia cómo presta ese libro. La vuelta tardó, pero sirvió para corregir.",
+          visual: "feedback-loop",
+          teaches: ["retroalimentacion", "retroalimentacion-negativa"]
         }
       ],
       soundscape: "engine",
@@ -401,16 +407,16 @@ export const retroalimentacion: Topic = {
         {
           kind: "mc",
           id: "tgs-retroalimentacion-5-e1",
-          prompt: "En una panadería sobra pan al final del día y al día siguiente amasan menos. ¿Qué muestra esto?",
+          prompt: "En una verdulería, si al final del día quedan muchos tomates, al día siguiente compran menos. ¿Qué muestra esto?",
           options: [
             "Que la salida vuelve como entrada para corregir la próxima vez",
-            "Que la panadería no tiene retroalimentación ni flujo",
-            "Que el límite de la panadería impide cualquier salida",
-            "Que el pan que sobra es una entrada que no tiene salida"
+            "Que el límite de la verdulería impide que salgan tomates",
+            "Que la verdulería no tiene flujo de entradas ni salidas",
+            "Que los tomates son una entrada que no tiene salida"
           ],
           correctIndex: 0,
           explanation:
-            "El pan que sobra es la salida, y lo que se aprende de ella vuelve como entrada para amasar menos: retroalimentación. La salida cruzó el límite y su efecto regresó al sistema.",
+            "Los tomates que sobran son la salida, y lo que se aprende de ella vuelve como entrada para comprar menos: retroalimentación. La salida cruzó el límite y su efecto regresó al sistema.",
           concept: "retroalimentacion",
           requires: ["retroalimentacion", "limites-sistema"]
         },
@@ -419,7 +425,7 @@ export const retroalimentacion: Topic = {
           id: "tgs-retroalimentacion-5-e2",
           prompt: "¿Por qué el objetivo es necesario para la retroalimentación negativa?",
           options: [
-            "Porque el objetivo hace que la salida crezca sin control",
+            "Porque sin objetivo la retroalimentación negativa se vuelve positiva",
             "Porque sin objetivo no se sabe si el resultado se acercó o se alejó",
             "Porque sin objetivo el sistema no tiene entradas ni salidas",
             "Porque el objetivo reemplaza la vuelta del resultado al sistema"
@@ -456,8 +462,8 @@ export const retroalimentacion: Topic = {
             "La positiva ___: refuerza el mismo cambio."
           ],
           blanks: [
-            { options: ["Entrada", "Salida", "Parte"], correctIndex: 1 },
-            { options: ["Pregunta", "Estructura", "Entrada"], correctIndex: 2 },
+            { options: ["Entrada", "Salida", "Reacción"], correctIndex: 1 },
+            { options: ["Respuesta", "Estructura", "Entrada"], correctIndex: 2 },
             { options: ["Corrige", "Separa", "Amplifica"], correctIndex: 0 },
             { options: ["Separa", "Amplifica", "Corrige"], correctIndex: 1 }
           ],

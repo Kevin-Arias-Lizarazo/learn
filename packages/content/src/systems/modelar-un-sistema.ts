@@ -25,16 +25,16 @@ export const modelarUnSistema: Topic = {
           teaches: ["analisis-antes-codigo", "definicion-sistema"]
         },
         {
-          title: "Mirar el flujo completo",
-          text: "Después identificá entradas, proceso y salidas. Si podés contar el sistema como una historia de principio a fin, ya tenés su flujo completo.",
-          visual: "input-process-output",
-          teaches: ["analisis-antes-codigo", "entrada-proceso-salida"]
-        },
-        {
-          title: "Recién después, cómo",
-          text: "Con el objetivo, el flujo y el límite claros, recién ahí elegís herramientas y escribís el programa. Empezar sin ese análisis es avanzar a ciegas.",
+          title: "Marcar el límite",
+          text: "Antes de seguir, marcá el límite: qué queda dentro del sistema y qué queda afuera, en el entorno. Sin ese límite no se sabe qué entradas y salidas mirar.",
           visual: "boundary-environment",
           teaches: ["analisis-antes-codigo", "limites-sistema"]
+        },
+        {
+          title: "El flujo y después el cómo",
+          text: "Con el límite marcado, identificá entradas, proceso y salidas: ese es el flujo. Recién con objetivo, límite y flujo claros elegís herramientas y escribís el programa.",
+          visual: "input-process-output",
+          teaches: ["analisis-antes-codigo", "entrada-proceso-salida", "limites-sistema"]
         }
       ],
       soundscape: "engine",
@@ -42,16 +42,16 @@ export const modelarUnSistema: Topic = {
       exercises: [
         {
           kind: "order_steps",
-          id: "tgs-l3-e4",
+          id: "tgs-l5-e3",
           prompt: "Ordená los pasos para analizar un sistema antes de programarlo:",
           steps: [
             "Definir el objetivo del sistema",
-            "Identificar entradas, proceso y salidas",
             "Marcar el límite: qué queda dentro y qué fuera",
+            "Identificar entradas, proceso y salidas",
             "Recién ahí, decidir cómo construirlo"
           ],
           explanation:
-            "Primero el qué y el para qué (objetivo, flujo y límite), después el cómo (la construcción). Saltar directo al programa es avanzar a ciegas.",
+            "Primero el para qué (objetivo) y el alcance (límite), después el flujo, y recién al final el cómo (la construcción). Sin límite no se sabe qué son entradas y qué queda en el entorno.",
           concept: "analisis-antes-codigo",
           requires: ["limites-sistema", "entrada-proceso-salida", "definicion-sistema"]
         },
@@ -83,7 +83,7 @@ export const modelarUnSistema: Topic = {
           ],
           correctIndex: 0,
           explanation:
-            "Objetivo, flujo y límite son el qué y el para qué. La construcción es el cómo y viene después.",
+            "Objetivo, límite y flujo son el qué y el para qué. La construcción es el cómo y viene después.",
           concept: "analisis-antes-codigo",
           requires: ["limites-sistema"]
         }
@@ -144,14 +144,14 @@ export const modelarUnSistema: Topic = {
           id: "tgs-modelar-un-sistema-2-e2",
           prompt: "¿Qué partes tiene un mapa de proceso?",
           options: [
-            "Componentes, precios y colores conectados por líneas",
-            "Entradas, salidas y un solo paso sin ninguna flecha",
-            "Inicio, pasos, una decisión y un fin conectados por flechas",
-            "Objetivo, historia y personas conectadas por dibujos"
+            "Entradas, decisiones y salidas conectadas por líneas, sin pasos en el medio",
+            "Inicio, pasos y fin conectados por flechas, sin ninguna decisión posible",
+            "Inicio, pasos y fin conectados por flechas, con decisiones cuando el camino se divide",
+            "Inicio, objetivo y fin conectados por flechas, con pasos cuando hace falta"
           ],
           correctIndex: 2,
           explanation:
-            "El mapa de proceso muestra el recorrido con inicio, pasos, decisiones y fin unidos por flechas. Las otras opciones mezclan cosas que no son partes del mapa.",
+            "El mapa de proceso muestra el recorrido con inicio, pasos y fin unidos por flechas, y suma decisiones cuando el camino se divide. Un mapa sin pasos o con decisiones siempre presentes no representa un recorrido real.",
           concept: "mapa-proceso",
           requires: ["modelo", "flujo-sistema"]
         },
@@ -164,9 +164,9 @@ export const modelarUnSistema: Topic = {
             "Cuando el camino se divide en dos, hay una ___."
           ],
           blanks: [
-            { options: ["Precio", "Color", "Inicio"], correctIndex: 2 },
-            { options: ["Fin", "Suelo", "Ruido"], correctIndex: 0 },
-            { options: ["Temporada", "Decisión", "Moneda"], correctIndex: 1 }
+            { options: ["Inicio", "Objetivo", "Paso"], correctIndex: 0 },
+            { options: ["Medio", "Fin", "Proceso"], correctIndex: 1 },
+            { options: ["Flecha", "Marca", "Decisión"], correctIndex: 2 }
           ],
           explanation:
             "El mapa de proceso va del inicio al fin, con pasos unidos por flechas y decisiones que dividen el camino. Es un modelo para pensar el flujo antes de construirlo.",
@@ -220,12 +220,12 @@ export const modelarUnSistema: Topic = {
           options: [
             "Dibujás todos los componentes de la panadería primero",
             "Escribís primero el programa que ordena la producción",
-            "Pintás las flechas de colores según lo largas que son",
+            "Copiás el mapa de otra panadería sin contar el recorrido",
             "Contás el recorrido como una historia con inicio y fin"
           ],
           correctIndex: 3,
           explanation:
-            "El mapa se arma desde el recorrido: cada acción es un paso y cada pregunta es una decisión. Empezar por componentes o por el programa deja el flujo sin mapa.",
+            "El mapa se arma desde el recorrido: cada acción es un paso y cada pregunta es una decisión. Copiar un mapa ajeno o empezar por componentes deja el flujo real sin mapa.",
           concept: "mapa-proceso",
           requires: ["mapa-proceso"]
         },
@@ -235,9 +235,9 @@ export const modelarUnSistema: Topic = {
           prompt: "En tu mapa de proceso, un paso no tiene flecha de entrada ni de salida. ¿Qué conviene revisar?",
           options: [
             "Si falta un paso o si el mapa está incompleto",
-            "Si el objetivo de la panadería cambia solo",
             "Si el mapa tiene demasiadas decisiones juntas",
-            "Si el fin del proceso se puede borrar sin problema"
+            "Si el objetivo de la panadería cambia por sí solo",
+            "Si el fin del proceso queda lejos del inicio en el dibujo"
           ],
           correctIndex: 0,
           explanation:
@@ -264,27 +264,27 @@ export const modelarUnSistema: Topic = {
     },
     {
       id: "tgs-modelar-un-sistema-4",
-      title: "Un caso nuevo: el mapa de un torneo",
+      title: "Un caso nuevo: el mapa del comedor",
       summary:
         "Modelar un torneo de fútbol del barrio muestra cómo el mapa de proceso ordena pasos, decisiones y fines antes de construir nada.",
       cards: [
         {
-          title: "El caso: un torneo de fútbol",
-          text: "Querés modelar la organización de un torneo de fútbol del barrio. El objetivo es armar los partidos y jugarlos. Después contás el recorrido: llega la inscripción, se revisa si hay cupo y se confirma.",
+          title: "El caso: el comedor de una escuela",
+          text: "Querés modelar el comedor de una escuela. El objetivo es que cada curso almuerce a horario. Primero el límite: la cocina y el patio están adentro; el proveedor de verduras queda afuera.",
           visual: "process-map",
-          teaches: ["modelo", "mapa-proceso"]
+          teaches: ["modelo", "mapa-proceso", "limites-sistema"]
         },
         {
-          title: "La decisión del mapa",
-          text: "En el recorrido del torneo hay una decisión: ¿hay cupo? Si hay cupo, el equipo se inscribe; si no hay cupo, va a la lista de espera. El mapa separa esos dos caminos.",
+          title: "El recorrido del comedor",
+          text: "Con el límite marcado, el recorrido va del pedido del curso al plato servido: llega el pedido, se revisa si hay comida y se sirve.",
+          visual: "process-map",
+          teaches: ["mapa-proceso", "flujo-sistema"]
+        },
+        {
+          title: "La decisión y el fin del mapa",
+          text: "En el recorrido hay una decisión: ¿hay comida para ese curso? Si hay, se sirve el almuerzo; si no, se avisa a la dirección. Cada camino termina en el plato servido o en el aviso.",
           visual: "process-map",
           teaches: ["mapa-proceso", "decision-mapa"]
-        },
-        {
-          title: "Todos los caminos llegan al fin",
-          text: "Cada camino del mapa termina en el fin del proceso: un equipo inscripto o un equipo en lista de espera. Si un camino no llegara a ningún lado, el modelo estaría mostrando un problema.",
-          visual: "process-map",
-          teaches: ["mapa-proceso"]
         }
       ],
       soundscape: "engine",
@@ -293,51 +293,51 @@ export const modelarUnSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-modelar-un-sistema-4-e1",
-          prompt: "En el mapa de un torneo, ¿cuál es una decisión?",
+          prompt: "En el mapa del comedor, ¿cuál es una decisión?",
           options: [
-            "El torneo termina cuando se juega la final del campeonato",
-            "¿Hay cupo? Si hay, se inscribe; si no, va a lista de espera",
-            "Llega la inscripción de un equipo al organizador",
-            "Se sortean los partidos del torneo entre los inscriptos"
+            "Se sirve el almuerzo en las mesas del patio de la escuela",
+            "¿Hay comida? Si hay, se sirve; si no, se avisa",
+            "Llega el pedido de un curso a la cocina del comedor",
+            "Se lavan los platos al terminar el turno del mediodía"
           ],
           correctIndex: 1,
           explanation:
-            "Una decisión es el punto donde el camino se divide según una condición: hay cupo o no. Que llegue la inscripción o se sorteen los partidos son pasos, no decisiones.",
+            "Una decisión es el punto donde el camino se divide según una condición: hay comida o no. Que llegue el pedido o se sirva el almuerzo son pasos, no decisiones.",
           concept: "decision-mapa",
           requires: ["mapa-proceso"]
         },
         {
           kind: "mc",
           id: "tgs-modelar-un-sistema-4-e2",
-          prompt: "¿Cuál es el objetivo del sistema del torneo y cuál es el fin en el mapa?",
+          prompt: "¿Cuál es el objetivo del comedor y cuál es el fin del mapa?",
           options: [
-            "Objetivo: la inscripción de equipos. Fin: la revisión del cupo",
-            "Objetivo: el sorteo de partidos. Fin: la planilla del torneo",
-            "Objetivo: armar y jugar los partidos. Fin: el torneo jugado",
-            "Objetivo: la lista de espera. Fin: la llegada de la inscripción"
+            "Objetivo: la compra de verduras al proveedor. Fin: el plato servido",
+            "Objetivo: la cocina y el patio de la escuela. Fin: el aviso a la dirección",
+            "Objetivo: que cada curso almuerce a horario. Fin: el plato servido o el aviso a la dirección",
+            "Objetivo: que cada curso almuerce a horario. Fin: la llegada del pedido a la cocina"
           ],
           correctIndex: 2,
           explanation:
-            "El objetivo del sistema es armar y jugar el torneo, y el fin del mapa es el resultado: el torneo jugado. Confundir el fin con un paso del medio cambia el recorrido.",
+            "El objetivo del comedor es que cada curso almuerce a horario, y el fin del mapa es el resultado: el plato servido o el aviso a la dirección. Confundir el fin con un paso del medio cambia el recorrido.",
           concept: "modelo",
           requires: ["modelo", "mapa-proceso"]
         },
         {
           kind: "fill_blank",
           id: "tgs-modelar-un-sistema-4-e3",
-          prompt: "Completá el mapa del torneo:",
+          prompt: "Completá el mapa del comedor:",
           codeTemplate: [
-            "Inicio: llega la inscripción de un equipo.",
+            "Inicio: llega el pedido de un curso.",
             "Paso: se revisa si hay ___.",
-            "Decisión: si hay cupo, se inscribe; si no, va a la ___ de espera.",
-            "Fin: el equipo tiene su lugar confirmado o queda esperando."
+            "Decisión: si hay, se sirve; si no, se avisa a la ___.",
+            "Fin: el plato servido o el aviso hecho."
           ],
           blanks: [
-            { options: ["Precio", "Color", "Cupo"], correctIndex: 2 },
-            { options: ["Lista", "Mesa", "Fiesta"], correctIndex: 0 }
+            { options: ["Comida", "Bandeja", "Dirección"], correctIndex: 0 },
+            { options: ["Cocina", "Dirección", "Bandeja"], correctIndex: 1 }
           ],
           explanation:
-            "El mapa revisa si hay cupo y, según la respuesta, divide el camino entre inscribir o dejar en lista de espera. Esa división es la decisión del proceso.",
+            "El mapa revisa si hay comida y, según la respuesta, divide el camino entre servir o avisar a la dirección. Esa división es la decisión del proceso.",
           concept: "mapa-proceso",
           requires: ["mapa-proceso", "decision-mapa"]
         }
@@ -351,7 +351,7 @@ export const modelarUnSistema: Topic = {
       cards: [
         {
           title: "Del sistema al modelo",
-          text: "Para modelar un sistema nuevo, primero ubicá su límite, su objetivo y su flujo; después mirá qué subsistemas lo forman y qué vueltas de retroalimentación tiene. Recién entonces dibujá su mapa.",
+          text: "Para modelar un sistema nuevo, primero ubicá su objetivo y su límite; después su flujo; luego qué subsistemas lo forman y qué vueltas de retroalimentación tiene. Recién entonces dibujá su mapa.",
           visual: "process-map",
           teaches: ["modelo", "mapa-proceso", "limites-sistema", "subsistemas", "retroalimentacion"]
         },
@@ -366,6 +366,12 @@ export const modelarUnSistema: Topic = {
           text: "El modelo no queda fijo: si al construir aparece una entrada que no estaba en el mapa, se corrige el modelo. Un modelo sirve si representa el sistema real lo suficiente para decidir.",
           visual: "process-map",
           teaches: ["modelo"]
+        },
+        {
+          title: "Antes de dibujar, decidí el límite",
+          text: "Antes de dibujar el mapa, decidí el límite: sin saber qué queda adentro y qué afuera, no se puede saber qué entradas y salidas tiene el sistema. El flujo se dibuja después del límite.",
+          visual: "boundary-environment",
+          teaches: ["modelo", "limites-sistema"]
         }
       ],
       soundscape: "engine",
@@ -378,12 +384,12 @@ export const modelarUnSistema: Topic = {
           options: [
             "Mapa completo, después el objetivo y al final el límite del sistema",
             "Subsistemas, después el mapa y al final el objetivo del conjunto",
-            "Flujo, después el mapa y nunca el objetivo ni el límite del sistema",
-            "Objetivo, límite y flujo, luego subsistemas y vueltas; después el mapa"
+            "Flujo, después el mapa y al final el objetivo de todo el sistema",
+            "Objetivo, límite y flujo; luego subsistemas y vueltas; después el mapa"
           ],
           correctIndex: 3,
           explanation:
-            "Primero se aclaran objetivo, límite y flujo; luego los subsistemas y las vueltas; el mapa se dibuja con eso claro. Empezar por el mapa sin saber el objetivo deja un dibujo sin rumbo.",
+            "Primero se aclaran objetivo y límite; después el flujo; luego los subsistemas y las vueltas; el mapa se dibuja con eso claro. Empezar por el mapa sin saber el objetivo deja un dibujo sin rumbo.",
           concept: "modelo",
           requires: ["modelo", "analisis-antes-codigo", "limites-sistema"]
         },
@@ -395,7 +401,7 @@ export const modelarUnSistema: Topic = {
             "Corregir el modelo para que represente el sistema real",
             "Ignorarla porque el modelo ya estaba dibujado",
             "Borrar el objetivo del sistema para que coincida",
-            "Cerrar el sistema para que no entren más entradas"
+            "Cerrar el límite para que no entren más entradas"
           ],
           correctIndex: 0,
           explanation:
@@ -410,8 +416,8 @@ export const modelarUnSistema: Topic = {
           options: [
             "Cambiando su objetivo por el que vos prefieras",
             "Por probarlo como caja negra: entradas y salidas",
-            "Abriendo todos sus subsistemas sin probar nada",
-            "Borrando su límite para ver qué queda afuera"
+            "Cambiando el límite para que no entre nada",
+            "Abriendo todos sus subsistemas sin probar nada"
           ],
           correctIndex: 1,
           explanation:
@@ -429,9 +435,9 @@ export const modelarUnSistema: Topic = {
             "Un ___ es un conjunto de instrucciones que le dice a una computadora qué hacer."
           ],
           blanks: [
-            { options: ["Color", "Modelo", "Precio"], correctIndex: 1 },
-            { options: ["Precio", "Ruido", "Mapa"], correctIndex: 2 },
-            { options: ["Programa", "Mapa", "Color"], correctIndex: 0 }
+            { options: ["Programa", "Archivo", "Modelo"], correctIndex: 2 },
+            { options: ["Mapa", "Programa", "Modelo"], correctIndex: 0 },
+            { options: ["Modelo", "Programa", "Mapa"], correctIndex: 1 }
           ],
           explanation:
             "El modelo representa el sistema, el mapa de proceso muestra su recorrido y el programa es lo que se escribe al construir. Primero se modela, después se construye.",

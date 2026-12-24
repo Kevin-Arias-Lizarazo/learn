@@ -47,12 +47,12 @@ export const queEsUnSistema: Topic = {
           options: [
             "Un equipo de música: piezas conectadas que suenan",
             "Una lista de compras escrita en un papel",
-            "Un número grande anotado en el pizarrón",
+            "Un montón de monedas sueltas en una bolsa",
             "Una pila de ladrillos sueltos en un rincón"
           ],
           correctIndex: 0,
           explanation:
-            "El equipo de música es un sistema porque sus piezas se relacionan y logran un objetivo: sonar. Los ladrillos sueltos son la trampa: están juntos, pero no se relacionan para nada.",
+            "El equipo de música es un sistema porque sus piezas se relacionan y logran un objetivo: sonar. La lista, las monedas y los ladrillos son montones o anotaciones que no se relacionan para nada.",
           concept: "definicion-sistema",
           requires: []
         },
@@ -61,10 +61,10 @@ export const queEsUnSistema: Topic = {
           id: "tgs-l1-e5",
           prompt: "En un sistema, ¿qué cumplen las relaciones entre las partes?",
           options: [
-            "Cambian el objetivo cada vez que se usa el sistema entero",
+            "Guardan el orden en que se armó el sistema hace tiempo",
             "Conectan las partes para que el conjunto logre el objetivo",
             "Separan las partes para que cada una trabaje sola",
-            "Guardan el orden en que se armó el sistema hace tiempo"
+            "Indican cuántas piezas tiene el sistema en total"
           ],
           correctIndex: 1,
           explanation:
@@ -78,12 +78,12 @@ export const queEsUnSistema: Topic = {
           prompt: "Completá la definición de sistema:",
           codeTemplate: ["Un ___ es un conjunto de ___ que se relacionan para lograr un ___."],
           blanks: [
-            { options: ["Sistema", "Número", "Precio"], correctIndex: 0 },
-            { options: ["Colores", "Partes", "Turnos"], correctIndex: 1 },
-            { options: ["Precio", "Sonido", "Objetivo"], correctIndex: 2 }
+            { options: ["Sistema", "Montón", "Listado"], correctIndex: 0 },
+            { options: ["Reglas", "Partes", "Turnos"], correctIndex: 1 },
+            { options: ["Premio", "Plan", "Objetivo"], correctIndex: 2 }
           ],
           explanation:
-            "El sistema es el conjunto, las partes son lo que se relaciona y el objetivo es lo que se busca lograr. Poner números, colores o precios deja una definición sin sentido.",
+            "El sistema es el conjunto, las partes son lo que se relaciona y el objetivo es lo que se busca lograr. Poner un montón, reglas o un premio deja la definición sin sentido.",
           concept: "definicion-sistema",
           requires: []
         },
@@ -93,7 +93,7 @@ export const queEsUnSistema: Topic = {
           prompt: "Una cocina tiene fuego, ollas y una receta. ¿Qué la convierte en sistema?",
           options: [
             "Que cada parte funciona sin mirar a las otras",
-            "Que sus partes cambian de lugar todos los días",
+            "Que tiene más partes que otras cocinas del barrio",
             "Que sus partes se relacionan para lograr comidas",
             "Que sus partes son muchas y están en un lugar"
           ],
@@ -124,8 +124,14 @@ export const queEsUnSistema: Topic = {
           teaches: ["reconocer-sistema"]
         },
         {
-          title: "Ejemplos de todos los días",
-          text: "Una huerta, un colectivo, una linterna y una cola en el banco son sistemas: partes que se conectan y un resultado que buscan.",
+          title: "Sistemas que no se ven",
+          text: "El tránsito de una ciudad es un sistema: autos, semáforos y reglas se relacionan para que la gente llegue a destino. No hace falta tocarlo para reconocerlo.",
+          visual: "parts-to-system",
+          teaches: ["reconocer-sistema"]
+        },
+        {
+          title: "Un caso dudoso",
+          text: "Un tren y sus vías: ¿son dos sistemas o uno? Si mirás cómo el tren se relaciona con las vías para llevar pasajeros, funcionan como un solo sistema.",
           visual: "parts-to-system",
           teaches: ["reconocer-sistema"]
         }
@@ -152,16 +158,16 @@ export const queEsUnSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-que-es-un-sistema-2-e2",
-          prompt: "En el servicio de una escuela, ¿qué hace que sea un sistema?",
+          prompt: "En una ciudad, ¿qué convierte al tránsito en un sistema?",
           options: [
-            "Que aulas, docentes y horarios se relacionan para enseñar",
-            "Que cada aula funciona sola sin el resto de la escuela",
-            "Que la escuela tiene más aulas que otras escuelas de la zona",
-            "Que las aulas cambian de color cada año al empezar las clases"
+            "Que autos, semáforos y reglas se relacionan para circular",
+            "Que hay muchos autos y calles juntos en el mismo lugar",
+            "Que cada semáforo funciona solo, sin ninguna regla",
+            "Que las calles cambian de nombre con el paso de los años"
           ],
           correctIndex: 0,
           explanation:
-            "Las aulas, los docentes y los horarios se relacionan con un objetivo: enseñar. Que haya muchas aulas no basta si no se conectan para algo.",
+            "El tránsito es sistema porque autos, semáforos y reglas se relacionan para que la gente circule. Tener muchas calles no alcanza si nada se conecta para algo.",
           concept: "reconocer-sistema",
           requires: ["definicion-sistema"]
         },
@@ -171,11 +177,11 @@ export const queEsUnSistema: Topic = {
           prompt: "Completá las tres preguntas para reconocer un sistema:",
           codeTemplate: ["¿Tiene ___?  ¿Se ___?  ¿Logra algo?"],
           blanks: [
-            { options: ["Partes", "Colores", "Precios"], correctIndex: 0 },
+            { options: ["Partes", "Reglas", "Metas"], correctIndex: 0 },
             { options: ["Ignoran", "Relacionan", "Separan"], correctIndex: 1 }
           ],
           explanation:
-            "Un sistema se reconoce por sus partes y por las relaciones entre ellas. Si las partes se ignoran, es solo un montón.",
+            "Un sistema se reconoce por sus partes y por las relaciones entre ellas. Si las partes no se relacionan, es solo un montón.",
           concept: "reconocer-sistema",
           requires: ["definicion-sistema"]
         },
@@ -184,7 +190,7 @@ export const queEsUnSistema: Topic = {
           id: "tgs-que-es-un-sistema-2-e4",
           prompt: "¿Cómo se llama aquello que el sistema busca lograr? Escribí una palabra.",
           code: ["Lo que el sistema busca lograr es su ___."],
-          acceptedOutputs: ["objetivo"],
+          acceptedOutputs: ["objetivo", "meta", "proposito", "propósito", "finalidad"],
           explanation: "El objetivo es el resultado que el conjunto busca lograr, como llevar pasajeros o producir sonido. Confundirlo con las partes deja afuera para qué existe el sistema.",
           concept: "definicion-sistema",
           requires: ["definicion-sistema"]
@@ -244,16 +250,16 @@ export const queEsUnSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-que-es-un-sistema-3-e2",
-          prompt: "Dos equipos tienen los mismos jugadores. ¿Qué hace que uno juegue mejor que el otro?",
+          prompt: "En una orquesta, si el violinista principal llega tarde, las cuerdas no arrancan a tiempo. ¿Qué muestra esto?",
           options: [
-            "El color de la camiseta que usa cada equipo en el partido",
-            "El tamaño de la cancha en la que se juega el partido",
-            "Las relaciones entre los jugadores dentro del sistema de juego",
-            "La cantidad de jugadores que cada equipo tiene en la cancha"
+            "Que el objetivo de la orquesta cambia cuando falta una parte",
+            "Que las partes se pueden quitar sin cambiar el resultado",
+            "Que lo que hace cada parte afecta a las demás para lograr el objetivo",
+            "Que cada parte del sistema trabaja por su cuenta"
           ],
           correctIndex: 2,
           explanation:
-            "Los mismos jugadores rinden distinto según cómo se relacionan: los pases y las posiciones. Tener la misma cantidad de partes no iguala el resultado del conjunto.",
+            "Las partes de un sistema se relacionan: lo que pasa con una repercute en las otras y en el resultado del conjunto. Si cada parte trabajara por su lado, el sistema no lograría su objetivo.",
           concept: "relaciones-partes",
           requires: ["definicion-sistema"]
         },
@@ -281,20 +287,20 @@ export const queEsUnSistema: Topic = {
         "Reconocer partes, relaciones y objetivo en situaciones nuevas confirma que entendiste la idea de sistema. Una biblioteca, una feria de verduras y una estación de tren sirven para practicarlo.",
       cards: [
         {
-          title: "Mirá una biblioteca",
-          text: "En una biblioteca, las partes son los libros, los estantes y las personas que atienden. Se relacionan cuando alguien busca un libro y el estante lo ubica; el objetivo es prestar libros.",
+          title: "Mirá una farmacia",
+          text: "En una farmacia, las partes son el mostrador, los remedios y quien atiende. Se relacionan cuando llega una receta, se busca el remedio y se entrega; el objetivo es que el paciente reciba su remedio.",
           visual: "parts-to-system",
           teaches: ["definicion-sistema", "relaciones-partes"]
         },
         {
-          title: "Mirá una feria de verduras",
-          text: "En una feria, los puestos, los clientes y la balanza se relacionan en cada venta. El objetivo del conjunto es que las verduras lleguen a la gente.",
+          title: "Mirá un supermercado",
+          text: "En un supermercado, las góndolas, los productos y las cajas se relacionan en cada compra. El objetivo del conjunto es que cada cliente se lleve lo que necesita.",
           visual: "parts-to-system",
           teaches: ["definicion-sistema"]
         },
         {
-          title: "Mirá una estación de tren",
-          text: "En una estación, las vías, los trenes y los andenes forman un sistema. Cada parte se relaciona con las otras: sin vías, el tren no lleva a nadie a destino.",
+          title: "Mirá un partido de fútbol",
+          text: "En un partido, los jugadores, el árbitro y la pelota forman un sistema. Cada parte se relaciona con las otras para que se juegue el partido.",
           visual: "parts-to-system",
           teaches: ["relaciones-partes"]
         }
@@ -305,50 +311,50 @@ export const queEsUnSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-que-es-un-sistema-4-e1",
-          prompt: "En una biblioteca, ¿cuál es el objetivo del sistema?",
+          prompt: "En una farmacia, ¿cuál es el objetivo del sistema?",
           options: [
-            "Que los estantes estén siempre llenos de libros",
-            "Que las personas ordenen los libros cada mañana",
-            "Que los libros se guarden sin que nadie los lea",
-            "Que los libros lleguen a las personas que los piden"
+            "Que el mostrador esté siempre lleno de cajas",
+            "Que los remedios se guarden sin que nadie los pida",
+            "Que quien atiende ordene las recetas cada mañana",
+            "Que el paciente reciba su remedio en la farmacia"
           ],
           correctIndex: 3,
           explanation:
-            "Una biblioteca existe para prestar libros y que lleguen a quien los pide. Llenar estantes o guardarlos sin leer describe un depósito, no el objetivo del sistema.",
+            "Una farmacia existe para que el paciente reciba su remedio. Llenar el mostrador o guardar remedios sin entregarlos no es el objetivo del sistema.",
           concept: "definicion-sistema",
           requires: ["definicion-sistema"]
         },
         {
           kind: "mc",
           id: "tgs-que-es-un-sistema-4-e2",
-          prompt: "En una estación de tren, ¿qué muestra que las partes dependen entre sí?",
+          prompt: "En un partido de fútbol, ¿qué muestra que las partes dependen entre sí?",
           options: [
-            "Sin vías ni andenes, el tren no puede hacer su recorrido",
-            "Cada vagón tiene un número pintado en la puerta",
-            "Las estaciones se pintan de colores distintos entre sí",
-            "El tren tiene más ruedas que un auto cualquiera"
+            "Sin árbitro que aplique las reglas, el partido no se puede jugar",
+            "El arquero usa una camiseta de distinto color",
+            "Cada jugador tiene un número en la camiseta",
+            "El entrenador elige los once jugadores antes del partido"
           ],
           correctIndex: 0,
           explanation:
-            "Vías, andenes y tren forman un sistema porque una parte depende de la otra para llevar pasajeros. El número del vagón o el color no describen una relación de dependencia.",
+            "Los jugadores, el árbitro y las reglas se necesitan para que el partido se juegue: si falta una parte, el conjunto no logra su objetivo. El color de la camiseta o los números no describen una dependencia.",
           concept: "relaciones-partes",
           requires: ["definicion-sistema"]
         },
         {
           kind: "fill_blank",
           id: "tgs-que-es-un-sistema-4-e3",
-          prompt: "Completá el análisis de una feria de verduras:",
+          prompt: "Completá el análisis de un supermercado:",
           codeTemplate: [
-            "Partes: puestos, clientes y balanza.",
-            "Relaciones: las partes se ___ en cada venta.",
-            "Objetivo: que las verduras ___ a la gente."
+            "Partes: góndolas, productos y cajas.",
+            "Relaciones: las partes se ___ en cada compra.",
+            "Objetivo: que cada cliente se ___ lo que necesita."
           ],
           blanks: [
-            { options: ["Comparan", "Separan", "Conectan"], correctIndex: 2 },
-            { options: ["Lleguen", "Faltan", "Sirven"], correctIndex: 0 }
+            { options: ["Separan", "Reparten", "Conectan"], correctIndex: 2 },
+            { options: ["Lleve", "Venda", "Guarde"], correctIndex: 0 }
           ],
           explanation:
-            "Las partes se conectan en cada venta y el objetivo es que las verduras lleguen a la gente. Separar las partes o decir que faltan no explica cómo el conjunto logra su servicio.",
+            "En cada compra las partes se conectan y el objetivo es que el cliente se lleve lo que necesita. Repartir o separar las partes no explica cómo el conjunto logra su servicio.",
           concept: "relaciones-partes",
           requires: ["definicion-sistema", "relaciones-partes"]
         }
@@ -380,7 +386,7 @@ export const queEsUnSistema: Topic = {
         },
         {
           title: "De dónde viene la TGS",
-          text: "El biólogo austríaco Ludwig von Bertalanffy propuso la Teoría General de los Sistemas: estudiar con las mismas ideas sistemas muy distintos, como una fábrica y una escuela.",
+          text: "El biólogo austríaco Ludwig von Bertalanffy propuso la Teoría General de los Sistemas: buscar las mismas ideas (partes, relaciones y objetivo) en sistemas muy distintos, como una fábrica y una escuela.",
           visual: "parts-to-system",
           teaches: ["definicion-sistema"]
         }
@@ -391,32 +397,32 @@ export const queEsUnSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-que-es-un-sistema-5-e1",
-          prompt: "En un aula, ¿qué relación es clave para que el sistema funcione?",
+          prompt: "En un taller de bicicletas, ¿qué relación es clave para que el sistema funcione?",
           options: [
-            "Las ventanas se abren hacia el mismo lado",
-            "Las explicaciones conectan con la atención del grupo",
-            "Los bancos están ordenados en filas iguales",
-            "Las paredes son del mismo color entre sí"
+            "La vereda ancha que pasa frente al local",
+            "El mecánico que recibe la bici y la pasa al arreglo",
+            "Las herramientas guardadas cada una en su caja",
+            "El cartel con el nombre pintado en la pared"
           ],
           correctIndex: 1,
           explanation:
-            "La explicación que se conecta con la atención del grupo es una relación que hace aprender al aula. El orden de los bancos o el color de las paredes no cambian lo que el sistema logra.",
+            "La relación entre quien recibe la bici y quien la arregla es la que hace funcionar el taller. Las herramientas guardadas o el cartel no conectan partes para lograr el objetivo.",
           concept: "reconocer-sistema",
           requires: ["definicion-sistema", "relaciones-partes"]
         },
         {
           kind: "mc",
           id: "tgs-que-es-un-sistema-5-e2",
-          prompt: "Un semáforo tiene luces, poste y cables. ¿Cuál es el objetivo del sistema?",
+          prompt: "Un reloj de pared tiene agujas, engranajes y pila. ¿Cuál es el objetivo del sistema?",
           options: [
-            "Tener cables que cuelgan sobre la vereda",
-            "Adornar la esquina con luces que cambian de color",
-            "Regular el paso de autos y personas en la esquina",
-            "Juntar luces de tres colores en un mismo poste"
+            "Girar las agujas lo más rápido posible",
+            "Colgar de la pared con un clavo firme",
+            "Marcar la hora correctamente durante el día",
+            "Juntar agujas, engranajes y pila en una caja"
           ],
           correctIndex: 2,
           explanation:
-            "El semáforo existe para regular quién pasa en la esquina. Tener luces y cables sin ese resultado es solo un montón de piezas.",
+            "El objetivo del reloj es marcar la hora correctamente. Juntar agujas, engranajes y pila sin ese resultado es solo un montón de piezas.",
           concept: "definicion-sistema",
           requires: ["definicion-sistema"]
         },
@@ -439,11 +445,11 @@ export const queEsUnSistema: Topic = {
           kind: "fill_blank",
           id: "tgs-que-es-un-sistema-5-e4",
           prompt: "Completá el resumen de todo lo anterior:",
-          codeTemplate: ["Un sistema son ___ que se ___ para lograr un ___."],
+          codeTemplate: ["Un sistema son ___ que se ___ y buscan un mismo ___."],
           blanks: [
-            { options: ["Montones", "Partes", "Colores"], correctIndex: 1 },
+            { options: ["Montones", "Partes", "Reglas"], correctIndex: 1 },
             { options: ["Separan", "Comparan", "Relacionan"], correctIndex: 2 },
-            { options: ["Objetivo", "Color", "Precio"], correctIndex: 0 }
+            { options: ["Objetivo", "Premio", "Turno"], correctIndex: 0 }
           ],
           explanation:
             "Un sistema son partes que se relacionan para lograr un objetivo. Si las partes se separan o no tienen un objetivo, el conjunto no forma un sistema.",

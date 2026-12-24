@@ -20,7 +20,7 @@ export const softwareComoSistema: Topic = {
         },
         {
           title: "Datos, lógica y salida",
-          text: "En una app de delivery, el pedido que cargás son los datos de entrada; la lógica, la parte que decide y calcula, es el proceso; el seguimiento y la notificación son la salida.",
+          text: "En una app de pedidos, el pedido que cargás es el dato de entrada; la lógica, la parte que decide y calcula, es el proceso; el seguimiento y la notificación son la salida.",
           visual: "input-process-output",
           teaches: ["software-como-sistema", "logica-programa"]
         },
@@ -43,12 +43,12 @@ export const softwareComoSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-l3-e1",
-          prompt: "En una app de delivery, ¿qué es la ENTRADA del sistema?",
+          prompt: "En una app de pedidos, ¿qué es la ENTRADA del sistema?",
           options: [
-            "La lista de restaurantes que guarda",
             "El repartidor que llega a la puerta",
+            "La notificación 'tu pedido llegó'",
             "El pedido que hace el usuario",
-            "La notificación 'tu pedido llegó'"
+            "La lista de restaurantes que guarda"
           ],
           correctIndex: 2,
           explanation:
@@ -66,9 +66,9 @@ export const softwareComoSistema: Topic = {
             "SALIDA   → las ___ que muestra la app"
           ],
           blanks: [
-            { options: ["pantallas", "datos", "funciones"], correctIndex: 1 },
-            { options: ["datos", "pantallas", "funciones"], correctIndex: 2 },
-            { options: ["pantallas", "entradas", "funciones"], correctIndex: 0 }
+            { options: ["funciones", "pantallas", "datos"], correctIndex: 2 },
+            { options: ["funciones", "datos", "pantallas"], correctIndex: 0 },
+            { options: ["funciones", "pantallas", "entradas"], correctIndex: 1 }
           ],
           explanation:
             "La correspondencia clásica en software: datos entran, funciones los transforman y pantallas o informes salen. Esta tríada aparece en toda app que hagas.",
@@ -82,7 +82,7 @@ export const softwareComoSistema: Topic = {
           options: [
             "El entorno de la app",
             "El objetivo de la app",
-            "Partes que no se relacionan",
+            "Módulos del entorno",
             "Subsistemas de la app"
           ],
           correctIndex: 3,
@@ -100,22 +100,22 @@ export const softwareComoSistema: Topic = {
         "En una app se reconocen los datos de entrada, la lógica que decide, la salida y los módulos que agrupan funciones. Una app de música sirve para verlo.",
       cards: [
         {
-          title: "Mirá una app de música",
-          text: "En una app de música, la canción que elegís y tu búsqueda son los datos de entrada; la lógica arma la lista y reproduce; la salida es el sonido y la portada en pantalla.",
+          title: "Mirá una app de gastos",
+          text: "En una app de gastos, el monto y la fecha que cargás son los datos de entrada; la lógica suma y agrupa por categoría; la salida es el total del mes en pantalla.",
           visual: "input-process-output",
           teaches: ["software-como-sistema", "logica-programa", "datos"]
         },
         {
           title: "Sus módulos",
-          text: "La app de música tiene módulos: el reproductor, la búsqueda y las listas. Cada módulo agrupa funciones y cumple su parte del objetivo: que escuches música.",
+          text: "La app de gastos tiene módulos: carga de gastos, categorías y resumen. Cada módulo agrupa funciones y cumple su parte del objetivo: que sepas en qué gastás.",
           visual: "nested-subsystems",
           teaches: ["modulos", "subsistemas", "funcion-programa"]
         },
         {
-          title: "Cómo reconocerlos",
-          text: "Para reconocer los módulos de una app, mirá qué tareas distintas hace: mostrar, calcular, guardar o buscar. Cada tarea grande suele ser un módulo con sus funciones.",
+          title: "Módulos y funciones",
+          text: "Una función hace una tarea puntual, como convertir un monto a otra moneda. Un módulo agrupa varias funciones que trabajan juntas y la app agrupa los módulos.",
           visual: "nested-subsystems",
-          teaches: ["modulos"]
+          teaches: ["modulos", "funcion-programa"]
         }
       ],
       soundscape: "network",
@@ -124,16 +124,16 @@ export const softwareComoSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-software-como-sistema-2-e1",
-          prompt: "En una app de música, ¿qué son los datos de entrada?",
+          prompt: "En una app de gastos, ¿qué son los datos de entrada?",
           options: [
-            "Lo que elegís buscar y la canción que tocás",
-            "El sonido que sale por el parlante",
-            "El módulo que arma las listas de canciones",
-            "La portada que muestra la canción sonando"
+            "El monto y la fecha de cada gasto que cargás",
+            "El total del mes que muestra la pantalla",
+            "El módulo que suma por categoría",
+            "La lógica que agrupa los gastos"
           ],
           correctIndex: 0,
           explanation:
-            "Los datos de entrada son lo que la persona carga o elige para que la app trabaje: la búsqueda y la canción. El sonido y la portada son salidas.",
+            "Los datos de entrada son lo que la persona carga para que la app trabaje: el monto y la fecha. El total que muestra la pantalla es la salida.",
           concept: "software-como-sistema",
           requires: ["software-como-sistema", "datos"]
         },
@@ -142,33 +142,33 @@ export const softwareComoSistema: Topic = {
           id: "tgs-software-como-sistema-2-e2",
           prompt: "En esa app, ¿qué es la lógica?",
           options: [
-            "El sonido que sale por el parlante del teléfono",
-            "La parte que decide cómo armar la lista y qué reproducir",
-            "El módulo que muestra el botón de play en la pantalla",
-            "El dato que llega cuando tocás una canción del listado"
+            "El total del mes que se muestra en pantalla",
+            "La parte que suma y agrupa los gastos por categoría",
+            "El botón de guardar que aparece en la pantalla",
+            "El monto y la fecha que cargás en el formulario"
           ],
           correctIndex: 1,
           explanation:
-            "La lógica es la parte que decide y calcula: arma la lista y elige qué reproducir. El botón es pantalla y el sonido es la salida.",
+            "La lógica es la parte que decide y calcula: suma y agrupa los gastos por categoría. El botón es pantalla, el monto y la fecha son datos y el total es la salida.",
           concept: "logica-programa",
           requires: ["logica-programa", "software-como-sistema"]
         },
         {
           kind: "fill_blank",
           id: "tgs-software-como-sistema-2-e3",
-          prompt: "Completá las partes de una app de música:",
+          prompt: "Completá las partes de una app de gastos:",
           codeTemplate: [
-            "Entrada: la ___ y la canción que elegís.",
-            "Proceso: la ___ que arma la lista y reproduce.",
-            "Salida: el ___ y la portada en pantalla."
+            "Entrada: el ___ y la fecha de cada gasto.",
+            "Proceso: la ___ que suma y agrupa por categoría.",
+            "Salida: el ___ del mes en pantalla."
           ],
           blanks: [
-            { options: ["Parlante", "Búsqueda", "Portada"], correctIndex: 1 },
-            { options: ["Parlante", "Portada", "Lógica"], correctIndex: 2 },
-            { options: ["Silencio", "Listado", "Sonido"], correctIndex: 2 }
+            { options: ["Resumen", "Botón", "Monto"], correctIndex: 2 },
+            { options: ["Lógica", "Categoría", "Pantalla"], correctIndex: 0 },
+            { options: ["Botón", "Total", "Monto"], correctIndex: 1 }
           ],
           explanation:
-            "La búsqueda y la canción entran como datos, la lógica decide qué reproducir y la salida es el sonido con la portada. Cada parte aporta al objetivo de escuchar música.",
+            "El monto y la fecha entran como datos, la lógica suma y agrupa y la salida es el total del mes. Cada parte aporta al objetivo de saber en qué gastás.",
           concept: "software-como-sistema",
           requires: ["software-como-sistema", "modulos", "logica-programa"]
         },
@@ -177,8 +177,8 @@ export const softwareComoSistema: Topic = {
           id: "tgs-software-como-sistema-2-e4",
           prompt: "¿Cómo se llama cada subsistema de una app que agrupa funciones? Escribí una palabra.",
           code: ["Un subsistema de una app que agrupa funciones es un ___."],
-          acceptedOutputs: ["módulo", "modulo"],
-          explanation: "Un módulo es un subsistema de la app que agrupa funciones, como la búsqueda o el reproductor. Una función es más chica: hace una tarea puntual.",
+          acceptedOutputs: ["módulo", "modulo", "módulos", "modulos"],
+          explanation: "Un módulo es un subsistema de la app que agrupa funciones, como la carga de gastos o el resumen. Una función es más chica: hace una tarea puntual.",
           concept: "modulos",
           requires: ["modulos", "software-como-sistema"]
         }
@@ -198,7 +198,7 @@ export const softwareComoSistema: Topic = {
         },
         {
           title: "Flujo con otros sistemas",
-          text: "Una app de delivery manda el pedido al sistema del restaurante y recibe si está listo. Esa salida de la app es la entrada de otro sistema: el flujo cruza su límite.",
+          text: "Una app de pedidos manda el pedido al sistema del restaurante y recibe si está listo. Esa salida de la app es la entrada de otro sistema: el flujo cruza su límite.",
           visual: "boundary-environment",
           teaches: ["flujo-sistema", "software-como-sistema"]
         },
@@ -221,12 +221,12 @@ export const softwareComoSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-software-como-sistema-3-e1",
-          prompt: "Una app de delivery manda el pedido al restaurante y recibe si está listo. ¿Qué muestra esto?",
+          prompt: "Una app de pedidos manda el pedido al restaurante y recibe si está listo. ¿Qué muestra esto?",
           options: [
-            "Que el pedido es un módulo y no una entrada del sistema",
             "Que el restaurante es un subsistema dentro de la app",
+            "Que la app es un sistema cerrado porque no intercambia información",
             "Que la app es abierta: intercambia salidas y entradas con otros sistemas",
-            "Que la app es cerrada porque no usa datos de las personas"
+            "Que el pedido es un módulo y no una entrada del sistema"
           ],
           correctIndex: 2,
           explanation:
@@ -237,7 +237,7 @@ export const softwareComoSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-software-como-sistema-3-e2",
-          prompt: "La app muestra que falta tu dirección, la escribís y la app la recibe. ¿Qué es eso?",
+          prompt: "La app de turnos te avisa que el día elegido es feriado, lo cambiás y la app recibe el nuevo día. ¿Qué es eso?",
           options: [
             "Un flujo simple que no tiene ninguna vuelta del resultado",
             "Un módulo nuevo que aparece de golpe en el entorno",
@@ -246,7 +246,7 @@ export const softwareComoSistema: Topic = {
           ],
           correctIndex: 3,
           explanation:
-            "El aviso es una salida que vuelve como entrada nueva para corregir el pedido: retroalimentación. Sin esa vuelta, la persona no sabría qué dato falta.",
+            "El aviso es una salida que vuelve como entrada nueva para corregir el turno: retroalimentación. Sin esa vuelta, la persona no sabría que el día elegido no sirve.",
           concept: "retroalimentacion",
           requires: ["retroalimentacion", "software-como-sistema"]
         },
@@ -255,14 +255,14 @@ export const softwareComoSistema: Topic = {
           id: "tgs-software-como-sistema-3-e3",
           prompt: "¿Qué queda en el entorno de una app de turnos que no cobra?",
           options: [
-            "El cobro y otros sistemas, como la agenda del banco",
+            "El cobro del turno y la obra social del paciente",
             "La lógica que arma los turnos del día",
             "El módulo de pantallas y sus funciones",
             "Los datos que la persona carga en el formulario"
           ],
           correctIndex: 0,
           explanation:
-            "Si la app no cobra, el cobro queda afuera, en otros sistemas del entorno. La lógica, el módulo de pantallas y los datos son partes de la app.",
+            "Si la app no cobra, el cobro y la obra social quedan afuera, en el entorno. La lógica, el módulo de pantallas y los datos son partes de la app.",
           concept: "limites-sistema",
           requires: ["limites-sistema", "software-como-sistema"]
         }
@@ -276,21 +276,21 @@ export const softwareComoSistema: Topic = {
       cards: [
         {
           title: "El objetivo de la app",
-          text: "Querés modelar una app que guarda recetas de la familia. El objetivo en una frase: que cualquiera de la casa encuentre y cocine una receta guardada. Esa frase guía las decisiones.",
+          text: "Querés modelar una app que reserva canchas de fútbol del barrio. El objetivo en una frase: que un grupo encuentre una cancha libre y la reserve. Esa frase guía las decisiones.",
           visual: "process-map",
           teaches: ["analisis-antes-codigo", "modelo"]
         },
         {
-          title: "Sus partes y su flujo",
-          text: "Las entradas son los datos de la receta que se cargan; la lógica decide cómo guardarla y buscarla; la salida es la receta en pantalla. Los módulos son recetas, búsqueda y pantallas.",
-          visual: "software-system",
-          teaches: ["software-como-sistema", "modulos", "logica-programa", "datos"]
-        },
-        {
           title: "Su límite",
-          text: "El límite deja afuera la cuenta del banco y la app de mensajes del teléfono. Si la receta se comparte por mensaje, ese envío es parte del entorno, no de la app.",
+          text: "El límite deja afuera el pago en efectivo en el club y el portón de la cancha. Si el grupo paga en la cancha, ese pago queda en el entorno, no en la app.",
           visual: "boundary-environment",
           teaches: ["limites-sistema", "software-como-sistema"]
+        },
+        {
+          title: "Sus partes y su flujo",
+          text: "Las entradas son los datos del grupo, la fecha y la hora; la lógica revisa si la cancha está libre; la salida es la reserva confirmada. Los módulos son reservas, canchas y avisos.",
+          visual: "software-system",
+          teaches: ["software-como-sistema", "modulos", "logica-programa", "datos"]
         }
       ],
       soundscape: "terminal",
@@ -299,51 +299,51 @@ export const softwareComoSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-software-como-sistema-4-e1",
-          prompt: "¿Cuál es el objetivo de una app que guarda recetas de la familia?",
+          prompt: "¿Cuál es el objetivo de una app que reserva canchas de fútbol?",
           options: [
             "Que la app funcione sin recibir ninguna entrada de datos",
-            "Que cualquiera de la casa encuentre y cocine una receta",
+            "Que un grupo encuentre una cancha libre y la reserve",
             "Que la app guarde la mayor cantidad de datos posible",
             "Que los módulos tengan la mayor cantidad de funciones"
           ],
           correctIndex: 1,
           explanation:
-            "El objetivo describe para qué existe la app y para quién: que cualquiera encuentre y cocine una receta. Guardar más datos o tener más funciones son medios, no el objetivo.",
+            "El objetivo describe para qué existe la app y para quién: que un grupo encuentre una cancha libre y la reserve. Guardar más datos o tener más funciones son medios, no el objetivo.",
           concept: "analisis-antes-codigo",
           requires: ["analisis-antes-codigo", "modelo"]
         },
         {
           kind: "mc",
           id: "tgs-software-como-sistema-4-e2",
-          prompt: "En la app de recetas, ¿qué es la lógica y qué es un módulo?",
+          prompt: "En la app de canchas, ¿qué es la lógica y qué es un módulo?",
           options: [
-            "Lógica: el dato de la receta. Módulo: la salida en pantalla",
-            "Lógica: el teléfono que usa la app. Módulo: la receta en papel",
-            "Lógica: la parte que decide al buscar. Módulo: el conjunto de búsqueda con sus funciones",
-            "Lógica: la pantalla que muestra la receta. Módulo: el dato que se carga"
+            "Lógica: el dato de la fecha y la hora. Módulo: la salida que se ve en pantalla",
+            "Lógica: el aviso que le llega al grupo. Módulo: la reserva que se confirma",
+            "Lógica: la parte que revisa si la cancha está libre. Módulo: el conjunto de reservas",
+            "Lógica: la pantalla que muestra la cancha. Módulo: el dato que se carga allí"
           ],
           correctIndex: 2,
           explanation:
-            "La lógica decide y calcula, por ejemplo cómo buscar; el módulo agrupa las funciones de una tarea, como la búsqueda. Pantallas y datos son otras partes de la app.",
+            "La lógica decide y calcula, por ejemplo si la cancha está libre; el módulo agrupa las funciones de una tarea, como las reservas. Pantallas y datos son otras partes de la app.",
           concept: "logica-programa",
           requires: ["logica-programa", "modulos", "software-como-sistema"]
         },
         {
           kind: "fill_blank",
           id: "tgs-software-como-sistema-4-e3",
-          prompt: "Completá el modelo de la app de recetas:",
+          prompt: "Completá el modelo de la app de canchas:",
           codeTemplate: [
-            "Objetivo: que la familia ___ y cocine las recetas.",
-            "Flujo: los ___ de la receta entran y la receta sale en pantalla.",
-            "Límite: la app de ___ del teléfono queda en el entorno."
+            "Objetivo: que un grupo ___ una cancha libre y la reserve.",
+            "Límite: el pago en efectivo queda en el ___.",
+            "Flujo: los ___ del grupo, la fecha y la hora entran; sale la reserva confirmada."
           ],
           blanks: [
-            { options: ["Venda", "Encuentre", "Pinte"], correctIndex: 1 },
-            { options: ["Números", "Dibujos", "Datos"], correctIndex: 2 },
-            { options: ["Mensajes", "Recetas", "Cocina"], correctIndex: 0 }
+            { options: ["Pida", "Venda", "Encuentre"], correctIndex: 2 },
+            { options: ["Entorno", "Flujo", "Sistema"], correctIndex: 0 },
+            { options: ["Avisos", "Datos", "Módulos"], correctIndex: 1 }
           ],
           explanation:
-            "El objetivo guía el modelo, los datos entran y la receta sale, y la app de mensajes queda fuera del límite. Así se describe una app completa como sistema.",
+            "El objetivo guía el modelo, el límite deja el pago en efectivo afuera y el flujo va de los datos del grupo a la reserva confirmada. Así se describe una app completa como sistema.",
           concept: "modelo",
           requires: ["modelo", "software-como-sistema", "limites-sistema"]
         }
@@ -357,7 +357,7 @@ export const softwareComoSistema: Topic = {
       cards: [
         {
           title: "Módulos que se potencian",
-          text: "Los módulos de una app rinden más juntos: el que guarda, el que calcula y el que muestra se conectan para cumplir el objetivo. Ninguno solo logra la app completa: eso es sinergia.",
+          text: "Los módulos de una app se conectan para lograr algo que ninguno hace solo: guardar, calcular y mostrar forman la app completa. Eso es sinergia.",
           visual: "synergy",
           teaches: ["sinergia", "modulos", "software-como-sistema"]
         },
@@ -386,20 +386,20 @@ export const softwareComoSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-software-como-sistema-5-e1",
-          prompt: "Los módulos de una app rinden más juntos que cada uno por separado. ¿Qué propiedad es?",
-          options: ["Sinergia", "Entropía", "Homeostasis", "Jerarquía"],
+          prompt: "La app de turnos suma una función que valida la obra social y otra que confirma el turno: recién juntas logran el objetivo. ¿Qué propiedad muestra eso?",
+          options: ["Sinergia", "Entropía", "Emergencia", "Homeostasis"],
           correctIndex: 0,
           explanation:
-            "Las partes conectadas logran más que cada una sola: sinergia. Entropía, homeostasis y jerarquía describen otras propiedades y partes del sistema, no ese rendimiento extra.",
+            "Las funciones conectadas logran algo que ninguna hace sola: sinergia. Entropía, emergencia y homeostasis describen otras propiedades del sistema.",
           concept: "sinergia",
           requires: ["sinergia", "modulos", "software-como-sistema"]
         },
         {
           kind: "mc",
           id: "tgs-software-como-sistema-5-e2",
-          prompt: "Usás una app sin mirar sus módulos ni sus funciones. ¿Cómo la estás tratando?",
+          prompt: "Usás una app de mapas sin abrir su código ni mirar sus módulos. ¿Cómo la estás tratando?",
           options: [
-            "Como sistema cerrado: no intercambia nada con el entorno",
+            "Como sistema aislado: no intercambia nada con el entorno",
             "Como un sistema sin jerarquía ni subsistemas adentro",
             "Como un modelo: una representación simplificada de la app",
             "Como caja negra: la estudiás por sus entradas y salidas"
@@ -413,12 +413,12 @@ export const softwareComoSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-software-como-sistema-5-e3",
-          prompt: "Un equipo agrega cambios apurados sin revisar ni ordenar el programa. ¿Qué tiende a pasar?",
+          prompt: "En un equipo de desarrollo, cada parche apurado hace más difícil entender el programa. ¿Qué propiedad describe esa tendencia?",
           options: [
-            "El desorden crece y cuesta más entender las funciones",
-            "El programa se ordena solo porque tiene módulos",
-            "La app se vuelve un sistema cerrado sin entradas",
-            "El objetivo de la app cambia sin que nadie lo decida"
+            "Entropía: el desorden crece si no se pone esfuerzo en ordenar",
+            "Homeostasis: el programa mantiene su calidad en un rango",
+            "Equifinalidad: el mismo programa se logra por caminos distintos",
+            "Sinergia: los módulos rinden más juntos que separados"
           ],
           correctIndex: 0,
           explanation:
@@ -429,18 +429,18 @@ export const softwareComoSistema: Topic = {
         {
           kind: "mc",
           id: "tgs-software-como-sistema-5-e4",
-          prompt: "La app pide una opinión al terminar y con eso corrige el próximo paso. ¿Qué usa?",
+          prompt: "La app premia con un mes gratis a quien invita amigos, y eso trae más invitados cada vez. ¿Qué retroalimentación es?",
           options: [
-            "Una caja negra: la opinión no se puede observar",
-            "Retroalimentación negativa: la salida vuelve para corregir",
-            "Retroalimentación positiva: la salida amplifica el uso",
-            "Un flujo simple: la opinión no vuelve a entrar"
+            "Un límite: separa las invitaciones del entorno",
+            "Positiva: refuerza el mismo cambio y lo hace crecer",
+            "Negativa: corrige el resultado para acercarlo al objetivo",
+            "Un flujo simple: las invitaciones no vuelven a entrar"
           ],
           correctIndex: 1,
           explanation:
-            "La opinión vuelve como entrada para corregir el siguiente paso: retroalimentación negativa. La positiva amplificaría el uso en vez de corregir.",
-          concept: "retroalimentacion-negativa",
-          requires: ["retroalimentacion-negativa", "software-como-sistema"]
+            "Cada invitado trae más invitados y más premios: la vuelta amplifica el mismo cambio. Es retroalimentación positiva, no negativa.",
+          concept: "retroalimentacion-positiva",
+          requires: ["retroalimentacion-negativa", "retroalimentacion-positiva", "software-como-sistema"]
         }
       ]
     }

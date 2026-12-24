@@ -82,12 +82,12 @@ export const entradasProcesoSalidas: Topic = {
             "Salida → el ___ que muestra"
           ],
           blanks: [
-            { options: ["Sonidos", "Números", "Colores"], correctIndex: 1 },
-            { options: ["Pinta", "Guarda", "Calcula"], correctIndex: 2 },
-            { options: ["Resultado", "Saludo", "Mensaje"], correctIndex: 0 }
+            { options: ["Colores", "Números", "Símbolos"], correctIndex: 1 },
+            { options: ["Borra", "Guarda", "Calcula"], correctIndex: 2 },
+            { options: ["Resultado", "Mensaje", "Listado"], correctIndex: 0 }
           ],
           explanation:
-            "La calculadora recibe números, los procesa con una suma y devuelve el resultado. Guardar o pintar no es lo que el proceso hace con esa entrada.",
+            "La calculadora recibe números, los procesa con una suma y devuelve el resultado. Borrar o guardar no es lo que el proceso hace con esa entrada.",
           concept: "entrada-proceso-salida",
           requires: ["definicion-sistema"]
         },
@@ -116,22 +116,28 @@ export const entradasProcesoSalidas: Topic = {
         "La misma tríada aparece en cualquier sistema: lo que entra, lo que se hace con eso y lo que sale. Reconocerla en casos nuevos confirma que la entendiste.",
       cards: [
         {
-          title: "En la escuela",
-          text: "En una escuela, la inscripción de un alumno es entrada; las clases y las evaluaciones son el proceso; el boletín con las notas es la salida.",
+          title: "Reconocer la entrada",
+          text: "En una biblioteca, la entrada no es el edificio: es el pedido del libro y la ficha del socio que llegan al mostrador.",
           visual: "input-process-output",
           teaches: ["entrada-proceso-salida"]
         },
         {
-          title: "En el colectivo",
-          text: "En un viaje en colectivo, los pasajeros que suben con su boleto son la entrada; el recorrido que hace el chofer es el proceso; llegar a la parada es la salida.",
+          title: "Reconocer el proceso",
+          text: "El proceso no es la parte visible del sistema: en una escuela, el proceso son las clases y las evaluaciones, no las aulas.",
           visual: "input-process-output",
           teaches: ["entrada-proceso-salida"]
         },
         {
-          title: "En la huerta",
-          text: "En una huerta, la semilla, el agua y el abono son entrada; el crecimiento de la planta es el proceso; las verduras son la salida.",
+          title: "Reconocer la salida",
+          text: "La salida es lo que el sistema devuelve a quien lo usa: en una biblioteca, el libro prestado y el comprobante del préstamo.",
           visual: "input-process-output",
           teaches: ["entrada-proceso-salida"]
+        },
+        {
+          title: "Partes no es lo mismo que flujo",
+          text: "Las aulas, los estantes y las máquinas son partes del sistema, no entradas ni salidas: el flujo habla de lo que entra y lo que sale, no de lo que está adentro.",
+          visual: "input-process-output",
+          teaches: ["entrada-proceso-salida", "flujo-sistema"]
         }
       ],
       soundscape: "machine",
@@ -140,46 +146,46 @@ export const entradasProcesoSalidas: Topic = {
         {
           kind: "mc",
           id: "tgs-entradas-proceso-salidas-2-e1",
-          prompt: "En una escuela, ¿qué es la salida del sistema de cursada?",
+          prompt: "En una biblioteca, ¿qué es la salida del sistema?",
           options: [
-            "Las clases que dan los docentes cada semana",
-            "El edificio con las aulas y las sillas",
-            "El boletín con las notas de fin de año",
-            "La inscripción del alumno al comienzo de año"
+            "El estante donde se guardan los libros",
+            "La sala de lectura con sus mesas y sillas",
+            "El libro prestado con el comprobante del préstamo",
+            "La ficha del socio que llega al mostrador"
           ],
           correctIndex: 2,
           explanation:
-            "El boletín con las notas es lo que el sistema devuelve después de las clases. La inscripción es la entrada, y las clases y las evaluaciones son el proceso.",
+            "La salida es lo que la biblioteca devuelve a quien la usa: el libro prestado y su comprobante. La ficha del socio es la entrada, y el estante y la sala son partes del sistema.",
           concept: "entrada-proceso-salida",
           requires: ["definicion-sistema"]
         },
         {
           kind: "mc",
           id: "tgs-entradas-proceso-salidas-2-e2",
-          prompt: "En un viaje en colectivo, ¿qué parte es el proceso?",
+          prompt: "En una panadería, ¿cuál de estas es parte del proceso y no una entrada ni una salida?",
           options: [
-            "El boleto que pagás al subir al colectivo",
-            "La parada en la que te bajás del colectivo",
-            "El número de la línea escrito en el frente",
-            "El recorrido que hace el colectivo entre paradas"
+            "La harina que llega del proveedor",
+            "El pan que se lleva el cliente",
+            "El horno que está en la cocina",
+            "Amasar y hornear la masa"
           ],
           correctIndex: 3,
           explanation:
-            "El proceso es lo que transforma la entrada en salida: el recorrido que te lleva de una parada a otra. El boleto es la entrada y la parada donde bajás es la salida.",
+            "Amasar y hornear es lo que la panadería hace con la harina: el proceso. La harina es la entrada, el pan es la salida y el horno es una parte del sistema.",
           concept: "entrada-proceso-salida",
           requires: ["definicion-sistema"]
         },
         {
           kind: "order_steps",
           id: "tgs-entradas-proceso-salidas-2-e3",
-          prompt: "Ordená el flujo de una cafetera de filtro:",
+          prompt: "Ordená el flujo de una biblioteca que presta un libro:",
           steps: [
-            "Ponés el agua y el café molido",
-            "El agua caliente pasa por el café",
-            "El café cae en la jarra"
+            "El socio pide el libro en el mostrador",
+            "El bibliotecario lo busca en el estante y anota el préstamo",
+            "El socio se lleva el libro anotado"
           ],
           explanation:
-            "El agua y el café molido entran, el agua caliente los atraviesa y el café cae en la jarra: entrada, proceso y salida. Ese es el flujo de la cafetera, de principio a fin.",
+            "El pedido del socio es la entrada, la búsqueda y el registro son el proceso, y el libro prestado es la salida. Ese es el flujo de la biblioteca.",
           concept: "entrada-proceso-salida",
           requires: ["definicion-sistema"]
         },
@@ -188,7 +194,7 @@ export const entradasProcesoSalidas: Topic = {
           id: "tgs-entradas-proceso-salidas-2-e4",
           prompt: "En una huerta, el agua y la semilla que entran son la ___. Escribí esa palabra.",
           code: ["El agua y la semilla son la ___ de la huerta."],
-          acceptedOutputs: ["entrada"],
+          acceptedOutputs: ["entrada", "entradas"],
           explanation: "El agua y la semilla entran desde afuera: son la entrada del sistema. La salida sería la verdura que sale de la huerta.",
           concept: "entrada-proceso-salida",
           requires: ["entrada-proceso-salida"]
@@ -232,16 +238,16 @@ export const entradasProcesoSalidas: Topic = {
         {
           kind: "mc",
           id: "tgs-entradas-proceso-salidas-3-e1",
-          prompt: "En una panadería, la masa que sale del amasado es…",
+          prompt: "En una carpintería, la tabla lijada que sale del lijado pasa al barnizado. ¿Qué es la madera lijada?",
           options: [
-            "La entrada del paso del horno",
+            "La entrada del paso del barnizado",
             "La salida final del sistema",
-            "El objetivo de la panadería",
-            "El proceso del horno"
+            "El objetivo de la carpintería",
+            "El proceso del barnizado"
           ],
           correctIndex: 0,
           explanation:
-            "La masa ya amasada es la salida de un paso y la entrada del siguiente: el horno. Llamarla salida final confunde un paso intermedio con el resultado que sale del sistema.",
+            "La madera ya lijada es la salida de un paso y la entrada del siguiente: el barnizado. Llamarla salida final confunde un paso intermedio con el resultado que sale del sistema.",
           concept: "flujo-sistema",
           requires: ["entrada-proceso-salida"]
         },
@@ -250,14 +256,14 @@ export const entradasProcesoSalidas: Topic = {
           id: "tgs-entradas-proceso-salidas-3-e2",
           prompt: "¿Qué es un ciclo en un sistema?",
           options: [
-            "Cuando una salida se parece mucho a la entrada que el sistema ya tenía",
+            "Cuando el proceso se repite sin que la salida vuelva a entrar",
             "Cuando la salida vuelve a lo que rodea al sistema y genera una entrada nueva",
-            "Cuando el sistema deja de recibir entradas y se queda quieto para siempre",
-            "Cuando el proceso se hace una sola vez y la salida se guarda sin usarse"
+            "Cuando la salida se parece mucho a la entrada que el sistema ya tenía",
+            "Cuando la entrada se transforma una sola vez y la salida se guarda"
           ],
           correctIndex: 1,
           explanation:
-            "En un ciclo la salida vuelve al exterior y puede convertirse en una entrada nueva, como las semillas que salen de la ensalada. Que la salida se parezca a la entrada no alcanza para hablar de un ciclo.",
+            "En un ciclo la salida vuelve al exterior y puede convertirse en una entrada nueva, como las semillas que salen de la ensalada. Que la salida se parezca a la entrada o que el proceso se repita sin vuelta no alcanza para hablar de un ciclo.",
           concept: "ciclo-sistema",
           requires: ["entrada-proceso-salida", "flujo-sistema"]
         },
@@ -286,7 +292,7 @@ export const entradasProcesoSalidas: Topic = {
       cards: [
         {
           title: "Un cajero automático",
-          text: "En un cajero, la tarjeta y el monto que pedís son entrada; el proceso verifica el saldo y arma el pago; la salida es el dinero que entrega y el comprobante impreso.",
+          text: "En un cajero, la tarjeta y el monto que pedís son la entrada; el proceso verifica el saldo y arma el pago; la salida es el dinero que entrega y el comprobante impreso.",
           visual: "input-process-output",
           teaches: ["entrada-proceso-salida", "flujo-sistema"]
         },
@@ -298,7 +304,7 @@ export const entradasProcesoSalidas: Topic = {
         },
         {
           title: "Varios pasos, un resultado",
-          text: "El cajero verifica el saldo, prepara el pago y entrega el dinero: tres procesos encadenados. Cada uno usa como entrada lo que devolvió el anterior.",
+          text: "El cajero verifica el saldo, prepara el pago y entrega el dinero: pasos encadenados entre la entrada y la salida. Cada paso usa como entrada lo que devolvió el anterior.",
           visual: "input-process-output",
           teaches: ["flujo-sistema"]
         }
@@ -343,14 +349,14 @@ export const entradasProcesoSalidas: Topic = {
           id: "tgs-entradas-proceso-salidas-4-e3",
           prompt: "Completá el flujo encadenado de un cajero:",
           codeTemplate: [
-            "Paso 1: entra la tarjeta y el ___ que pedís.",
+            "Paso 1: entra la tarjeta y el ___ de la extracción.",
             "Paso 2: el cajero ___ el saldo disponible.",
             "Paso 3: el cajero entrega el dinero y el ___."
           ],
           blanks: [
-            { options: ["Color", "Monto", "Vecino"], correctIndex: 1 },
-            { options: ["Esconde", "Olvida", "Verifica"], correctIndex: 2 },
-            { options: ["Comprobante", "Teléfono", "Importe"], correctIndex: 0 }
+            { options: ["Saldo", "Monto", "Comprobante"], correctIndex: 1 },
+            { options: ["Reinicia", "Modifica", "Verifica"], correctIndex: 2 },
+            { options: ["Comprobante", "Importe", "Saldo"], correctIndex: 0 }
           ],
           explanation:
             "Entran la tarjeta y el monto, el cajero verifica el saldo y devuelve dinero con su comprobante. Ese es el flujo encadenado de la entrada a la salida.",
@@ -366,22 +372,22 @@ export const entradasProcesoSalidas: Topic = {
         "Un sistema se entiende mejor si mirás sus partes, su objetivo y su flujo. Cambiar una entrada o una salida cambia lo que el conjunto logra.",
       cards: [
         {
-          title: "Sistema y flujo juntos",
-          text: "Un sistema no es solo un montón de partes: esas partes se relacionan y trabajan con un flujo de entrada, proceso y salida para lograr su objetivo.",
+          title: "Sistema, partes y flujo",
+          text: "Para entender un sistema mirá tres cosas juntas: su objetivo, las partes que se relacionan y el flujo que las conecta con lo que las rodea.",
           visual: "input-process-output",
           teaches: ["entrada-proceso-salida", "definicion-sistema"]
         },
         {
-          title: "Un cambio en la entrada",
-          text: "Si una panadería recibe menos harina, el proceso se queda corto y sale menos pan. Lo que entra condiciona lo que el sistema puede devolver.",
+          title: "Un caso con las tres",
+          text: "En un comedor escolar, el objetivo es que los chicos coman; las partes son la cocina, las mesas y los turnos; el flujo va de los ingredientes al plato servido.",
           visual: "input-process-output",
-          teaches: ["flujo-sistema", "entrada-proceso-salida"]
+          teaches: ["entrada-proceso-salida", "flujo-sistema", "definicion-sistema"]
         },
         {
-          title: "La salida cambia la próxima entrada",
-          text: "Si en un kiosco se venden todas las gaseosas, el kiosquero compra más para reponer. Lo que pasa con la salida cambia la entrada siguiente.",
+          title: "Cuando algo no cierra",
+          text: "Si un sistema no logra su objetivo, revisá primero el flujo: ¿falta una entrada?, ¿el proceso no arranca? Después mirá si alguna parte quedó desconectada.",
           visual: "input-process-output",
-          teaches: ["ciclo-sistema"]
+          teaches: ["flujo-sistema", "relaciones-partes"]
         }
       ],
       soundscape: "machine",
@@ -390,49 +396,49 @@ export const entradasProcesoSalidas: Topic = {
         {
           kind: "mc",
           id: "tgs-entradas-proceso-salidas-5-e1",
-          prompt: "Una panadería recibe menos harina un día. ¿Qué muestra esto?",
+          prompt: "En un comedor escolar falta la carne del día. ¿Qué idea explica por qué no hay almuerzo?",
           options: [
-            "Que lo que entra condiciona lo que el sistema puede devolver",
-            "Que el proceso sigue igual y la salida no cambia en nada",
-            "Que el objetivo del sistema cambia según lo que haya",
-            "Que las partes del sistema dejan de relacionarse entre sí"
+            "Sin entrada, el proceso no tiene con qué producir la salida",
+            "Las partes del comedor se relacionan mejor sin la carne",
+            "El objetivo del comedor cambia según lo que haya",
+            "El flujo sigue igual y el almuerzo sale lo mismo"
           ],
           correctIndex: 0,
           explanation:
-            "Sin suficiente harina, el proceso se queda corto y sale menos pan: la entrada condiciona la salida. El proceso no puede dar lo mismo sin la entrada que necesita.",
+            "La carne es la entrada que el proceso necesita: sin ella no hay plato servido. El flujo no puede dar lo mismo si falta una de sus entradas.",
           concept: "entrada-proceso-salida",
           requires: ["entrada-proceso-salida", "flujo-sistema"]
         },
         {
           kind: "mc",
           id: "tgs-entradas-proceso-salidas-5-e2",
-          prompt: "En un hospital, ¿qué es el objetivo del sistema y qué es su entrada?",
+          prompt: "En una verdulería, ¿qué muestra que el sistema, sus partes y su flujo funcionan juntos?",
           options: [
-            "Objetivo: la llegada de pacientes. Entrada: cuidar a los pacientes",
-            "Objetivo: cuidar a los pacientes. Entrada: las personas que llegan",
-            "Objetivo: el alta médica. Entrada: las camas del edificio",
-            "Objetivo: las guardias médicas. Entrada: el alta médica"
+            "El objetivo de la verdulería cambia con cada cliente",
+            "Las bandejas se conectan para que la verdura llegue a la venta",
+            "La verdura llega del mercado sin que nadie la reciba",
+            "La balanza funciona sola sin el mostrador ni la verdura"
           ],
           correctIndex: 1,
           explanation:
-            "El hospital trabaja para cuidar a los pacientes, y recibe personas que llegan a atenderse. El alta médica es la salida, no el objetivo ni la entrada.",
+            "Las bandejas, la balanza y el mostrador se relacionan dentro del flujo que lleva la verdura del cajón a la venta. Si una parte queda desconectada, el objetivo no se logra.",
           concept: "entrada-proceso-salida",
-          requires: ["definicion-sistema", "entrada-proceso-salida"]
+          requires: ["definicion-sistema", "entrada-proceso-salida", "relaciones-partes"]
         },
         {
           kind: "order_steps",
           id: "tgs-entradas-proceso-salidas-5-e3",
-          prompt: "Ordená el flujo de una verdulería que repone verdura según lo que vende:",
+          prompt: "Ordená cómo analizarías un sistema nuevo como una peluquería:",
           steps: [
-            "La verdulería recibe cajones del mercado",
-            "El verdulero arma las bandejas con la verdura",
-            "Los clientes se llevan la verdura de las bandejas",
-            "Con lo que se vendió, el verdulero pide más al mercado"
+            "Decir en una frase qué logra la peluquería",
+            "Mirar qué partes se relacionan dentro de ella",
+            "Seguir el flujo de lo que entra hasta lo que sale",
+            "Revisar qué pasa si falta una parte o una entrada"
           ],
           explanation:
-            "Entra la verdura, se prepara para vender, sale con los clientes y lo vendido alimenta el pedido siguiente. Ese último paso cierra el ciclo del sistema.",
-          concept: "ciclo-sistema",
-          requires: ["entrada-proceso-salida", "flujo-sistema"]
+            "Primero el objetivo, después las partes conectadas y el flujo, y al final qué pasa si falta algo. Analizar un sistema nuevo sigue ese recorrido.",
+          concept: "flujo-sistema",
+          requires: ["definicion-sistema", "relaciones-partes", "flujo-sistema"]
         }
       ]
     }

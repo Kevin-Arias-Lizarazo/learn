@@ -14,19 +14,19 @@ export const propiedades: Topic = {
       cards: [
         {
           title: "Qué es una propiedad del sistema",
-          text: "Una propiedad de un sistema es una característica que el conjunto muestra y que no se ve en una parte aislada. Por ejemplo, transportar aparece en el auto, no en la rueda.",
+          text: "Una propiedad de un sistema es una característica que el conjunto muestra y que no se ve en una parte sola. Por ejemplo, transportar aparece en el auto, no en la rueda.",
           visual: "parts-to-system",
           teaches: ["propiedad-sistema"]
         },
         {
           title: "Sinergia",
-          text: "Dos personas empujan el mismo carro cargado y lo mueven más lejos que empujando cada una por su lado. La sinergia es cuando las partes juntas logran más que la suma de cada una.",
+          text: "Dos personas levantan entre las dos una heladera que ninguna puede levantar sola. La sinergia es cuando las partes conectadas logran algo que la suma de cada una por separado no alcanza.",
           visual: "synergy",
           teaches: ["sinergia"]
         },
         {
           title: "Sinergia en un equipo",
-          text: "En un equipo de fútbol, dos jugadores que se pasan la pelota logran una jugada que ninguno hace solo. Juntos rinden más que separados: eso es sinergia.",
+          text: "En un equipo de fútbol, dos jugadores que se pasan la pelota logran una jugada que ninguno consigue solo. Juntos logran algo que cada uno por separado no alcanza: eso es sinergia.",
           visual: "synergy",
           teaches: ["sinergia"]
         },
@@ -43,16 +43,16 @@ export const propiedades: Topic = {
         {
           kind: "mc",
           id: "tgs-propiedades-1-e1",
-          prompt: "Dos personas empujan el mismo carro y lo mueven más lejos que empujando por separado. ¿Qué propiedad es?",
+          prompt: "Dos personas levantan entre las dos una heladera que ninguna puede levantar sola. ¿Qué propiedad es?",
           options: [
-            "Reparto: cada persona empuja la mitad del carro",
-            "Esfuerzo: cada persona empuja con más fuerza que antes",
-            "Sinergia: juntas logran más que la suma de cada una",
-            "Acuerdo: las personas se ponen de acuerdo para empujar"
+            "Reparto: cada persona levanta la mitad de la heladera",
+            "Esfuerzo: cada persona levanta con más fuerza que antes",
+            "Sinergia: juntas logran lo que la suma de cada una no alcanza",
+            "Acuerdo: las personas se ponen de acuerdo para levantar"
           ],
           correctIndex: 2,
           explanation:
-            "Las partes conectadas logran más que cada una por su lado: eso es sinergia. Repartir el trabajo o esforzarse más no describen un rendimiento mayor que la suma de las partes.",
+            "Las partes conectadas logran lo que la suma de cada una por separado no alcanza: eso es sinergia. Repartir el trabajo o esforzarse más no describen un rendimiento mayor que la suma de las partes.",
           concept: "sinergia",
           requires: ["definicion-sistema", "propiedad-sistema"]
         },
@@ -61,14 +61,14 @@ export const propiedades: Topic = {
           id: "tgs-propiedades-1-e2",
           prompt: "¿Qué hace falta para que haya sinergia entre partes?",
           options: [
-            "Que cada parte trabaje sola por su lado",
-            "Que el sistema no tenga objetivo ni salida",
-            "Que las partes se cambien por otras distintas",
+            "Que las partes sean todas del mismo tamaño y color",
+            "Que cada parte trabaje en un turno distinto y por separado",
+            "Que el objetivo del sistema quede solo en una de las partes",
             "Que las partes estén conectadas y trabajen juntas"
           ],
           correctIndex: 3,
           explanation:
-            "La sinergia aparece cuando las partes conectadas logran más juntas que separadas. Juntar partes sin conexión no produce ese rendimiento extra.",
+            "La sinergia aparece cuando las partes conectadas logran más juntas que separadas. Que sean iguales o que trabajen por separado no produce ese rendimiento extra.",
           concept: "sinergia",
           requires: ["sinergia", "relaciones-partes"]
         },
@@ -80,11 +80,11 @@ export const propiedades: Topic = {
             "La ___ es cuando las partes ___ logran más que cada una por separado."
           ],
           blanks: [
-            { options: ["Repetición", "Velocidad", "Sinergia"], correctIndex: 2 },
-            { options: ["Conectadas", "Aisladas", "Dormidas"], correctIndex: 0 }
+            { options: ["Estructura", "Jerarquía", "Sinergia"], correctIndex: 2 },
+            { options: ["Conectadas", "Separadas", "Iguales"], correctIndex: 0 }
           ],
           explanation:
-            "La sinergia aparece cuando las partes conectadas rinden más que cada una sola. Si las partes trabajan aisladas, no hay sinergia.",
+            "La sinergia aparece cuando las partes conectadas rinden más que cada una sola. Si las partes trabajan separadas, no hay sinergia.",
           concept: "sinergia",
           requires: ["sinergia", "relaciones-partes"]
         },
@@ -94,7 +94,7 @@ export const propiedades: Topic = {
           prompt: "¿Cómo se llama la propiedad en la que las partes juntas logran más que separadas? Escribí una palabra.",
           code: ["Las partes conectadas logran más que cada una sola: eso es la ___."],
           acceptedOutputs: ["sinergia"],
-          explanation: "La sinergia es el rendimiento mayor de las partes conectadas: dos personas mueven el carro más lejos que por separado. Sin conexión no hay sinergia.",
+          explanation: "La sinergia es el rendimiento mayor de las partes conectadas: dos personas levantan una heladera que ninguna puede levantar sola. Sin conexión no hay sinergia.",
           concept: "sinergia",
           requires: ["sinergia"]
         }
@@ -108,7 +108,7 @@ export const propiedades: Topic = {
       cards: [
         {
           title: "Emergencia",
-          text: "Muchas hormigas siguen reglas simples y entre todas forman un camino que ninguna hormiga ve. La emergencia es una propiedad que aparece por la interacción y que ninguna parte tiene sola.",
+          text: "Muchas hormigas siguen reglas simples y entre todas forman un camino que ninguna hormiga traza sola. La emergencia es una propiedad que aparece por la interacción y que ninguna parte tiene sola.",
           visual: "emergence",
           teaches: ["emergencia"]
         },
@@ -120,7 +120,7 @@ export const propiedades: Topic = {
         },
         {
           title: "Emergencia y sinergia",
-          text: "La sinergia es rendir más juntas; la emergencia es ver algo nuevo que ninguna parte tiene. Suelen ir juntas: el patrón emerge del conjunto que también rinde más.",
+          text: "La sinergia es rendir más juntas; la emergencia es ver algo nuevo que ninguna parte tiene. Son propiedades distintas: un patrón puede emerger aunque el conjunto no rinda más que sus partes.",
           visual: "emergence",
           teaches: ["emergencia", "sinergia"]
         }
@@ -131,16 +131,16 @@ export const propiedades: Topic = {
         {
           kind: "mc",
           id: "tgs-propiedades-2-e1",
-          prompt: "Cada hormiga sigue reglas simples y entre todas forman un camino que ninguna hormiga ve. ¿Qué propiedad es?",
+          prompt: "En un cardumen, cada pez sigue a sus vecinos y el grupo esquiva un tiburón como si fuera un solo cuerpo. ¿Qué propiedad es?",
           options: [
             "Emergencia: aparece un patrón que ninguna parte tiene sola",
-            "Sinergia: cada hormiga rinde más que el camino entero",
-            "Repetición: el camino se copia de una colonia vecina",
-            "Azar: las hormigas se mueven sin ninguna regla propia"
+            "Sinergia: cada pez empuja más fuerte que los demás",
+            "Repetición: el cardumen copia a otro cardumen vecino",
+            "Azar: los peces se mueven sin ninguna regla propia"
           ],
           correctIndex: 0,
           explanation:
-            "El camino aparece por la interacción de reglas simples y ninguna hormiga lo tiene sola: es emergencia. Sinergia hablaría de rendir más juntas, no de un patrón nuevo.",
+            "El cardumen esquiva el tiburón por la interacción de reglas simples y ningún pez lo hace solo: es emergencia. Sinergia hablaría de rendir más juntos, no de un patrón nuevo.",
           concept: "emergencia",
           requires: ["sinergia", "propiedad-sistema"]
         },
@@ -156,22 +156,22 @@ export const propiedades: Topic = {
           ],
           correctIndex: 1,
           explanation:
-            "La emergencia nombra algo nuevo que aparece en el conjunto, como el patrón de una bandada. La sinergia nombra el rendimiento mayor de las partes conectadas.",
+            "La emergencia nombra algo nuevo que aparece en el conjunto, como el patrón de un cardumen. La sinergia nombra el rendimiento mayor de las partes conectadas.",
           concept: "emergencia",
           requires: ["emergencia", "sinergia"]
         },
         {
           kind: "order_steps",
           id: "tgs-propiedades-2-e3",
-          prompt: "Ordená cómo aparece un patrón por emergencia en una bandada:",
+          prompt: "Ordená cómo se forma un embotellamiento sin que nadie lo decida:",
           steps: [
-            "Cada pájaro mira solo a los pájaros vecinos",
-            "Cada pájaro ajusta su vuelo según esa regla simple",
-            "Los ajustes se repiten en todo el grupo",
-            "El conjunto dibuja una forma que ningún pájaro decidió"
+            "Cada auto frena cuando ve a otro muy cerca",
+            "El auto de atrás frena también",
+            "El frenazo se repite hacia atrás en la fila",
+            "Se forma una cola larga que ningún auto decidió"
           ],
           explanation:
-            "Reglas simples, repetidas por cada parte, producen un patrón que ninguna parte tiene sola: eso es emergencia. Si cada pájaro decidiera el dibujo completo, no sería emergente.",
+            "Reglas simples repetidas por cada auto producen una cola que ningún conductor decidió: eso es emergencia. Si un conductor decidiera la cola completa, no sería emergente.",
           concept: "emergencia",
           requires: ["emergencia"]
         }
@@ -224,16 +224,16 @@ export const propiedades: Topic = {
         {
           kind: "mc",
           id: "tgs-propiedades-3-e2",
-          prompt: "Una huerta se llena de yuyos si nadie la limpia. ¿Cómo se relaciona con la entropía?",
+          prompt: "El motor de un auto se llena de sarro y pierde rendimiento si no se le hace mantenimiento. ¿Cómo se relaciona con la entropía?",
           options: [
-            "El orden crece solo y los yuyos desaparecen con el tiempo",
-            "La huerta no tiene desorden porque es un sistema natural",
-            "La entropía hace que la huerta logre más que sus partes",
-            "El desorden crece sin esfuerzo; limpiar repone orden con energía"
+            "El motor se ordena solo y el sarro desaparece con el tiempo",
+            "El motor no tiene desorden porque es un sistema natural",
+            "La entropía hace que el motor logre más que sus partes",
+            "El desorden crece sin esfuerzo; el mantenimiento repone orden con energía"
           ],
           correctIndex: 3,
           explanation:
-            "El desorden crece sin que nadie haga nada: eso es entropía. Volver a poner orden lleva energía, como limpiar la tierra.",
+            "El desgaste y el desorden avanzan sin que nadie haga nada: eso es entropía. Poner orden lleva energía y trabajo, como el mantenimiento del motor.",
           concept: "entropia",
           requires: ["entropia"]
         },
@@ -246,9 +246,9 @@ export const propiedades: Topic = {
             "Para recuperar el orden hay que ___ energía al sistema."
           ],
           blanks: [
-            { options: ["Precio", "Energía", "Color"], correctIndex: 1 },
-            { options: ["Agranda", "Ordena", "Pierde"], correctIndex: 2 },
-            { options: ["Poner", "Cortar", "Sacar"], correctIndex: 0 }
+            { options: ["Espacio", "Energía", "Presupuesto"], correctIndex: 1 },
+            { options: ["Recupera", "Mantiene", "Pierde"], correctIndex: 2 },
+            { options: ["Poner", "Medir", "Quitar"], correctIndex: 0 }
           ],
           explanation:
             "Sin energía ni esfuerzo el orden se pierde: la entropía crece. Poner energía o trabajo devuelve el orden al sistema.",
@@ -304,16 +304,16 @@ export const propiedades: Topic = {
         {
           kind: "mc",
           id: "tgs-propiedades-4-e1",
-          prompt: "El cuerpo suda cuando hace calor y tirita cuando hace frío. ¿Qué propiedad es?",
+          prompt: "El agua de una pecera se mantiene entre 24 y 26 grados con un calentador y un enfriador. ¿Qué propiedad es?",
           options: [
             "Homeostasis: mantiene la temperatura dentro de un rango",
-            "Entropía: el cuerpo pierde orden con el calor",
-            "Sinergia: las partes rinden más con el frío",
-            "Cambio: el cuerpo copia la temperatura del clima de afuera"
+            "Entropía: el agua se desordena con el tiempo",
+            "Sinergia: las partes rinden más con el calor",
+            "Cambio: el agua copia la temperatura de la habitación"
           ],
           correctIndex: 0,
           explanation:
-            "El cuerpo corrige el valor que se sale del rango con retroalimentación negativa: eso es homeostasis. Copiar la temperatura del clima lo alejaría del rango en vez de mantenerlo.",
+            "El calentador y el enfriador corrigen el valor que se sale del rango con retroalimentación negativa: eso es homeostasis. Copiar la temperatura de la habitación lo alejaría del rango en vez de mantenerlo.",
           concept: "homeostasis",
           requires: ["homeostasis", "retroalimentacion-negativa"]
         },
@@ -336,16 +336,16 @@ export const propiedades: Topic = {
         {
           kind: "mc",
           id: "tgs-propiedades-4-e3",
-          prompt: "Un invernadero prende el riego cuando la humedad baja del mínimo y lo apaga cuando llega al máximo. ¿Qué hace?",
+          prompt: "El tanque de un edificio prende la bomba cuando el agua baja del mínimo y la apaga cuando llega al máximo. ¿Qué hace?",
           options: [
-            "Amplifica la sequía para que el invernadero cambie",
-            "Busca llegar a la misma cosecha por varios caminos",
-            "Mantiene la humedad dentro de un rango con homeostasis",
-            "Deja que la humedad cambie sin ningún control"
+            "Amplifica la falta de agua para que el edificio cambie",
+            "Mantiene el nivel siempre clavado en un único valor fijo",
+            "Mantiene el nivel del agua dentro de un rango con homeostasis",
+            "Deja que el nivel cambie sin ningún control"
           ],
           correctIndex: 2,
           explanation:
-            "Prender y apagar el riego según la humedad mantiene el valor entre un mínimo y un máximo: homeostasis. Es una corrección con retroalimentación negativa, no una amplificación.",
+            "Prender y apagar la bomba según el nivel mantiene el valor entre un mínimo y un máximo: homeostasis. Es una corrección con retroalimentación negativa sobre un rango, no sobre un valor fijo.",
           concept: "homeostasis",
           requires: ["homeostasis"]
         },
@@ -359,9 +359,9 @@ export const propiedades: Topic = {
             "El rango está entre un ___ y un máximo."
           ],
           blanks: [
-            { options: ["Precio", "Rango", "Color"], correctIndex: 1 },
-            { options: ["Sencilla", "Positiva", "Negativa"], correctIndex: 2 },
-            { options: ["Mínimo", "Nombre", "Ruido"], correctIndex: 0 }
+            { options: ["Límite", "Rango", "Punto"], correctIndex: 1 },
+            { options: ["Constante", "Positiva", "Negativa"], correctIndex: 2 },
+            { options: ["Mínimo", "Promedio", "Total"], correctIndex: 0 }
           ],
           explanation:
             "La homeostasis mantiene un valor entre un mínimo y un máximo, y la retroalimentación negativa lo corrige cuando se sale. La positiva lo alejaría del rango.",
@@ -378,25 +378,25 @@ export const propiedades: Topic = {
       cards: [
         {
           title: "Equifinalidad",
-          text: "La equifinalidad es la propiedad de llegar a la misma meta por caminos distintos. Dos equipos pueden ganar el campeonato jugando de maneras totalmente diferentes.",
+          text: "La equifinalidad es la propiedad de los sistemas abiertos (intercambian con su entorno): llegar al mismo estado final desde condiciones iniciales y caminos distintos. Dos equipos con planteles muy distintos pueden llegar a la final.",
           visual: "equifinality",
           teaches: ["equifinalidad"]
         },
         {
-          title: "Caminos distintos, mismo resultado",
-          text: "En una escuela, un alumno puede aprender a leer con cuentos, con canciones o con juegos. El resultado es el mismo aunque el camino cambie: eso es equifinalidad.",
+          title: "Condiciones y caminos distintos",
+          text: "En una escuela, dos chicos que arrancan con niveles distintos pueden terminar leyendo igual: el estado final es el mismo aunque cambien las condiciones iniciales y el camino. Eso es equifinalidad.",
           visual: "equifinality",
           teaches: ["equifinalidad"]
         },
         {
-          title: "Equifinalidad en un sistema",
-          text: "Una verdulería puede reponer verdura comprando al mercado o a un productor cercano. Los caminos son distintos y el resultado, llegar con verdura fresca, es el mismo.",
+          title: "También en una verdulería",
+          text: "Una verdulería que arranca con poco stock y otra que arranca con mucho pueden terminar con verdura fresca: el resultado es el mismo por caminos distintos. Eso es equifinalidad.",
           visual: "equifinality",
           teaches: ["equifinalidad"]
         },
         {
           title: "Las propiedades juntas",
-          text: "Sinergia, emergencia, entropía, homeostasis y equifinalidad se combinan: un equipo logra más junto, mantiene el orden con esfuerzo y llega al gol por distintos caminos.",
+          text: "Sinergia, emergencia, entropía, homeostasis y equifinalidad describen cosas distintas: rendir más juntas, ver algo nuevo, perder orden, mantener un rango y llegar al mismo estado final.",
           visual: "parts-to-system",
           teaches: ["propiedad-sistema", "sinergia", "emergencia", "entropia", "homeostasis", "equifinalidad"]
         }
@@ -407,16 +407,16 @@ export const propiedades: Topic = {
         {
           kind: "mc",
           id: "tgs-propiedades-5-e1",
-          prompt: "Dos equipos llegan a la final jugando de maneras muy distintas. ¿Qué propiedad muestra esto?",
+          prompt: "Dos equipos de rescate arrancan desde puntos distintos de la montaña y llegan al mismo refugio por caminos diferentes. ¿Qué propiedad muestra esto?",
           options: [
-            "Entropía: el juego se desordena con el tiempo",
-            "Homeostasis: el equipo mantiene su nivel igual",
-            "Sinergia: cada jugador rinde más que el equipo",
-            "Equifinalidad: la misma meta por caminos distintos"
+            "Entropía: el refugio pierde su orden con el paso del tiempo",
+            "Homeostasis: los equipos mantienen siempre el mismo nivel",
+            "Sinergia: cada rescatista rinde más que el equipo completo",
+            "Equifinalidad: la misma meta desde condiciones y caminos distintos"
           ],
           correctIndex: 3,
           explanation:
-            "La equifinalidad es llegar al mismo resultado por caminos distintos. La homeostasis habla de mantener un valor en un rango, no de llegar a la meta.",
+            "La equifinalidad es llegar al mismo estado final partiendo de condiciones iniciales y caminos distintos, como en un sistema abierto. La homeostasis habla de mantener un valor en un rango, no de llegar a la meta.",
           concept: "equifinalidad",
           requires: ["equifinalidad"]
         },
@@ -447,17 +447,17 @@ export const propiedades: Topic = {
           id: "tgs-propiedades-5-e4",
           prompt: "Completá el repaso de propiedades:",
           codeTemplate: [
-            "Juntas rinden más que separadas: ___.",
-            "Aparece un patrón que ninguna parte tiene: ___.",
-            "Distintos caminos llegan a la misma meta: ___."
+            "Juntas logran lo que cada una por separado no alcanza: ___.",
+            "Aparece un patrón que ninguna parte tiene sola: ___.",
+            "Desde condiciones iniciales distintas se llega al mismo estado final: ___."
           ],
           blanks: [
-            { options: ["Homeostasis", "Sinergia", "Jerarquía"], correctIndex: 1 },
+            { options: ["Homeostasis", "Sinergia", "Entropía"], correctIndex: 1 },
             { options: ["Equifinalidad", "Entropía", "Emergencia"], correctIndex: 2 },
             { options: ["Equifinalidad", "Homeostasis", "Sinergia"], correctIndex: 0 }
           ],
           explanation:
-            "Sinergia es rendir más juntas, emergencia es el patrón nuevo y equifinalidad es llegar a la misma meta por caminos distintos. Entropía y homeostasis describen el desorden y su corrección.",
+            "Sinergia es rendir más juntas, emergencia es el patrón nuevo y equifinalidad es llegar al mismo estado final por caminos distintos. Entropía y homeostasis describen el desorden y su corrección.",
           concept: "propiedad-sistema",
           requires: ["propiedad-sistema", "sinergia", "emergencia", "equifinalidad"]
         }

@@ -45,14 +45,14 @@ export const partesYRelaciones: Topic = {
           id: "tgs-partes-y-relaciones-1-e1",
           prompt: "En una bici, ¿qué muestra que el pedal está conectado con la rueda?",
           options: [
-            "El precio de la bici que se paga en la tienda",
-            "El peso total del conjunto apoyado en el suelo",
+            "El asiento que sostiene a quien pedalea",
+            "El cuadro que lleva pintado el nombre de la bici",
             "La cadena que pasa el movimiento de uno a otra",
-            "El color del cuadro que sostiene las dos piezas"
+            "El manubrio que une tus manos con la dirección"
           ],
           correctIndex: 2,
           explanation:
-            "La cadena es la conexión que hace que el movimiento del pedal llegue a la rueda. El color, el precio o el peso no describen una relación entre componentes.",
+            "La cadena es la conexión que hace que el movimiento del pedal llegue a la rueda. El manubrio y el asiento son otras partes, y el nombre pintado no describe una relación entre componentes.",
           concept: "conexiones",
           requires: ["relaciones-partes"]
         },
@@ -82,9 +82,9 @@ export const partesYRelaciones: Topic = {
             "La ___ es el orden de esas uniones."
           ],
           blanks: [
-            { options: ["Colores", "Componentes", "Números"], correctIndex: 1 },
-            { options: ["Distancias", "Preguntas", "Conexiones"], correctIndex: 2 },
-            { options: ["Estructura", "Moneda", "Fecha"], correctIndex: 0 }
+            { options: ["Objetivos", "Componentes", "Vínculos"], correctIndex: 1 },
+            { options: ["Piezas", "Estructuras", "Conexiones"], correctIndex: 2 },
+            { options: ["Estructura", "Conexión", "Unión"], correctIndex: 0 }
           ],
           explanation:
             "Los componentes son las partes, las conexiones las unen y la estructura es cómo quedan ordenadas. Cambiar cualquiera de las tres cambia cómo funciona el conjunto.",
@@ -100,22 +100,28 @@ export const partesYRelaciones: Topic = {
         "Hay conexiones que pasan algo de una parte a otra y conexiones de dependencia, donde una parte necesita de la otra para cumplir su tarea.",
       cards: [
         {
-          title: "Relación de paso",
-          text: "En una cocina, la sartén pasa el calor a la comida: esa es una relación de paso. Una parte le pasa algo a otra, como el movimiento o el calor.",
+          title: "Dos formas de estar conectados",
+          text: "Una conexión puede pasar algo (calor, movimiento, información) o puede ser de dependencia (una parte necesita a la otra). En una cocina, el fuego pasa calor a la sartén y la sartén depende del mango para usarse.",
+          visual: "parts-to-system",
+          teaches: ["relaciones-partes", "dependencia"]
+        },
+        {
+          title: "Cómo reconocer una dependencia",
+          text: "Preguntate qué le falta a una parte si quitás la otra: si deja de cumplir su tarea, hay dependencia. Sin gas, la hornalla no enciende.",
+          visual: "parts-to-system",
+          teaches: ["dependencia"]
+        },
+        {
+          title: "Cómo reconocer un paso",
+          text: "Preguntate si una parte le entrega algo a la otra: la correa de la lavadora pasa el movimiento del motor al tambor. Eso es una relación de paso.",
           visual: "parts-to-system",
           teaches: ["relaciones-partes"]
         },
         {
-          title: "Relación de dependencia",
-          text: "En una escuela, la secretaría depende de que haya aulas para armar los cursos. En una relación de dependencia, una parte necesita de la otra para cumplir su tarea.",
+          title: "La cadena de conexiones",
+          text: "Las conexiones no viven sueltas: forman una cadena. En una bicicleta, el pedal mueve la cadena, la cadena mueve la rueda y la rueda mueve la bici.",
           visual: "parts-to-system",
-          teaches: ["dependencia"]
-        },
-        {
-          title: "Buscarla en el sistema",
-          text: "Mirá qué necesita cada componente: el horno necesita gas, la computadora necesita electricidad, la bicicleta necesita cadena. Ahí encontrás las dependencias.",
-          visual: "parts-to-system",
-          teaches: ["dependencia"]
+          teaches: ["conexiones"]
         }
       ],
       soundscape: "network",
@@ -124,32 +130,32 @@ export const partesYRelaciones: Topic = {
         {
           kind: "mc",
           id: "tgs-partes-y-relaciones-2-e1",
-          prompt: "En una bicicleta, el pedal y la cadena muestran…",
+          prompt: "La correa de una lavadora lleva el movimiento del motor hasta el tambor. ¿Qué hace esa conexión?",
           options: [
-            "Una relación de paso de movimiento entre componentes",
-            "Una relación de dependencia entre el color y el cuadro",
-            "Una estructura que no puede cambiar de forma jamás",
-            "Un componente suelto que no se relaciona con nada"
+            "Pasa movimiento de una parte a otra: es una relación de paso",
+            "Une dos partes solo porque están cerca una de la otra",
+            "Convierte al motor en el objetivo del sistema",
+            "Separa el tambor del resto de las piezas"
           ],
           correctIndex: 0,
           explanation:
-            "La cadena pasa el movimiento del pedal a la rueda: una relación de paso entre componentes. Que estén juntos no describe qué se pasa de uno a otro.",
+            "La correa le entrega movimiento al tambor: eso es una relación de paso entre partes conectadas. Que dos partes estén cerca o lejos no dice qué se pasan de una a otra.",
           concept: "relaciones-partes",
           requires: ["componentes", "conexiones"]
         },
         {
           kind: "mc",
           id: "tgs-partes-y-relaciones-2-e2",
-          prompt: "En una cocina, si falta el gas, las hornallas no encienden. ¿Qué relación muestra esto?",
+          prompt: "En una radio a pilas, ¿qué muestra una relación de dependencia?",
           options: [
-            "Un componente que cambia el objetivo del sistema",
-            "Una relación de dependencia entre el gas y las hornallas",
-            "Una relación de paso del agua hacia la comida",
-            "Una estructura que ordena las ollas por tamaño"
+            "La perilla cambia el volumen del sonido",
+            "Sin pilas, la radio no enciende",
+            "El sonido sale por el parlante hacia afuera",
+            "La antena recibe la señal del aire"
           ],
           correctIndex: 1,
           explanation:
-            "Las hornallas dependen del gas para encender: una parte necesita de la otra para cumplir su tarea. El orden de las ollas o el agua que pasa no explican por qué dejan de encender.",
+            "Sin pilas la radio no cumple su tarea: es una relación de dependencia entre las pilas y el resto. El parlante, la antena y la perilla participan del paso de la señal o del sonido, no de esa dependencia.",
           concept: "dependencia",
           requires: ["relaciones-partes", "componentes"]
         },
@@ -173,7 +179,7 @@ export const partesYRelaciones: Topic = {
           id: "tgs-partes-y-relaciones-2-e4",
           prompt: "Si una parte necesita de la otra para cumplir su tarea, esa relación se llama ___. Escribí una palabra.",
           code: ["La relación en la que una parte necesita de la otra es la ___."],
-          acceptedOutputs: ["dependencia"],
+          acceptedOutputs: ["dependencia", "dependencias"],
           explanation: "En una relación de dependencia una parte necesita de la otra, como las hornallas del gas. Una relación de paso solo transmite algo, no necesita.",
           concept: "dependencia",
           requires: ["relaciones-partes"]
@@ -217,32 +223,32 @@ export const partesYRelaciones: Topic = {
         {
           kind: "mc",
           id: "tgs-partes-y-relaciones-3-e1",
-          prompt: "En una panadería cambian el horno grande por uno más chico. ¿Qué se espera?",
+          prompt: "Un colectivo cambia su motor por uno menos potente. ¿Qué se espera?",
           options: [
-            "Que los componentes se ordenen de otra manera solos",
-            "Que el objetivo de la panadería cambie a partir de eso",
-            "Que salga menos pan aunque la masa sea la misma",
-            "Que el horno chico no cambie el resultado del sistema"
+            "Que las ruedas dejen de estar conectadas al motor",
+            "Que el recorrido deje de tener entradas y salidas",
+            "Que tarde más en el mismo recorrido con la misma estructura",
+            "Que el colectivo pierda su objetivo dentro del sistema"
           ],
           correctIndex: 2,
           explanation:
-            "Cambiar un componente cambia lo que el sistema logra: con un horno más chico sale menos pan. Suponer que el resultado no cambia ignora cómo las partes se conectan con el objetivo.",
+            "Cambiar un componente cambia lo que el sistema logra: con un motor menos potente el mismo recorrido lleva más tiempo. Las ruedas siguen conectadas al motor; lo que cambia es el rendimiento del conjunto.",
           concept: "estructura-sistema",
           requires: ["componentes", "relaciones-partes"]
         },
         {
           kind: "mc",
           id: "tgs-partes-y-relaciones-3-e2",
-          prompt: "Dos huertas tienen las mismas herramientas y la misma tierra. ¿Qué hace que una dé más tomates?",
+          prompt: "Si cambiás una conexión de un sistema, ¿qué puede pasar?",
           options: [
-            "La cantidad de herramientas que cada huerta tiene",
-            "El nombre que cada huerta eligió para sus verduras",
-            "El color de la tierra que cubre cada cantero",
-            "La forma en que se conectan el riego y los canteros"
+            "Que el sistema conserve exactamente el mismo resultado",
+            "Que las piezas sueltas sigan logrando lo que lograba el conjunto",
+            "Que el objetivo del sistema cambie sin que nadie lo elija",
+            "Que cambie lo que el sistema logra aunque las piezas sean las mismas"
           ],
           correctIndex: 3,
           explanation:
-            "Con los mismos componentes, el resultado cambia según la estructura que los conecta: el riego bien conectado con los canteros da más tomates. Tener más herramientas no explica la diferencia.",
+            "Al cambiar una conexión cambia la estructura, y el resultado del conjunto puede cambiar aunque las piezas sean las mismas. Las piezas sueltas no conservan lo que lograba el sistema.",
           concept: "estructura-sistema",
           requires: ["componentes", "estructura-sistema"]
         },
@@ -255,11 +261,11 @@ export const partesYRelaciones: Topic = {
             "Si cambio una conexión, cambia la ___ del sistema."
           ],
           blanks: [
-            { options: ["Precio", "Resultado", "Color"], correctIndex: 1 },
-            { options: ["Temporada", "Moneda", "Estructura"], correctIndex: 2 }
+            { options: ["Objetivo", "Resultado", "Componente"], correctIndex: 1 },
+            { options: ["Conexión", "Pieza", "Estructura"], correctIndex: 2 }
           ],
           explanation:
-            "Cambiar un componente o una conexión cambia el resultado y la estructura del sistema. Mirar solo la lista de piezas deja afuera cómo se conectan.",
+            "Cambiar un componente o una conexión cambia el resultado y la estructura del sistema. Para saber qué cambia hay que mirar cómo se conectan las piezas, no solo la lista.",
           concept: "estructura-sistema",
           requires: ["componentes", "conexiones"]
         }
@@ -267,25 +273,25 @@ export const partesYRelaciones: Topic = {
     },
     {
       id: "tgs-partes-y-relaciones-4",
-      title: "Un caso nuevo: el taller",
+      title: "Un caso nuevo: el hospital",
       summary:
         "En un taller de bicicletas se ven componentes, conexiones de paso, dependencias y estructura trabajando juntos.",
       cards: [
         {
-          title: "Mirá un taller de bicicletas",
-          text: "En un taller, los componentes son las herramientas, el mecánico, los repuestos y el mostrador. Se relacionan cuando un cliente trae su bici y el mecánico usa herramientas y repuestos para arreglarla.",
+          title: "Mirá un hospital",
+          text: "En un hospital, las partes son las guardias, las camas, el laboratorio y las personas que atienden. Se relacionan cuando un paciente llega, se lo atiende y se le hacen estudios; el objetivo es cuidarlo y darle el alta.",
           visual: "parts-to-system",
           teaches: ["componentes", "relaciones-partes"]
         },
         {
-          title: "Las conexiones del taller",
-          text: "La relación de paso se ve cuando el mecánico recibe la bici y pasa el trabajo a las herramientas; la dependencia se ve porque sin repuestos no hay arreglo.",
+          title: "Las conexiones del hospital",
+          text: "La relación de paso se ve cuando la guardia recibe al paciente y lo pasa al consultorio; la dependencia se ve porque sin laboratorio no hay resultados de estudios.",
           visual: "parts-to-system",
           teaches: ["conexiones", "dependencia"]
         },
         {
-          title: "La estructura del taller",
-          text: "La estructura ordena quién hace qué: el mostrador recibe los pedidos y el mecánico los trabaja. Si ese orden se cambia, los clientes esperan sin saber cuándo está lista su bici.",
+          title: "La estructura del hospital",
+          text: "La estructura ordena quién hace qué: la guardia clasifica la urgencia y después el consultorio atiende. Si ese orden se cambia, los pacientes esperan sin saber cuándo les toca.",
           visual: "parts-to-system",
           teaches: ["estructura-sistema"]
         }
@@ -296,47 +302,47 @@ export const partesYRelaciones: Topic = {
         {
           kind: "mc",
           id: "tgs-partes-y-relaciones-4-e1",
-          prompt: "En un taller de bicicletas, ¿qué muestra una relación de dependencia?",
+          prompt: "En un hospital, ¿qué muestra una relación de dependencia?",
           options: [
-            "Sin repuestos, el mecánico no puede arreglar la rueda",
-            "El mostrador está pintado del mismo color que el taller",
-            "El mecánico cobra el arreglo al final del día",
-            "El cliente deja la bici estacionada en la vereda"
+            "Sin laboratorio, no hay resultados de estudios para el diagnóstico",
+            "La guardia recibe al paciente y lo pasa al consultorio",
+            "El hospital tiene más camas que otros de la ciudad",
+            "El personal usa guardapolvos blancos en cada turno"
           ],
           correctIndex: 0,
           explanation:
-            "El arreglo depende de los repuestos: si no están, la tarea no se puede cumplir. El pago o el color del mostrador no muestran una parte que necesite de otra.",
+            "Los estudios dependen del laboratorio: si falta, no se pueden hacer. La guardia que pasa al paciente al consultorio es una relación de paso, no una dependencia.",
           concept: "dependencia",
           requires: ["relaciones-partes", "componentes"]
         },
         {
           kind: "mc",
           id: "tgs-partes-y-relaciones-4-e2",
-          prompt: "¿Qué componente y qué conexión distinguís en el sistema de un taller?",
+          prompt: "¿Qué componente y qué conexión distinguís en el sistema del hospital?",
           options: [
-            "Componente: el horario de apertura. Conexión: la dirección escrita en la puerta",
-            "Componente: el mecánico. Conexión: el pedido que pasa del mostrador al mecánico",
-            "Componente: la vereda. Conexión: el color del cartel del taller",
-            "Componente: el precio final. Conexión: la factura que se entrega al cliente"
+            "Componente: el precio de la consulta. Conexión: la factura que se entrega al paciente",
+            "Componente: el laboratorio. Conexión: el pedido de estudios que pasa de la guardia al laboratorio",
+            "Componente: la vereda. Conexión: el cartel con el nombre del hospital",
+            "Componente: el horario de visitas. Conexión: la dirección escrita en la puerta"
           ],
           correctIndex: 1,
           explanation:
-            "El mecánico es una parte del sistema y la conexión del pedido con el mecánico es una relación de paso. El precio y el horario no son componentes ni conexiones del taller.",
+            "El laboratorio es una parte del sistema y el pedido que pasa de la guardia al laboratorio es una relación de paso. El precio y el horario no son componentes ni conexiones del hospital.",
           concept: "componentes",
           requires: ["componentes", "conexiones"]
         },
         {
           kind: "order_steps",
           id: "tgs-partes-y-relaciones-4-e3",
-          prompt: "Ordená el recorrido de un pedido en una lavandería de ropa:",
+          prompt: "Ordená el recorrido de un paciente en una guardia:",
           steps: [
-            "El mostrador recibe la bolsa de ropa con un pedido",
-            "El encargado reparte la ropa entre las máquinas",
-            "Las máquinas lavan y secan la ropa",
-            "El mostrador entrega la ropa doblada al cliente"
+            "El paciente llega y cuenta qué le pasa",
+            "La enfermera clasifica cuán urgente es la atención",
+            "El médico atiende según la urgencia clasificada",
+            "El paciente recibe el alta o queda internado"
           ],
           explanation:
-            "El pedido entra por el mostrador, pasa a las máquinas y vuelve al mostrador como ropa lista. Cada paso es una conexión del sistema.",
+            "El paciente entra por la guardia, se clasifica su urgencia, se lo atiende según esa clasificación y sale con alta o internación. Cada paso es una conexión del sistema.",
           concept: "conexiones",
           requires: ["componentes", "relaciones-partes"]
         }
@@ -356,7 +362,7 @@ export const partesYRelaciones: Topic = {
         },
         {
           title: "Cuál es la conexión clave",
-          text: "Para entender un sistema, buscá la conexión que más lo hace funcionar: la cadena en la bici, el riego en la huerta, el mostrador en el taller. Si esa unión falla, el objetivo queda lejos.",
+          text: "Para entender un sistema, buscá la conexión que más lo hace funcionar: la cadena en la bici, el riego en la huerta, la guardia en el hospital. Si esa unión falla, el objetivo queda lejos.",
           visual: "parts-to-system",
           teaches: ["conexiones", "estructura-sistema"]
         },
@@ -373,32 +379,32 @@ export const partesYRelaciones: Topic = {
         {
           kind: "mc",
           id: "tgs-partes-y-relaciones-5-e1",
-          prompt: "En una panadería, ¿qué es estructura y qué es flujo?",
+          prompt: "En una fábrica de muebles, ¿qué es estructura y qué es flujo?",
           options: [
-            "Estructura: el horno encendido a la mañana. Flujo: el horario de apertura del local",
-            "Estructura: el precio de la harina. Flujo: la cantidad de pan que se vende",
-            "Estructura: horno y masa conectados. Flujo: harina que entra y pan que sale",
-            "Estructura: la harina que entra y el pan que sale. Flujo: horno y masa conectados"
+            "Estructura: la madera y el barniz. Flujo: la sierra y el banco de trabajo conectados",
+            "Estructura: la silla terminada. Flujo: la madera que llega al taller",
+            "Estructura: la sierra conectada al banco de trabajo. Flujo: la madera que entra y la silla que sale",
+            "Estructura: la madera que entra y la silla que sale. Flujo: la sierra y el banco de trabajo"
           ],
           correctIndex: 2,
           explanation:
-            "La estructura es cómo se conectan las partes y el flujo es lo que entra y lo que sale. Poner la harina que entra como estructura cambia el papel de cada idea.",
+            "La estructura es cómo se conectan las partes y el flujo es lo que entra y lo que sale. Poner la madera que entra como estructura cambia el papel de cada idea.",
           concept: "estructura-sistema",
           requires: ["estructura-sistema", "flujo-sistema"]
         },
         {
           kind: "mc",
           id: "tgs-partes-y-relaciones-5-e2",
-          prompt: "¿Cuál es una conexión clave en una huerta?",
+          prompt: "¿Cuál es una conexión clave en un hospital?",
           options: [
-            "El color de la tierra que cubre los canteros",
-            "La hora en que el sol sale cada mañana",
-            "El precio del tomate en la verdulería",
-            "El riego que lleva agua desde la canilla hasta los canteros"
+            "El horario de visitas publicado en la puerta",
+            "La cantidad de camas que tiene cada habitación",
+            "El mostrador donde se entrega el alta al paciente",
+            "La guardia que pasa al paciente al consultorio"
           ],
           correctIndex: 3,
           explanation:
-            "El riego es una conexión que hace llegar agua a las plantas, sin la cual el objetivo de la huerta se complica. El color o el precio no son partes conectadas entre sí.",
+            "La guardia que pasa al paciente al consultorio es la conexión que hace funcionar la atención. El horario o la cantidad de camas son partes o reglas, no la conexión que las une.",
           concept: "conexiones",
           requires: ["relaciones-partes", "componentes"]
         },
@@ -428,9 +434,9 @@ export const partesYRelaciones: Topic = {
             "La estructura es el ___ de esas conexiones."
           ],
           blanks: [
-            { options: ["Componentes", "Ruidos", "Montones"], correctIndex: 0 },
+            { options: ["Componentes", "Montones", "Vínculos"], correctIndex: 0 },
             { options: ["Separan", "Unen", "Comparan"], correctIndex: 1 },
-            { options: ["Precio", "Sonido", "Orden"], correctIndex: 2 }
+            { options: ["Objetivo", "Origen", "Orden"], correctIndex: 2 }
           ],
           explanation:
             "Los componentes son las partes, las conexiones las unen y la estructura es el orden que forman. Si las conexiones separan las partes, el sistema no logra su objetivo.",

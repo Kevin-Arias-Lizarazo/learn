@@ -20,7 +20,7 @@ export const limitesYEntorno: Topic = {
         },
         {
           title: "El entorno",
-          text: "El entorno son otros sistemas, personas y redes que rodean al sistema. Una app de delivery depende del restaurante, del repartidor y de la conexión.",
+          text: "El entorno son otros sistemas, personas y redes que rodean al sistema. Una app de pedidos depende del restaurante, del repartidor y de la conexión.",
           visual: "boundary-environment",
           teaches: ["limites-sistema"]
         },
@@ -61,10 +61,10 @@ export const limitesYEntorno: Topic = {
           id: "tgs-l4-e2",
           prompt: "¿Qué pasa si el límite de un proyecto no está claro?",
           options: [
-            "El proyecto necesita menos partes",
             "El proyecto cambia de objetivo sin querer",
+            "El proyecto se reparte mejor entre las partes",
             "El proyecto crece sin rumbo definido",
-            "El proyecto se ordena solo al empezar"
+            "El proyecto necesita menos partes cada vez"
           ],
           correctIndex: 2,
           explanation:
@@ -153,26 +153,26 @@ export const limitesYEntorno: Topic = {
         {
           kind: "fill_blank",
           id: "tgs-limites-y-entorno-2-e3",
-          prompt: "Completá la frontera de un kiosco:",
+          prompt: "Completá la frontera del kiosco:",
           codeTemplate: [
-            "Dentro del kiosco: el mostrador, la caja y las ___ que se venden.",
-            "Fuera del kiosco, en el ___: los clientes y el proveedor."
+            "El ___ marca dónde empieza el kiosco y qué queda afuera.",
+            "Los clientes y el proveedor quedan en el ___."
           ],
           blanks: [
-            { options: ["Golosinas", "Paredes", "Sillas"], correctIndex: 0 },
-            { options: ["Límite", "Entorno", "Sistema"], correctIndex: 1 }
+            { options: ["Límite", "Objetivo", "Flujo"], correctIndex: 0 },
+            { options: ["Sistema", "Entorno", "Límite"], correctIndex: 1 }
           ],
           explanation:
-            "Las golosinas se venden dentro del kiosco; los clientes y el proveedor están en el entorno. El límite marca justamente esa separación.",
+            "El límite marca dónde empieza el kiosco y qué queda afuera; los clientes y el proveedor quedan en el entorno. Reconocerlos ayuda a saber qué es parte del sistema y qué no.",
           concept: "limites-sistema",
           requires: ["limites-sistema"]
         },
         {
           kind: "predict_output",
           id: "tgs-limites-y-entorno-2-e4",
-          prompt: "¿Cómo se llama la frontera que separa el sistema del entorno? Escribí una palabra.",
-          code: ["La frontera entre el sistema y el entorno es el ___."],
-          acceptedOutputs: ["límite", "limite"],
+          prompt: "¿Cómo se llama lo que separa el sistema del entorno? Escribí una palabra.",
+          code: ["Lo que separa el sistema del entorno es el ___."],
+          acceptedOutputs: ["límite", "limite", "frontera"],
           explanation: "El límite marca qué es parte del sistema y qué queda en el entorno. El entorno es lo que rodea, no la frontera misma.",
           concept: "limites-sistema",
           requires: ["limites-sistema"]
@@ -234,12 +234,12 @@ export const limitesYEntorno: Topic = {
           id: "tgs-limites-y-entorno-3-e2",
           prompt: "¿Qué significa que el límite filtra lo que pasa?",
           options: [
-            "Que el sistema acepta algunas entradas y otras no",
             "Que ninguna entrada puede cruzar el límite jamás",
-            "Que el entorno cambia el objetivo del sistema solo",
-            "Que todas las salidas vuelven como entradas nuevas"
+            "Que el sistema rechaza todas las entradas que llegan",
+            "Que todas las salidas vuelven como entradas nuevas",
+            "Que el sistema acepta algunas entradas y otras no"
           ],
-          correctIndex: 0,
+          correctIndex: 3,
           explanation:
             "El límite deja pasar ciertas entradas y rechaza otras: una juguera recibe fruta y no recibe piedras. Que nada cruce el límite dejaría al sistema sin entradas ni salidas.",
           concept: "limites-sistema",
@@ -311,10 +311,10 @@ export const limitesYEntorno: Topic = {
           id: "tgs-limites-y-entorno-4-e2",
           prompt: "El mismo sistema con otro límite, ¿qué cambia?",
           options: [
-            "No cambia nada: el límite es siempre el mismo",
+            "Cambia el objetivo sin cambiar ninguna de sus partes",
             "Cambia qué partes, entradas y salidas tiene el sistema",
             "Cambia solo el nombre que el sistema usa por dentro",
-            "Cambia el objetivo sin cambiar ninguna de sus partes"
+            "Cambia la cantidad de personas que usan el sistema"
           ],
           correctIndex: 1,
           explanation:
@@ -353,13 +353,13 @@ export const limitesYEntorno: Topic = {
         },
         {
           title: "Un caso con las tres ideas",
-          text: "En un hospital, el límite deja afuera a las obras sociales; adentro, las guardias y los estudios se conectan; el flujo va del paciente que llega al alta.",
+          text: "En un club de fútbol, el límite deja afuera a la liga y a los clubes rivales; adentro, los jugadores y la cancha se conectan; el flujo va de la inscripción del equipo al partido jugado.",
           visual: "boundary-environment",
           teaches: ["limites-sistema", "estructura-sistema", "flujo-sistema"]
         },
         {
           title: "Si el límite está mal",
-          text: "Si el límite de una huerta deja afuera la lluvia, no podés analizar por qué se seca. El límite decide qué parte del problema estás mirando.",
+          text: "Si el límite de un taller deja afuera a los proveedores de repuestos, el análisis no explica por qué a veces falta material. El límite decide qué parte del problema estás mirando.",
           visual: "boundary-environment",
           teaches: ["limites-sistema"]
         }
@@ -370,32 +370,32 @@ export const limitesYEntorno: Topic = {
         {
           kind: "mc",
           id: "tgs-limites-y-entorno-5-e1",
-          prompt: "En un hospital, ¿qué queda afuera del límite?",
+          prompt: "En una biblioteca, ¿qué queda afuera del límite?",
           options: [
-            "Las guardias que atienden de noche",
-            "Las camas donde se interna al paciente",
-            "La obra social que paga la atención",
-            "Los estudios que se hacen adentro"
+            "El registro de socios y préstamos",
+            "El mostrador donde se entrega el libro",
+            "Las librerías donde se compran los libros nuevos",
+            "Los estantes donde se guardan los libros"
           ],
           correctIndex: 2,
           explanation:
-            "La obra social es otro sistema que paga la atención: queda en el entorno. Las guardias, los estudios y las camas son partes del hospital.",
+            "Las librerías son otros sistemas que venden libros: quedan en el entorno. Los estantes, el registro y el mostrador son partes de la biblioteca.",
           concept: "limites-sistema",
           requires: ["limites-sistema"]
         },
         {
           kind: "mc",
           id: "tgs-limites-y-entorno-5-e2",
-          prompt: "Una clínica deja afuera los estudios de laboratorio. ¿Qué muestra eso?",
+          prompt: "Una biblioteca deja afuera las compras de libros nuevos. ¿Qué muestra eso?",
           options: [
-            "Que la clínica no tiene entradas ni salidas posibles",
-            "Que la estructura de la clínica pierde sus conexiones",
-            "Que el objetivo de la clínica deja de existir por eso",
-            "Que el límite elegido deja los estudios fuera del análisis"
+            "Que la biblioteca no tiene entradas ni salidas posibles",
+            "Que la estructura de la biblioteca pierde sus conexiones",
+            "Que el objetivo de la biblioteca deja de existir por eso",
+            "Que el límite elegido deja las compras fuera del análisis"
           ],
           correctIndex: 3,
           explanation:
-            "Si los estudios de laboratorio quedan en el entorno, la clínica los trata como un sistema externo. Elegir otro límite los traería adentro como parte del sistema.",
+            "Si las compras quedan en el entorno, la biblioteca las trata como algo externo. Elegir otro límite las traería adentro como parte del sistema.",
           concept: "limites-sistema",
           requires: ["limites-sistema"]
         },
@@ -425,9 +425,9 @@ export const limitesYEntorno: Topic = {
             "Las entradas y salidas ___ esa frontera."
           ],
           blanks: [
-            { options: ["Enlace", "Límite", "Precio"], correctIndex: 1 },
-            { options: ["Entorno", "Control", "Suelo"], correctIndex: 0 },
-            { options: ["Cruzan", "Cierran", "Copian"], correctIndex: 0 }
+            { options: ["Objetivo", "Proceso", "Límite"], correctIndex: 2 },
+            { options: ["Entorno", "Estructura", "Sistema"], correctIndex: 0 },
+            { options: ["Reparten", "Cruzan", "Cortan"], correctIndex: 1 }
           ],
           explanation:
             "El límite separa el sistema del entorno, y las entradas y salidas cruzan esa frontera. Reconocerla ayuda a saber qué es parte del sistema y qué no.",

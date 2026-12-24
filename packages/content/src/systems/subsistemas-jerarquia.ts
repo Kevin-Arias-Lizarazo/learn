@@ -82,8 +82,8 @@ export const subsistemasYJerarquia: Topic = {
           ],
           blanks: [
             { options: ["Límite", "Entorno", "Subsistema"], correctIndex: 2 },
-            { options: ["Objetivo", "Espacio", "Precio"], correctIndex: 0 },
-            { options: ["Color", "Nivel", "Precio"], correctIndex: 1 }
+            { options: ["Objetivo", "Espacio", "Diseño"], correctIndex: 0 },
+            { options: ["Peso", "Nivel", "Tamaño"], correctIndex: 1 }
           ],
           explanation:
             "Un subsistema es un sistema dentro de otro, con su propio objetivo, y ocupa un nivel dentro del sistema mayor. No es lo mismo que un componente simple sin partes conectadas.",
@@ -172,7 +172,7 @@ export const subsistemasYJerarquia: Topic = {
           id: "tgs-subsistemas-jerarquia-2-e4",
           prompt: "¿Cómo se llama un sistema que está dentro de otro y tiene su propio objetivo? Escribí una palabra.",
           code: ["Un sistema dentro de otro es un ___."],
-          acceptedOutputs: ["subsistema"],
+          acceptedOutputs: ["subsistema", "subsistemas"],
           explanation: "Un subsistema es un sistema dentro de otro, como la cocina dentro de un restaurante. Un componente simple no tiene partes propias conectadas.",
           concept: "subsistemas",
           requires: ["subsistemas"]
@@ -232,12 +232,12 @@ export const subsistemasYJerarquia: Topic = {
         {
           kind: "mc",
           id: "tgs-subsistemas-jerarquia-3-e2",
-          prompt: "En una escuela, el área de deportes tiene su propio equipo de fútbol. ¿Qué muestra esto?",
+          prompt: "En un hospital, el laboratorio tiene su propio sector de análisis clínicos. ¿Qué muestra esto?",
           options: [
             "Que un subsistema puede tener otros subsistemas adentro",
-            "Que el equipo de fútbol es el entorno de la escuela",
-            "Que la escuela no tiene jerarquía entre sus partes",
-            "Que el área de deportes es un componente simple"
+            "Que el laboratorio es el entorno del hospital",
+            "Que el hospital no tiene jerarquía entre sus partes",
+            "Que el sector de análisis es un componente simple"
           ],
           correctIndex: 0,
           explanation:
@@ -250,10 +250,10 @@ export const subsistemasYJerarquia: Topic = {
           id: "tgs-subsistemas-jerarquia-3-e3",
           prompt: "Una app tarda en confirmar un pedido. ¿Cómo ayuda la jerarquía a buscar la causa?",
           options: [
-            "Se juntan todos los componentes en una sola lista sin orden",
-            "Se revisa qué subsistema y qué componente del sistema tienen la demora",
-            "Se borra el sistema completo y se busca la causa en el entorno",
-            "Se cambia el objetivo del sistema sin mirar qué pasa adentro"
+            "Se saca del análisis todo lo que está en el entorno",
+            "Se revisa qué subsistema y qué componente están demorando el pedido",
+            "Se cambia el objetivo del sistema sin mirar qué pasa adentro",
+            "Se revisan todos los componentes sueltos y sin ningún orden"
           ],
           correctIndex: 1,
           explanation:
@@ -271,12 +271,12 @@ export const subsistemasYJerarquia: Topic = {
             "El orden de niveles se llama ___."
           ],
           blanks: [
-            { options: ["Precios", "Colores", "Subsistemas"], correctIndex: 2 },
-            { options: ["Componentes", "Vecinos", "Ruidos"], correctIndex: 0 },
-            { options: ["Geografía", "Jerarquía", "Economía"], correctIndex: 1 }
+            { options: ["Montones", "Listados", "Subsistemas"], correctIndex: 2 },
+            { options: ["Componentes", "Entornos", "Flujos"], correctIndex: 0 },
+            { options: ["Secuencia", "Jerarquía", "Estructura"], correctIndex: 1 }
           ],
           explanation:
-            "El sistema contiene subsistemas y cada subsistema contiene componentes: ese orden de niveles es la jerarquía. Los colores, ruidos o precios no cambian la jerarquía.",
+            "El sistema contiene subsistemas y cada subsistema contiene componentes: ese orden de niveles es la jerarquía. Confundirla con la estructura o con un flujo deja afuera qué contiene a qué.",
           concept: "jerarquia-sistemas",
           requires: ["jerarquia-sistemas", "subsistemas", "componentes"]
         }
@@ -289,20 +289,20 @@ export const subsistemasYJerarquia: Topic = {
         "Un club de barrio reparte su trabajo en subsistemas. Un cambio en uno de ellos se siente en el sistema mayor.",
       cards: [
         {
-          title: "Mirá un club de barrio",
-          text: "En un club de barrio hay subsistemas: la secretaría, la cantina y la escuelita de fútbol. Cada uno tiene su objetivo y su parte del trabajo para que el club funcione.",
+          title: "Mirá una empresa de colectivos",
+          text: "En una empresa de colectivos hay subsistemas: la oficina que arma los recorridos, el taller que revisa los coches y los choferes que manejan. Cada uno tiene su objetivo y su parte del trabajo.",
           visual: "nested-subsystems",
           teaches: ["subsistemas"]
         },
         {
           title: "Repartir el trabajo en niveles",
-          text: "La secretaría inscribe socios, la cantina vende a la tarde y la escuelita arma los equipos infantiles. Cada subsistema ayuda al objetivo mayor: que el club siga funcionando para el barrio.",
+          text: "La oficina arma recorridos y horarios, el taller revisa motores y frenos, y los choferes cumplen los viajes. Cada subsistema ayuda al objetivo mayor: que los pasajeros lleguen a destino.",
           visual: "nested-subsystems",
           teaches: ["jerarquia-sistemas"]
         },
         {
           title: "Un cambio en un subsistema",
-          text: "Si la cantina cambia sus horarios, el club lo siente: menos socios compran después de entrenar. Cambiar un subsistema cambia el resultado del sistema mayor.",
+          text: "Si el taller tarda más en revisar un coche, salen menos unidades a la calle y los pasajeros esperan más. Cambiar un subsistema cambia el resultado del sistema mayor.",
           visual: "nested-subsystems",
           teaches: ["subsistemas", "jerarquia-sistemas"]
         }
@@ -313,47 +313,47 @@ export const subsistemasYJerarquia: Topic = {
         {
           kind: "mc",
           id: "tgs-subsistemas-jerarquia-4-e1",
-          prompt: "En un club de barrio, la cantina es…",
+          prompt: "En una empresa de colectivos, el taller es…",
           options: [
-            "El entorno que rodea al club los fines de semana",
+            "El entorno que rodea a la empresa todos los días",
             "Un componente simple que no tiene partes conectadas",
             "Un subsistema con su objetivo y su nivel en la jerarquía",
-            "El sistema mayor que contiene a todo el club"
+            "El sistema mayor que contiene a toda la empresa"
           ],
           correctIndex: 2,
           explanation:
-            "La cantina tiene sus partes conectadas y su objetivo, y ayuda al objetivo del club: es un subsistema. El sistema mayor es el club completo.",
+            "El taller tiene sus partes conectadas y su objetivo, y ayuda al objetivo de la empresa: es un subsistema. El sistema mayor es la empresa completa.",
           concept: "subsistemas",
           requires: ["subsistemas", "jerarquia-sistemas"]
         },
         {
           kind: "mc",
           id: "tgs-subsistemas-jerarquia-4-e2",
-          prompt: "La cantina de un club cambia sus horarios y bajan las ventas después de los entrenamientos. ¿Qué muestra esto?",
+          prompt: "El taller tarda más en revisar un coche y salen menos unidades a la calle. ¿Qué muestra esto?",
           options: [
             "Que los subsistemas no se relacionan con el sistema mayor",
-            "Que el club pierde su jerarquía al cambiar un horario",
-            "Que el entorno del club deja de tener entradas",
+            "Que la empresa pierde su jerarquía al cambiar un horario",
+            "Que el entorno de la empresa deja de tener entradas",
             "Que cambiar un subsistema afecta al sistema mayor"
           ],
           correctIndex: 3,
           explanation:
-            "Los subsistemas aportan al objetivo mayor: si la cantina cambia, el club lo siente. Un subsistema no vive aislado del resto del sistema.",
+            "Los subsistemas aportan al objetivo mayor: si el taller se atrasa, los pasajeros esperan más. Un subsistema no vive separado del resto del sistema.",
           concept: "subsistemas",
           requires: ["subsistemas", "jerarquia-sistemas"]
         },
         {
           kind: "order_steps",
           id: "tgs-subsistemas-jerarquia-4-e3",
-          prompt: "Ordená de mayor a menor los niveles de un club:",
+          prompt: "Ordená de mayor a menor los niveles de una empresa de colectivos:",
           steps: [
-            "El club de barrio",
-            "La escuelita de fútbol",
-            "El equipo de la categoría 2015",
-            "El arquero de ese equipo"
+            "La empresa de colectivos",
+            "El taller de la empresa",
+            "El equipo que revisa motores",
+            "Un tornillo del motor"
           ],
           explanation:
-            "El club contiene a la escuelita, la escuelita contiene al equipo y el equipo contiene al arquero. Cada nivel contiene al siguiente y cumple su parte.",
+            "La empresa contiene al taller, el taller contiene al equipo y el equipo contiene al tornillo. Cada nivel contiene al siguiente y cumple su parte.",
           concept: "jerarquia-sistemas",
           requires: ["subsistemas", "jerarquia-sistemas", "niveles"]
         }
@@ -367,7 +367,7 @@ export const subsistemasYJerarquia: Topic = {
       cards: [
         {
           title: "Sistemas dentro del sistema",
-          text: "En una escuela, el registro de notas es un subsistema: un sistema dentro de otro con su propio objetivo, que aporta al objetivo mayor de enseñar.",
+          text: "En una panadería, el área de horneado es un subsistema: un sistema dentro de otro con su propio objetivo, que aporta al objetivo mayor de vender pan.",
           visual: "nested-subsystems",
           teaches: ["subsistemas"]
         },
@@ -379,7 +379,7 @@ export const subsistemasYJerarquia: Topic = {
         },
         {
           title: "Jerarquía de niveles",
-          text: "Un subsistema puede contener componentes. En una escuela: la escuela contiene al registro de notas, y el registro contiene planillas y cálculos. Cada nivel cumple su parte.",
+          text: "Un subsistema puede contener componentes. En un hospital: el hospital contiene a la guardia, y la guardia contiene camillas y consultorios. Cada nivel cumple su parte.",
           visual: "nested-subsystems",
           teaches: ["jerarquia-sistemas", "subsistemas"]
         },
@@ -412,24 +412,23 @@ export const subsistemasYJerarquia: Topic = {
         {
           kind: "mc",
           id: "tgs-l2-e2",
-          prompt: "Un termostato mide la temperatura y enciende o apaga la calefacción. ¿Qué concepto de los sistemas es?",
+          prompt: "Un termostato mide la temperatura y enciende o apaga la calefacción. ¿Qué proceso del sistema muestra?",
           options: ["Objetivo", "Subsistema", "Retroalimentación", "Jerarquía"],
           correctIndex: 2,
           explanation:
-            "La temperatura medida vuelve como entrada para corregir la calefacción: retroalimentación. No es jerarquía ni subsistema: el termostato usa su resultado para ajustar lo que hace.",
+            "La temperatura medida vuelve como entrada para corregir la calefacción: retroalimentación. El termostato es un subsistema del sistema de calefacción, y lo que hace es regular con retroalimentación.",
           concept: "retroalimentacion",
           requires: ["entrada-proceso-salida"]
         },
         {
           kind: "mc",
           id: "tgs-l2-e5",
-          prompt:
-            "Un termostato marca 18 °C y su objetivo es 20 °C. Enciende la calefacción y vuelve a medir. ¿Qué es esa nueva medición que vuelve a entrar?",
+          prompt: "Un horno eléctrico marca 180 °C y su objetivo es 200 °C. Enciende la resistencia y vuelve a medir. ¿Qué es esa nueva medición que vuelve a entrar?",
           options: [
-            "El objetivo que el termostato busca cumplir",
+            "Un componente que reemplaza a la resistencia",
             "Una entrada nueva que sirve para corregir el rumbo",
-            "Una salida que no afecta al sistema en nada",
-            "Un subsistema que vive dentro de la calefacción"
+            "Una salida que no vuelve a entrar al sistema",
+            "El objetivo que el horno busca cumplir"
           ],
           correctIndex: 1,
           explanation:

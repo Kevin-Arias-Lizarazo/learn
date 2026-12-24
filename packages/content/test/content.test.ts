@@ -293,13 +293,39 @@ describe("seed content", () => {
     expect([...used].sort()).toEqual([...LESSON_SOUNDSCAPES].sort());
   });
 
-  it("predict_output exercises have one exact accepted answer, allowing only accent variants", () => {
+  it("predict_output accepts one answer: strict for program outputs, synonyms/variants for systems word answers", () => {
     const stripAccents = (value: string) =>
       value
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
-    for (const lesson of pathLessons(LEARN_PATH)) {
+        .toLowerCase()
+        .trim();
+    const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
+    const pseudo = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
+    // Systems word answers may list real synonyms and singular/plural or
+    // accent variants of one concept: short, no duplicates after normalization.
+    for (const lesson of stageLessons(tgs)) {
+      for (const exercise of lesson.exercises) {
+        if (exercise.kind === "predict_output") {
+          expect(exercise.acceptedOutputs.length, exercise.id).toBeGreaterThan(0);
+          expect(exercise.acceptedOutputs.length, exercise.id).toBeLessThanOrEqual(6);
+          const seen = new Set<string>();
+          for (const accepted of exercise.acceptedOutputs) {
+            const trimmed = accepted.trim();
+            expect(trimmed.length, exercise.id).toBeGreaterThan(0);
+            expect(trimmed.split(/\s+/).length, exercise.id).toBeLessThanOrEqual(2);
+            expect(trimmed, exercise.id).toMatch(/^[\p{L} ]+$/u);
+            // Normalization is case and spacing only: accent variants are allowed.
+            const normalized = trimmed.toLowerCase().replace(/\s+/g, " ");
+            expect(seen.has(normalized), `${exercise.id} repeats "${accepted}"`).toBe(false);
+            seen.add(normalized);
+          }
+        }
+        expect(() => Exercise.parse(exercise)).not.toThrow();
+      }
+    }
+    // Program outputs in the pseudocode section keep the strict single-answer rule.
+    for (const lesson of stageLessons(pseudo)) {
       for (const exercise of lesson.exercises) {
         if (exercise.kind === "predict_output") {
           expect(exercise.acceptedOutputs.length, exercise.id).toBeGreaterThan(0);

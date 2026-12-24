@@ -86,8 +86,12 @@ const GLOSSARY: ReadonlyArray<{ term: string; pattern: RegExp; definedIn: string
   { term: "homeostasis", pattern: /\bhomeostasis\b/i, definedIn: "tgs-propiedades-4" },
   { term: "rango", pattern: /\brangos?\b/i, definedIn: "tgs-propiedades-4" },
   { term: "equifinalidad", pattern: /\bequifinalidad\b/i, definedIn: "tgs-propiedades-5" },
-  { term: "abierto", pattern: /\babiert[oa]s?\b/i, definedIn: "tgs-tipos-de-sistemas-1" },
+  { term: "condiciones iniciales", pattern: /condiciones iniciales/i, definedIn: "tgs-propiedades-5" },
+  { term: "estado final", pattern: /\bestado final\b/i, definedIn: "tgs-propiedades-5" },
+  { term: "abierto", pattern: /\babiert[oa]s?\b/i, definedIn: "tgs-propiedades-5" },
   { term: "cerrado", pattern: /\bcerrad[oa]s?\b/i, definedIn: "tgs-tipos-de-sistemas-1" },
+  { term: "aislado", pattern: /\baislad[oa]s?\b/i, definedIn: "tgs-tipos-de-sistemas-1" },
+  { term: "frontera", pattern: /\bfronteras?\b/i, definedIn: "tgs-l4" },
   { term: "caja negra", pattern: /cajas?\s+negra/i, definedIn: "tgs-tipos-de-sistemas-3" },
   { term: "datos", pattern: /\bdato(s)?\b/i, definedIn: "tgs-tipos-de-sistemas-3" },
   { term: "programa", pattern: /\bprogram(a|as|ar|arlo|arla|ado|ando)\b/i, definedIn: "tgs-l5" },
@@ -228,6 +232,94 @@ describe("systems section (TGS) topics and phases", () => {
           }
         }
       }
+    }
+  });
+
+  it("keeps the review fixes: closed vs isolated, equifinality, non-additive synergy, modelling order and short answers", () => {
+    const byId = (id: string) => phases.find((p) => p.id === id)!;
+    const allExercises = phases.flatMap((p) => p.exercises);
+    const ex = (id: string) => allExercises.find((e) => e.id === id)!;
+    const cardText = (id: string) => byId(id).cards!.map((c) => c.text).join(" ");
+
+    // closed (no matter, energy may cross) vs isolated (neither)
+    expect(cardText("tgs-tipos-de-sistemas-1")).toMatch(/sistema aislado/i);
+    expect(cardText("tgs-tipos-de-sistemas-1")).toMatch(/no intercambia materia/i);
+    const predictAislado = allExercises.find(
+      (e) => e.kind === "predict_output" && e.acceptedOutputs.includes("aislado")
+    );
+    expect(predictAislado, "a short answer asks for aislado").toBeTruthy();
+    const threeTypes = allExercises.filter(
+      (e) =>
+        e.kind === "fill_blank" &&
+        e.blanks.length === 3 &&
+        e.blanks.some((b) => b.options[b.correctIndex] === "Aislado")
+    );
+    expect(threeTypes.length, "a fill-in distinguishes the three types").toBeGreaterThanOrEqual(1);
+
+    // equifinality: open systems, initial conditions and paths
+    expect(cardText("tgs-propiedades-5")).toMatch(/condiciones iniciales/i);
+    expect(cardText("tgs-propiedades-5")).toMatch(/sistemas abiertos/i);
+    expect(JSON.stringify(ex("tgs-propiedades-4-e3"))).not.toMatch(/cosecha por varios caminos/i);
+
+    // synergy uses a non-additive example
+    expect(cardText("tgs-propiedades-1")).not.toMatch(/empujan el mismo carro/i);
+    expect(JSON.stringify(ex("tgs-propiedades-1-e1"))).not.toMatch(/empujan el mismo carro/i);
+    expect(cardText("tgs-propiedades-1")).toMatch(/heladera/i);
+
+    // boundary before flow when analysing or modelling a system
+    const steps = (ex("tgs-l5-e3") as { kind: string; steps: string[] }).steps;
+    expect(steps.findIndex((step) => /l[ií]mite/i.test(step))).toBeLessThan(
+      steps.findIndex((step) => /entradas, proceso y salidas/i.test(step))
+    );
+    const modelOrder = ex("tgs-modelar-un-sistema-5-e1");
+    if (modelOrder.kind !== "mc") throw new Error("expected mc");
+    const rightOrder = modelOrder.options[modelOrder.correctIndex]!;
+    expect(rightOrder.search(/l[ií]mite/i)).toBeLessThan(rightOrder.search(/flujo/i));
+    const l5Cards = byId("tgs-l5").cards!;
+    const limitCardIndex = l5Cards.findIndex((c) => /l[ií]mite/i.test(`${c.title} ${c.text}`));
+    const flowCardIndex = l5Cards.findIndex((c) => /flujo/i.test(`${c.title} ${c.text}`));
+    expect(limitCardIndex).toBeGreaterThanOrEqual(0);
+    expect(limitCardIndex).toBeLessThan(flowCardIndex);
+    const software4Cards = byId("tgs-software-como-sistema-4").cards!;
+    const limitIdx = software4Cards.findIndex((c) => /l[ií]mite/i.test(`${c.title} ${c.text}`));
+    const flowIdx = software4Cards.findIndex((c) => /flujo/i.test(`${c.title} ${c.text}`));
+    expect(limitIdx).toBeGreaterThanOrEqual(0);
+    expect(limitIdx).toBeLessThan(flowIdx);
+
+    // short answers accept synonyms and singular/plural variants of the same concept
+    const outputs = (id: string) => (ex(id) as { acceptedOutputs: string[] }).acceptedOutputs;
+    expect(outputs("tgs-que-es-un-sistema-2-e4")).toEqual(
+      expect.arrayContaining(["objetivo", "meta", "proposito", "finalidad"])
+    );
+    expect(outputs("tgs-limites-y-entorno-2-e4")).toEqual(
+      expect.arrayContaining(["límite", "limite", "frontera"])
+    );
+    expect(outputs("tgs-entradas-proceso-salidas-2-e4")).toEqual(
+      expect.arrayContaining(["entrada", "entradas"])
+    );
+    expect(outputs(predictAislado!.id)).toContain("aislado");
+  });
+
+  it("never reuses a retired exercise id and avoids English UI words", () => {
+    const ids = new Set(phases.flatMap((p) => p.exercises.map((e) => e.id)));
+    for (const retired of [
+      "tgs-tipos-de-sistemas-1-e2",
+      "tgs-tipos-de-sistemas-1-e3",
+      "tgs-tipos-de-sistemas-2-e2",
+      "tgs-tipos-de-sistemas-2-e3",
+      "tgs-tipos-de-sistemas-2-e4",
+      "tgs-tipos-de-sistemas-5-e4",
+      "tgs-l3-e4"
+    ]) {
+      expect(ids.has(retired), retired).toBe(false);
+    }
+    for (const phase of phases) {
+      const learnerText = [
+        ...phase.cards!.flatMap((card) => [card.title, card.text]),
+        ...phase.exercises.flatMap((exercise) => exerciseTexts(exercise))
+      ].join(" ");
+      expect(learnerText, phase.id).not.toMatch(/\bdelivery\b/i);
+      expect(learnerText, phase.id).not.toMatch(/\bplay\b/i);
     }
   });
 });
