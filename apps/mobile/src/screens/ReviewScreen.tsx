@@ -12,11 +12,12 @@ import { ExerciseBody } from "../components/exercises/ExerciseBody";
 import { FeedbackPanel } from "../components/FeedbackPanel";
 import {
   AnimatedCard,
-  MuteToggle,
   Pressable3D,
   ProgressBar,
+  SoundControls,
   Starfield
 } from "../components/kit";
+import { markUserGesture } from "../audio/service";
 import { playFeedback } from "../feedback";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
 import { nextCombo, showComboBadge } from "../logic/combo";
@@ -35,6 +36,13 @@ export default function ReviewScreen() {
   const [feedbackKey, setFeedbackKey] = useState(0);
   const [combo, setCombo] = useState(0);
   const submitLock = useRef(false);
+  const comboTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (comboTimer.current !== null) clearTimeout(comboTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,7 +92,8 @@ export default function ReviewScreen() {
         setCombo(newCombo);
         playFeedback("correct");
         if (showComboBadge(newCombo)) {
-          setTimeout(() => playFeedback("combo"), 220);
+          if (comboTimer.current !== null) clearTimeout(comboTimer.current);
+          comboTimer.current = setTimeout(() => playFeedback("combo"), 220);
         }
       } else {
         setCombo(0);
@@ -140,14 +149,14 @@ export default function ReviewScreen() {
   const progressPercent = Math.round(progressValue * 100);
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} onTouchStart={markUserGesture}>
       <Starfield />
       <View style={styles.topBar}>
         <View style={styles.topRow}>
           <Text style={styles.progressText} numberOfLines={1}>
             Repaso {index + 1} de {items.length}
           </Text>
-          <MuteToggle />
+          <SoundControls />
         </View>
         <ProgressBar
           value={progressValue}

@@ -1,12 +1,14 @@
 import React, { useEffect, type ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withSequence,
   withTiming
 } from "react-native-reanimated";
+import { motion } from "../../theme";
 
 interface Props {
   children: ReactNode;
@@ -19,28 +21,30 @@ interface Props {
 export function ShakeView({ children, shakeKey = 0, style }: Props) {
   const reduced = useReducedMotion();
   const offset = useSharedValue(0);
-  const opacity = useSharedValue(1);
 
   useEffect(() => {
+    cancelAnimation(offset);
     if (shakeKey <= 0) return;
     if (reduced) {
-      opacity.value = withSequence(
-        withTiming(0.65, { duration: 120 }),
-        withTiming(1, { duration: 240 })
-      );
+      offset.value = 0;
       return;
     }
+    const step = Math.round(motion.duration.wrong / 6);
+    offset.value = 0;
     offset.value = withSequence(
-      withTiming(-6, { duration: 45 }),
-      withTiming(5, { duration: 45 }),
-      withTiming(-4, { duration: 45 }),
-      withTiming(3, { duration: 45 }),
-      withTiming(0, { duration: 55 })
+      withTiming(-5, { duration: step }),
+      withTiming(4, { duration: step }),
+      withTiming(-3, { duration: step }),
+      withTiming(2, { duration: step }),
+      withTiming(-1, { duration: step }),
+      withTiming(0, { duration: step })
     );
-  }, [shakeKey, reduced, offset, opacity]);
+    return () => {
+      cancelAnimation(offset);
+    };
+  }, [shakeKey, reduced, offset]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
     transform: reduced ? [] : [{ translateX: offset.value }]
   }));
 

@@ -29,7 +29,10 @@ export function ParticleBurst({ burstKey, count = 18, style }: Props) {
   useEffect(() => {
     if (burstKey <= 0) return;
     setActive(true);
-    const timer = setTimeout(() => setActive(false), reduced ? 460 : 900);
+    const timer = setTimeout(
+      () => setActive(false),
+      reduced ? 460 : motion.duration.correct
+    );
     return () => clearTimeout(timer);
   }, [burstKey, reduced]);
 
@@ -76,7 +79,7 @@ function Particle({
   useEffect(() => {
     progress.value = 0;
     progress.value = withTiming(1, {
-      duration: motion.duration.celebration + 60,
+      duration: motion.duration.correct - 100,
       easing: Easing.out(Easing.cubic)
     });
   }, [progress]);

@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
+  cancelAnimation,
   Easing,
   interpolate,
   useAnimatedStyle,
@@ -23,6 +24,7 @@ export function XPFloat({ amount, triggerKey, style }: Props) {
   const progress = useSharedValue(0);
 
   useEffect(() => {
+    cancelAnimation(progress);
     if (triggerKey <= 0) return;
     progress.value = 0;
     if (reduced) {
@@ -37,6 +39,9 @@ export function XPFloat({ amount, triggerKey, style }: Props) {
         easing: Easing.out(Easing.cubic)
       });
     }
+    return () => {
+      cancelAnimation(progress);
+    };
   }, [triggerKey, reduced, progress]);
 
   const animatedStyle = useAnimatedStyle(() => {

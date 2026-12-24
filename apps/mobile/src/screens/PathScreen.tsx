@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -8,14 +8,42 @@ import {
   ActivityIndicator,
   RefreshControl
 } from "react-native";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming
+} from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { PathResponse, StageProgress, LessonProgress } from "@learn/shared";
 import { api, ApiError } from "../api";
 import type { RootStackParamList } from "../../App";
-import { AnimatedCard, CountingNumber, Pressable3D, Starfield } from "../components/kit";
-import { colors, radii, spacing, typography } from "../theme";
+import { markUserGesture, playFeedback } from "../audio/service";
+import {
+  AnimatedCard,
+  CountingNumber,
+  Pressable3D,
+  Reveal,
+  ShakeView,
+  Starfield
+} from "../components/kit";
+import { colors, motion, radii, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Path">;
+
+/** First unlocked, not yet completed lesson in path order. */
+function nextAvailableLessonId(stages: StageProgress[]): string | null {
+  for (const stage of stages) {
+    if (!stage.unlocked) continue;
+    for (const lesson of stage.lessons) {
+      if (lesson.unlocked && !lesson.completed) return lesson.lessonId;
+    }
+  }
+  return null;
+}
 
 export default function PathScreen({ navigation }: Props) {
   const [path, setPath] = useState<PathResponse | null>(null);
@@ -50,7 +78,7 @@ export default function PathScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={[styles.root, styles.center]}>
-        <Starfield />
+        <Starfield drift />
         <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
@@ -59,15 +87,17 @@ export default function PathScreen({ navigation }: Props) {
   if (error || !path) {
     return (
       <View style={[styles.root, styles.center]}>
-        <Starfield />
+        <Starfield drift />
         <Text style={styles.errorText}>{error ?? "Error desconocido"}</Text>
       </View>
     );
   }
 
+  const nextId = nextAvailableLessonId(path.stages);
+
   return (
     <View style={styles.root}>
-      <Starfield />
+      <Starfield drift />
       <FlatList
         style={styles.list}
         contentContainerStyle={styles.listContent}
@@ -81,69 +111,164 @@ export default function PathScreen({ navigation }: Props) {
           />
         }
         ListHeaderComponent={
-          <View style={styles.header}>
-            <Text style={styles.xpText}>
-              ⭐ <CountingNumber value={path.xp} suffix=" XP" style={styles.xpText} />
-            </Text>
-            <Text style={styles.streakText}>🔥 {path.streakDays} días</Text>
-            <Pressable3D
-              label="Repasar conceptos"
-              size="sm"
-              variant="primary"
-              onPress={() => navigation.navigate("Review")}
-              style={styles.reviewButton}
-            />
-          </View>
+          <Reveal delay={0} slide={12}>
+            <View style={styles.header}>
+              <Text style={styles.xpText}>
+                ⭐ <CountingNumber value={path.xp} suffix=" XP" style={styles.xpText} />
+              </Text>
+              <Text style={styles.streakText}>🔥 {path.streakDays} días</Text>
+              <Pressable3D
+                label="Repasar conceptos"
+                size="sm"
+                variant="primary"
+                onPress={() => navigation.navigate("Review")}
+                style={styles.reviewButton}
+              />
+            </View>
+          </Reveal>
         }
-        renderItem={({ item }) => <StageCard stage={item} navigation={navigation} />}
+        renderItem={({ item, index }) => (
+          <StageCard
+            stage={item}
+            index={index}
+            nextLessonId={nextId}
+            navigation={navigation}
+          />
+        )}
       />
     </View>
   );
 }
 
-function StageCard({ stage, navigation }: { stage: StageProgress; navigation: Props["navigation"] }) {
+function StageCard({
+  stage,
+  index,
+  nextLessonId,
+  navigation
+}: {
+  stage: StageProgress;
+  index: number;
+  nextLessonId: string | null;
+  navigation: Props["navigation"];
+}) {
   return (
-    <AnimatedCard style={[styles.stage, !stage.unlocked && styles.stageLocked]}>
+    <AnimatedCard delay={index * motion.stagger.normal} style={[styles.stage, !stage.unlocked && styles.stageLocked]}>
       <Text style={styles.stageTitle}>
         {stage.unlocked ? "📖" : "🔒"} {stage.title}
       </Text>
       <Text style={styles.stageDescription}>{stage.description}</Text>
-      {stage.lessons.map((lesson) => (
-        <LessonButton
+      {stage.lessons.map((lesson, lessonIndex) => (
+        <Reveal
           key={lesson.lessonId}
-          lesson={lesson}
-          stageUnlocked={stage.unlocked}
-          navigation={navigation}
-        />
+          delay={index * motion.stagger.normal + 80 + lessonIndex * motion.stagger.fast}
+          slide={12}
+        >
+          <LessonButton
+            lesson={lesson}
+            stageUnlocked={stage.unlocked}
+            breathing={lesson.lessonId === nextLessonId}
+            navigation={navigation}
+          />
+        </Reveal>
       ))}
     </AnimatedCard>
   );
 }
 
+const LOCKED_REASON_STAGE = "Este planeta todavía no se desbloqueó. Completá la misión anterior.";
+const LOCKED_REASON_LESSON = "Completá la lección anterior para desbloquear esta.";
+const REASON_MS = 2800;
+
 function LessonButton({
   lesson,
   stageUnlocked,
+  breathing,
   navigation
 }: {
   lesson: LessonProgress;
   stageUnlocked: boolean;
+  breathing: boolean;
   navigation: Props["navigation"];
 }) {
+  const reduced = useReducedMotion();
   const enabled = stageUnlocked && lesson.unlocked;
   const icon = lesson.completed ? "✅" : enabled ? "▶️" : "🔒";
+  const lockReason = stageUnlocked ? LOCKED_REASON_LESSON : LOCKED_REASON_STAGE;
+  const [reason, setReason] = useState<string | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
+  const reasonTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const breath = useSharedValue(0);
+
+  useEffect(() => {
+    cancelAnimation(breath);
+    if (!breathing || !enabled || reduced) {
+      breath.value = 0;
+      return;
+    }
+    breath.value = 0;
+    breath.value = withRepeat(
+      withTiming(1, { duration: motion.breathing.cycle, easing: Easing.inOut(Easing.quad) }),
+      -1,
+      true
+    );
+    return () => {
+      cancelAnimation(breath);
+    };
+  }, [breathing, enabled, reduced, breath]);
+
+  useEffect(() => {
+    return () => {
+      if (reasonTimer.current !== null) clearTimeout(reasonTimer.current);
+    };
+  }, []);
+
+  const breathStyle = useAnimatedStyle(() => ({
+    transform: reduced || !breathing ? [] : [{ scale: 1 + breath.value * 0.03 }],
+    opacity: reduced || !breathing ? 1 : 0.92 + breath.value * 0.08
+  }));
+
+  const onPress = () => {
+    if (!enabled) {
+      playFeedback("tap");
+      if (!reduced) setShakeKey((key) => key + 1);
+      setReason(lockReason);
+      if (reasonTimer.current !== null) clearTimeout(reasonTimer.current);
+      reasonTimer.current = setTimeout(() => setReason(null), REASON_MS);
+      return;
+    }
+    playFeedback("tap");
+    navigation.navigate("Lesson", { lessonId: lesson.lessonId });
+  };
+
   return (
-    <Pressable
-      disabled={!enabled}
-      onPress={() => navigation.navigate("Lesson", { lessonId: lesson.lessonId })}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !enabled }}
-      style={[styles.lessonButton, enabled ? styles.lessonEnabled : styles.lessonDisabled]}
-    >
-      <Text style={styles.lessonText}>
-        {icon} {lesson.title} · {lesson.bestScore}/
-        {lesson.totalExercises}
-      </Text>
-    </Pressable>
+    <View>
+      <Animated.View style={breathStyle}>
+        <ShakeView shakeKey={shakeKey}>
+          <Pressable
+            onPress={onPress}
+            onPressIn={markUserGesture}
+            accessibilityRole="button"
+            accessibilityLabel={
+              enabled
+                ? `${lesson.title} · ${lesson.bestScore}/${lesson.totalExercises}`
+                : `Lección bloqueada: ${lesson.title}`
+            }
+            accessibilityHint={enabled ? undefined : lockReason}
+            style={[styles.lessonButton, enabled ? styles.lessonEnabled : styles.lessonDisabled]}
+          >
+            <Text style={styles.lessonText}>
+              {icon} {lesson.title} · {lesson.bestScore}/
+              {lesson.totalExercises}
+            </Text>
+          </Pressable>
+        </ShakeView>
+      </Animated.View>
+      {reason ? (
+        <Text style={styles.lockReason} accessibilityLiveRegion="polite">
+          {reason}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -198,6 +323,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSoft,
     borderColor: colors.primary
   },
-  lessonDisabled: { opacity: 0.5 },
-  lessonText: { ...typography.body, color: colors.text }
+  lessonDisabled: { opacity: 0.6 },
+  lessonText: { ...typography.body, color: colors.text },
+  lockReason: {
+    ...typography.caption,
+    color: colors.warning,
+    marginTop: -spacing.xs,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.xs
+  }
 });

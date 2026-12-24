@@ -106,13 +106,13 @@ export const stagePseudocode = {
         {
           title: "Guardar con <-",
           text: "La asignación se escribe con <-: a la izquierda va el nombre de la variable y a la derecha el valor que se guarda. edad <- 15 guarda 15 dentro de edad.",
-          visual: "assignment-update",
+          visual: "variable-box",
           teaches: ["asignacion", "asignacion-sobrescribe"]
         },
         {
           title: "Se sobrescribe",
           text: "Cada asignación reemplaza el valor anterior. Si primero hacés edad <- 15 y después edad <- 20, edad vale 20: lo último que guardás es lo que queda.",
-          visual: "assignment-update",
+          visual: "variable-box",
           teaches: ["asignacion", "asignacion-sobrescribe"]
         }
       ],

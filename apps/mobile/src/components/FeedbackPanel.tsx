@@ -1,10 +1,20 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { comboLabel } from "../logic/combo";
-import { colors, radii, spacing, typography } from "../theme";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming
+} from "react-native-reanimated";
+import { colors, motion, radii, spacing, typography } from "../theme";
 import { BounceView } from "./kit/BounceView";
+import { ComboBadge } from "./kit/ComboBadge";
 import { ParticleBurst } from "./kit/ParticleBurst";
 import { Pressable3D } from "./kit/Pressable3D";
+import { Reveal } from "./kit/Reveal";
 import { ShakeView } from "./kit/ShakeView";
 import { XPFloat } from "./kit/XPFloat";
 
@@ -20,9 +30,11 @@ interface Props {
   errorMessage?: string | null;
   correctTitle?: string;
   wrongTitle?: string;
+  /** When provided, the XP token flies from the card to the progress bar. */
+  onXPFly?: (amount: number, from: { x: number; y: number }) => void;
 }
 
-/** Shared correct/wrong feedback: bounce + particles + XP vs gentle shake. */
+/** Shared correct/wrong feedback: pop + ring + particles + flying XP vs wobble. */
 export function FeedbackPanel({
   correct,
   explanation,
@@ -34,33 +46,63 @@ export function FeedbackPanel({
   busy = false,
   errorMessage,
   correctTitle = "¡Correcto!",
-  wrongTitle = "Casi: mirá por qué"
+  wrongTitle = "Casi: mirá por qué",
+  onXPFly
 }: Props) {
-  const badge = correct ? comboLabel(combo) : null;
+  const reduced = useReducedMotion();
+  const anchorRef = useRef<React.ComponentRef<typeof View>>(null);
+  const onFlyRef = useRef(onXPFly);
+  onFlyRef.current = onXPFly;
+
+  useEffect(() => {
+    if (!correct || xpEarned <= 0 || triggerKey <= 0 || reduced) return;
+    const handler = onFlyRef.current;
+    if (!handler) return;
+    const node = anchorRef.current;
+    if (node && typeof node.measureInWindow === "function") {
+      node.measureInWindow((x, y, width, height) => {
+        handler(xpEarned, { x: x + width / 2, y: y + height / 2 });
+      });
+    } else {
+      handler(xpEarned, { x: 160, y: 240 });
+    }
+  }, [correct, xpEarned, triggerKey, reduced]);
 
   const content = (
     <View
       accessibilityLiveRegion="polite"
       style={[styles.card, correct ? styles.cardCorrect : styles.cardWrong]}
     >
-      {correct && <ParticleBurst burstKey={triggerKey} count={18} />}
+      {correct ? (
+        <>
+          <CorrectRing triggerKey={triggerKey} />
+          <ParticleBurst burstKey={triggerKey} count={20} />
+        </>
+      ) : null}
+
       <View style={styles.headerRow}>
         <Text style={[styles.title, correct ? styles.correctTitle : styles.wrongTitle]}>
           {correct ? correctTitle : wrongTitle}
         </Text>
-        {badge ? (
-          <View style={styles.comboBadge}>
-            <Text style={styles.comboText}>★ {badge}</Text>
-          </View>
-        ) : null}
+        {correct ? <ComboBadge combo={combo} triggerKey={triggerKey} /> : null}
       </View>
 
-      {explanation ? <Text style={styles.explanation}>{explanation}</Text> : null}
+      {explanation ? (
+        <Reveal delay={correct ? 40 : 90} slide={10}>
+          <Text style={styles.explanation}>{explanation}</Text>
+        </Reveal>
+      ) : null}
 
       {correct && xpEarned > 0 ? (
-        <View pointerEvents="none" style={styles.xpAnchor}>
-          <XPFloat amount={xpEarned} triggerKey={triggerKey} />
-        </View>
+        reduced ? (
+          <View pointerEvents="none" style={styles.staticXpRow}>
+            <Text style={styles.staticXpText}>+{xpEarned} XP</Text>
+          </View>
+        ) : (
+          <View pointerEvents="none" ref={anchorRef} style={styles.xpAnchor}>
+            {onXPFly ? null : <XPFloat amount={xpEarned} triggerKey={triggerKey} />}
+          </View>
+        )
       ) : null}
 
       {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
@@ -89,6 +131,37 @@ export function FeedbackPanel({
   );
 }
 
+/** Expanding success ring around the feedback card. */
+function CorrectRing({ triggerKey }: { triggerKey: number }) {
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    cancelAnimation(progress);
+    if (triggerKey <= 0 || reduced) {
+      progress.value = 0;
+      return;
+    }
+    progress.value = 0;
+    progress.value = withTiming(1, {
+      duration: motion.duration.ring,
+      easing: Easing.out(Easing.quad)
+    });
+    return () => {
+      cancelAnimation(progress);
+    };
+  }, [triggerKey, reduced, progress]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0, 0.1, 0.75, 1], [0, 0.65, 0.25, 0]),
+    transform: [{ scale: interpolate(progress.value, [0, 1], [0.82, 1.16]) }]
+  }));
+
+  if (reduced) return null;
+
+  return <Animated.View pointerEvents="none" style={[styles.ring, animatedStyle]} />;
+}
+
 const styles = StyleSheet.create({
   wrapper: { marginTop: spacing.md },
   card: {
@@ -105,6 +178,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerSoft,
     borderColor: colors.danger
   },
+  ring: {
+    position: "absolute",
+    top: -6,
+    left: -6,
+    right: -6,
+    bottom: -6,
+    borderRadius: radii.lg + 6,
+    borderWidth: 3,
+    borderColor: colors.success
+  },
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -115,13 +198,6 @@ const styles = StyleSheet.create({
   title: { ...typography.subtitle },
   correctTitle: { color: colors.success },
   wrongTitle: { color: colors.text },
-  comboBadge: {
-    borderRadius: radii.pill,
-    backgroundColor: colors.warning,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xxs
-  },
-  comboText: { ...typography.caption, color: colors.bg, fontWeight: "800" },
   explanation: {
     ...typography.body,
     color: colors.textSoft,
@@ -133,8 +209,20 @@ const styles = StyleSheet.create({
     top: spacing.xs,
     left: 0,
     right: 0,
+    height: 12,
     alignItems: "center"
   },
+  staticXpRow: {
+    marginTop: spacing.sm,
+    alignSelf: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+    backgroundColor: colors.successSoft,
+    borderWidth: 1,
+    borderColor: colors.success
+  },
+  staticXpText: { ...typography.bodyStrong, color: colors.success },
   errorText: {
     ...typography.caption,
     color: colors.warning,

@@ -27,8 +27,8 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 - **T6** [S1 S7] Lesson-end celebration, streak and level, animated welcome, robot mascot — commit pending
 - **T7** [S2 S10] Re-sequence content: more, shorter lessons; cards declare what they teach, exercises what they need, validated by tests; remove code from the systems section — done, see commit "feat(content): teach every concept before asking it"
 - **T8** [S1] Measure smoothness on Android and walk the whole flow on web and Android — commit pending
-- **T9** [S1 S8] Longer, richer and more numerous animations in lesson, path and welcome; visuals for every pseudocode card — commit pending
-- **T10** [S9] Soundscape per lesson plus effects synchronized with each diagram — commit pending
+- **T9** [S1 S8] Longer, richer and more numerous animations in lesson, path and welcome; visuals for every pseudocode card — done, see commit "feat(mobile): longer diagram stories and lesson soundscapes"
+- **T10** [S9] Soundscape per lesson plus effects synchronized with each diagram — done, see commit "feat(mobile): longer diagram stories and lesson soundscapes"
 
 ## Log
 
@@ -40,3 +40,4 @@ First delivery: T1-T4 (one complete lesson the user can try). T5-T8 wait for the
 - **L6** (follow-up for T6): completion shows xpEarned as correctCount * 10, which is wrong on retries or replays; it must report the XP really earned.
 - **L7** (user feedback after playing the first lesson): "mas animaciones a mi parecer hay pocas o son muy cortas, agregar sonido segun la leccion, mala categorizacion de informacion en una parte se preguntan condicionales sin haberlos visto y asi"
 - **L8** (evidence): tgs-l2-e3 shows SI/SI NO before pseudocode; s1-l1 uses variables before s1-l2; MOD, Y/O, PASO, accumulators and swap variables are asked without a card. s1-l4-e4 repeats the step "LEER n".
+- **L9** (evidence, web only): final frame of all 18 visuals reviewed in the browser; 7 ambients play one at a time, stop on leaving, music and effects mute separately; all 56 exercises accept their stored answer. Not listened to by a human yet, not run on Android. `apps/mobile/src/visuals/layout.ts` mirrors component coordinates by hand: update both together.

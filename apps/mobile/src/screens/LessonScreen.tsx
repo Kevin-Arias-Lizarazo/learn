@@ -6,6 +6,7 @@ import {
   Text,
   View
 } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type {
   AttemptResponse,
@@ -14,9 +15,19 @@ import type {
 } from "@learn/shared";
 import { api } from "../api";
 import type { RootStackParamList } from "../../App";
+import { markUserGesture, useLessonAudio } from "../audio/service";
 import { ExercisePhase } from "../components/ExercisePhase";
 import { LessonComplete } from "../components/LessonComplete";
-import { MuteToggle, Pressable3D, ProgressBar, Starfield } from "../components/kit";
+import { PhaseTransition } from "../components/PhaseTransition";
+import {
+  Pressable3D,
+  ProgressBar,
+  RewardFlight,
+  SoundControls,
+  Starfield,
+  type FlightPoint,
+  type FlightRequest
+} from "../components/kit";
 import { TheoryPhase } from "../components/TheoryPhase";
 import { playFeedback } from "../feedback";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
@@ -30,6 +41,7 @@ type Phase = "theory" | "exercise" | "done";
 
 export default function LessonScreen({ route, navigation }: Props) {
   const { lessonId } = route.params;
+  const reduced = useReducedMotion();
   const [lesson, setLesson] = useState<LessonResponse | null>(null);
   const [phase, setPhase] = useState<Phase>("theory");
   const [cardIndex, setCardIndex] = useState(0);
@@ -46,11 +58,23 @@ export default function LessonScreen({ route, navigation }: Props) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
+  const [transitioning, setTransitioning] = useState(false);
+  const [landKey, setLandKey] = useState(0);
+  const [flight, setFlight] = useState<FlightRequest | null>(null);
+  const [origin, setOrigin] = useState<FlightPoint>({ x: 0, y: 0 });
+  const [progressAnchor, setProgressAnchor] = useState<FlightPoint | null>(null);
 
   const submitLock = useRef(false);
   const completeLock = useRef(false);
   const advanceLock = useRef(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const rootRef = useRef<React.ComponentRef<typeof View>>(null);
+  const progressWrapRef = useRef<React.ComponentRef<typeof View>>(null);
+  const flightKeyRef = useRef(0);
+  const comboTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Ambient soundscape follows the loaded lesson; stops on unmount/leave.
+  useLessonAudio(lesson?.soundscape ?? null);
 
   useEffect(() => {
     let cancelled = false;
@@ -69,6 +93,8 @@ export default function LessonScreen({ route, navigation }: Props) {
         setCorrectCount(0);
         setCombo(0);
         setFinished(null);
+        setTransitioning(false);
+        setFlight(null);
       } catch {
         if (!cancelled) setLoadError("No se pudo cargar la lección. Revisá la conexión y volvé a intentar.");
       } finally {
@@ -85,16 +111,42 @@ export default function LessonScreen({ route, navigation }: Props) {
   }, [index, phase]);
 
   useEffect(() => {
+    return () => {
+      if (comboTimer.current !== null) clearTimeout(comboTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [phase, cardIndex, index]);
+
+  const measureRoot = useCallback(() => {
+    const node = rootRef.current;
+    if (!node || typeof node.measureInWindow !== "function") return;
+    node.measureInWindow((x, y) => {
+      setOrigin((prev) => (prev.x === x && prev.y === y ? prev : { x, y }));
+    });
+  }, []);
+
+  const measureProgress = useCallback(() => {
+    const node = progressWrapRef.current;
+    if (!node || typeof node.measureInWindow !== "function") return;
+    node.measureInWindow((x, y, width, height) => {
+      const next = { x: x + width / 2, y: y + Math.max(height / 2, 6) };
+      setProgressAnchor((prev) =>
+        prev && prev.x === next.x && prev.y === next.y ? prev : next
+      );
+    });
+  }, []);
 
   const exercise = lesson?.exercises[index];
   const isLast = lesson !== null && index === lesson.exercises.length - 1;
 
-  const startPractice = useCallback(() => {
+  const beginPractice = useCallback(() => {
     if (!lesson) return;
     const first = lesson.exercises[0];
     if (!first) return;
+    setTransitioning(false);
     setPhase("exercise");
     setIndex(0);
     setAnswer(initialAnswerFor(first));
@@ -102,6 +154,30 @@ export default function LessonScreen({ route, navigation }: Props) {
     setSubmitError(null);
     setCompleteError(null);
   }, [lesson]);
+
+  const startPractice = useCallback(() => {
+    if (!lesson) return;
+    const first = lesson.exercises[0];
+    if (!first) return;
+    // ~1.5s section transition, skippable by tapping (PhaseTransition).
+    setTransitioning(true);
+  }, [lesson]);
+
+  const handleXPFly = useCallback(
+    (amount: number, from: FlightPoint) => {
+      if (reduced || !progressAnchor) {
+        setLandKey((key) => key + 1);
+        return;
+      }
+      flightKeyRef.current += 1;
+      setFlight({ key: flightKeyRef.current, amount, from, to: progressAnchor });
+    },
+    [reduced, progressAnchor]
+  );
+
+  const handleFlightLanded = useCallback((_key: number) => {
+    setLandKey((key) => key + 1);
+  }, []);
 
   const submit = useCallback(async () => {
     if (!lesson || !exercise || submitLock.current) return;
@@ -121,7 +197,8 @@ export default function LessonScreen({ route, navigation }: Props) {
         setCombo(newCombo);
         playFeedback("correct");
         if (showComboBadge(newCombo)) {
-          setTimeout(() => playFeedback("combo"), 220);
+          if (comboTimer.current !== null) clearTimeout(comboTimer.current);
+          comboTimer.current = setTimeout(() => playFeedback("combo"), 220);
         }
       } else {
         setCombo(0);
@@ -209,29 +286,35 @@ export default function LessonScreen({ route, navigation }: Props) {
   const complete = exercise ? isAnswerComplete(exercise, answer) : false;
 
   return (
-    <View style={styles.root}>
+    <View
+      ref={rootRef}
+      onLayout={measureRoot}
+      onTouchStart={markUserGesture}
+      style={styles.root}
+    >
       <Starfield />
       <View style={styles.topBar}>
+        <Text style={styles.lessonTitle} numberOfLines={2}>
+          {lesson.title}
+        </Text>
         <View style={styles.topRow}>
-          <View style={styles.titleWrap}>
-            <Text style={styles.lessonTitle} numberOfLines={1}>
-              {lesson.title}
-            </Text>
-            <Text style={styles.stepText}>{progress.label}</Text>
-          </View>
-          <MuteToggle />
+          <Text style={styles.stepText}>{progress.label}</Text>
+          <SoundControls />
         </View>
-        <ProgressBar
-          value={progress.fraction}
-          accessibilityLabel="Progreso de la lección"
-          accessibilityValue={{
-            min: 0,
-            max: 100,
-            now: progress.percent,
-            text: progress.label
-          }}
-          style={styles.progressBar}
-        />
+        <View ref={progressWrapRef} onLayout={measureProgress}>
+          <ProgressBar
+            value={progress.fraction}
+            landKey={landKey}
+            accessibilityLabel="Progreso de la lección"
+            accessibilityValue={{
+              min: 0,
+              max: 100,
+              now: progress.percent,
+              text: progress.label
+            }}
+            style={styles.progressBar}
+          />
+        </View>
       </View>
 
       <ScrollView
@@ -267,6 +350,7 @@ export default function LessonScreen({ route, navigation }: Props) {
             completeError={completeError}
             onNext={() => void next()}
             isLast={isLast}
+            onXPFly={handleXPFly}
           />
         ) : null}
 
@@ -279,6 +363,10 @@ export default function LessonScreen({ route, navigation }: Props) {
           />
         ) : null}
       </ScrollView>
+
+      {transitioning ? <PhaseTransition onDone={beginPractice} /> : null}
+
+      <RewardFlight flight={flight} origin={origin} onLanded={handleFlightLanded} />
     </View>
   );
 }
@@ -305,10 +393,10 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.md,
     marginBottom: spacing.sm
   },
-  titleWrap: { flex: 1 },
   lessonTitle: {
     ...typography.subtitle,
     color: colors.text

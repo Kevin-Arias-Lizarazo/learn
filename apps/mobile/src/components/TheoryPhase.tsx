@@ -1,16 +1,17 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { LessonCard } from "@learn/shared";
+import type { LessonResponse } from "@learn/shared";
 import { playFeedback } from "../feedback";
-import { colors, radii, spacing, typography } from "../theme";
+import { colors, motion, radii, spacing, typography } from "../theme";
 import { AnimatedCard } from "./kit/AnimatedCard";
 import { Pressable3D } from "./kit/Pressable3D";
+import { Reveal } from "./kit/Reveal";
 import { LessonVisual } from "./visuals/LessonVisual";
 
 interface Props {
   lessonTitle: string;
   summary: string;
-  cards?: LessonCard[];
+  cards?: NonNullable<LessonResponse["cards"]>;
   cardIndex: number;
   onCardIndexChange: (index: number) => void;
   onStartPractice: () => void;
@@ -51,18 +52,34 @@ export function TheoryPhase({
     <View>
       {hasCards ? (
         <AnimatedCard key={`card-${safeIndex}`} style={styles.card}>
-          <Text style={styles.phaseLabel}>
-            TEORÍA · TARJETA {safeIndex + 1} DE {cardCount}
-          </Text>
-          <Text style={styles.cardTitle}>{card!.title}</Text>
-          <Text style={styles.cardText}>{card!.text}</Text>
-          {card!.visual ? <LessonVisual visual={card!.visual} /> : null}
+          <Reveal delay={0} slide={10}>
+            <Text style={styles.phaseLabel}>
+              TEORÍA · TARJETA {safeIndex + 1} DE {cardCount}
+            </Text>
+          </Reveal>
+          <Reveal delay={motion.stagger.fast} slide={12}>
+            <Text style={styles.cardTitle}>{card!.title}</Text>
+          </Reveal>
+          <Reveal delay={motion.stagger.normal} slide={12}>
+            <Text style={styles.cardText}>{card!.text}</Text>
+          </Reveal>
+          {card!.visual ? (
+            <Reveal delay={motion.stagger.slow + motion.stagger.fast} slide={14} scale={0.97}>
+              <LessonVisual visual={card!.visual} />
+            </Reveal>
+          ) : null}
         </AnimatedCard>
       ) : (
         <AnimatedCard key="summary" style={styles.card}>
-          <Text style={styles.phaseLabel}>TEORÍA</Text>
-          <Text style={styles.cardTitle}>{lessonTitle}</Text>
-          <Text style={styles.cardText}>{summary}</Text>
+          <Reveal delay={0} slide={10}>
+            <Text style={styles.phaseLabel}>TEORÍA</Text>
+          </Reveal>
+          <Reveal delay={motion.stagger.fast} slide={12}>
+            <Text style={styles.cardTitle}>{lessonTitle}</Text>
+          </Reveal>
+          <Reveal delay={motion.stagger.normal} slide={12}>
+            <Text style={styles.cardText}>{summary}</Text>
+          </Reveal>
         </AnimatedCard>
       )}
 

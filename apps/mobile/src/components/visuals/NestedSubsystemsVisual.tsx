@@ -1,44 +1,66 @@
 import React from "react";
-import Animated, { interpolate, useAnimatedProps, useReducedMotion } from "react-native-reanimated";
-import { Circle, Rect } from "react-native-svg";
-import { colors } from "../../theme";
-import { useVisualProgress } from "./motion";
-import { VisualFrame } from "./VisualFrame";
+import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated";
+import { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
+import { colors, svgFontFamily } from "../../theme";
+import { VISUAL_SPECS } from "../../visuals/specs";
+import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const AnimatedLine = Animated.createAnimatedComponent(Line);
 
 interface Props {
   replayKey: number;
 }
 
-/** Nested subsystems: system -> subsystems -> components, revealed from outside in. */
+/** Nested levels: system, subsystems and components, revealed from outside in. */
 export function NestedSubsystemsVisual({ replayKey }: Props) {
-  const reduced = useReducedMotion();
-  const outer = useVisualProgress(replayKey, reduced, 480, 0);
-  const middle = useVisualProgress(replayKey, reduced, 440, 220, true);
-  const second = useVisualProgress(replayKey, reduced, 420, 360, true);
-  const inner = useVisualProgress(replayKey, reduced, 360, 520, true);
+  const story = useVisualStory(VISUAL_SPECS["nested-subsystems"], replayKey);
+  const { time, ambient } = story;
 
-  const outerProps = useAnimatedProps(() => ({
-    opacity: outer.value,
-    strokeDashoffset: interpolate(outer.value, [0, 1], [260, 0])
-  }));
-  const middleProps = useAnimatedProps(() => ({
-    opacity: middle.value,
-    strokeDashoffset: interpolate(middle.value, [0, 1], [220, 0])
-  }));
-  const secondProps = useAnimatedProps(() => ({
-    opacity: second.value,
-    strokeDashoffset: interpolate(second.value, [0, 1], [180, 0])
-  }));
-  const innerProps = useAnimatedProps(() => ({
-    opacity: inner.value,
-    r: interpolate(inner.value, [0, 1], [0, 7])
-  }));
+  const outerProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 0, 1600);
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [856, 0]) };
+  });
+  const middleProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 1900, 3100);
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [456, 0]) };
+  });
+  const secondProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 2300, 3600);
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [324, 0]) };
+  });
+  const spanProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 3900, 5500);
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [120, 0]) };
+  });
+  const innerProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 2500, 3600);
+    const done = windowProgress(time.value, 7100, 7600);
+    const pulse = ambientPulse(ambient.value, done);
+    return {
+      opacity: p,
+      r: interpolate(p, [0, 1], [0, 7]) + pulse * 1.2
+    };
+  });
+  const inner2Props = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 2900, 4000);
+    const done = windowProgress(time.value, 7100, 7600);
+    const pulse = ambientPulse(ambient.value, done);
+    return {
+      opacity: p,
+      r: interpolate(p, [0, 1], [0, 7]) + (1 - pulse) * 1.2
+    };
+  });
+  const glowProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 5700, 7200);
+    const done = windowProgress(time.value, 7100, 7600);
+    const pulse = ambientPulse(ambient.value, done);
+    return { opacity: p * (0.3 + pulse * 0.3) };
+  });
 
   return (
-    <VisualFrame label="Diagrama: un sistema mayor contiene subsistemas y componentes anidados en niveles">
+    <VisualStoryFrame story={story} label={VISUAL_SPECS["nested-subsystems"].label}>
       <AnimatedRect
         x={18}
         y={24}
@@ -49,7 +71,7 @@ export function NestedSubsystemsVisual({ replayKey }: Props) {
         fillOpacity={0.55}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="360 360"
+        strokeDasharray="856 856"
         animatedProps={outerProps}
       />
       <AnimatedRect
@@ -61,7 +83,7 @@ export function NestedSubsystemsVisual({ replayKey }: Props) {
         fill={colors.surfaceRaised}
         stroke={colors.accent}
         strokeWidth={2}
-        strokeDasharray="280 280"
+        strokeDasharray="456 456"
         animatedProps={middleProps}
       />
       <AnimatedRect
@@ -73,13 +95,37 @@ export function NestedSubsystemsVisual({ replayKey }: Props) {
         fill={colors.surfaceRaised}
         stroke={colors.success}
         strokeWidth={2}
-        strokeDasharray="240 240"
+        strokeDasharray="324 324"
         animatedProps={secondProps}
       />
       <Rect x={82} y={70} width={84} height={54} rx={12} fill={colors.bgGlow} stroke={colors.border} strokeWidth={1.5} />
-      <AnimatedCircle cx={124} cy={97} r={7} fill={colors.warning} animatedProps={innerProps} />
-      <AnimatedCircle cx={241} cy={97} r={7} fill={colors.planetE} animatedProps={innerProps} />
+      <AnimatedLine
+        x1={140}
+        y1={108}
+        x2={226}
+        y2={120}
+        stroke={colors.warning}
+        strokeWidth={2}
+        strokeDasharray="120 120"
+        animatedProps={spanProps}
+      />
+      <AnimatedCircle cx={124} cy={97} fill={colors.warning} animatedProps={innerProps} />
+      <AnimatedCircle cx={241} cy={97} fill={colors.planetE} animatedProps={inner2Props} />
       <Circle cx={241} cy={97} r={18} fill="none" stroke={colors.planetE} strokeWidth={1.2} opacity={0.35} />
-    </VisualFrame>
+      <AnimatedRect
+        x={12}
+        y={18}
+        width={296}
+        height={154}
+        rx={32}
+        fill="none"
+        stroke={colors.primaryBright}
+        strokeWidth={1.5}
+        animatedProps={glowProps}
+      />
+      <SvgText x={26} y={42} fill={colors.textMuted} fontSize={11} fontWeight="700" fontFamily={svgFontFamily}>1</SvgText>
+      <SvgText x={66} y={68} fill={colors.textMuted} fontSize={10} fontWeight="700" fontFamily={svgFontFamily}>2</SvgText>
+      <SvgText x={210} y={72} fill={colors.textMuted} fontSize={10} fontWeight="700" fontFamily={svgFontFamily}>3</SvgText>
+    </VisualStoryFrame>
   );
 }

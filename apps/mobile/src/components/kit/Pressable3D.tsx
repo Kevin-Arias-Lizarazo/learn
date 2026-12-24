@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -10,12 +10,15 @@ import {
   type AccessibilityState
 } from "react-native";
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSequence,
   withSpring,
   withTiming
 } from "react-native-reanimated";
+import { markUserGesture } from "../../audio/service";
 import { colors, motion, radii, spacing, typography } from "../../theme";
 
 type Variant = "primary" | "secondary" | "ghost";
@@ -32,6 +35,8 @@ interface Props {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityState?: AccessibilityState;
+  /** Selected state; a springy pulse plays when it becomes true. */
+  selected?: boolean;
   testID?: string;
 }
 
@@ -47,10 +52,28 @@ export function Pressable3D({
   accessibilityLabel,
   accessibilityHint,
   accessibilityState,
+  selected = false,
   testID
 }: Props) {
   const reduced = useReducedMotion();
   const pressed = useSharedValue(0);
+  const bump = useSharedValue(1);
+
+  useEffect(() => {
+    cancelAnimation(bump);
+    if (!selected || reduced) {
+      bump.value = 1;
+      return;
+    }
+    bump.value = 0.94;
+    bump.value = withSequence(
+      withSpring(1.06, motion.spring.bouncy),
+      withSpring(1, motion.spring.snappy)
+    );
+    return () => {
+      cancelAnimation(bump);
+    };
+  }, [selected, reduced, bump]);
 
   const animate = (to: number) => {
     if (reduced) {
@@ -66,7 +89,7 @@ export function Pressable3D({
       opacity: disabled ? 0.45 : reduced ? 1 - p * 0.28 : 1,
       transform: reduced
         ? []
-        : [{ translateY: p * 4 }, { scale: 1 - p * 0.02 }]
+        : [{ translateY: p * 4 }, { scale: (1 - p * 0.02) * bump.value }]
     };
   });
 
@@ -89,7 +112,10 @@ export function Pressable3D({
     <Pressable
       testID={testID}
       onPress={onPress}
-      onPressIn={() => animate(1)}
+      onPressIn={() => {
+        markUserGesture();
+        animate(1);
+      }}
       onPressOut={() => animate(0)}
       disabled={disabled}
       accessibilityRole="button"

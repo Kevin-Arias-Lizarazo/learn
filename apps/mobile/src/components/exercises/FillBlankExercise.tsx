@@ -3,8 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 import type { ClientExercise } from "@learn/shared";
 import { splitBlankTemplate } from "../../logic/blank";
 import type { Answer } from "../../logic/types";
-import { colors, radii, spacing, typography } from "../../theme";
+import { colors, motion, radii, spacing, typography } from "../../theme";
 import { Pressable3D } from "../kit/Pressable3D";
+import { Reveal } from "../kit/Reveal";
 
 type FillBlank = Extract<ClientExercise, { kind: "fill_blank" }>;
 
@@ -31,6 +32,7 @@ export function FillBlankExercise({ exercise, answer, onChange, disabled }: Prop
 
   return (
     <View style={styles.wrapper}>
+      <Reveal key={`code-${exercise.id}`} delay={40} slide={12}>
       <View style={styles.codeBlock}>
         {parsed.lines.map((tokens, lineIndex) => (
           <View key={lineIndex} style={styles.codeLineRow}>
@@ -70,9 +72,15 @@ export function FillBlankExercise({ exercise, answer, onChange, disabled }: Prop
           </View>
         ))}
       </View>
+      </Reveal>
 
       {exercise.blanks.map((blank, blankIndex) => (
-        <View key={blankIndex} style={styles.blankGroup}>
+        <Reveal
+          key={`${exercise.id}-blank-${blankIndex}`}
+          delay={120 + blankIndex * motion.stagger.normal}
+          slide={12}
+        >
+        <View style={styles.blankGroup}>
           <Text style={styles.blankLabel}>Espacio {blankIndex + 1}</Text>
           <View style={styles.optionRow}>
             {blank.options.map((option, optionIndex) => (
@@ -83,6 +91,7 @@ export function FillBlankExercise({ exercise, answer, onChange, disabled }: Prop
                 variant={
                   selectedIndices[blankIndex] === optionIndex ? "primary" : "secondary"
                 }
+                selected={selectedIndices[blankIndex] === optionIndex}
                 onPress={() => choose(blankIndex, optionIndex)}
                 disabled={disabled}
                 accessibilityLabel={`Espacio ${blankIndex + 1}: ${option}`}
@@ -92,6 +101,7 @@ export function FillBlankExercise({ exercise, answer, onChange, disabled }: Prop
             ))}
           </View>
         </View>
+        </Reveal>
       ))}
     </View>
   );

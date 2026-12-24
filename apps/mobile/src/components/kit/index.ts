@@ -1,10 +1,14 @@
 export { AnimatedCard } from "./AnimatedCard";
 export { BounceView } from "./BounceView";
+export { ComboBadge } from "./ComboBadge";
 export { CountingNumber } from "./CountingNumber";
-export { MuteToggle } from "./MuteToggle";
+export { SoundControls } from "./MuteToggle";
 export { ParticleBurst } from "./ParticleBurst";
 export { Pressable3D } from "./Pressable3D";
 export { ProgressBar } from "./ProgressBar";
+export { Reveal } from "./Reveal";
+export { RewardFlight } from "./RewardFlight";
+export type { FlightPoint, FlightRequest } from "./RewardFlight";
 export { ShakeView } from "./ShakeView";
 export { Starfield } from "./Starfield";
 export { XPFloat } from "./XPFloat";

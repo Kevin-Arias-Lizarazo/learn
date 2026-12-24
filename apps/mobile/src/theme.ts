@@ -2,6 +2,8 @@
  * Design tokens: deep-space palette, spacing, radii, type scale and motion
  * presets. Every screen and component takes its colors from here.
  */
+import { Platform } from "react-native";
+
 export const colors = {
   // Deep-space background layers.
   bg: "#070B1A",
@@ -93,9 +95,42 @@ export const motion = {
     fast: 150,
     normal: 260,
     slow: 440,
-    celebration: 720
+    celebration: 720,
+    // Story and feedback beats (T9/T10).
+    correct: 1400,
+    wrong: 460,
+    transition: 1500,
+    xpFlight: 1150,
+    explainUnfold: 420,
+    ring: 1100,
+    comboPop: 360
+  },
+  stagger: {
+    fast: 60,
+    normal: 90,
+    slow: 130
+  },
+  visual: {
+    ambientCycle: 3200,
+    captionFade: 0
+  },
+  breathing: {
+    cycle: 2200
+  },
+  starfield: {
+    drift: 26000
+  },
+  audio: {
+    fadeIn: 700,
+    fadeOut: 260,
+    duck: 160,
+    rampStep: 50,
+    effectDuckMs: 280
   }
 } as const;
+
+/** SVG text falls back to a serif font on web unless a family is given. */
+export const svgFontFamily = Platform.OS === "web" ? "system-ui, sans-serif" : undefined;
 
 export const theme = { colors, spacing, radii, typography, motion } as const;
 export type Theme = typeof theme;

@@ -1,9 +1,9 @@
-import React, { useEffect } from "react";
-import Animated, { interpolate, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withSpring } from "react-native-reanimated";
+import React from "react";
+import Animated, { interpolate, useAnimatedProps, type SharedValue } from "react-native-reanimated";
 import { Circle, Line, Rect } from "react-native-svg";
-import { colors, motion } from "../../theme";
-import { useVisualProgress } from "./motion";
-import { VisualFrame } from "./VisualFrame";
+import { colors } from "../../theme";
+import { VISUAL_SPECS } from "../../visuals/specs";
+import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedLine = Animated.createAnimatedComponent(Line);
@@ -20,52 +20,42 @@ interface Props {
   replayKey: number;
 }
 
-/** Parts connect into a system: four nodes light up, lines draw, center frame pops. */
+/** Four parts appear, each works, lines connect them, then the system forms. */
 export function PartsToSystemVisual({ replayKey }: Props) {
-  const reduced = useReducedMotion();
-  const lines = useVisualProgress(replayKey, reduced, 520, 180);
-  const frame = useVisualProgress(replayKey, reduced, 420, 520, true);
-  const core = useVisualProgress(replayKey, reduced, 380, 640, true);
+  const story = useVisualStory(VISUAL_SPECS["parts-to-system"], replayKey);
+  const { time, ambient } = story;
 
-  const lineProps = useAnimatedProps(() => ({
-    opacity: lines.value,
-    strokeDashoffset: interpolate(lines.value, [0, 1], [160, 0])
-  }));
-
-  const frameProps = useAnimatedProps(() => ({
-    opacity: frame.value,
-    strokeDashoffset: interpolate(frame.value, [0, 1], [360, 0])
-  }));
-
-  const coreProps = useAnimatedProps(() => ({
-    opacity: core.value,
-    r: interpolate(core.value, [0, 1], [0, 18])
-  }));
+  const frameProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 5300, 6200);
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [372, 0]) };
+  });
+  const coreProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 6000, 6900);
+    return { opacity: p, r: interpolate(p, [0, 1], [0, 18]) };
+  });
+  const haloProps = useAnimatedProps(() => {
+    const t = time.value;
+    const done = windowProgress(t, 6500, 7000);
+    const pulse = ambientPulse(ambient.value, done);
+    return {
+      r: 28 + pulse * 6,
+      opacity: 0.25 + pulse * 0.35
+    };
+  });
 
   return (
-    <VisualFrame label="Diagrama: varias partes se conectan entre sí y forman un sistema con un objetivo común">
+    <VisualStoryFrame story={story} label={VISUAL_SPECS["parts-to-system"].label}>
       {PARTS.map((part, index) => (
-        <AnimatedLine
-          key={`line-${index}`}
-          x1={part.cx}
-          y1={part.cy}
-          x2={160}
-          y2={95}
-          stroke={colors.border}
-          strokeWidth={2}
-          strokeDasharray="160 160"
-          animatedProps={lineProps}
-        />
+        <ConnectLine key={`line-${index}`} index={index} part={part} time={time} />
       ))}
       {PARTS.map((part, index) => (
         <PartNode
           key={`part-${index}`}
+          index={index}
           cx={part.cx}
           cy={part.cy}
           color={part.color}
-          replayKey={replayKey}
-          reduced={reduced}
-          delay={index * 90}
+          time={time}
         />
       ))}
       <AnimatedRect
@@ -78,12 +68,49 @@ export function PartsToSystemVisual({ replayKey }: Props) {
         fillOpacity={0.85}
         stroke={colors.primaryBright}
         strokeWidth={2.5}
-        strokeDasharray="360 360"
+        strokeDasharray="372 372"
         animatedProps={frameProps}
       />
-      <AnimatedCircle cx={160} cy={95} fill={colors.accent} opacity={0.9} animatedProps={coreProps} />
-      <Circle cx={160} cy={95} r={28} fill="none" stroke={colors.accent} strokeWidth={1.5} opacity={0.35} />
-    </VisualFrame>
+      <AnimatedCircle cx={160} cy={95} fill={colors.accent} animatedProps={coreProps} />
+      <AnimatedCircle
+        cx={160}
+        cy={95}
+        fill="none"
+        stroke={colors.accent}
+        strokeWidth={1.5}
+        animatedProps={haloProps}
+      />
+    </VisualStoryFrame>
+  );
+}
+
+function ConnectLine({
+  part,
+  time,
+  index
+}: {
+  part: (typeof PARTS)[number];
+  time: SharedValue<number>;
+  index: number;
+}) {
+  const props = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 3500 + index * 60, 5200 + index * 60);
+    return {
+      opacity: p,
+      strokeDashoffset: interpolate(p, [0, 1], [160, 0])
+    };
+  });
+  return (
+    <AnimatedLine
+      x1={part.cx}
+      y1={part.cy}
+      x2={160}
+      y2={95}
+      stroke={colors.border}
+      strokeWidth={2}
+      strokeDasharray="160 160"
+      animatedProps={props}
+    />
   );
 }
 
@@ -91,34 +118,43 @@ function PartNode({
   cx,
   cy,
   color,
-  replayKey,
-  reduced,
-  delay
+  time,
+  index
 }: {
   cx: number;
   cy: number;
   color: string;
-  replayKey: number;
-  reduced: boolean;
-  delay: number;
+  time: SharedValue<number>;
+  index: number;
 }) {
-  const pop = useSharedValue(reduced ? 1 : 0);
-  useEffect(() => {
-    if (reduced) {
-      pop.value = 1;
-      return;
-    }
-    pop.value = 0;
-    pop.value = withDelay(delay, withSpring(1, { ...motion.spring.bouncy, damping: 10 }));
-  }, [replayKey, reduced, pop, delay]);
-  const props = useAnimatedProps(() => ({
-    r: interpolate(pop.value, [0, 1], [0, 15]),
-    opacity: pop.value
-  }));
+  const dotProps = useAnimatedProps(() => {
+    const appear = windowProgress(time.value, index * 220, index * 220 + 520);
+    const work = windowProgress(time.value, 1700 + index * 180, 1900 + index * 180);
+    return {
+      r: interpolate(appear, [0, 1], [0, 14]) + work * 1.5,
+      opacity: appear
+    };
+  });
+  const ringProps = useAnimatedProps(() => {
+    const t = time.value;
+    const p = windowProgress(t, 1700 + index * 160, 2900 + index * 160);
+    const wave = Math.sin(p * Math.PI);
+    return {
+      r: interpolate(p, [0, 1], [14, 30]),
+      opacity: p > 0 && p < 1 ? wave * 0.55 : 0
+    };
+  });
   return (
     <>
-      <AnimatedCircle cx={cx} cy={cy} fill={color} animatedProps={props} />
-      <Circle cx={cx} cy={cy} r={22} fill="none" stroke={color} strokeWidth={1.2} opacity={0.35} />
+      <AnimatedCircle cx={cx} cy={cy} fill={color} animatedProps={dotProps} />
+      <AnimatedCircle
+        cx={cx}
+        cy={cy}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.5}
+        animatedProps={ringProps}
+      />
     </>
   );
 }

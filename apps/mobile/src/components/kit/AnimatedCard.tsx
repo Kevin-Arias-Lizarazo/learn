@@ -1,6 +1,7 @@
 import React, { useEffect, type ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import Animated, {
+  cancelAnimation,
   Easing,
   interpolate,
   useAnimatedStyle,
@@ -17,12 +18,13 @@ interface Props {
   delay?: number;
 }
 
-/** Card entrance: opacity + translateY (fade-only static state when reduced motion). */
+/** Card entrance: slides and scales in; reduced motion shows the final state. */
 export function AnimatedCard({ children, style, delay = 0 }: Props) {
   const reduced = useReducedMotion();
   const progress = useSharedValue(reduced ? 1 : 0);
 
   useEffect(() => {
+    cancelAnimation(progress);
     if (reduced) {
       progress.value = 1;
       return;
@@ -30,15 +32,21 @@ export function AnimatedCard({ children, style, delay = 0 }: Props) {
     progress.value = 0;
     progress.value = withDelay(
       delay,
-      withTiming(1, { duration: motion.duration.normal, easing: Easing.out(Easing.cubic) })
+      withTiming(1, { duration: motion.duration.slow, easing: Easing.out(Easing.cubic) })
     );
+    return () => {
+      cancelAnimation(progress);
+    };
   }, [delay, reduced, progress]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: reduced
       ? []
-      : [{ translateY: interpolate(progress.value, [0, 1], [18, 0]) }]
+      : [
+          { translateY: interpolate(progress.value, [0, 1], [22, 0]) },
+          { scale: interpolate(progress.value, [0, 1], [0.96, 1]) }
+        ]
   }));
 
   return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;

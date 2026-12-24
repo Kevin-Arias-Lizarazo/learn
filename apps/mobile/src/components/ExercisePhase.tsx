@@ -6,6 +6,7 @@ import { colors, radii, spacing, typography } from "../theme";
 import { ExerciseBody } from "./exercises/ExerciseBody";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { Pressable3D } from "./kit/Pressable3D";
+import { Reveal } from "./kit/Reveal";
 
 interface Props {
   exercise: ClientExercise;
@@ -22,6 +23,7 @@ interface Props {
   completeError: string | null;
   onNext: () => void;
   isLast: boolean;
+  onXPFly?: (amount: number, from: { x: number; y: number }) => void;
 }
 
 /** One exercise step: prompt, shared exercise body, grade action and feedback. */
@@ -39,11 +41,14 @@ export function ExercisePhase({
   completing,
   completeError,
   onNext,
-  isLast
+  isLast,
+  onXPFly
 }: Props) {
   return (
     <View>
-      <Text style={styles.prompt}>{exercise.prompt}</Text>
+      <Reveal key={`prompt-${exercise.id}`} delay={0} slide={10}>
+        <Text style={styles.prompt}>{exercise.prompt}</Text>
+      </Reveal>
       <ExerciseBody
         exercise={exercise}
         answer={answer}
@@ -82,6 +87,7 @@ export function ExercisePhase({
           nextLabel={isLast ? "Terminar" : "Siguiente"}
           busy={completing}
           errorMessage={completeError}
+          onXPFly={onXPFly}
         />
       )}
     </View>

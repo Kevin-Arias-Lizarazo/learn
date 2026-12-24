@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { ClientExercise } from "@learn/shared";
 import type { Answer } from "../../logic/types";
 import { colors, radii, spacing, typography } from "../../theme";
+import { Reveal } from "../kit/Reveal";
 
 type PredictExercise = Extract<ClientExercise, { kind: "predict_output" }>;
 
@@ -17,6 +18,7 @@ export function PredictOutputExercise({ exercise, answer, onChange, disabled }: 
   const value = answer?.kind === "predict_output" ? answer.output : "";
   return (
     <View>
+      <Reveal key={`code-${exercise.id}`} delay={40} slide={12}>
       <View style={styles.codeBlock}>
         {exercise.code.map((line, index) => (
           <Text key={index} style={styles.codeLine}>
@@ -24,6 +26,8 @@ export function PredictOutputExercise({ exercise, answer, onChange, disabled }: 
           </Text>
         ))}
       </View>
+      </Reveal>
+      <Reveal key={`input-${exercise.id}`} delay={130} slide={10}>
       <TextInput
         style={styles.input}
         placeholder="Salida…"
@@ -33,6 +37,7 @@ export function PredictOutputExercise({ exercise, answer, onChange, disabled }: 
         onChangeText={(text) => onChange({ kind: "predict_output", output: text })}
         accessibilityLabel="Respuesta: salida del código"
       />
+      </Reveal>
     </View>
   );
 }

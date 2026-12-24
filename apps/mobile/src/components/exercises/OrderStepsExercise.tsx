@@ -16,6 +16,7 @@ import Animated, {
 import { playFeedback } from "../../feedback";
 import { dropTargetIndex, moveStep, reorderSteps } from "../../logic/order";
 import { colors, motion, radii, spacing, typography } from "../../theme";
+import { Reveal } from "../kit/Reveal";
 
 interface Props {
   /** Full list currently shown; the answer is always this complete list. */
@@ -45,16 +46,21 @@ export function OrderStepsExercise({ steps, disabled, onChange }: Props) {
         Arrastrá desde ≡ o usá las flechas para ordenar.
       </Text>
       {steps.map((step, index) => (
-        <DraggableStepRow
+        <Reveal
           key={`${index}-${step}`}
-          step={step}
-          index={index}
-          total={steps.length}
-          disabled={disabled}
-          heightsRef={heights}
-          onHeight={setHeight}
-          onMove={move}
-        />
+          delay={80 + index * motion.stagger.fast}
+          slide={12}
+        >
+          <DraggableStepRow
+            step={step}
+            index={index}
+            total={steps.length}
+            disabled={disabled}
+            heightsRef={heights}
+            onHeight={setHeight}
+            onMove={move}
+          />
+        </Reveal>
       ))}
     </View>
   );

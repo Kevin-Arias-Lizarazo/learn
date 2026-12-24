@@ -1,4 +1,5 @@
 import React from "react";
+import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { NavigationContainer, DarkTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -6,6 +7,7 @@ import PathScreen from "./src/screens/PathScreen";
 import LessonScreen from "./src/screens/LessonScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
 import WelcomeScreen from "./src/screens/WelcomeScreen";
+import { markUserGesture, useAudioRuntime } from "./src/audio/service";
 import { colors } from "./src/theme";
 
 export type RootStackParamList = {
@@ -31,8 +33,10 @@ const navigationTheme = {
 };
 
 export default function App() {
+  useAudioRuntime();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ flex: 1 }} onTouchStart={markUserGesture}>
       <NavigationContainer theme={navigationTheme}>
         <Stack.Navigator
           screenOptions={{
@@ -47,6 +51,7 @@ export default function App() {
           <Stack.Screen name="Review" component={ReviewScreen} options={{ title: "Repaso" }} />
         </Stack.Navigator>
       </NavigationContainer>
+      </View>
     </GestureHandlerRootView>
   );
 }

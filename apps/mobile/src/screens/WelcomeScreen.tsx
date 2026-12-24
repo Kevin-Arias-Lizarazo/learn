@@ -2,68 +2,79 @@ import React from "react";
 import { ScrollView, View, Text, StyleSheet } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
-import { Pressable3D, Starfield } from "../components/kit";
-import { colors, spacing, typography } from "../theme";
+import { Pressable3D, Reveal, Starfield } from "../components/kit";
+import { colors, motion, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Welcome">;
+
+const FEATURES = [
+  {
+    icon: "📖",
+    title: "Teoría corta, práctica al toque",
+    text: "Cada lección arranca con el concepto y lo ejercitás con preguntas, pseudocódigo y desafíos de predicción."
+  },
+  {
+    icon: "⭐",
+    title: "XP y racha diaria",
+    text: "Ganás XP por cada acierto (más al primer intento) y la racha celebra los días que practicaste."
+  },
+  {
+    icon: "🔁",
+    title: "Repaso inteligente",
+    text: "Lo que fallás vuelve en el momento justo: la cola de repaso agenda cada concepto hasta que lo dominás."
+  }
+] as const;
 
 /** First-run welcome: what the app is and how it teaches, before the path. */
 export default function WelcomeScreen({ navigation }: Props) {
   return (
     <View style={styles.root}>
-      <Starfield />
+      <Starfield drift />
       <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.hero}>
-        <Text style={styles.logo}>learn</Text>
-        <Text style={styles.tagline}>
-          Algoritmia y desarrollo de software, paso a paso
-        </Text>
-      </View>
-
-      <Text style={styles.body}>
-        Empezás por qué es un sistema y las bases de pseudocódigo. Después el
-        camino se abre en ramas y avanzás a tu ritmo.
-      </Text>
-
-      <View style={styles.features}>
-        <View style={styles.featureRow}>
-          <Text style={styles.featureIcon}>📖</Text>
-          <View style={styles.featureTextWrap}>
-            <Text style={styles.featureTitle}>Teoría corta, práctica al toque</Text>
-            <Text style={styles.featureText}>
-              Cada lección arranca con el concepto y lo ejercitás con preguntas,
-              pseudocódigo y desafíos de predicción.
+        <View style={styles.hero}>
+          <Reveal delay={0} slide={20} scale={0.94}>
+            <Text style={styles.logo}>learn</Text>
+          </Reveal>
+          <Reveal delay={motion.stagger.normal} slide={12}>
+            <Text style={styles.tagline}>
+              Algoritmia y desarrollo de software, paso a paso
             </Text>
-          </View>
+          </Reveal>
         </View>
-        <View style={styles.featureRow}>
-          <Text style={styles.featureIcon}>⭐</Text>
-          <View style={styles.featureTextWrap}>
-            <Text style={styles.featureTitle}>XP y racha diaria</Text>
-            <Text style={styles.featureText}>
-              Ganás XP por cada acierto (más al primer intento) y la racha
-              celebra los días que practicaste.
-            </Text>
-          </View>
-        </View>
-        <View style={styles.featureRow}>
-          <Text style={styles.featureIcon}>🔁</Text>
-          <View style={styles.featureTextWrap}>
-            <Text style={styles.featureTitle}>Repaso inteligente</Text>
-            <Text style={styles.featureText}>
-              Lo que fallás vuelve en el momento justo: la cola de repaso agenda
-              cada concepto hasta que lo dominás.
-            </Text>
-          </View>
-        </View>
-      </View>
 
-      <Pressable3D
-        label="Empezar el camino"
-        size="lg"
-        onPress={() => navigation.replace("Path")}
-        style={styles.startButton}
-      />
+        <Reveal delay={motion.stagger.slow} slide={12}>
+          <Text style={styles.body}>
+            Empezás por qué es un sistema y las bases de pseudocódigo. Después el
+            camino se abre en ramas y avanzás a tu ritmo.
+          </Text>
+        </Reveal>
+
+        <View style={styles.features}>
+          {FEATURES.map((feature, index) => (
+            <Reveal
+              key={feature.title}
+              delay={motion.stagger.slow + motion.stagger.normal + index * motion.stagger.slow}
+              slide={16}
+            >
+              <View style={styles.featureRow}>
+                <Text style={styles.featureIcon}>{feature.icon}</Text>
+                <View style={styles.featureTextWrap}>
+                  <Text style={styles.featureTitle}>{feature.title}</Text>
+                  <Text style={styles.featureText}>{feature.text}</Text>
+                </View>
+              </View>
+            </Reveal>
+          ))}
+        </View>
+
+        <Reveal delay={motion.stagger.slow * 4} slide={14} scale={0.96}>
+          <Pressable3D
+            label="Empezar el camino"
+            size="lg"
+            onPress={() => navigation.replace("Path")}
+            style={styles.startButton}
+          />
+        </Reveal>
       </ScrollView>
     </View>
   );

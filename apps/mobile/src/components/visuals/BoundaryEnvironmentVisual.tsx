@@ -1,9 +1,9 @@
 import React from "react";
-import Animated, { interpolate, useAnimatedProps, useReducedMotion } from "react-native-reanimated";
+import Animated, { interpolate, useAnimatedProps } from "react-native-reanimated";
 import { Circle, Line, Rect } from "react-native-svg";
 import { colors } from "../../theme";
-import { useVisualProgress } from "./motion";
-import { VisualFrame } from "./VisualFrame";
+import { VISUAL_SPECS } from "../../visuals/specs";
+import { ambientPulse, useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -13,34 +13,63 @@ interface Props {
   replayKey: number;
 }
 
-/** System boundary and environment: inside parts, outside context, crossing flows. */
+/** Boundary and environment: inside parts process an input; output leaves. */
 export function BoundaryEnvironmentVisual({ replayKey }: Props) {
-  const reduced = useReducedMotion();
-  const boundary = useVisualProgress(replayKey, reduced, 520, 0);
-  const inside = useVisualProgress(replayKey, reduced, 420, 300, true);
-  const outside = useVisualProgress(replayKey, reduced, 500, 520);
-  const flow = useVisualProgress(replayKey, reduced, 900, 420);
+  const story = useVisualStory(VISUAL_SPECS["boundary-environment"], replayKey);
+  const { time, ambient } = story;
 
-  const boundaryProps = useAnimatedProps(() => ({
-    opacity: boundary.value,
-    strokeDashoffset: interpolate(boundary.value, [0, 1], [120, 0])
-  }));
-  const insideProps = useAnimatedProps(() => ({
-    opacity: inside.value,
-    r: interpolate(inside.value, [0, 1], [0, 13])
-  }));
-  const outsideProps = useAnimatedProps(() => ({ opacity: outside.value }));
-  const inDotProps = useAnimatedProps(() => ({
-    cx: interpolate(flow.value, [0, 0.5, 1], [16, 108, 108]),
-    opacity: interpolate(flow.value, [0, 0.1, 0.45, 0.55, 1], [0, 1, 1, 0, 0])
-  }));
-  const outDotProps = useAnimatedProps(() => ({
-    cx: interpolate(flow.value, [0, 0.5, 1], [212, 212, 304]),
-    opacity: interpolate(flow.value, [0, 0.45, 0.55, 0.9, 1], [0, 0, 1, 1, 0])
+  const boundaryProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 0, 1500);
+    return {
+      opacity: p,
+      strokeDashoffset: interpolate(p, [0, 1], [140, 0])
+    };
+  });
+  const insideProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 900, 1800);
+    const done = windowProgress(time.value, 6700, 7200);
+    const pulse = ambientPulse(ambient.value, done);
+    return {
+      opacity: p,
+      r: interpolate(p, [0, 1], [0, 13]) + pulse * 1.5
+    };
+  });
+  const inside2Props = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 1100, 2000);
+    const busy = windowProgress(time.value, 3600, 4500);
+    const done = windowProgress(time.value, 6700, 7200);
+    const pulse = ambientPulse(ambient.value, done);
+    return {
+      opacity: p,
+      r: interpolate(p, [0, 1], [0, 12]) + Math.sin(busy * Math.PI) * 2 + pulse * 1.2
+    };
+  });
+  const outsideProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 1200, 2000);
+    const done = windowProgress(time.value, 6700, 7200);
+    const pulse = ambientPulse(ambient.value, done);
+    return { opacity: p * (0.7 + pulse * 0.3) };
+  });
+  const inFlowProps = useAnimatedProps(() => {
+    const t = time.value;
+    return {
+      cx: interpolate(windowProgress(t, 1800, 3200), [0, 1], [16, 126]),
+      opacity: interpolate(t, [1700, 1850, 3100, 3400], [0, 1, 1, 0])
+    };
+  });
+  const outFlowProps = useAnimatedProps(() => {
+    const t = time.value;
+    return {
+      cx: interpolate(windowProgress(t, 5400, 6700), [0, 1], [212, 304]),
+      opacity: interpolate(t, [5300, 5450, 6600, 6750], [0, 1, 1, 0])
+    };
+  });
+  const arrowProps = useAnimatedProps(() => ({
+    opacity: windowProgress(time.value, 0, 1200)
   }));
 
   return (
-    <VisualFrame label="Diagrama: un límite separa el sistema de su entorno; las entradas entran y las salidas salen del límite">
+    <VisualStoryFrame story={story} label={VISUAL_SPECS["boundary-environment"].label}>
       <AnimatedRect
         x={70}
         y={32}
@@ -51,25 +80,43 @@ export function BoundaryEnvironmentVisual({ replayKey }: Props) {
         fillOpacity={0.65}
         stroke={colors.accent}
         strokeWidth={2.5}
-        strokeDasharray="14 10"
+        strokeDasharray="24 10"
         animatedProps={boundaryProps}
       />
       <AnimatedCircle cx={126} cy={82} fill={colors.planetA} animatedProps={insideProps} />
-      <AnimatedCircle cx={194} cy={108} fill={colors.planetB} animatedProps={insideProps} />
+      <AnimatedCircle cx={194} cy={108} fill={colors.planetB} animatedProps={inside2Props} />
       <Circle cx={126} cy={82} r={22} fill="none" stroke={colors.planetA} strokeWidth={1.2} opacity={0.4} />
       <Circle cx={194} cy={108} r={22} fill="none" stroke={colors.planetB} strokeWidth={1.2} opacity={0.4} />
-      <Line x1={126} y1={82} x2={194} y2={108} stroke={colors.accent} strokeWidth={1.5} opacity={0.4} />
+      <Line x1={126} y1={82} x2={194} y2={108} stroke={colors.accent} strokeWidth={1.5} opacity={0.35} />
 
       <AnimatedCircle cx={24} cy={50} r={10} fill={colors.starDim} animatedProps={outsideProps} />
       <AnimatedCircle cx={298} cy={60} r={12} fill={colors.starDim} animatedProps={outsideProps} />
       <AnimatedCircle cx={286} cy={146} r={8} fill={colors.starDim} animatedProps={outsideProps} />
       <AnimatedCircle cx={22} cy={144} r={9} fill={colors.starDim} animatedProps={outsideProps} />
 
-      <AnimatedLine x1={18} y1={95} x2={64} y2={95} stroke={colors.accent} strokeWidth={2} strokeDasharray="60 60" animatedProps={boundaryProps} />
-      <AnimatedLine x1={256} y1={95} x2={302} y2={95} stroke={colors.success} strokeWidth={2} strokeDasharray="60 60" animatedProps={boundaryProps} />
+      <AnimatedLine
+        x1={18}
+        y1={95}
+        x2={64}
+        y2={95}
+        stroke={colors.accent}
+        strokeWidth={2}
+        strokeDasharray="60 60"
+        animatedProps={arrowProps}
+      />
+      <AnimatedLine
+        x1={256}
+        y1={95}
+        x2={302}
+        y2={95}
+        stroke={colors.success}
+        strokeWidth={2}
+        strokeDasharray="60 60"
+        animatedProps={arrowProps}
+      />
 
-      <AnimatedCircle cx={16} cy={95} r={6} fill={colors.accent} animatedProps={inDotProps} />
-      <AnimatedCircle cx={304} cy={95} r={6} fill={colors.success} animatedProps={outDotProps} />
-    </VisualFrame>
+      <AnimatedCircle cx={16} cy={95} r={6} fill={colors.accent} animatedProps={inFlowProps} />
+      <AnimatedCircle cx={304} cy={95} r={6} fill={colors.success} animatedProps={outFlowProps} />
+    </VisualStoryFrame>
   );
 }
