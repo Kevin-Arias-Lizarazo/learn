@@ -12,6 +12,8 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { PathResponse, StageProgress, LessonProgress } from "@learn/shared";
 import { api, ApiError } from "../api";
 import type { RootStackParamList } from "../../App";
+import { AnimatedCard, CountingNumber, Pressable3D, Starfield } from "../components/kit";
+import { colors, radii, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Path">;
 
@@ -47,44 +49,61 @@ export default function PathScreen({ navigation }: Props) {
 
   if (loading) {
     return (
-      <View style={[styles.container, styles.center]}>
-        <ActivityIndicator size="large" color="#7c5cff" />
+      <View style={[styles.root, styles.center]}>
+        <Starfield />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
 
   if (error || !path) {
     return (
-      <View style={[styles.container, styles.center]}>
+      <View style={[styles.root, styles.center]}>
+        <Starfield />
         <Text style={styles.errorText}>{error ?? "Error desconocido"}</Text>
       </View>
     );
   }
 
   return (
-    <FlatList
-      style={styles.container}
-      contentContainerStyle={styles.listContent}
-      data={path.stages}
-      keyExtractor={(s) => s.stageId}
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
-      ListHeaderComponent={
-        <View style={styles.header}>
-          <Text style={styles.xpText}>⭐ {path.xp} XP</Text>
-          <Text style={styles.streakText}>🔥 {path.streakDays} días</Text>
-          <Pressable style={styles.reviewButton} onPress={() => navigation.navigate("Review")}>
-            <Text style={styles.reviewButtonText}>Repasar conceptos</Text>
-          </Pressable>
-        </View>
-      }
-      renderItem={({ item }) => <StageCard stage={item} navigation={navigation} />}
-    />
+    <View style={styles.root}>
+      <Starfield />
+      <FlatList
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+        data={path.stages}
+        keyExtractor={(s) => s.stageId}
+        refreshControl={
+          <RefreshControl
+            refreshing={loading}
+            onRefresh={load}
+            tintColor={colors.accent}
+          />
+        }
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text style={styles.xpText}>
+              ⭐ <CountingNumber value={path.xp} suffix=" XP" style={styles.xpText} />
+            </Text>
+            <Text style={styles.streakText}>🔥 {path.streakDays} días</Text>
+            <Pressable3D
+              label="Repasar conceptos"
+              size="sm"
+              variant="primary"
+              onPress={() => navigation.navigate("Review")}
+              style={styles.reviewButton}
+            />
+          </View>
+        }
+        renderItem={({ item }) => <StageCard stage={item} navigation={navigation} />}
+      />
+    </View>
   );
 }
 
 function StageCard({ stage, navigation }: { stage: StageProgress; navigation: Props["navigation"] }) {
   return (
-    <View style={[styles.stage, !stage.unlocked && styles.stageLocked]}>
+    <AnimatedCard style={[styles.stage, !stage.unlocked && styles.stageLocked]}>
       <Text style={styles.stageTitle}>
         {stage.unlocked ? "📖" : "🔒"} {stage.title}
       </Text>
@@ -97,7 +116,7 @@ function StageCard({ stage, navigation }: { stage: StageProgress; navigation: Pr
           navigation={navigation}
         />
       ))}
-    </View>
+    </AnimatedCard>
   );
 }
 
@@ -116,10 +135,12 @@ function LessonButton({
     <Pressable
       disabled={!enabled}
       onPress={() => navigation.navigate("Lesson", { lessonId: lesson.lessonId })}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !enabled }}
       style={[styles.lessonButton, enabled ? styles.lessonEnabled : styles.lessonDisabled]}
     >
       <Text style={styles.lessonText}>
-        {icon} {lesson.completed ? "Completada" : "Lección"} · {lesson.bestScore}/
+        {icon} {lesson.title} · {lesson.bestScore}/
         {lesson.totalExercises}
       </Text>
     </Pressable>
@@ -127,43 +148,56 @@ function LessonButton({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0e0e14" },
-  center: { alignItems: "center", justifyContent: "center", padding: 24 },
-  listContent: { padding: 16, paddingBottom: 40 },
+  root: { flex: 1, backgroundColor: colors.bg },
+  center: { alignItems: "center", justifyContent: "center", padding: spacing.xxl },
+  list: { flex: 1 },
+  listContent: { padding: spacing.lg, paddingBottom: spacing.xxxl },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    marginBottom: 16,
+    gap: spacing.md,
+    marginBottom: spacing.lg,
     flexWrap: "wrap"
   },
-  xpText: { color: "#fff", fontSize: 18, fontWeight: "700" },
-  streakText: { color: "#ff9f43", fontSize: 18, fontWeight: "700" },
-  reviewButton: {
-    marginLeft: "auto",
-    backgroundColor: "#7c5cff",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8
+  xpText: { ...typography.bodyStrong, fontSize: 18, color: colors.warning },
+  streakText: { ...typography.bodyStrong, fontSize: 18, color: colors.warning },
+  reviewButton: { marginLeft: "auto" },
+  errorText: {
+    ...typography.body,
+    color: colors.danger,
+    textAlign: "center"
   },
-  reviewButtonText: { color: "#fff", fontWeight: "600" },
-  errorText: { color: "#ff6b6b", textAlign: "center", fontSize: 15 },
   stage: {
-    backgroundColor: "#181822",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    marginBottom: spacing.lg
   },
   stageLocked: { opacity: 0.55 },
-  stageTitle: { color: "#fff", fontSize: 18, fontWeight: "700", marginBottom: 4 },
-  stageDescription: { color: "#9a9aad", fontSize: 13, marginBottom: 12 },
-  lessonButton: {
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 8,
-    backgroundColor: "#23232f"
+  stageTitle: {
+    ...typography.subtitle,
+    color: colors.text,
+    marginBottom: spacing.xs
   },
-  lessonEnabled: { backgroundColor: "#2a2a3d" },
+  stageDescription: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginBottom: spacing.md
+  },
+  lessonButton: {
+    borderRadius: radii.md,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border
+  },
+  lessonEnabled: {
+    backgroundColor: colors.surfaceSoft,
+    borderColor: colors.primary
+  },
   lessonDisabled: { opacity: 0.5 },
-  lessonText: { color: "#fff", fontSize: 15 }
+  lessonText: { ...typography.body, color: colors.text }
 });

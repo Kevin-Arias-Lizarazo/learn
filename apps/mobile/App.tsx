@@ -6,6 +6,7 @@ import PathScreen from "./src/screens/PathScreen";
 import LessonScreen from "./src/screens/LessonScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
 import WelcomeScreen from "./src/screens/WelcomeScreen";
+import { colors } from "./src/theme";
 
 export type RootStackParamList = {
   Welcome: undefined;
@@ -16,22 +17,29 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-const theme = {
+const navigationTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    primary: "#7c5cff",
-    background: "#0e0e14",
-    card: "#181822"
+    primary: colors.primary,
+    background: colors.bg,
+    card: colors.surface,
+    text: colors.text,
+    border: colors.border,
+    notification: colors.accent
   }
 };
 
 export default function App() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <NavigationContainer theme={theme}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
+      <NavigationContainer theme={navigationTheme}>
         <Stack.Navigator
-          screenOptions={{ headerStyle: { backgroundColor: "#181822" }, headerTintColor: "#fff" }}
+          screenOptions={{
+            headerStyle: { backgroundColor: colors.surface },
+            headerTintColor: colors.text,
+            headerTitleStyle: { color: colors.text }
+          }}
         >
           <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Path" component={PathScreen} options={{ title: "Camino" }} />

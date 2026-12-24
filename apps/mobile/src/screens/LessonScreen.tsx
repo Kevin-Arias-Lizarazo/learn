@@ -1,359 +1,333 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  StyleSheet,
   ActivityIndicator,
-  TextInput
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
 } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { AttemptResponse, CompleteLessonResponse, LessonResponse } from "@learn/shared";
+import type {
+  AttemptResponse,
+  CompleteLessonResponse,
+  LessonResponse
+} from "@learn/shared";
 import { api } from "../api";
 import type { RootStackParamList } from "../../App";
+import { ExercisePhase } from "../components/ExercisePhase";
+import { LessonComplete } from "../components/LessonComplete";
+import { MuteToggle, Pressable3D, ProgressBar, Starfield } from "../components/kit";
+import { TheoryPhase } from "../components/TheoryPhase";
+import { playFeedback } from "../feedback";
+import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
+import { nextCombo, showComboBadge } from "../logic/combo";
+import { lessonProgress } from "../logic/progress";
+import type { Answer } from "../logic/types";
+import { colors, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Lesson">;
-
-type Answer =
-  | { kind: "mc"; selectedIndex: number }
-  | { kind: "fill_blank"; selectedIndices: number[] }
-  | { kind: "order_steps"; steps: string[] }
-  | { kind: "predict_output"; output: string };
+type Phase = "theory" | "exercise" | "done";
 
 export default function LessonScreen({ route, navigation }: Props) {
   const { lessonId } = route.params;
   const [lesson, setLesson] = useState<LessonResponse | null>(null);
-  const [started, setStarted] = useState(false);
+  const [phase, setPhase] = useState<Phase>("theory");
+  const [cardIndex, setCardIndex] = useState(0);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [result, setResult] = useState<AttemptResponse | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [feedbackKey, setFeedbackKey] = useState(0);
   const [finished, setFinished] = useState<CompleteLessonResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [completing, setCompleting] = useState(false);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+
+  const submitLock = useRef(false);
+  const completeLock = useRef(false);
+  const advanceLock = useRef(false);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
     (async () => {
       try {
-        setLesson(await api.getLesson(lessonId));
+        const data = await api.getLesson(lessonId);
+        if (cancelled) return;
+        setLesson(data);
+        setPhase("theory");
+        setCardIndex(0);
+        setIndex(0);
+        setAnswer(null);
+        setResult(null);
+        setCorrectCount(0);
+        setCombo(0);
+        setFinished(null);
       } catch {
-        setError("No se pudo cargar la lección");
+        if (!cancelled) setLoadError("No se pudo cargar la lección. Revisá la conexión y volvé a intentar.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [lessonId]);
+
+  useEffect(() => {
+    advanceLock.current = false;
+  }, [index, phase]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [phase, cardIndex, index]);
 
   const exercise = lesson?.exercises[index];
   const isLast = lesson !== null && index === lesson.exercises.length - 1;
 
+  const startPractice = useCallback(() => {
+    if (!lesson) return;
+    const first = lesson.exercises[0];
+    if (!first) return;
+    setPhase("exercise");
+    setIndex(0);
+    setAnswer(initialAnswerFor(first));
+    setResult(null);
+    setSubmitError(null);
+    setCompleteError(null);
+  }, [lesson]);
+
   const submit = useCallback(async () => {
-    if (!lesson || !exercise || !answer) return;
-    const res = await api.submitAttempt(lesson.lessonId, exercise.id, answer);
-    setResult(res);
-    if (res.correct) setCorrectCount((c) => c + 1);
-  }, [lesson, exercise, answer]);
+    if (!lesson || !exercise || submitLock.current) return;
+    const payload = prepareAttemptPayload(exercise, answer);
+    if (!payload) return;
+
+    submitLock.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await api.submitAttempt(lesson.lessonId, exercise.id, payload);
+      setResult(res);
+      setFeedbackKey((key) => key + 1);
+      if (res.correct) {
+        setCorrectCount((count) => count + 1);
+        const newCombo = nextCombo(combo, true);
+        setCombo(newCombo);
+        playFeedback("correct");
+        if (showComboBadge(newCombo)) {
+          setTimeout(() => playFeedback("combo"), 220);
+        }
+      } else {
+        setCombo(0);
+        playFeedback("wrong");
+      }
+    } catch {
+      // Keep the learner's answer intact so they can retry.
+      setSubmitError("No se pudo corregir. Revisá la conexión y probá de nuevo.");
+    } finally {
+      submitLock.current = false;
+      setSubmitting(false);
+    }
+  }, [lesson, exercise, answer, combo]);
 
   const next = useCallback(async () => {
-    setResult(null);
-    setAnswer(null);
-    if (!lesson) return;
-    if (isLast) {
+    if (!lesson || !exercise) return;
+    if (!isLast) {
+      if (advanceLock.current) return;
+      advanceLock.current = true;
+      const nextIndex = index + 1;
+      const nextExercise = lesson.exercises[nextIndex];
+      if (!nextExercise) {
+        advanceLock.current = false;
+        return;
+      }
+      playFeedback("tap");
+      setIndex(nextIndex);
+      setAnswer(initialAnswerFor(nextExercise));
+      setResult(null);
+      setSubmitError(null);
+      setCompleteError(null);
+      return;
+    }
+
+    if (completeLock.current) return;
+    completeLock.current = true;
+    setCompleting(true);
+    setCompleteError(null);
+    try {
       const completion = await api.completeLesson(lesson.lessonId, {
         correctCount,
         totalExercises: lesson.exercises.length
       });
       setFinished(completion);
-    } else {
-      setIndex((i) => i + 1);
+      setPhase("done");
+    } catch {
+      // Keep result and answer so the retry button resubmits completion.
+      setCompleteError("No se pudo completar la lección. Revisá la conexión y reintentá.");
+    } finally {
+      completeLock.current = false;
+      setCompleting(false);
     }
-  }, [lesson, isLast, correctCount]);
+  }, [lesson, exercise, isLast, index, correctCount]);
 
   if (loading) {
     return (
-      <View style={[styles.container, styles.center]}>
-        <ActivityIndicator size="large" color="#7c5cff" />
-      </View>
-    );
-  }
-  if (error || !lesson) {
-    return (
-      <View style={[styles.container, styles.center]}>
-        <Text style={styles.errorText}>{error}</Text>
+      <View style={[styles.root, styles.center]}>
+        <Starfield />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
 
-  // Phase 1: theory. The concept is presented before any question.
-  if (!started) {
+  if (loadError || !lesson) {
     return (
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <Text style={styles.phaseLabel}>TEORÍA</Text>
-        <Text style={styles.lessonTitle}>{lesson.title}</Text>
-        <Text style={styles.summary}>{lesson.summary}</Text>
-        <Pressable style={styles.primaryButton} onPress={() => setStarted(true)}>
-          <Text style={styles.primaryButtonText}>A practicar</Text>
-        </Pressable>
-      </ScrollView>
-    );
-  }
-  if (finished) {
-    return (
-      <View style={[styles.container, styles.center]}>
-        <Text style={styles.bigEmoji}>{finished.lessonCompleted ? "🎉" : "💪"}</Text>
-        <Text style={styles.resultTitle}>
-          {finished.lessonCompleted ? "¡Lección completada!" : "Casi: repasá y volvé a intentar"}
-        </Text>
-        <Text style={styles.resultText}>
-          {correctCount}/{lesson.exercises.length} correctas · +{finished.xpEarned} XP
-        </Text>
-        {finished.unlockedLessonId && (
-          <Text style={styles.unlockedText}>🔓 Nueva lección desbloqueada</Text>
-        )}
-        <Pressable style={styles.primaryButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.primaryButtonText}>Volver al camino</Text>
-        </Pressable>
-      </View>
-    );
-  }
-  if (!exercise) return null;
-
-  return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.progress}>
-        Ejercicio {index + 1} de {lesson.exercises.length}
-      </Text>
-      <Text style={styles.prompt}>{exercise.prompt}</Text>
-
-      {exercise.kind === "mc" && (
-        <View style={styles.options}>
-          {exercise.options.map((option, i) => {
-            const selected = answer !== null && answer.kind === "mc" && answer.selectedIndex === i;
-            return (
-              <Pressable
-                key={i}
-                disabled={result !== null}
-                onPress={() => setAnswer({ kind: "mc", selectedIndex: i })}
-                style={[styles.option, selected && styles.optionSelected]}
-              >
-                <Text style={styles.optionText}>{option}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
-
-      {exercise.kind === "predict_output" && (
-        <View>
-          <View style={styles.codeBlock}>
-            {exercise.code.map((line, i) => (
-              <Text key={i} style={styles.codeLine}>
-                {line}
-              </Text>
-            ))}
-          </View>
-          <TextInput
-            style={styles.input}
-            placeholder="Salida…"
-            placeholderTextColor="#666"
-            editable={result === null}
-            onChangeText={(t) => setAnswer({ kind: "predict_output", output: t })}
-            value={answer !== null && answer.kind === "predict_output" ? answer.output : ""}
-          />
-        </View>
-      )}
-
-      {exercise.kind === "fill_blank" && (
-        <View>
-          <View style={styles.codeBlock}>
-            {exercise.codeTemplate.map((line, i) => (
-              <Text key={i} style={styles.codeLine}>
-                {line.replace("___", "‹ ? ›")}
-              </Text>
-            ))}
-          </View>
-          {exercise.blanks.map((blank, bi) => (
-            <View key={bi} style={styles.options}>
-              <Text style={styles.blankLabel}>Espacio {bi + 1}:</Text>
-              {blank.options.map((option, oi) => {
-                const selected =
-                  answer !== null &&
-                  answer.kind === "fill_blank" &&
-                  answer.selectedIndices[bi] === oi;
-                return (
-                  <Pressable
-                    key={oi}
-                    disabled={result !== null}
-                    onPress={() => {
-                      const prev =
-                        answer !== null && answer.kind === "fill_blank"
-                          ? answer.selectedIndices
-                          : exercise.blanks.map(() => -1);
-                      const nextIndices = [...prev];
-                      nextIndices[bi] = oi;
-                      setAnswer({ kind: "fill_blank", selectedIndices: nextIndices });
-                    }}
-                    style={[styles.option, selected && styles.optionSelected]}
-                  >
-                    <Text style={styles.optionText}>{option}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
-        </View>
-      )}
-
-      {exercise.kind === "order_steps" && (
-        <OrderStepsExercise
-          steps={exercise.steps}
-          disabled={result !== null}
-          onChange={(steps) => setAnswer({ kind: "order_steps", steps })}
+      <View style={[styles.root, styles.center]}>
+        <Starfield />
+        <Text style={styles.errorText}>{loadError ?? "Error desconocido"}</Text>
+        <Pressable3D
+          label="Volver al camino"
+          onPress={() => navigation.goBack()}
+          style={styles.errorButton}
         />
-      )}
+      </View>
+    );
+  }
 
-      {result === null ? (
-        <Pressable
-          disabled={answer === null}
-          onPress={() => void submit()}
-          style={[styles.primaryButton, answer === null && styles.buttonDisabled]}
-        >
-          <Text style={styles.primaryButtonText}>Corregir</Text>
-        </Pressable>
-      ) : (
-        <View style={styles.feedback}>
-          <Text style={result.correct ? styles.correctText : styles.wrongText}>
-            {result.correct ? "✅ ¡Correcto!" : "❌ No era eso"}
-          </Text>
-          <Text style={styles.explanation}>{result.explanation}</Text>
-          <Pressable style={styles.primaryButton} onPress={() => void next()}>
-            <Text style={styles.primaryButtonText}>{isLast ? "Terminar" : "Siguiente"}</Text>
-          </Pressable>
-        </View>
-      )}
-    </ScrollView>
-  );
-}
-
-/** Order-steps exercise: tap steps in the believed order. */
-function OrderStepsExercise({
-  steps,
-  disabled,
-  onChange
-}: {
-  steps: string[];
-  disabled: boolean;
-  onChange: (steps: string[]) => void;
-}) {
-  const [picked, setPicked] = useState<number[]>([]);
-  useEffect(() => {
-    setPicked([]);
-  }, [steps]);
-
-  const tap = (i: number) => {
-    const next = [...picked, i];
-    setPicked(next);
-    if (next.length === steps.length) onChange(next.map((idx) => steps[idx]!));
-  };
-  const reset = () => {
-    setPicked([]);
-    onChange([]);
-  };
+  const progress = lessonProgress({
+    cardCount: lesson.cards?.length ?? 0,
+    exerciseCount: lesson.exercises.length,
+    phase,
+    cardIndex,
+    exerciseIndex: index
+  });
+  const complete = exercise ? isAnswerComplete(exercise, answer) : false;
 
   return (
-    <View>
-      <View style={styles.codeBlock}>
-        {picked.map((i, pos) => (
-          <Text key={pos} style={styles.codeLine}>
-            {pos + 1}. {steps[i]}
-          </Text>
-        ))}
-        {picked.length === 0 && <Text style={styles.codeLine}>Tocá los pasos en orden…</Text>}
+    <View style={styles.root}>
+      <Starfield />
+      <View style={styles.topBar}>
+        <View style={styles.topRow}>
+          <View style={styles.titleWrap}>
+            <Text style={styles.lessonTitle} numberOfLines={1}>
+              {lesson.title}
+            </Text>
+            <Text style={styles.stepText}>{progress.label}</Text>
+          </View>
+          <MuteToggle />
+        </View>
+        <ProgressBar
+          value={progress.fraction}
+          accessibilityLabel="Progreso de la lección"
+          accessibilityValue={{
+            min: 0,
+            max: 100,
+            now: progress.percent,
+            text: progress.label
+          }}
+          style={styles.progressBar}
+        />
       </View>
-      {steps.map((step, i) =>
-        picked.includes(i) ? null : (
-          <Pressable
-            key={i}
-            disabled={disabled}
-            onPress={() => tap(i)}
-            style={[styles.option, disabled && styles.buttonDisabled]}
-          >
-            <Text style={styles.optionText}>{step}</Text>
-          </Pressable>
-        )
-      )}
-      <Pressable onPress={reset} disabled={disabled}>
-        <Text style={styles.resetText}>Reiniciar orden</Text>
-      </Pressable>
+
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        {phase === "theory" ? (
+          <TheoryPhase
+            lessonTitle={lesson.title}
+            summary={lesson.summary}
+            cards={lesson.cards}
+            cardIndex={cardIndex}
+            onCardIndexChange={setCardIndex}
+            onStartPractice={startPractice}
+          />
+        ) : null}
+
+        {phase === "exercise" && exercise ? (
+          <ExercisePhase
+            exercise={exercise}
+            answer={answer}
+            onChange={setAnswer}
+            complete={complete}
+            submitting={submitting}
+            submitError={submitError}
+            result={result}
+            onSubmit={() => void submit()}
+            feedbackKey={feedbackKey}
+            combo={combo}
+            completing={completing}
+            completeError={completeError}
+            onNext={() => void next()}
+            isLast={isLast}
+          />
+        ) : null}
+
+        {phase === "done" && finished ? (
+          <LessonComplete
+            result={finished}
+            correctCount={correctCount}
+            totalExercises={lesson.exercises.length}
+            onBack={() => navigation.goBack()}
+          />
+        ) : null}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0e0e14" },
-  center: { alignItems: "center", justifyContent: "center", padding: 24 },
-  content: { padding: 16, paddingBottom: 48 },
-  progress: { color: "#9a9aad", fontSize: 13, marginBottom: 8 },
-  phaseLabel: {
-    color: "#7c5cff",
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 2,
-    marginBottom: 8
+  root: {
+    flex: 1,
+    backgroundColor: colors.bg
   },
-  lessonTitle: { color: "#fff", fontSize: 24, fontWeight: "800", marginBottom: 12 },
-  summary: {
-    color: "#c9c9d6",
-    fontSize: 15,
-    lineHeight: 23,
-    backgroundColor: "#181822",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16
-  },
-  prompt: { color: "#fff", fontSize: 18, fontWeight: "600", marginBottom: 16 },
-  options: { marginBottom: 12 },
-  option: {
-    backgroundColor: "#23232f",
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 8
-  },
-  optionSelected: { backgroundColor: "#7c5cff", opacity: 0.85 },
-  optionText: { color: "#fff", fontSize: 15 },
-  codeBlock: {
-    backgroundColor: "#111119",
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 12
-  },
-  codeLine: { color: "#a6e3a1", fontFamily: "monospace", fontSize: 14, lineHeight: 22 },
-  blankLabel: { color: "#9a9aad", fontSize: 13, marginBottom: 4 },
-  input: {
-    backgroundColor: "#23232f",
-    color: "#fff",
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 15
-  },
-  primaryButton: {
-    backgroundColor: "#7c5cff",
-    borderRadius: 10,
-    padding: 14,
+  center: {
     alignItems: "center",
-    marginTop: 8
+    justifyContent: "center",
+    padding: spacing.xxl,
+    gap: spacing.lg
   },
-  buttonDisabled: { opacity: 0.4 },
-  primaryButtonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-  feedback: { marginTop: 8 },
-  correctText: { color: "#a6e3a1", fontSize: 17, fontWeight: "700" },
-  wrongText: { color: "#ff6b6b", fontSize: 17, fontWeight: "700" },
-  explanation: { color: "#c9c9d6", fontSize: 14, marginVertical: 10, lineHeight: 20 },
-  unlockedText: { color: "#ffd166", marginVertical: 8, fontSize: 15 },
-  resultTitle: { color: "#fff", fontSize: 20, fontWeight: "700", marginTop: 8 },
-  resultText: { color: "#c9c9d6", fontSize: 15, marginVertical: 8 },
-  bigEmoji: { fontSize: 56 },
-  errorText: { color: "#ff6b6b", textAlign: "center" },
-  resetText: { color: "#9a9aad", textAlign: "center", padding: 8 }
+  topBar: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.bgGlow,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSoft
+  },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginBottom: spacing.sm
+  },
+  titleWrap: { flex: 1 },
+  lessonTitle: {
+    ...typography.subtitle,
+    color: colors.text
+  },
+  stepText: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.xxs
+  },
+  progressBar: { marginBottom: spacing.xs },
+  scroll: { flex: 1 },
+  content: {
+    padding: spacing.lg,
+    paddingBottom: spacing.xxxl
+  },
+  errorText: {
+    ...typography.body,
+    color: colors.danger,
+    textAlign: "center"
+  },
+  errorButton: { alignSelf: "stretch" }
 });

@@ -24,14 +24,19 @@ El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`
 
 Cada lección mezcla 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida.
 
+En la app, las lecciones de TGS arrancan con tarjetas cortas de teoría (4-6 por lección) con diagramas animados que se reproducen una vez al entrar y se pueden repetir; las lecciones sin tarjetas caen a su `summary`. El tema espacial, los componentes animados, el feedback con sonido/háptica silenciable y la reducción de movimiento viven en `apps/mobile/src/theme.ts`, `apps/mobile/src/components/kit` y `apps/mobile/src/feedback.ts`.
+
 ## Cómo corre
 
 Requisitos: Node ≥ 22, pnpm ≥ 9.
 
 ```bash
 pnpm install
-pnpm test        # suites de shared, content y api
+pnpm test        # suites de shared, content, api y mobile
 pnpm build       # compila los 3 paquetes TS
+
+# regenerar los sonidos cortos de feedback (WAV sintetizados, sin descargas)
+node apps/mobile/scripts/generate-sounds.mjs
 
 # 1) levantar la API (puerto 3000)
 pnpm --filter @learn/api dev

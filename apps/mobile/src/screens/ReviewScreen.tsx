@@ -1,21 +1,27 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  StyleSheet,
   ActivityIndicator,
-  TextInput
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
 } from "react-native";
-import type { ReviewItem, ClientExercise } from "@learn/shared";
+import type { ClientExercise, ReviewItem } from "@learn/shared";
 import { api } from "../api";
-
-type Answer =
-  | { kind: "mc"; selectedIndex: number }
-  | { kind: "fill_blank"; selectedIndices: number[] }
-  | { kind: "order_steps"; steps: string[] }
-  | { kind: "predict_output"; output: string };
+import { ExerciseBody } from "../components/exercises/ExerciseBody";
+import { FeedbackPanel } from "../components/FeedbackPanel";
+import {
+  AnimatedCard,
+  MuteToggle,
+  Pressable3D,
+  ProgressBar,
+  Starfield
+} from "../components/kit";
+import { playFeedback } from "../feedback";
+import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
+import { nextCombo, showComboBadge } from "../logic/combo";
+import type { Answer } from "../logic/types";
+import { colors, radii, spacing, typography } from "../theme";
 
 export default function ReviewScreen() {
   const [items, setItems] = useState<ReviewItem[]>([]);
@@ -24,37 +30,81 @@ export default function ReviewScreen() {
   const [result, setResult] = useState<{ correct: boolean } | null>(null);
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [feedbackKey, setFeedbackKey] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const submitLock = useRef(false);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
         const res = await api.getReview();
-        setItems(res.items);
+        if (!cancelled) setItems(res.items);
       } catch {
         // Empty review on failure: nothing due is a fine state.
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const item = items[index];
   const exercise: ClientExercise | null = item ? item.exercise : null;
 
-  const submit = async () => {
-    if (!item || !answer) return;
-    const res = await api.submitReviewAttempt({
-      concept: item.concept,
-      exerciseId: exercise!.id,
-      answer
-    });
-    setResult({ correct: res.correct });
-  };
+  useEffect(() => {
+    if (!exercise) return;
+    setAnswer(initialAnswerFor(exercise));
+    setResult(null);
+    setSubmitError(null);
+  }, [exercise?.id]);
+
+  const submit = useCallback(async () => {
+    if (!item || !exercise || submitLock.current) return;
+    const payload = prepareAttemptPayload(exercise, answer);
+    if (!payload) return;
+
+    submitLock.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await api.submitReviewAttempt({
+        concept: item.concept,
+        exerciseId: exercise.id,
+        answer: payload
+      });
+      setResult({ correct: res.correct });
+      setFeedbackKey((key) => key + 1);
+      if (res.correct) {
+        const newCombo = nextCombo(combo, true);
+        setCombo(newCombo);
+        playFeedback("correct");
+        if (showComboBadge(newCombo)) {
+          setTimeout(() => playFeedback("combo"), 220);
+        }
+      } else {
+        setCombo(0);
+        playFeedback("wrong");
+      }
+    } catch {
+      setSubmitError("No se pudo corregir. Revisá la conexión y probá de nuevo.");
+    } finally {
+      submitLock.current = false;
+      setSubmitting(false);
+    }
+  }, [item, exercise, answer, combo]);
 
   const next = () => {
-    setResult(null);
-    setAnswer(null);
+    playFeedback("tap");
     if (index + 1 < items.length) {
+      const nextItem = items[index + 1];
+      if (nextItem) setAnswer(initialAnswerFor(nextItem.exercise));
+      setResult(null);
+      setSubmitError(null);
       setIndex((i) => i + 1);
     } else {
       setDone(true);
@@ -63,183 +113,173 @@ export default function ReviewScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.container, styles.center]}>
-        <ActivityIndicator size="large" color="#7c5cff" />
+      <View style={[styles.root, styles.center]}>
+        <Starfield />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
 
   if (items.length === 0 || done || !item || !exercise) {
     return (
-      <View style={[styles.container, styles.center]}>
-        <Text style={styles.bigEmoji}>🌙</Text>
-        <Text style={styles.resultTitle}>Nada para repasar ahora</Text>
-        <Text style={styles.resultText}>
-          Los conceptos que falles en las lecciones aparecen acá para repasarlos.
-        </Text>
+      <View style={[styles.root, styles.center]}>
+        <Starfield />
+        <AnimatedCard style={styles.emptyCard}>
+          <Text style={styles.bigEmoji}>🌙</Text>
+          <Text style={styles.resultTitle}>Nada para repasar ahora</Text>
+          <Text style={styles.resultText}>
+            Los conceptos que falles en las lecciones aparecen acá para repasarlos.
+          </Text>
+        </AnimatedCard>
       </View>
     );
   }
 
+  const complete = isAnswerComplete(exercise, answer);
+  const progressValue = items.length > 0 ? (index + 1) / items.length : 1;
+  const progressPercent = Math.round(progressValue * 100);
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.progress}>
-        Repaso {index + 1} de {items.length} · concepto: {item.concept}
-      </Text>
-      <Text style={styles.prompt}>{exercise.prompt}</Text>
-
-      {exercise.kind === "mc" &&
-        exercise.options.map((option, i) => (
-          <Pressable
-            key={i}
-            disabled={result !== null}
-            onPress={() => setAnswer({ kind: "mc", selectedIndex: i })}
-            style={[styles.option, answer?.kind === "mc" && answer.selectedIndex === i && styles.optionSelected]}
-          >
-            <Text style={styles.optionText}>{option}</Text>
-          </Pressable>
-        ))}
-
-      {exercise.kind === "predict_output" && (
-        <View>
-          <View style={styles.codeBlock}>
-            {exercise.code.map((line, i) => (
-              <Text key={i} style={styles.codeLine}>
-                {line}
-              </Text>
-            ))}
-          </View>
-          <TextInput
-            style={styles.input}
-            placeholder="Salida…"
-            placeholderTextColor="#666"
-            editable={result === null}
-            value={answer?.kind === "predict_output" ? answer.output : ""}
-            onChangeText={(t) => setAnswer({ kind: "predict_output", output: t })}
-          />
-        </View>
-      )}
-
-      {exercise.kind === "fill_blank" && (
-        <View>
-          <View style={styles.codeBlock}>
-            {exercise.codeTemplate.map((line, i) => (
-              <Text key={i} style={styles.codeLine}>
-                {line.replace("___", "‹ ? ›")}
-              </Text>
-            ))}
-          </View>
-          {exercise.blanks.map((blank, bi) => (
-            <View key={bi} style={styles.options}>
-              {blank.options.map((option, oi) => {
-                const selected =
-                  answer?.kind === "fill_blank" && answer.selectedIndices[bi] === oi;
-                return (
-                  <Pressable
-                    key={oi}
-                    disabled={result !== null}
-                    onPress={() => {
-                      const prev =
-                        answer?.kind === "fill_blank"
-                          ? answer.selectedIndices
-                          : exercise.blanks.map(() => -1);
-                      const nextIndices = [...prev];
-                      nextIndices[bi] = oi;
-                      setAnswer({ kind: "fill_blank", selectedIndices: nextIndices });
-                    }}
-                    style={[styles.option, selected && styles.optionSelected]}
-                  >
-                    <Text style={styles.optionText}>{option}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
-        </View>
-      )}
-
-      {exercise.kind === "order_steps" && (
-        <View>
-          <View style={styles.codeBlock}>
-            {(answer?.kind === "order_steps" ? answer.steps.map((i) => exercise.steps.indexOf(i)) : []).map((i, pos) => (
-              <Text key={pos} style={styles.codeLine}>
-                {pos + 1}. {exercise.steps[i]}
-              </Text>
-            ))}
-          </View>
-          {exercise.steps.map((step, i) =>
-            answer?.kind === "order_steps" && answer.steps.includes(step) ? null : (
-              <Pressable
-                key={i}
-                disabled={result !== null}
-                onPress={() => {
-                  const prev =
-                    answer?.kind === "order_steps" ? answer.steps : [];
-                  setAnswer({ kind: "order_steps", steps: [...prev, step] });
-                }}
-                style={styles.option}
-              >
-                <Text style={styles.optionText}>{step}</Text>
-              </Pressable>
-            )
-          )}
-          <Pressable onPress={() => setAnswer({ kind: "order_steps", steps: [] })} disabled={result !== null}>
-            <Text style={styles.resetText}>Reiniciar orden</Text>
-          </Pressable>
-        </View>
-      )}
-
-      {result === null ? (
-        <Pressable
-          disabled={answer === null}
-          onPress={() => void submit()}
-          style={[styles.primaryButton, answer === null && styles.buttonDisabled]}
-        >
-          <Text style={styles.primaryButtonText}>Responder</Text>
-        </Pressable>
-      ) : (
-        <View style={styles.feedback}>
-          <Text style={result.correct ? styles.correctText : styles.wrongText}>
-            {result.correct ? "✅ ¡Bien!" : "❌ Lo repasamos de nuevo"}
+    <View style={styles.root}>
+      <Starfield />
+      <View style={styles.topBar}>
+        <View style={styles.topRow}>
+          <Text style={styles.progressText} numberOfLines={1}>
+            Repaso {index + 1} de {items.length}
           </Text>
-          <Pressable style={styles.primaryButton} onPress={next}>
-            <Text style={styles.primaryButtonText}>
-              {index + 1 < items.length ? "Siguiente" : "Terminar"}
-            </Text>
-          </Pressable>
+          <MuteToggle />
         </View>
-      )}
-    </ScrollView>
+        <ProgressBar
+          value={progressValue}
+          accessibilityLabel="Progreso del repaso"
+          accessibilityValue={{
+            min: 0,
+            max: 100,
+            now: progressPercent,
+            text: `Repaso ${index + 1} de ${items.length}`
+          }}
+        />
+      </View>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={styles.concept}>Concepto: {item.concept}</Text>
+        <Text style={styles.prompt}>{exercise.prompt}</Text>
+        <ExerciseBody
+          exercise={exercise}
+          answer={answer}
+          onChange={setAnswer}
+          disabled={result !== null || submitting}
+        />
+
+        {result === null ? (
+          <View>
+            {submitError ? <Text style={styles.errorText}>{submitError}</Text> : null}
+            <Pressable3D
+              label={submitting ? "Corrigiendo…" : submitError ? "Reintentar" : "Responder"}
+              onPress={() => void submit()}
+              disabled={!complete || submitting}
+              accessibilityState={{ disabled: !complete || submitting }}
+            />
+            {!complete ? (
+              <Text style={styles.hint}>
+                {exercise.kind === "fill_blank"
+                  ? "Elegí una opción para cada espacio antes de responder."
+                  : "Elegí una respuesta para responder."}
+              </Text>
+            ) : null}
+          </View>
+        ) : (
+          <FeedbackPanel
+            correct={result.correct}
+            combo={combo}
+            triggerKey={feedbackKey}
+            onNext={next}
+            nextLabel={index + 1 < items.length ? "Siguiente" : "Terminar"}
+            correctTitle="¡Bien!"
+            wrongTitle="Lo repasamos de nuevo"
+          />
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0e0e14" },
-  center: { alignItems: "center", justifyContent: "center", padding: 24 },
-  content: { padding: 16, paddingBottom: 48 },
-  progress: { color: "#9a9aad", fontSize: 13, marginBottom: 8 },
-  prompt: { color: "#fff", fontSize: 18, fontWeight: "600", marginBottom: 16 },
-  options: { marginBottom: 8 },
-  option: { backgroundColor: "#23232f", borderRadius: 10, padding: 14, marginBottom: 8 },
-  optionSelected: { backgroundColor: "#7c5cff", opacity: 0.85 },
-  optionText: { color: "#fff", fontSize: 15 },
-  codeBlock: { backgroundColor: "#111119", borderRadius: 10, padding: 12, marginBottom: 12 },
-  codeLine: { color: "#a6e3a1", fontFamily: "monospace", fontSize: 14, lineHeight: 22 },
-  input: { backgroundColor: "#23232f", color: "#fff", borderRadius: 10, padding: 12, fontSize: 15 },
-  primaryButton: {
-    backgroundColor: "#7c5cff",
-    borderRadius: 10,
-    padding: 14,
+  root: { flex: 1, backgroundColor: colors.bg },
+  center: {
     alignItems: "center",
-    marginTop: 8
+    justifyContent: "center",
+    padding: spacing.xxl
   },
-  buttonDisabled: { opacity: 0.4 },
-  primaryButtonText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-  feedback: { marginTop: 8 },
-  correctText: { color: "#a6e3a1", fontSize: 17, fontWeight: "700" },
-  wrongText: { color: "#ff6b6b", fontSize: 17, fontWeight: "700" },
-  resultTitle: { color: "#fff", fontSize: 20, fontWeight: "700", marginTop: 8 },
-  resultText: { color: "#c9c9d6", fontSize: 15, marginVertical: 8, textAlign: "center" },
-  bigEmoji: { fontSize: 56 },
-  resetText: { color: "#9a9aad", textAlign: "center", padding: 8 }
+  emptyCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.xl,
+    alignItems: "center"
+  },
+  topBar: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.bgGlow,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSoft
+  },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginBottom: spacing.sm
+  },
+  progressText: {
+    ...typography.caption,
+    color: colors.textMuted,
+    flex: 1
+  },
+  scroll: { flex: 1 },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxxl },
+  concept: {
+    ...typography.label,
+    color: colors.primaryBright,
+    marginBottom: spacing.sm
+  },
+  prompt: {
+    ...typography.subtitle,
+    color: colors.text,
+    marginBottom: spacing.lg
+  },
+  errorText: {
+    ...typography.caption,
+    color: colors.warning,
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.warning,
+    padding: spacing.md,
+    marginBottom: spacing.sm
+  },
+  hint: {
+    ...typography.caption,
+    color: colors.textDim,
+    marginTop: spacing.sm,
+    textAlign: "center"
+  },
+  resultTitle: {
+    ...typography.title,
+    color: colors.text,
+    marginTop: spacing.sm,
+    textAlign: "center"
+  },
+  resultText: {
+    ...typography.body,
+    color: colors.textMuted,
+    marginVertical: spacing.md,
+    textAlign: "center"
+  },
+  bigEmoji: { fontSize: 52 }
 });

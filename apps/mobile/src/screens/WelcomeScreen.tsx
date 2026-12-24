@@ -1,14 +1,18 @@
 import React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { ScrollView, View, Text, StyleSheet } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
+import { Pressable3D, Starfield } from "../components/kit";
+import { colors, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Welcome">;
 
 /** First-run welcome: what the app is and how it teaches, before the path. */
 export default function WelcomeScreen({ navigation }: Props) {
   return (
-    <View style={styles.container}>
+    <View style={styles.root}>
+      <Starfield />
+      <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.hero}>
         <Text style={styles.logo}>learn</Text>
         <Text style={styles.tagline}>
@@ -17,9 +21,8 @@ export default function WelcomeScreen({ navigation }: Props) {
       </View>
 
       <Text style={styles.body}>
-        Un camino único por etapas, de lógica y pseudocódigo hasta arquitectura.
-        Cada etapa se desbloquea al completar la anterior: la dificultad crece
-        con vos, no delante de vos.
+        Empezás por qué es un sistema y las bases de pseudocódigo. Después el
+        camino se abre en ramas y avanzás a tu ritmo.
       </Text>
 
       <View style={styles.features}>
@@ -55,53 +58,58 @@ export default function WelcomeScreen({ navigation }: Props) {
         </View>
       </View>
 
-      <Pressable style={styles.startButton} onPress={() => navigation.replace("Path")}>
-        <Text style={styles.startButtonText}>Empezar el camino</Text>
-      </Pressable>
+      <Pressable3D
+        label="Empezar el camino"
+        size="lg"
+        onPress={() => navigation.replace("Path")}
+        style={styles.startButton}
+      />
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
   container: {
-    flex: 1,
-    backgroundColor: "#0e0e14",
-    padding: 24,
+    // Fill tall screens, scroll on short ones instead of overlapping.
+    flexGrow: 1,
+    padding: spacing.xxl,
     paddingTop: 72,
-    paddingBottom: 40
+    paddingBottom: spacing.xxxl
   },
-  hero: { alignItems: "center", marginBottom: 28 },
+  hero: { alignItems: "center", marginBottom: spacing.xxl },
   logo: {
-    color: "#7c5cff",
+    color: colors.primaryBright,
+    ...typography.display,
     fontSize: 44,
-    fontWeight: "800",
+    lineHeight: 52,
     letterSpacing: -1,
-    marginBottom: 8
+    marginBottom: spacing.sm
   },
   tagline: {
-    color: "#c9c9d6",
-    fontSize: 16,
-    textAlign: "center",
-    lineHeight: 22
+    ...typography.body,
+    color: colors.textSoft,
+    textAlign: "center"
   },
   body: {
-    color: "#9a9aad",
+    ...typography.caption,
     fontSize: 14,
     lineHeight: 21,
+    color: colors.textMuted,
     textAlign: "center",
-    marginBottom: 24
+    marginBottom: spacing.xxl
   },
-  features: { flex: 1, justifyContent: "center", gap: 18 },
-  featureRow: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  features: { flexGrow: 1, justifyContent: "center", gap: spacing.xl },
+  featureRow: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
   featureIcon: { fontSize: 24, marginTop: 2 },
   featureTextWrap: { flex: 1 },
-  featureTitle: { color: "#fff", fontSize: 15, fontWeight: "700", marginBottom: 2 },
-  featureText: { color: "#9a9aad", fontSize: 13, lineHeight: 18 },
-  startButton: {
-    backgroundColor: "#7c5cff",
-    borderRadius: 12,
-    padding: 16,
-    alignItems: "center"
+  featureTitle: {
+    ...typography.bodyStrong,
+    fontSize: 15,
+    color: colors.text,
+    marginBottom: spacing.xxs
   },
-  startButtonText: { color: "#fff", fontWeight: "800", fontSize: 16 }
+  featureText: { ...typography.caption, color: colors.textMuted },
+  startButton: { marginTop: spacing.lg }
 });
