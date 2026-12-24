@@ -21,7 +21,7 @@ export const bucles: Topic = {
         {
           title: "Cambiar la condición",
           text: "Para que el bucle termine, algo dentro tiene que cambiar la condición. Si la condición nunca se vuelve falsa, el programa repite el bloque para siempre: eso es un bucle infinito.",
-          visual: "loop-while",
+          visual: "assignment-update",
           teaches: ["mientras-bucle"]
         },
         {
@@ -40,11 +40,11 @@ export const bucles: Topic = {
           prompt: "¿Cuándo se detiene un MIENTRAS?",
           options: [
             "Cuando el bloque ya se ejecutó una vez",
-            "Cuando su condición se vuelve falsa",
             "Cuando su condición se vuelve verdadera",
+            "Cuando su condición se vuelve falsa",
             "Nunca se detiene por más vueltas que dé"
           ],
-          correctIndex: 1,
+          correctIndex: 2,
           explanation:
             "MIENTRAS evalúa la condición antes de cada vuelta: si es falsa, el bucle termina. El error típico es invertir la condición y creer que se detiene cuando es verdadera.",
           concept: "mientras-bucle",
@@ -80,10 +80,10 @@ export const bucles: Topic = {
           options: [
             "El bucle termina después de dos vueltas",
             "El bloque se ejecuta una sola vez",
-            "El bloque se repite sin fin",
-            "La condición se vuelve verdadera sola"
+            "La condición se vuelve verdadera sola",
+            "El bloque se repite sin fin"
           ],
-          correctIndex: 2,
+          correctIndex: 3,
           explanation:
             "MIENTRAS sigue mientras la condición sea verdadera; si nunca cambia, el bucle no termina. El error típico es olvidar actualizar la variable dentro del bucle.",
           concept: "mientras-bucle",
@@ -138,7 +138,7 @@ export const bucles: Topic = {
         {
           title: "Cuándo usarlo",
           text: "Usá PARA cuando sabés cuántas vueltas querés dar. Ejemplo: INICIO, PARA i <- 1 HASTA 3 HACER ESCRIBIR i FIN PARA, FIN. Usá MIENTRAS cuando no sabés cuántas vueltas harán falta.",
-          visual: "loop-count",
+          visual: "loop-while",
           teaches: ["para-bucle", "mientras-bucle"]
         }
       ],
@@ -149,8 +149,8 @@ export const bucles: Topic = {
           kind: "mc",
           id: "s1-para-e1",
           prompt: "¿Cuántas veces se ejecuta el bloque en PARA i <- 1 HASTA 4 HACER?",
-          options: ["3", "4", "5", "1"],
-          correctIndex: 1,
+          options: ["4", "3", "5", "1"],
+          correctIndex: 0,
           explanation:
             "El contador toma 1, 2, 3 y 4: el final se incluye, así que son 4 vueltas. El error típico es restar uno y responder 3 por creer que el límite no se incluye.",
           concept: "para-bucle",
@@ -187,8 +187,8 @@ export const bucles: Topic = {
           kind: "mc",
           id: "s1-para-e4",
           prompt: "En PARA i <- 1 HASTA 3 HACER, ¿qué valor tiene i en la última vuelta?",
-          options: ["1", "2", "3", "4"],
-          correctIndex: 2,
+          options: ["1", "3", "2", "4"],
+          correctIndex: 1,
           explanation:
             "El contador llega hasta el límite inclusive: en la última vuelta i vale 3. El error típico es responder 4 por creer que el contador se pasa del límite.",
           concept: "para-bucle",
@@ -217,14 +217,14 @@ export const bucles: Topic = {
         },
         {
           title: "Escribir un PARA",
-          text: "Un PARA lleva su variable, el valor inicial con <-, HASTA, el valor final y HACER. Cerrá con FIN PARA. Ejemplo: PARA i <- 1 HASTA 4 HACER ESCRIBIR i FIN PARA.",
+          text: "Un PARA lleva su variable, el valor inicial con <-, HASTA, el valor final y HACER. Ejemplo: INICIO, PARA i <- 1 HASTA 4 HACER ESCRIBIR i FIN PARA, FIN.",
           visual: "loop-count",
           teaches: ["escritura-bucle", "para-bucle"]
         },
         {
           title: "No olvidar el avance",
           text: "Dentro de un MIENTRAS algo tiene que acercar la condición a falsa, como cambiar la variable. Si te olvidás, el bucle no termina nunca.",
-          visual: "loop-while",
+          visual: "assignment-update",
           teaches: ["escritura-bucle", "mientras-bucle"]
         }
       ],
@@ -233,20 +233,20 @@ export const bucles: Topic = {
       exercises: [
         {
           kind: "fill_blank",
-          id: "pseudo-bucles-3-e1",
-          prompt: "Completá la línea que cierra el bucle MIENTRAS:",
+          id: "pseudo-bucles-3-e5",
+          prompt: "Completá el paso que hace terminar el bucle:",
           codeTemplate: [
             "INICIO",
             "  n <- 3",
             "  MIENTRAS n > 0 HACER",
-            "    n <- n - 1",
-            "  ___",
-            "  ESCRIBIR n",
+            "    ___",
+            "    ESCRIBIR n",
+            "  FIN MIENTRAS",
             "FIN"
           ],
-          blanks: [{ options: ["FIN SI", "FIN PARA", "FIN MIENTRAS"], correctIndex: 2 }],
+          blanks: [{ options: ["n <- n - 1", "n <- n + 1", "FIN MIENTRAS"], correctIndex: 0 }],
           explanation:
-            "Cada MIENTRAS se cierra con FIN MIENTRAS, no con el cierre de otro bloque. El error típico es usar FIN PARA o FIN SI por copiar el cierre equivocado.",
+            "Restar 1 a n acerca la condición n > 0 a falsa y el bucle termina mostrando 3, 2, 1 y 0. El error típico es sumar 1 o cerrar el bucle antes de tiempo.",
           concept: "escritura-bucle",
           requires: [
             "variables",
@@ -254,27 +254,25 @@ export const bucles: Topic = {
             "expresiones-aritmeticas",
             "comparaciones",
             "mientras-bucle",
-            "para-bucle",
-            "condicion-si",
             "estructura-algoritmo",
             "escribir-salida"
           ]
         },
         {
           kind: "order_steps",
-          id: "pseudo-bucles-3-e2",
-          prompt: "Ordená el bucle que cuenta de 3 a 0:",
+          id: "pseudo-bucles-3-e6",
+          prompt: "Ordená el bucle que muestra 3, 2 y 1:",
           steps: [
             "INICIO",
             "n <- 3",
             "MIENTRAS n > 0 HACER",
-            "n <- n - 1",
             "ESCRIBIR n",
+            "n <- n - 1",
             "FIN MIENTRAS",
             "FIN"
           ],
           explanation:
-            "Primero se inicializa n, después se abre el MIENTRAS, adentro se actualiza n y se muestra, y al final se cierra el bucle. El error típico es mostrar antes de actualizar o cerrar el bucle en el lugar equivocado.",
+            "Primero se inicializa n, después se abre el MIENTRAS, adentro se muestra n y después se actualiza, y al final se cierra el bucle. El error típico es actualizar antes de mostrar y perder el 3.",
           concept: "escritura-bucle",
           requires: [
             "variables",
@@ -291,12 +289,12 @@ export const bucles: Topic = {
           id: "pseudo-bucles-3-e3",
           prompt: "¿Qué línea cierra un bucle PARA?",
           options: [
-            "Con la línea FIN PARA",
-            "Con la línea FIN MIENTRAS",
             "Con la línea FIN SI",
+            "Con la línea FIN MIENTRAS",
+            "Con la línea FIN PARA",
             "Con la línea FIN"
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "Cada PARA se cierra con FIN PARA, que corresponde al bloque abierto. El error típico es cerrar con FIN MIENTRAS o con un FIN general.",
           concept: "escritura-bucle",
@@ -311,7 +309,7 @@ export const bucles: Topic = {
           kind: "mc",
           id: "pseudo-bucles-3-e4",
           prompt:
-            "¿Qué le falta a INICIO, MIENTRAS n > 0 HACER, ESCRIBIR n, FIN MIENTRAS, FIN?",
+            "¿Qué le falta a INICIO, n <- 3, MIENTRAS n > 0 HACER, ESCRIBIR n, FIN MIENTRAS, FIN?",
           options: [
             "Un segundo ESCRIBIR adentro del bucle",
             "Un FIN SI después de FIN MIENTRAS",
@@ -324,6 +322,7 @@ export const bucles: Topic = {
           concept: "escritura-bucle",
           requires: [
             "variables",
+            "asignacion",
             "mientras-bucle",
             "comparaciones",
             "condicion-si",
@@ -349,7 +348,7 @@ export const bucles: Topic = {
         {
           title: "No sabés cuántas vueltas",
           text: "Usá MIENTRAS cuando no sabés cuántas vueltas harán falta, por ejemplo leer datos hasta que llegue un 0. Repetís mientras la condición siga siendo verdadera.",
-          visual: "loop-while",
+          visual: "keyboard-input",
           teaches: ["eleccion-bucle", "mientras-bucle"]
         },
         {
@@ -395,33 +394,6 @@ export const bucles: Topic = {
           requires: ["para-bucle", "mientras-bucle"]
         },
         {
-          kind: "predict_output",
-          id: "pseudo-bucles-4-e3",
-          prompt: "Cuando el MIENTRAS termina, ¿qué número muestra n?",
-          code: [
-            "INICIO",
-            "  n <- 1",
-            "  MIENTRAS n < 4 HACER",
-            "    n <- n + 1",
-            "  FIN MIENTRAS",
-            "  ESCRIBIR n",
-            "FIN"
-          ],
-          acceptedOutputs: ["4"],
-          explanation:
-            "n sube de 1 a 4; cuando vale 4 la condición n < 4 ya es falsa y se muestra 4. El error típico es responder 3 por cortar antes de actualizar.",
-          concept: "eleccion-bucle",
-          requires: [
-            "variables",
-            "asignacion",
-            "expresiones-aritmeticas",
-            "comparaciones",
-            "mientras-bucle",
-            "estructura-algoritmo",
-            "escribir-salida"
-          ]
-        },
-        {
           kind: "mc",
           id: "pseudo-bucles-4-e4",
           prompt:
@@ -444,6 +416,32 @@ export const bucles: Topic = {
             "condicion-si",
             "escribir-salida",
             "estructura-algoritmo"
+          ]
+        },
+        {
+          kind: "fill_blank",
+          id: "pseudo-bucles-4-e5",
+          prompt:
+            "Querés mostrar los números del 1 al 4 y sabés cuántas vueltas son. Completá el encabezado:",
+          codeTemplate: [
+            "INICIO",
+            "  ___ i <- 1 HASTA 4 HACER",
+            "    ESCRIBIR i",
+            "  FIN PARA",
+            "FIN"
+          ],
+          blanks: [{ options: ["PARA", "MIENTRAS", "SI"], correctIndex: 0 }],
+          explanation:
+            "Como la cantidad de vueltas es conocida, el encabezado correcto es PARA i <- 1 HASTA 4 HACER. El error típico es usar MIENTRAS aunque ya sepas cuántas vueltas necesitás.",
+          concept: "eleccion-bucle",
+          requires: [
+            "variables",
+            "asignacion",
+            "para-bucle",
+            "mientras-bucle",
+            "condicion-si",
+            "estructura-algoritmo",
+            "escribir-salida"
           ]
         }
       ]
@@ -514,8 +512,8 @@ export const bucles: Topic = {
           id: "pseudo-bucles-5-e2",
           prompt:
             "¿Cuántas veces se ejecuta el cuerpo interior cuando un PARA de 1 a 2 contiene otro PARA de 1 a 3?",
-          options: ["Seis veces en total", "Cinco veces en total", "Tres veces en total", "Dos veces en total"],
-          correctIndex: 0,
+          options: ["Dos veces en total", "Cinco veces en total", "Tres veces en total", "Seis veces en total"],
+          correctIndex: 3,
           explanation:
             "El interior corre 3 veces por cada una de las 2 vueltas exteriores, así que van 6 ejecuciones. El error típico es sumar 2 + 3 en lugar de multiplicar.",
           concept: "bucle-anidado",
@@ -554,12 +552,12 @@ export const bucles: Topic = {
           prompt:
             "¿Qué imprime el bucle anidado PARA i <- 1 HASTA 2 HACER PARA j <- 1 HASTA 2 HACER ESCRIBIR j FIN PARA FIN PARA?",
           options: [
-            "Una línea con 1 2 1 2 juntos",
+            "Cuatro líneas: 1, 2, 1, 2",
             "Dos líneas: 1 y después 2",
             "Cuatro líneas: 1, 1, 2, 2",
-            "Cuatro líneas: 1, 2, 1, 2"
+            "Una línea con 1 2 1 2 juntos"
           ],
-          correctIndex: 3,
+          correctIndex: 0,
           explanation:
             "Por cada vuelta exterior, el interior recorre j de 1 a 2 y por eso se ve 1, 2, 1, 2 en cuatro líneas. El error típico es ordenar 1, 1, 2, 2 como si los bucles corrieran al revés.",
           concept: "bucle-anidado",

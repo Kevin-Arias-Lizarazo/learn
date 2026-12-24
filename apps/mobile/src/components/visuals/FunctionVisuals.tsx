@@ -17,7 +17,7 @@ interface VisualProps {
   replayKey: number;
 }
 
-/** Function machine: call enters, steps run, RETORNAR sends the result back. */
+/** Function machine: a named function is called, runs its step and returns to the caller. */
 export function FunctionMachineVisual({ replayKey }: VisualProps) {
   const layout = VISUAL_LAYOUTS["function-machine"];
   const story = useVisualStory(VISUAL_SPECS["function-machine"], replayKey);
@@ -25,20 +25,29 @@ export function FunctionMachineVisual({ replayKey }: VisualProps) {
 
   const caller = layoutBox(layout, "caller");
   const machine = layoutBox(layout, "machine");
+  const screen = layoutBox(layout, "screen");
+  const start = layoutText(layout, "start");
   const call = layoutText(layout, "call");
-  const result = layoutText(layout, "result");
+  const fin = layoutText(layout, "fin");
   const header = layoutText(layout, "header");
   const step = layoutText(layout, "step");
-  const returnText = layoutText(layout, "return");
   const end = layoutText(layout, "end");
+  const result = layoutText(layout, "result");
 
   const callerLength = roundedRectPerimeter(caller.w, caller.h, 14);
   const machineLength = roundedRectPerimeter(machine.w, machine.h, 16);
+  const screenLength = roundedRectPerimeter(screen.w, screen.h, 12);
   const bridgeLength = lineLength(160, caller.y + caller.h, 160, machine.y);
+  const screenArrowLength = lineLength(
+    machine.x + machine.w,
+    128,
+    screen.x - 2,
+    128
+  );
 
   const callerProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 0, 1000);
-    const done = windowProgress(time.value, 6900, 7400);
+    const done = windowProgress(time.value, 6400, 6900);
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
@@ -46,15 +55,22 @@ export function FunctionMachineVisual({ replayKey }: VisualProps) {
       fillOpacity: 0.5 + pulse * 0.2
     };
   });
+  const startProps = useAnimatedProps(() => ({
+    opacity: windowProgress(time.value, 150, 700)
+  }));
   const callProps = useAnimatedProps(() => ({
-    opacity: windowProgress(time.value, 300, 950)
+    opacity: windowProgress(time.value, 350, 900)
   }));
-  const resultProps = useAnimatedProps(() => ({
-    opacity: windowProgress(time.value, 6900, 7400)
+  const finProps = useAnimatedProps(() => ({
+    opacity: windowProgress(time.value, 650, 1200)
   }));
+  const bridgeProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 1600, 2200);
+    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [bridgeLength, 0]) };
+  });
   const machineProps = useAnimatedProps(() => {
-    const p = windowProgress(time.value, 1900, 3000);
-    const done = windowProgress(time.value, 6900, 7400);
+    const p = windowProgress(time.value, 1600, 2700);
+    const done = windowProgress(time.value, 6400, 6900);
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: p,
@@ -63,36 +79,50 @@ export function FunctionMachineVisual({ replayKey }: VisualProps) {
     };
   });
   const headerProps = useAnimatedProps(() => ({
-    opacity: windowProgress(time.value, 2800, 3350)
+    opacity: windowProgress(time.value, 2400, 3000)
   }));
   const stepProps = useAnimatedProps(() => ({
-    opacity: windowProgress(time.value, 3900, 4500)
-  }));
-  const returnProps = useAnimatedProps(() => ({
-    opacity: windowProgress(time.value, 4600, 5200)
+    opacity: windowProgress(time.value, 3400, 4100)
   }));
   const endProps = useAnimatedProps(() => ({
-    opacity: windowProgress(time.value, 5200, 5700)
+    opacity: windowProgress(time.value, 4600, 5200)
   }));
-  const bridgeProps = useAnimatedProps(() => ({
-    opacity: windowProgress(time.value, 1900, 2400)
+  const screenProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 5600, 6400);
+    const done = windowProgress(time.value, 6400, 6900);
+    const pulse = ambientPulse(ambient.value, done);
+    return {
+      opacity: p,
+      strokeDashoffset: interpolate(p, [0, 1], [screenLength, 0]),
+      fillOpacity: 0.55 + pulse * 0.25
+    };
+  });
+  const screenArrowProps = useAnimatedProps(() => {
+    const p = windowProgress(time.value, 5400, 6000);
+    return {
+      opacity: p,
+      strokeDashoffset: interpolate(p, [0, 1], [screenArrowLength, 0])
+    };
+  });
+  const resultProps = useAnimatedProps(() => ({
+    opacity: windowProgress(time.value, 6000, 6700)
   }));
   const downTokenProps = useAnimatedProps(() => {
-    const p = windowProgress(time.value, 2000, 2800);
+    const p = windowProgress(time.value, 1700, 2500);
     return {
       cx: 160,
       cy: interpolate(p, [0, 1], [caller.y + caller.h - 4, machine.y + 4]),
-      r: 4,
-      opacity: interpolate(time.value, [1900, 2050, 2700, 2900], [0, 1, 1, 0])
+      r: 3.5,
+      opacity: interpolate(time.value, [1600, 1750, 2400, 2700], [0, 1, 1, 0])
     };
   });
   const upTokenProps = useAnimatedProps(() => {
-    const p = windowProgress(time.value, 6000, 6800);
+    const p = windowProgress(time.value, 5300, 6000);
     return {
       cx: 160,
-      cy: interpolate(p, [0, 1], [machine.y + 6, caller.y + caller.h + 2]),
-      r: 4,
-      opacity: interpolate(time.value, [5900, 6050, 6700, 6900], [0, 1, 1, 0])
+      cy: interpolate(p, [0, 1], [machine.y + 4, caller.y + caller.h + 4]),
+      r: 3.5,
+      opacity: interpolate(time.value, [5200, 5350, 5900, 6200], [0, 1, 1, 0])
     };
   });
 
@@ -111,6 +141,17 @@ export function FunctionMachineVisual({ replayKey }: VisualProps) {
         animatedProps={callerProps}
       />
       <AnimatedText
+        x={start.x}
+        y={start.y}
+        fontSize={start.fontSize}
+        textAnchor={start.anchor}
+        fill={colors.success}
+        fontWeight="800"
+        animatedProps={startProps}
+        fontFamily={svgFontFamily}>
+        {start.text}
+      </AnimatedText>
+      <AnimatedText
         x={call.x}
         y={call.y}
         fontSize={call.fontSize}
@@ -122,15 +163,15 @@ export function FunctionMachineVisual({ replayKey }: VisualProps) {
         {call.text}
       </AnimatedText>
       <AnimatedText
-        x={result.x}
-        y={result.y}
-        fontSize={result.fontSize}
-        textAnchor={result.anchor}
-        fill={colors.success}
+        x={fin.x}
+        y={fin.y}
+        fontSize={fin.fontSize}
+        textAnchor={fin.anchor}
+        fill={colors.primaryBright}
         fontWeight="800"
-        animatedProps={resultProps}
+        animatedProps={finProps}
         fontFamily={svgFontFamily}>
-        {result.text}
+        {fin.text}
       </AnimatedText>
 
       <AnimatedLine
@@ -179,17 +220,6 @@ export function FunctionMachineVisual({ replayKey }: VisualProps) {
         {step.text}
       </AnimatedText>
       <AnimatedText
-        x={returnText.x}
-        y={returnText.y}
-        fontSize={returnText.fontSize}
-        textAnchor={returnText.anchor}
-        fill={colors.primaryBright}
-        fontWeight="800"
-        animatedProps={returnProps}
-        fontFamily={svgFontFamily}>
-        {returnText.text}
-      </AnimatedText>
-      <AnimatedText
         x={end.x}
         y={end.y}
         fontSize={end.fontSize}
@@ -200,6 +230,46 @@ export function FunctionMachineVisual({ replayKey }: VisualProps) {
         fontFamily={svgFontFamily}>
         {end.text}
       </AnimatedText>
+
+      <AnimatedLine
+        x1={machine.x + machine.w}
+        y1={128}
+        x2={screen.x - 4}
+        y2={128}
+        stroke={colors.success}
+        strokeWidth={2}
+        strokeDasharray={dashArray(screenArrowLength)}
+        animatedProps={screenArrowProps}
+      />
+      <AnimatedPath
+        d={`M ${screen.x} 128 L ${screen.x - 7} 124 L ${screen.x - 7} 132 Z`}
+        fill={colors.success}
+        animatedProps={screenArrowProps}
+      />
+      <AnimatedRect
+        x={screen.x}
+        y={screen.y}
+        width={screen.w}
+        height={screen.h}
+        rx={12}
+        fill={colors.successSoft}
+        stroke={colors.success}
+        strokeWidth={2}
+        strokeDasharray={dashArray(screenLength)}
+        animatedProps={screenProps}
+      />
+      <AnimatedText
+        x={result.x}
+        y={result.y}
+        fontSize={result.fontSize}
+        textAnchor={result.anchor}
+        fill={colors.text}
+        fontWeight="800"
+        animatedProps={resultProps}
+        fontFamily={svgFontFamily}>
+        {result.text}
+      </AnimatedText>
+
       <AnimatedCircle fill={colors.warning} animatedProps={downTokenProps} />
       <AnimatedCircle fill={colors.success} animatedProps={upTokenProps} />
     </VisualStoryFrame>

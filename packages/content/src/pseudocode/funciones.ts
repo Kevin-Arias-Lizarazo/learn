@@ -16,13 +16,19 @@ export const funciones: Topic = {
           title: "Un bloque con nombre",
           text: "Una función es un bloque de pasos con nombre que se puede usar varias veces. Se escribe entre FUNCION y FIN FUNCION, y después se llama por su nombre.",
           visual: "function-machine",
-          teaches: ["funcion", "fin-funcion"]
+          teaches: ["funcion", "fin-funcion", "llamada-funcion"]
         },
         {
           title: "Llamar a una función",
           text: "Para usar una función se la llama con su nombre y paréntesis: saludar(). Cuando la llamás, el programa ejecuta su cuerpo y después sigue donde estaba.",
           visual: "function-machine",
           teaches: ["llamada-funcion"]
+        },
+        {
+          title: "Dónde se define",
+          text: "Una función se escribe fuera del programa principal, antes de INICIO. El programa arranca en INICIO y ejecuta la función solo cuando aparece una llamada a su nombre.",
+          visual: "function-machine",
+          teaches: ["funcion"]
         },
         {
           title: "Sin valor de vuelta",
@@ -46,11 +52,11 @@ export const funciones: Topic = {
           prompt: "¿Qué es una función?",
           options: [
             "Una variable que guarda una lista de pasos",
-            "Un bloque con nombre que se puede llamar varias veces",
+            "Un texto que solo se muestra una vez",
             "Un bucle que repite un bloque sin nombre",
-            "Un texto que solo se muestra una vez"
+            "Un bloque con nombre que se puede llamar varias veces"
           ],
-          correctIndex: 1,
+          correctIndex: 3,
           explanation:
             "Una función agrupa pasos bajo un nombre para reutilizarlos llamándola. El error típico es confundirla con una variable o con un bucle.",
           concept: "funcion",
@@ -85,12 +91,12 @@ export const funciones: Topic = {
           id: "pseudo-funciones-1-e3",
           prompt: "¿Cuándo se ejecuta el cuerpo de una función?",
           options: [
-            "Antes de definir la función siempre",
-            "Solo cuando se escribe FIN FUNCION",
             "Cuando se la llama por su nombre",
+            "Solo cuando se escribe FIN FUNCION",
+            "Antes de definir la función siempre",
             "Nunca se ejecuta su cuerpo en un programa"
           ],
-          correctIndex: 2,
+          correctIndex: 0,
           explanation:
             "El cuerpo de la función corre cada vez que aparece una llamada a su nombre. El error típico es pensar que se ejecuta al escribir FUNCION o FIN FUNCION.",
           concept: "funcion",
@@ -151,6 +157,12 @@ export const funciones: Topic = {
           text: "Escribir FUNCION ... FIN FUNCION solo define la función; no muestra nada por sí solo. Lo que se ejecuta es la llamada dentro del programa principal.",
           visual: "function-machine",
           teaches: ["lectura-funcion", "funcion", "fin-funcion"]
+        },
+        {
+          title: "Una definición, varias llamadas",
+          text: "Una función se define una sola vez, antes de INICIO. Cada llamada que aparece en el programa ejecuta su cuerpo de nuevo, en ese lugar del orden.",
+          visual: "function-machine",
+          teaches: ["lectura-funcion", "llamada-funcion", "funcion"]
         }
       ],
       soundscape: "terminal",
@@ -191,19 +203,20 @@ export const funciones: Topic = {
         },
         {
           kind: "mc",
-          id: "pseudo-funciones-2-e2",
-          prompt: "En INICIO, revisar(), ESCRIBIR \"Fin\", FIN, ¿qué se ejecuta primero?",
+          id: "pseudo-funciones-2-e5",
+          prompt:
+            "Si en un programa se define FUNCION avisar() ESCRIBIR \"Aviso\" FIN FUNCION pero nunca se la llama, ¿qué muestra el programa?",
           options: [
-            "Las dos cosas se ejecutan a la vez",
-            "Primero se ejecuta el FIN del programa",
-            "Primero se muestra Fin antes de la llamada",
-            "Primero se ejecuta la llamada revisar()"
+            "Muestra Aviso una sola vez",
+            "No muestra absolutamente nada",
+            "Muestra Aviso dos veces seguidas",
+            "Muestra la palabra FUNCION"
           ],
-          correctIndex: 3,
+          correctIndex: 1,
           explanation:
-            "Las líneas se ejecutan de arriba hacia abajo, así que la llamada revisar() corre antes de ESCRIBIR Fin. El error típico es leer las salidas como si el orden no importara.",
+            "Definir una función no muestra nada por sí solo; el cuerpo corre solo cuando aparece una llamada. El error típico es creer que la definición ya ejecuta ESCRIBIR.",
           concept: "lectura-funcion",
-          requires: ["estructura-algoritmo", "escribir-salida", "llamada-funcion"]
+          requires: ["funcion", "fin-funcion", "estructura-algoritmo", "escribir-salida"]
         },
         {
           kind: "order_steps",
@@ -233,12 +246,12 @@ export const funciones: Topic = {
           id: "pseudo-funciones-2-e4",
           prompt: "¿Cuántas veces se ejecuta el cuerpo de una función si se la llama tres veces?",
           options: [
-            "Tres veces, una por llamada",
-            "Una sola vez, porque está definida una vez",
             "Ninguna, la función solo se define",
-            "Siempre dos veces, sin importar llamadas"
+            "Una sola vez, porque está definida una vez",
+            "Tres veces, una por llamada",
+            "Solo la primera vez que se la llama"
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "Cada llamada ejecuta el cuerpo completo una vez, así que tres llamadas son tres ejecuciones. El error típico es confundir definir la función con ejecutarla.",
           concept: "lectura-funcion",
@@ -253,14 +266,14 @@ export const funciones: Topic = {
         "Los parámetros son los valores que recibe una función; se escriben en el encabezado y se pasan en orden al llamarla.",
       cards: [
         {
-          title: "Slots con nombre",
+          title: "Casilleros con nombre",
           text: "Los parámetros son los nombres de los datos que recibe una función, entre paréntesis en su encabezado. Ejemplo: FUNCION saludar(nombre) usa nombre adentro.",
           visual: "function-parameters",
           teaches: ["parametros", "funcion"]
         },
         {
           title: "Pasar argumentos",
-          text: "Al llamar, los valores van entre paréntesis en el mismo orden que los parámetros. saludar(\"Ana\") pasa Ana al parámetro nombre.",
+          text: "Al llamar, los valores van entre paréntesis en el mismo orden que los parámetros. saludar(\"Ana\") pasa Ana al parámetro nombre. Esos valores son los argumentos.",
           visual: "function-parameters",
           teaches: ["parametros", "llamada-funcion"]
         },
@@ -338,11 +351,11 @@ export const funciones: Topic = {
           prompt: "En FUNCION sumar(a, b), ¿cuántos parámetros recibe la función?",
           options: [
             "Un parámetro llamado a, b",
-            "Dos parámetros: a y b",
+            "Ningún parámetro hasta que se la llama",
             "Ningún parámetro, es un bloque vacío",
-            "Tres parámetros contando la función"
+            "Dos parámetros: a y b"
           ],
-          correctIndex: 1,
+          correctIndex: 3,
           explanation:
             "Los nombres separados por coma dentro del paréntesis son dos parámetros distintos, a y b. El error típico es contar la coma o el nombre de la función como otro parámetro.",
           concept: "parametros",
@@ -469,12 +482,12 @@ export const funciones: Topic = {
           id: "pseudo-funciones-4-e3",
           prompt: "¿Qué devuelve una función con RETORNAR a + b si se llama con 2 y 3?",
           options: [
-            "No devuelve nada porque falta ESCRIBIR",
-            "Devuelve el texto a + b",
             "Devuelve el valor 5",
+            "Devuelve el texto a + b",
+            "No devuelve nada porque falta ESCRIBIR",
             "Devuelve los números 2 y 3 sueltos"
           ],
-          correctIndex: 2,
+          correctIndex: 0,
           explanation:
             "Los parámetros toman 2 y 3, y a + b se resuelve como 5 antes de devolverlo. El error típico es creer que RETORNAR muestra texto o que hace falta ESCRIBIR para devolver.",
           concept: "retornar",
@@ -517,7 +530,7 @@ export const funciones: Topic = {
       cards: [
         {
           title: "Funciones que se llaman",
-          text: "Una función puede llamar a otra función. La llamada exterior ejecuta el cuerpo y usa el valor que devuelve la interior.",
+          text: "Una función puede llamar a otra función. La llamada ejecuta el cuerpo de la otra función y después el programa sigue con la siguiente línea.",
           visual: "function-machine",
           teaches: ["combinar-funciones", "funcion", "fin-funcion", "llamada-funcion"]
         },
@@ -540,7 +553,7 @@ export const funciones: Topic = {
         {
           title: "Anidar y combinar",
           text: "Podés combinar funciones con parámetros, RETORNAR y decisiones o bucles ya aprendidos. Mantené cada función corta y con una sola tarea clara.",
-          visual: "function-return",
+          visual: "function-parameters",
           teaches: ["combinar-funciones"]
         }
       ],
@@ -612,12 +625,12 @@ export const funciones: Topic = {
           id: "pseudo-funciones-5-e3",
           prompt: "¿Qué hace una función que llama a otra?",
           options: [
-            "Convierte a la otra en un bucle infinito",
-            "Define la otra función sin ejecutarla nunca",
-            "Evita que la otra use sus parámetros propios",
-            "Ejecuta la otra y recibe su valor de vuelta"
+            "Copia la definición de la otra función dentro de sí misma",
+            "Ejecuta la otra y recibe su valor de vuelta",
+            "Cambia los parámetros de la otra función",
+            "Define la otra función sin ejecutarla nunca"
           ],
-          correctIndex: 3,
+          correctIndex: 1,
           explanation:
             "Llamar a otra función ejecuta su cuerpo y devuelve el resultado a quien la llamó. El error típico es creer que una llamada solo define la función sin ejecutarla.",
           concept: "combinar-funciones",
@@ -629,12 +642,12 @@ export const funciones: Topic = {
           prompt:
             "¿Qué muestra INICIO, ESCRIBIR sumar(2, 3), FIN si FUNCION sumar(a, b) RETORNAR a + b FIN FUNCION?",
           options: [
-            "Muestra el valor 5",
-            "Muestra el texto a + b",
             "No muestra nada en pantalla",
+            "Muestra el texto a + b",
+            "Muestra el valor 5",
             "Muestra el texto sumar(2, 3)"
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "sumar(2, 3) devuelve 5 y ESCRIBIR muestra ese valor en pantalla. El error típico es imprimir la expresión sin resolver la llamada o creer que no devuelve nada.",
           concept: "combinar-funciones",

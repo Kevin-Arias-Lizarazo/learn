@@ -66,8 +66,8 @@ Section = playable stage. Topic = one circle on the section path. Phase = one le
 - **T2** [S1 S7] Replace generated ambients with the approved recordings; a selector for music and nature sound, combinable, with volumes; credits in the repo — code done in commit "feat(mobile): relaxing music with a selector"; browser check pending in T7
 - **T3** [S4] Section screen from the drawing: sidebar, section title, quick menu, vertical path of topics with their phases — done and checked in the browser
 - **T4** [S2 S6] Exam screens: one question at a time, live mistake counter, no going back, out at the 9th mistake, result by topic — done and checked in the browser
-- **T5** [S3 S5] Systems content: 50 phases — commit pending
-- **T6** [S3 S5] Pseudocode content: 50 phases — commit pending
+- **T5** [S3 S5] Systems content: 50 phases — done, read by an independent reviewer and corrected
+- **T6** [S3 S5] Pseudocode content: 50 phases — done, read by an independent reviewer and corrected
 - **T8** [S3 S5] Animated visuals for the new topics (list above), same story format as the existing ones — code done in commit "feat(mobile): nineteen new diagram stories"; browser check pending in T7
 - **T7** [S1 S2 S3 S4] Walk the whole result in the browser and on Android — commit pending
 

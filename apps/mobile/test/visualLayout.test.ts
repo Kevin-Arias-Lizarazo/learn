@@ -147,6 +147,28 @@ describe("visual layout data", () => {
     }
   });
 
+  it("centers a sole middle-anchored text inside its box", () => {
+    for (const visual of LESSON_CARD_VISUALS) {
+      const layout = VISUAL_LAYOUTS[visual];
+      const boxes = new Map(layout.boxes.map((box) => [box.id, box]));
+      for (const text of layout.texts) {
+        if (text.anchor !== "middle" || !text.box) continue;
+        const rowTexts = layout.texts.filter(
+          (other) =>
+            other.box === text.box && Math.abs(other.y - text.y) <= 2
+        );
+        if (rowTexts.length !== 1) continue;
+        const box = boxes.get(text.box);
+        if (!box) continue;
+        const boxCenter = box.x + box.w / 2;
+        expect(
+          Math.abs(text.x - boxCenter),
+          `${visual}: "${text.text}" centered in box ${box.id}`
+        ).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
   it("never overlaps two texts in the same visual", () => {
     for (const visual of LESSON_CARD_VISUALS) {
       const texts: VisualText[] = VISUAL_LAYOUTS[visual].texts;

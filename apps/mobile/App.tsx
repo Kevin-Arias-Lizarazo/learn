@@ -5,7 +5,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
   NavigationContainer,
   DarkTheme,
-  createNavigationContainerRef
+  createNavigationContainerRef,
+  type LinkingOptions
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import PathScreen from "./src/screens/PathScreen";
@@ -27,6 +28,25 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+/** Web paths for the learner flow; Exam is intentionally absent so it cannot be deep-linked. */
+export const linking: LinkingOptions<RootStackParamList> = {
+  prefixes: [],
+  config: {
+    screens: {
+      Welcome: "",
+      Path: {
+        path: "camino/:stageId?",
+        parse: { stageId: String }
+      },
+      Lesson: {
+        path: "leccion/:lessonId",
+        parse: { lessonId: String }
+      },
+      Review: "repaso"
+    }
+  }
+};
 
 const navigationTheme = {
   ...DarkTheme,
@@ -71,6 +91,7 @@ export default function App() {
         <NavigationContainer
           ref={navigationRef}
           theme={navigationTheme}
+          linking={linking}
           onReady={restoreOpenExam}
         >
           <Stack.Navigator
@@ -83,27 +104,27 @@ export default function App() {
             <Stack.Screen
               name="Welcome"
               component={WelcomeScreen}
-              options={{ headerShown: false }}
+              options={{ title: "Inicio", headerShown: false }}
             />
             <Stack.Screen
               name="Path"
               component={PathScreen}
-              options={{ headerShown: false }}
+              options={{ title: "Camino", headerShown: false }}
             />
             <Stack.Screen
               name="Lesson"
               component={LessonScreen}
-              options={{ title: "Lección" }}
+              options={{ title: "Lección", headerBackTitle: "Volver al camino" }}
             />
             <Stack.Screen
               name="Review"
               component={ReviewScreen}
-              options={{ title: "Repaso" }}
+              options={{ title: "Repaso", headerBackTitle: "Volver al camino" }}
             />
             <Stack.Screen
               name="Exam"
               component={ExamScreen}
-              options={{ headerShown: false }}
+              options={{ title: "Examen", headerShown: false }}
             />
           </Stack.Navigator>
         </NavigationContainer>

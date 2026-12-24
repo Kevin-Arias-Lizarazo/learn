@@ -23,7 +23,7 @@ interface VisualProps {
   replayKey: number;
 }
 
-/** Open vs closed system: one exchanges matter with its environment, the other does not. */
+/** Open vs closed system: open exchanges matter and energy; closed exchanges only energy. */
 export function OpenClosedSystemVisual({ replayKey }: VisualProps) {
   const layout = VISUAL_LAYOUTS["open-closed-system"];
   const story = useVisualStory(VISUAL_SPECS["open-closed-system"], replayKey);
@@ -65,7 +65,13 @@ export function OpenClosedSystemVisual({ replayKey }: VisualProps) {
   });
   const closedSysProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 600, 1600);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [closedSysLength, 0]) };
+    const done = windowProgress(time.value, 6000, 6600);
+    const pulse = ambientPulse(ambient.value, done);
+    return {
+      opacity: p,
+      strokeDashoffset: interpolate(p, [0, 1], [closedSysLength, 0]),
+      fillOpacity: 0.55 + pulse * 0.2
+    };
   });
   const noteOpenProps = useAnimatedProps(() => ({
     opacity: windowProgress(time.value, 5900, 6700)
@@ -73,11 +79,12 @@ export function OpenClosedSystemVisual({ replayKey }: VisualProps) {
   const noteClosedProps = useAnimatedProps(() => ({
     opacity: windowProgress(time.value, 5900, 6700)
   }));
+  const matterY = 96;
   const inTokenProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 1900, 2900);
     return {
       cx: interpolate(p, [0, 1], [22, openSystem.x]),
-      cy: 86,
+      cy: matterY,
       r: 5,
       opacity: interpolate(time.value, [1800, 1950, 2800, 3000], [0, 1, 1, 0])
     };
@@ -86,7 +93,7 @@ export function OpenClosedSystemVisual({ replayKey }: VisualProps) {
     const p = windowProgress(time.value, 2900, 3600);
     return {
       cx: interpolate(p, [0, 1], [openSystem.x + openSystem.w, open.x + open.w - 14]),
-      cy: 108,
+      cy: matterY,
       r: 5,
       opacity: interpolate(time.value, [2800, 2950, 3500, 3700], [0, 1, 1, 0])
     };
@@ -96,14 +103,14 @@ export function OpenClosedSystemVisual({ replayKey }: VisualProps) {
     const approach = windowProgress(t, 3900, 4600);
     const back = windowProgress(t, 4700, 5300);
     return {
-      cx: 174 + approach * 22 - back * 20,
-      cy: 108,
+      cx: closedSystem.x - 28 + approach * 22 - back * 20,
+      cy: matterY,
       r: 5,
       opacity: interpolate(t, [3800, 3950, 5200, 5400], [0, 1, 1, 0])
     };
   });
-  const inArrowLength = lineLength(open.x + 10, 86, openSystem.x - 4, 86);
-  const outArrowLength = lineLength(openSystem.x + openSystem.w + 4, 108, open.x + open.w - 10, 108);
+  const inArrowLength = lineLength(open.x + 10, matterY, openSystem.x - 4, matterY);
+  const outArrowLength = lineLength(openSystem.x + openSystem.w + 4, matterY, open.x + open.w - 10, matterY);
   const inArrowProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 1800, 2500);
     return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [inArrowLength, 0]) };
@@ -205,33 +212,54 @@ export function OpenClosedSystemVisual({ replayKey }: VisualProps) {
         {sysClosed.text}
       </SvgText>
 
+      <EnergyWave
+        startX={open.x + 8}
+        endX={open.x + open.w - 8}
+        baseY={80}
+        color={colors.accent}
+        time={time}
+        ambient={ambient}
+        start={1900}
+        end={3200}
+      />
+      <EnergyWave
+        startX={closed.x + 8}
+        endX={closed.x + closed.w - 8}
+        baseY={80}
+        color={colors.warning}
+        time={time}
+        ambient={ambient}
+        start={3900}
+        end={5200}
+      />
+
       <AnimatedLine
         x1={open.x + 10}
-        y1={86}
+        y1={matterY}
         x2={openSystem.x - 4}
-        y2={86}
+        y2={matterY}
         stroke={colors.accent}
         strokeWidth={2.5}
         strokeDasharray={dashArray(inArrowLength)}
         animatedProps={inArrowProps}
       />
       <AnimatedPath
-        d={`M ${openSystem.x} 86 L ${openSystem.x - 7} 82 L ${openSystem.x - 7} 90 Z`}
+        d={`M ${openSystem.x} ${matterY} L ${openSystem.x - 7} ${matterY - 4} L ${openSystem.x - 7} ${matterY + 4} Z`}
         fill={colors.accent}
         animatedProps={inArrowProps}
       />
       <AnimatedLine
         x1={openSystem.x + openSystem.w + 4}
-        y1={108}
+        y1={matterY}
         x2={open.x + open.w - 10}
-        y2={108}
+        y2={matterY}
         stroke={colors.success}
         strokeWidth={2.5}
         strokeDasharray={dashArray(outArrowLength)}
         animatedProps={outArrowProps}
       />
       <AnimatedPath
-        d={`M ${open.x + open.w - 3} 108 L ${open.x + open.w - 10} 104 L ${open.x + open.w - 10} 112 Z`}
+        d={`M ${open.x + open.w - 3} ${matterY} L ${open.x + open.w - 10} ${matterY - 4} L ${open.x + open.w - 10} ${matterY + 4} Z`}
         fill={colors.success}
         animatedProps={outArrowProps}
       />
@@ -263,6 +291,97 @@ export function OpenClosedSystemVisual({ replayKey }: VisualProps) {
         {noteClosed.text}
       </AnimatedText>
     </VisualStoryFrame>
+  );
+}
+
+function EnergyWave({
+  startX,
+  endX,
+  baseY,
+  color,
+  time,
+  ambient,
+  start,
+  end
+}: {
+  startX: number;
+  endX: number;
+  baseY: number;
+  color: string;
+  time: SharedValue<number>;
+  ambient: SharedValue<number>;
+  start: number;
+  end: number;
+}) {
+  const count = 4;
+  const width = (endX - startX) / count;
+  const humps = Array.from({ length: count }, (_, index) => {
+    const x0 = startX + index * width;
+    const x1 = x0 + width;
+    const dir = index % 2 === 0 ? -1 : 1;
+    const p0: Point = [x0, baseY];
+    const p1: Point = [x0 + width / 3, baseY + dir * 4];
+    const p2: Point = [x0 + (2 * width) / 3, baseY + dir * 4];
+    const p3: Point = [x1, baseY];
+    return {
+      d: `M ${p0[0]} ${p0[1]} C ${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`,
+      length: cubicBezierLength(p0, p1, p2, p3)
+    };
+  });
+  return (
+    <>
+      {humps.map((hump, index) => (
+        <WaveHump
+          key={index}
+          d={hump.d}
+          length={hump.length}
+          color={color}
+          time={time}
+          ambient={ambient}
+          start={start + index * 140}
+          end={end + index * 140}
+        />
+      ))}
+    </>
+  );
+}
+
+function WaveHump({
+  d,
+  length,
+  color,
+  time,
+  ambient,
+  start,
+  end
+}: {
+  d: string;
+  length: number;
+  color: string;
+  time: SharedValue<number>;
+  ambient: SharedValue<number>;
+  start: number;
+  end: number;
+}) {
+  const props = useAnimatedProps(() => {
+    const p = windowProgress(time.value, start, end + 500);
+    const done = windowProgress(time.value, 6000, 6600);
+    const pulse = ambientPulse(ambient.value, done);
+    return {
+      opacity: p * (0.75 + pulse * 0.25),
+      strokeDashoffset: interpolate(p, [0, 1], [length, 0])
+    };
+  });
+  return (
+    <AnimatedPath
+      d={d}
+      fill="none"
+      stroke={color}
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeDasharray={dashArray(length)}
+      animatedProps={props}
+    />
   );
 }
 

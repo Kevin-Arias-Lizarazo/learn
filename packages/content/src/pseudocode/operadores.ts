@@ -14,7 +14,7 @@ export const operadores: Topic = {
       cards: [
         {
           title: "Operaciones básicas",
-          text: "Podés calcular con variables y números: sumar, restar, multiplicar y dividir. Por ejemplo, n + 1 suma 1 a la variable n y produce un valor nuevo.",
+          text: "Podés calcular con variables y números: + suma, - resta, * multiplica y / divide. Por ejemplo, n + 1 suma 1 a la variable n y produce un valor nuevo; 8 / 2 da 4.",
           visual: "arithmetic-operators",
           teaches: ["expresiones-aritmeticas"]
         },
@@ -38,8 +38,8 @@ export const operadores: Topic = {
           kind: "mc",
           id: "s1-l2-e1",
           prompt: "Después de ejecutar edad <- 15, edad <- edad + 1, ¿cuánto vale edad?",
-          options: ["15", "16", "1", "0"],
-          correctIndex: 1,
+          options: ["15", "0", "1", "16"],
+          correctIndex: 3,
           explanation:
             "La asignación sobrescribe: edad pasa a valer 15, luego se calcula 15 + 1 y se guarda 16. El error típico es creer que la primera asignación queda como resultado final.",
           concept: "asignacion-sobrescribe",
@@ -173,12 +173,12 @@ export const operadores: Topic = {
           id: "pseudo-operadores-2-e4",
           prompt: "En la expresión 10 - 3 + 2, ¿cuál es el resultado y por qué?",
           options: [
-            "15, porque se ignoran los signos",
-            "5, porque primero se suma 3 + 2",
+            "12, porque se suma 10 + 2 y se ignora el 3",
             "9, resolviendo de izquierda a derecha",
+            "5, porque primero se suma 3 + 2",
             "2, porque se resta 10 - 3 - 2"
           ],
-          correctIndex: 2,
+          correctIndex: 1,
           explanation:
             "La resta y la suma tienen el mismo nivel, así que se resuelven de izquierda a derecha: 10 - 3 = 7 y 7 + 2 = 9. El error típico es sumar primero 3 + 2 por leerlo al revés.",
           concept: "precedencia-operatoria",
@@ -194,7 +194,7 @@ export const operadores: Topic = {
       cards: [
         {
           title: "Qué es MOD",
-          text: "MOD devuelve el resto de una división entera: 7 MOD 2 da 1 porque 7 es 3 por 2 y sobra 1. Ejemplo completo: INICIO, r <- 7 MOD 2, ESCRIBIR r, FIN muestra 1.",
+          text: "MOD devuelve el resto de una división entera: 7 MOD 2 da 1 porque 7 dividido 2 es 3 y sobra 1. Ejemplo completo: INICIO, r <- 7 MOD 2, ESCRIBIR r, FIN muestra 1.",
           visual: "remainder",
           teaches: [
             "operador-mod",
@@ -225,10 +225,10 @@ export const operadores: Topic = {
           kind: "mc",
           id: "pseudo-operadores-3-e1",
           prompt: "¿Cuánto vale 10 MOD 3?",
-          options: ["1", "3", "0", "10"],
-          correctIndex: 0,
+          options: ["0", "3", "1", "10"],
+          correctIndex: 2,
           explanation:
-            "10 dividido 3 da 3 y sobra 1, así que MOD devuelve 1. El error típico es responder el cociente 3 en lugar del resto.",
+            "10 dividido 3 da 3 y sobra 1, así que MOD devuelve 1. El error típico es responder el 3 de la división en lugar del resto.",
           concept: "operador-mod",
           requires: []
         },
@@ -239,7 +239,7 @@ export const operadores: Topic = {
           code: ["INICIO", "  r <- 17 MOD 5", "  ESCRIBIR r", "FIN"],
           acceptedOutputs: ["2"],
           explanation:
-            "17 dividido 5 da 3 y sobran 2, así que r vale 2. El error típico es quedarse con el cociente 3 y olvidar que MOD entrega el resto.",
+            "17 dividido 5 da 3 y sobran 2, así que r vale 2. El error típico es quedarse con el 3 de la división y olvidar que MOD entrega el resto.",
           concept: "operador-mod",
           requires: [
             "variables",
@@ -270,14 +270,14 @@ export const operadores: Topic = {
           id: "pseudo-operadores-3-e4",
           prompt: "¿Qué operación conviene para saber cuánto sobra al repartir 13 en grupos de 4?",
           options: [
-            "13 * 4, porque sobra 52",
+            "13 MOD 4, porque da 3 y no sobra nada",
             "13 - 4, porque sobra 9",
             "13 + 4, porque sobra 17",
             "13 MOD 4, porque sobra 1"
           ],
           correctIndex: 3,
           explanation:
-            "MOD devuelve exactamente lo que sobra al repartir en grupos iguales: 13 MOD 4 da 1. El error típico es usar una resta suelta o confundir el resto con el total.",
+            "MOD devuelve exactamente lo que sobra al repartir en grupos iguales: 13 MOD 4 da 1. El error típico es usar una resta suelta o confundir el resto con el 3 de la división.",
           concept: "operador-mod",
           requires: ["expresiones-aritmeticas"]
         }
@@ -321,8 +321,8 @@ export const operadores: Topic = {
           kind: "mc",
           id: "s1-condiciones-e1",
           prompt: "Si a <- 4 y b <- 9, ¿qué comparación es verdadera?",
-          options: ["a > b", "a == b", "a < b", "a >= b"],
-          correctIndex: 2,
+          options: ["a < b", "a == b", "a > b", "a >= b"],
+          correctIndex: 0,
           explanation:
             "4 es menor que 9, así que a < b es verdadero; las demás comparaciones dan falso. El error típico es confundir el signo y elegir a > b.",
           concept: "comparaciones",
@@ -355,12 +355,12 @@ export const operadores: Topic = {
           id: "s1-condiciones-e4",
           prompt: "Si a <- 5 y b <- 8, ¿qué expresión es verdadera?",
           options: [
-            "a < b Y b > 0",
             "a > b O b < a",
+            "a < b Y b > 0",
             "NO (a < b)",
             "a == b Y a < b"
           ],
-          correctIndex: 0,
+          correctIndex: 1,
           explanation:
             "a < b es verdadero y b > 0 también, así que la combinación con Y resulta verdadera. El error típico es confundir Y con O o aplicar mal el NO.",
           concept: "operadores-logicos",
@@ -381,7 +381,7 @@ export const operadores: Topic = {
       cards: [
         {
           title: "Una expresión completa",
-          text: "Podés mezclar cuentas, paréntesis y comparaciones en una misma línea. Ejemplo completo: INICIO, a <- (2 + 3) * 2, ESCRIBIR a == 10, FIN muestra verdadero.",
+          text: "Podés mezclar cuentas, paréntesis y comparaciones en una misma línea. Ejemplo completo: INICIO, a <- (9 - 1) / 2, ESCRIBIR a == 4, FIN muestra verdadero.",
           visual: "arithmetic-operators",
           teaches: [
             "operadores-combinados",
@@ -411,12 +411,12 @@ export const operadores: Topic = {
       exercises: [
         {
           kind: "predict_output",
-          id: "pseudo-operadores-5-e1",
-          prompt: "¿Qué número produce la expresión con paréntesis?",
-          code: ["INICIO", "  total <- (2 + 4) * 3", "  ESCRIBIR total", "FIN"],
-          acceptedOutputs: ["18"],
+          id: "pseudo-operadores-5-e5",
+          prompt: "¿Qué número resulta de restar y dividir con paréntesis?",
+          code: ["INICIO", "  total <- (10 - 2) / 4", "  ESCRIBIR total", "FIN"],
+          acceptedOutputs: ["2"],
           explanation:
-            "Primero se resuelve el paréntesis 2 + 4 = 6 y después 6 * 3 = 18. El error típico es multiplicar 4 * 3 antes de sumar y obtener 14.",
+            "Primero se resuelve el paréntesis 10 - 2 = 8 y después 8 / 4 da 2. El error típico es restar después de dividir o dividir 2 / 4 por leer al revés.",
           concept: "operadores-combinados",
           requires: [
             "variables",
@@ -478,11 +478,11 @@ export const operadores: Topic = {
           prompt: "Si a <- 6 y b <- 4, ¿qué expresión es verdadera?",
           options: [
             "a < b O a == b",
-            "a > b Y NO a == b",
             "NO (a > b)",
+            "a > b Y NO a == b",
             "a == b Y b < a"
           ],
-          correctIndex: 1,
+          correctIndex: 2,
           explanation:
             "a > b es verdadero y NO a == b también, porque 6 y 4 son distintos, así que el Y da verdadero. El error típico es olvidar el NO o cambiar el Y por un O.",
           concept: "operadores-combinados",

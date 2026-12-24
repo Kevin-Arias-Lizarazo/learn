@@ -217,12 +217,12 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
   synergy: {
     id: "synergy",
     label:
-      "Diagrama: tres partes separadas levantan poco la carga, pero juntas y conectadas levantan la carga mucho más alto",
+      "Diagrama: tres personas separadas intentan levantar una carga y no la mueven, pero juntas y conectadas sí la levantan",
     beats: [
-      { caption: "Las partes aparecen separadas.", duration: 1600, sfx: "drop" },
-      { caption: "Cada una sola levanta poco.", duration: 1900, sfx: "tick" },
+      { caption: "Las personas aparecen separadas.", duration: 1600, sfx: "drop" },
+      { caption: "Cada una sola intenta, pero la carga no se mueve.", duration: 1900, sfx: "tick" },
       { caption: "Juntas se conectan y levantan la carga.", duration: 2000, sfx: "travel" },
-      { caption: "El sistema logra más que sus partes.", duration: 1900, sfx: "arrive" }
+      { caption: "La sinergia logra lo que ninguna sola podía.", duration: 1900, sfx: "arrive" }
     ]
   },
   emergence: {
@@ -261,23 +261,23 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
   equifinality: {
     id: "equifinality",
     label:
-      "Diagrama: desde un mismo inicio salen tres caminos distintos que llegan todos a la misma meta",
+      "Diagrama: tres inicios distintos, a distintas alturas y de distintos colores, recorren caminos distintos y llegan a la misma meta",
     beats: [
-      { caption: "Hay un punto de partida.", duration: 1600, sfx: "drop" },
-      { caption: "Por caminos distintos, cada uno avanza.", duration: 2000, sfx: "travel" },
-      { caption: "Los caminos se acercan y llegan a la meta.", duration: 2100, sfx: "travel" },
-      { caption: "Distintos caminos, mismo resultado final.", duration: 2000, sfx: "arrive" }
+      { caption: "Tres inicios distintos, en alturas y colores.", duration: 1600, sfx: "drop" },
+      { caption: "Por distintos caminos, cada uno avanza.", duration: 2000, sfx: "travel" },
+      { caption: "Los caminos se acercan y llegan a la misma meta.", duration: 2100, sfx: "travel" },
+      { caption: "Distintos inicios y caminos, mismo estado final.", duration: 2000, sfx: "arrive" }
     ]
   },
   "open-closed-system": {
     id: "open-closed-system",
     label:
-      "Diagrama: un sistema abierto intercambia materia con su entorno, mientras que un sistema cerrado no intercambia nada",
+      "Diagrama: un sistema abierto intercambia materia y energía con su entorno; uno cerrado deja pasar solo energía y la materia rebota en su límite",
     beats: [
       { caption: "Dos sistemas con su entorno alrededor.", duration: 1600, sfx: "drop" },
-      { caption: "El sistema abierto intercambia materia con el entorno.", duration: 2100, sfx: "travel" },
-      { caption: "El sistema cerrado no intercambia materia con el entorno.", duration: 2300, sfx: "process" },
-      { caption: "Abierto: entra y sale. Cerrado: nada cruza.", duration: 1900, sfx: "arrive" }
+      { caption: "El abierto intercambia materia y energía con el entorno.", duration: 2100, sfx: "travel" },
+      { caption: "El cerrado deja pasar energía, pero no materia.", duration: 2300, sfx: "process" },
+      { caption: "Abierto: materia y energía. Cerrado: solo energía.", duration: 1900, sfx: "arrive" }
     ]
   },
   "black-box": {
@@ -360,12 +360,12 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
   "function-machine": {
     id: "function-machine",
     label:
-      "Diagrama: el programa llama a la función sumar con 2 y 3, la función ejecuta sus pasos adentro y con RETORNAR devuelve 5 a quien la llamó",
+      "Diagrama: el programa llama a saludar(), la ejecución entra en la función, ejecuta ESCRIBIR Hola y vuelve a donde fue llamada mostrando Hola en pantalla",
     beats: [
-      { caption: "El programa llama a la función sumar con 2 y 3.", duration: 2000, sfx: "travel" },
-      { caption: "La ejecución entra en la máquina llamada sumar.", duration: 1900, sfx: "process" },
-      { caption: "Adentro ejecuta sus pasos y calcula la suma.", duration: 1900, sfx: "tick" },
-      { caption: "Con RETORNAR vuelve el resultado a quien llamó.", duration: 2100, sfx: "arrive" }
+      { caption: "El programa empieza y llama a saludar().", duration: 1600, sfx: "drop" },
+      { caption: "La ejecución entra en la máquina saludar.", duration: 1800, sfx: "travel" },
+      { caption: "Adentro ejecuta su paso: ESCRIBIR \"Hola\".", duration: 1800, sfx: "tick" },
+      { caption: "Vuelve a donde fue llamada y la pantalla muestra Hola.", duration: 2000, sfx: "arrive" }
     ]
   },
   "function-parameters": {

@@ -89,7 +89,7 @@ export const variables: Topic = {
         {
           title: "El último valor queda",
           text: "Si una variable se asigna varias veces, al leerla vale lo último que guardó antes de esa línea. Seguí el orden para no mezclar valores.",
-          visual: "assignment-update",
+          visual: "variable-box",
           teaches: ["seguimiento-variables", "asignacion-sobrescribe"]
         }
       ],
@@ -127,10 +127,10 @@ export const variables: Topic = {
           options: [
             "y vale lo mismo que x",
             "y también pasa a valer 9",
-            "y queda sin ningún valor",
-            "y conserva el valor 5"
+            "y conserva el valor 5",
+            "y queda sin ningún valor"
           ],
-          correctIndex: 3,
+          correctIndex: 2,
           explanation:
             "La asignación y <- x copió el valor 5 en el momento; luego x cambia sin tocar a y. El error típico es pensar que y queda atada a x para siempre.",
           concept: "seguimiento-variables",
@@ -152,14 +152,14 @@ export const variables: Topic = {
           prompt: "Completá la asignación que copia el valor actual de a en b:",
           codeTemplate: [
             "INICIO",
-            "  a <- 6",
+            "  a <- 9",
             "  b <- ___",
             "  ESCRIBIR b",
             "FIN"
           ],
           blanks: [{ options: ["a", "6", "b"], correctIndex: 0 }],
           explanation:
-            "Para copiar el valor de a se escribe b <- a, con la variable a a la derecha. El error típico es escribir b <- b o un número que no se pidió.",
+            "Para copiar el valor de a se escribe b <- a, con la variable a a la derecha. El error típico es escribir b <- b o un número fijo distinto del valor de a.",
           concept: "seguimiento-variables",
           requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
         }
@@ -174,20 +174,20 @@ export const variables: Topic = {
         {
           title: "Izquierda y derecha",
           text: "En una asignación, el nombre de la variable va a la izquierda de <- y el valor a la derecha. Ejemplo completo: INICIO, total <- 10, ESCRIBIR total, FIN.",
-          visual: "assignment-update",
+          visual: "variable-box",
           teaches: ["escritura-asignacion", "asignacion", "estructura-algoritmo", "escribir-salida"]
         },
         {
           title: "Nombres claros",
-          text: "Usá nombres sin espacios que digan qué guardan: edad, nombre o precio. Un nombre como x1 sirve, pero edad se entiende mejor.",
+          text: "Usá nombres sin espacios que digan qué guardan: edad, nombre o precio. Un nombre como x1 sirve, pero edad se entiende mejor. No empieces con número.",
           visual: "variable-box",
           teaches: ["escritura-asignacion", "variables"]
         },
         {
-          title: "Guardar otra vez",
-          text: "Podés asignar la misma variable varias veces; cada asignación reemplaza el valor anterior. Ejemplo: color <- \"rojo\" y después color <- \"azul\" deja azul.",
+          title: "Errores al escribir",
+          text: "Para asignar no uses =: va <-. Tampoco pongas el valor a la izquierda ni dejes el nombre con espacios. Ejemplo correcto: INICIO, total <- 10, ESCRIBIR total, FIN.",
           visual: "variable-box",
-          teaches: ["escritura-asignacion", "asignacion-sobrescribe"]
+          teaches: ["escritura-asignacion", "asignacion"]
         }
       ],
       soundscape: "memory",
@@ -198,7 +198,7 @@ export const variables: Topic = {
           id: "pseudo-variables-3-e1",
           prompt: "Completá el nombre de la variable que guarda la ciudad:",
           codeTemplate: ["INICIO", "  ___ <- \"Rosario\"", "  ESCRIBIR ciudad", "FIN"],
-          blanks: [{ options: ["Rosario", "ciudad", "ESCRIBIR"], correctIndex: 1 }],
+          blanks: [{ options: ["ciudad", "Rosario", "ESCRIBIR"], correctIndex: 0 }],
           explanation:
             "La variable se llama ciudad y guarda el texto Rosario; ESCRIBIR después muestra ese valor. El error típico es poner el valor a la izquierda en lugar del nombre.",
           concept: "escritura-asignacion",
@@ -209,12 +209,12 @@ export const variables: Topic = {
           id: "pseudo-variables-3-e2",
           prompt: "¿Cuál asignación guarda 8 en la variable puntos?",
           options: [
-            "puntos <- 8",
+            "ESCRIBIR puntos",
             "puntos = 8",
             "8 <- puntos",
-            "ESCRIBIR puntos"
+            "puntos <- 8"
           ],
-          correctIndex: 0,
+          correctIndex: 3,
           explanation:
             "La asignación usa <- con la variable a la izquierda y el valor a la derecha. El error típico es usar = o invertir los lados de la flecha.",
           concept: "escritura-asignacion",
@@ -222,41 +222,29 @@ export const variables: Topic = {
         },
         {
           kind: "mc",
-          id: "pseudo-variables-3-e3",
-          prompt: "¿Qué pasa si después de x <- 1 hacés x <- 2?",
+          id: "pseudo-variables-3-e5",
+          prompt: "¿Cuál nombre de variable es válido y claro?",
           options: [
-            "x guarda 1 y también el 2",
-            "x guarda 2 y reemplaza el 1",
-            "x guarda 12 al juntar valores",
-            "El programa se detiene sin valores"
+            "edad, sin espacios y dice qué guarda",
+            "1edad, que empieza con un número",
+            "nombre completo, con un espacio",
+            "x, que es corto pero no dice qué guarda"
           ],
-          correctIndex: 1,
+          correctIndex: 0,
           explanation:
-            "Cada asignación nueva reemplaza el valor anterior en la misma caja. El error típico es creer que los dos valores se acumulan dentro de x.",
-          concept: "escritura-asignacion",
-          requires: ["variables", "asignacion", "asignacion-sobrescribe"]
+            "Un nombre de variable no lleva espacios ni empieza con número, y conviene que diga qué guarda. El error típico es elegir un nombre con espacio o empezar con número.",
+          concept: "variables",
+          requires: ["escritura-asignacion"]
         },
         {
           kind: "order_steps",
-          id: "pseudo-variables-3-e4",
-          prompt: "Ordená las asignaciones para guardar primero rojo y después azul en color:",
-          steps: [
-            "INICIO",
-            "color <- \"rojo\"",
-            "color <- \"azul\"",
-            "ESCRIBIR color",
-            "FIN"
-          ],
+          id: "pseudo-variables-3-e6",
+          prompt: "Ordená las líneas para guardar Egipto en pais y mostrarlo:",
+          steps: ["INICIO", "pais <- \"Egipto\"", "ESCRIBIR pais", "FIN"],
           explanation:
-            "Primero color guarda rojo y después azul reemplaza el valor, así que se muestra azul. El error típico es invertir las asignaciones y mostrar rojo.",
+            "Primero se guarda el texto con la asignación, después se muestra y al final se cierra con FIN. El error típico es mostrar la variable antes de asignarle un valor.",
           concept: "escritura-asignacion",
-          requires: [
-            "variables",
-            "asignacion",
-            "asignacion-sobrescribe",
-            "estructura-algoritmo",
-            "escribir-salida"
-          ]
+          requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
         }
       ]
     },
@@ -304,11 +292,11 @@ export const variables: Topic = {
           prompt: "¿Para qué sirve la variable temp al intercambiar a y b?",
           options: [
             "Para mostrar el resultado final en pantalla",
-            "Para sumar los valores de a y b juntos",
             "Para guardar el valor de a antes de pisarlo",
+            "Para sumar los valores de a y b juntos",
             "Para borrar el valor viejo de la variable b"
           ],
-          correctIndex: 2,
+          correctIndex: 1,
           explanation:
             "temp guarda el valor original de a para recuperarlo al final del intercambio. El error típico es pensar que temp suma o muestra los valores.",
           concept: "variables-auxiliares",
@@ -349,19 +337,19 @@ export const variables: Topic = {
       cards: [
         {
           title: "Guardar, copiar y mostrar",
-          text: "Ejemplo completo: INICIO, saludo <- \"Hola\", copia <- saludo, ESCRIBIR copia, FIN muestra Hola. Cada asignación deja listo el valor para la siguiente línea.",
+          text: "Ejemplo completo: INICIO, precio <- 50, etiqueta <- precio, ESCRIBIR etiqueta, FIN muestra 50. Cada asignación deja listo el valor para la siguiente línea.",
           visual: "variable-box",
           teaches: ["repaso-variables", "variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
         },
         {
           title: "Lo que se muestra es el valor",
-          text: "Si ESCRIBIR recibe una variable, muestra su valor actual, no su nombre. Si la variable guarda \"Ana\", ESCRIBIR nombre muestra Ana.",
+          text: "Si ESCRIBIR recibe una variable, muestra su valor actual, no su nombre. Si codigo guarda 7, ESCRIBIR codigo muestra 7.",
           visual: "screen-output",
           teaches: ["repaso-variables"]
         },
         {
-          title: "Orden de las asignaciones",
-          text: "Antes de mostrar una variable, asegurate de que ya tenga valor. Usar una variable antes de asignarla es un error típico.",
+          title: "Revisar antes de cerrar",
+          text: "Antes de cerrar el algoritmo, comprobá que cada variable tenga valor antes de mostrarla y que el algoritmo abra con INICIO y cierre con FIN.",
           visual: "variable-box",
           teaches: ["repaso-variables"]
         }
@@ -371,51 +359,19 @@ export const variables: Topic = {
       exercises: [
         {
           kind: "predict_output",
-          id: "pseudo-variables-5-e1",
-          prompt: "¿Qué ciudad muestra el algoritmo a partir de la copia?",
+          id: "pseudo-variables-5-e5",
+          prompt: "¿Qué color muestra el algoritmo al final?",
           code: [
             "INICIO",
-            "  ciudad <- \"Rosario\"",
-            "  lugar <- ciudad",
-            "  ESCRIBIR lugar",
+            "  final <- \"azul\"",
+            "  color <- final",
+            "  final <- \"rojo\"",
+            "  ESCRIBIR color",
             "FIN"
           ],
-          acceptedOutputs: ["Rosario"],
+          acceptedOutputs: ["azul"],
           explanation:
-            "lugar copia el valor de ciudad y ESCRIBIR muestra ese valor, no el nombre de la variable. El error típico es responder ciudad o lugar en lugar de Rosario.",
-          concept: "repaso-variables",
-          requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
-        },
-        {
-          kind: "mc",
-          id: "pseudo-variables-5-e2",
-          prompt: "Si nombre guarda \"Ana\", ¿qué muestra ESCRIBIR nombre?",
-          options: [
-            "Muestra la palabra ESCRIBIR",
-            "Muestra la palabra nombre",
-            "Muestra \"nombre\" con comillas",
-            "Muestra el valor Ana"
-          ],
-          correctIndex: 3,
-          explanation:
-            "ESCRIBIR recibe la variable y muestra el valor que guarda, en este caso Ana. El error típico es creer que muestra el nombre de la variable.",
-          concept: "repaso-variables",
-          requires: ["variables", "escribir-salida"]
-        },
-        {
-          kind: "fill_blank",
-          id: "pseudo-variables-5-e3",
-          prompt: "Completá la asignación que cambia la nota a mal:",
-          codeTemplate: [
-            "INICIO",
-            "  nota <- \"bien\"",
-            "  nota <- ___",
-            "  ESCRIBIR nota",
-            "FIN"
-          ],
-          blanks: [{ options: ["\"mal\"", "nota", "ESCRIBIR"], correctIndex: 0 }],
-          explanation:
-            "La segunda asignación reemplaza el valor anterior por el texto mal. El error típico es escribir nota <- nota, que deja la nota en bien.",
+            "color guarda una copia de final cuando valía azul, y no cambia cuando final pasa a rojo. El error típico es creer que color sigue a final después de la copia.",
           concept: "repaso-variables",
           requires: [
             "variables",
@@ -427,24 +383,52 @@ export const variables: Topic = {
         },
         {
           kind: "mc",
+          id: "pseudo-variables-5-e6",
+          prompt: "¿Cuál algoritmo guarda 5 en puntos y lo muestra?",
+          options: [
+            "INICIO, puntos = 5, ESCRIBIR puntos, FIN",
+            "INICIO, ESCRIBIR puntos, puntos <- 5, FIN",
+            "INICIO, puntos <- 5, ESCRIBIR puntos, FIN",
+            "INICIO, 5 <- puntos, ESCRIBIR puntos, FIN"
+          ],
+          correctIndex: 2,
+          explanation:
+            "El algoritmo asigna 5 a puntos con <- y recién después lo muestra con ESCRIBIR. El error típico es mostrar antes de asignar o invertir los lados de la flecha.",
+          concept: "repaso-variables",
+          requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "fill_blank",
+          id: "pseudo-variables-5-e7",
+          prompt: "Completá la asignación que guarda una copia de clave:",
+          codeTemplate: [
+            "INICIO",
+            "  clave <- 42",
+            "  copia <- ___",
+            "  ESCRIBIR copia",
+            "FIN"
+          ],
+          blanks: [{ options: ["clave", "copia", "ESCRIBIR"], correctIndex: 0 }],
+          explanation:
+            "Para copiar el valor de clave se escribe copia <- clave y ESCRIBIR muestra 42. El error típico es escribir copia <- copia, que usa una variable que todavía no tiene valor.",
+          concept: "repaso-variables",
+          requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "mc",
           id: "pseudo-variables-5-e4",
           prompt: "¿Qué error hay en INICIO, ESCRIBIR total, total <- 5, FIN?",
           options: [
-            "Se muestra total antes de darle un valor",
-            "Se asigna total después de mostrarlo y eso funciona",
+            "Sobra INICIO al principio del algoritmo",
+            "Se asigna total después de mostrarlo y está bien",
             "Falta FIN al final del algoritmo escrito",
-            "Sobra INICIO al principio del algoritmo"
+            "Se muestra total antes de darle un valor"
           ],
-          correctIndex: 0,
+          correctIndex: 3,
           explanation:
             "total todavía no tiene valor cuando se ejecuta ESCRIBIR, así que el programa falla en esa línea. El error típico es mover la asignación después de la salida.",
           concept: "repaso-variables",
-          requires: [
-            "variables",
-            "asignacion",
-            "estructura-algoritmo",
-            "escribir-salida"
-          ]
+          requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
         }
       ]
     }

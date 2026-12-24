@@ -27,7 +27,7 @@ export const contadoresYAcumuladores: Topic = {
         {
           title: "Inicializar y actualizar",
           text: "Inicializá antes del bucle y actualizá adentro. Ejemplo completo: INICIO, cont <- 0, PARA i <- 1 HASTA 3 HACER cont <- cont + 1 FIN PARA, ESCRIBIR cont, FIN muestra 3.",
-          visual: "counter",
+          visual: "assignment-update",
           teaches: [
             "contador-bucle",
             "para-bucle",
@@ -46,12 +46,12 @@ export const contadoresYAcumuladores: Topic = {
           id: "pseudo-contadores-acumuladores-1-e1",
           prompt: "¿Qué es un contador?",
           options: [
-            "Una variable que aumenta cuando pasa algo",
-            "Un bucle que se repite sin terminar",
             "Un texto que muestra la pantalla al final",
+            "Un bucle que se repite sin terminar",
+            "Una variable que aumenta cuando pasa algo",
             "Una variable que nunca cambia de valor"
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "Un contador es una variable que se inicializa y aumenta cada vez que ocurre el evento que querés contar. El error típico es confundirlo con un bucle o con una salida.",
           concept: "contador-bucle",
@@ -93,11 +93,11 @@ export const contadoresYAcumuladores: Topic = {
           prompt: "¿Dónde se inicializa un contador?",
           options: [
             "Después de mostrar el resultado",
-            "Antes de empezar el bucle",
+            "En ninguna parte, ya viene con valor",
             "Solo adentro del SI cuando pasa algo",
-            "En ninguna parte, ya viene con valor"
+            "Antes de empezar el bucle"
           ],
-          correctIndex: 1,
+          correctIndex: 3,
           explanation:
             "El contador se pone en 0 antes de entrar al bucle para que no se pierda la cuenta anterior. El error típico es inicializarlo adentro del bucle o recién al final.",
           concept: "contador-bucle",
@@ -118,9 +118,9 @@ export const contadoresYAcumuladores: Topic = {
             "  ESCRIBIR cont",
             "FIN"
           ],
-          blanks: [{ options: ["a", "1", "cont + 1"], correctIndex: 2 }],
+          blanks: [{ options: ["a", "cont", "cont + 1"], correctIndex: 2 }],
           explanation:
-            "Cuando a > 5 se cumple, el contador se actualiza con cont + 1. El error típico es guardar 1 siempre y perder la cuenta que ya tenía.",
+            "Cuando a > 5 se cumple, el contador suma uno con cont + 1. El error típico es guardar el valor de a o dejar el contador como estaba.",
           concept: "contador-bucle",
           requires: [
             "variables",
@@ -142,22 +142,30 @@ export const contadoresYAcumuladores: Topic = {
         "Un acumulador es una variable que se inicializa antes del bucle y se actualiza en cada vuelta para juntar un total. Al terminar el bucle guarda la suma o el total recolectado.",
       cards: [
         {
-          title: "Una variable que acumula",
-          text: "Un acumulador es una variable que se actualiza en cada vuelta de un bucle para juntar un total. Se inicializa antes del bucle, por ejemplo suma <- 0, y dentro suma <- suma + valor.",
+          title: "Seguir el acumulador",
+          text: "Anotá el valor del acumulador antes del bucle y en cada vuelta. Ejemplo: INICIO, suma <- 0, PARA i <- 1 HASTA 4 HACER suma <- suma + i FIN PARA, ESCRIBIR suma, FIN da 1, 3, 6 y 10.",
           visual: "accumulator",
-          teaches: ["acumulador-bucle", "variables", "asignacion"]
+          teaches: [
+            "acumulador-bucle",
+            "variables",
+            "asignacion",
+            "expresiones-aritmeticas",
+            "para-bucle",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         },
         {
-          title: "Inicializar y sumar",
-          text: "Antes del bucle el acumulador se inicializa en 0. En cada vuelta se suma el valor nuevo al valor que ya tenía. Al terminar el bucle, el acumulador guarda el total de todas las vueltas.",
+          title: "Antes y después del bucle",
+          text: "Antes del bucle el acumulador vale 0; al terminar guarda el total. Si se muestra adentro, ves una línea por vuelta en vez del total.",
           visual: "accumulator",
+          teaches: ["acumulador-bucle"]
+        },
+        {
+          title: "Un valor nuevo por vuelta",
+          text: "En cada vuelta, suma <- suma + i calcula el valor con lo que suma ya tenía y lo guarda de nuevo. Por eso suma crece en lugar de reiniciarse.",
+          visual: "assignment-update",
           teaches: ["acumulador-bucle", "asignacion-sobrescribe"]
-        },
-        {
-          title: "Ejemplo completo",
-          text: "Un acumulador guarda el total de todas las vueltas. Ejemplo completo: INICIO, suma <- 0, PARA i <- 1 HASTA 5 HACER suma <- suma + i FIN PARA, ESCRIBIR suma, FIN muestra 15.",
-          visual: "accumulator",
-          teaches: ["acumulador-bucle", "asignacion"]
         }
       ],
       soundscape: "memory",
@@ -192,19 +200,20 @@ export const contadoresYAcumuladores: Topic = {
         },
         {
           kind: "mc",
-          id: "s1-acumulador-e2",
-          prompt: "¿Qué hace un acumulador dentro de un bucle?",
-          options: [
-            "Muestra el resultado en pantalla cada vuelta",
-            "Reinicia el bucle desde el principio otra vez",
-            "Guarda y actualiza un total en cada vuelta",
-            "Cuenta cuántas variables existen en total"
-          ],
-          correctIndex: 2,
+          id: "s1-acumulador-e5",
+          prompt:
+            "En el algoritmo con suma <- 0 y PARA i <- 1 HASTA 3 HACER suma <- suma + i, ¿qué valor tiene suma después de la segunda vuelta?",
+          options: ["3", "2", "1", "6"],
+          correctIndex: 0,
           explanation:
-            "Un acumulador junta valores: se inicializa antes del bucle y en cada vuelta suma o agrega el valor nuevo al total. El error típico es confundirlo con una salida o con un reinicio del bucle.",
+            "Después de la primera vuelta suma vale 1 y en la segunda suma 1 + 2 = 3. El error típico es saltar al total final 6 o quedarse con el valor de i.",
           concept: "acumulador-bucle",
-          requires: ["variables", "asignacion"]
+          requires: [
+            "variables",
+            "asignacion",
+            "expresiones-aritmeticas",
+            "para-bucle"
+          ]
         },
         {
           kind: "fill_blank",
@@ -248,7 +257,7 @@ export const contadoresYAcumuladores: Topic = {
           ],
           acceptedOutputs: ["8"],
           explanation:
-            "El acumulador suma 2 en cada una de las cuatro vueltas, así que termina en 8. El error típico es sumar el índice i en lugar del valor que aparece en la línea.",
+            "El acumulador suma 2 en cada una de las cuatro vueltas, así que termina en 8. El error típico es sumar el contador i en lugar del valor que aparece en la línea.",
           concept: "acumulador-bucle",
           requires: [
             "variables",
@@ -269,15 +278,15 @@ export const contadoresYAcumuladores: Topic = {
         "Para escribir un contador o acumulador se inicializa antes del bucle, se actualiza adentro y se muestra después de cerrar.",
       cards: [
         {
-          title: "Inicializar antes",
-          text: "Antes del bucle poné el contador o acumulador en 0. Si lo inicializás adentro, cada vuelta pierde lo que juntaste.",
+          title: "Armar el patrón",
+          text: "Un contador o acumulador se escribe en tres lugares: se inicializa antes del bucle, se actualiza adentro y se muestra después de cerrar.",
           visual: "counter",
-          teaches: ["escritura-contador", "acumulador-bucle", "asignacion"]
+          teaches: ["escritura-contador", "contador-bucle", "acumulador-bucle"]
         },
         {
           title: "Actualizar adentro",
           text: "El aumento va dentro del bucle, en el lugar donde corresponde. Ejemplo completo: INICIO, cont <- 0, MIENTRAS cont < 2 HACER cont <- cont + 1 FIN MIENTRAS, ESCRIBIR cont, FIN.",
-          visual: "counter",
+          visual: "assignment-update",
           teaches: [
             "escritura-contador",
             "contador-bucle",
@@ -301,26 +310,29 @@ export const contadoresYAcumuladores: Topic = {
       exercises: [
         {
           kind: "fill_blank",
-          id: "pseudo-contadores-acumuladores-3-e1",
-          prompt: "Completá la inicialización del contador antes del bucle:",
+          id: "pseudo-contadores-acumuladores-3-e5",
+          prompt: "Completá la línea que suma cada vuelta en el MIENTRAS:",
           codeTemplate: [
             "INICIO",
-            "  cont <- ___",
-            "  PARA i <- 1 HASTA 3 HACER",
-            "    cont <- cont + 1",
-            "  FIN PARA",
-            "  ESCRIBIR cont",
+            "  suma <- 0",
+            "  n <- 1",
+            "  MIENTRAS n <= 4 HACER",
+            "    suma <- ___",
+            "    n <- n + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR suma",
             "FIN"
           ],
-          blanks: [{ options: ["1", "0", "cont"], correctIndex: 1 }],
+          blanks: [{ options: ["suma + n", "0", "n - suma"], correctIndex: 0 }],
           explanation:
-            "El contador arranca en 0 para que las tres vueltas lo dejen en 3. El error típico es arrancar en 1 y obtener 4 al final.",
+            "En cada vuelta suma se actualiza con suma + n y al final el acumulador vale 10. El error típico es reiniciar suma en 0 o restarle n en lugar de sumarlo.",
           concept: "escritura-contador",
           requires: [
             "variables",
             "asignacion",
             "expresiones-aritmeticas",
-            "para-bucle",
+            "comparaciones",
+            "mientras-bucle",
             "estructura-algoritmo",
             "escribir-salida"
           ]
@@ -352,31 +364,40 @@ export const contadoresYAcumuladores: Topic = {
         },
         {
           kind: "mc",
-          id: "pseudo-contadores-acumuladores-3-e3",
-          prompt: "¿Dónde se muestra el contador si querés ver el total al final?",
+          id: "pseudo-contadores-acumuladores-3-e6",
+          prompt:
+            "¿Qué error tiene INICIO, cont <- 0, PARA i <- 1 HASTA 3 HACER, cont <- cont + 1, ESCRIBIR cont, FIN PARA, FIN?",
           options: [
-            "Dentro del encabezado del PARA",
-            "Adentro del bucle en cada vuelta",
-            "Antes de inicializar el contador",
-            "Después de cerrar el bucle"
+            "Falta inicializar cont antes del PARA",
+            "Muestra cont adentro del bucle y no el total final",
+            "El aumento va fuera del bucle",
+            "Sobra FIN PARA al final del algoritmo"
           ],
-          correctIndex: 3,
+          correctIndex: 1,
           explanation:
-            "Para ver el total final, ESCRIBIR va después de FIN PARA o FIN MIENTRAS. El error típico es mostrarlo adentro y obtener una línea por vuelta.",
+            "ESCRIBIR está adentro del PARA, así que muestra una línea por vuelta en lugar del total 3. El error típico es confundir el resultado final con la salida de cada vuelta.",
           concept: "escritura-contador",
-          requires: ["para-bucle"]
+          requires: [
+            "variables",
+            "asignacion",
+            "expresiones-aritmeticas",
+            "para-bucle",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         },
         {
           kind: "mc",
           id: "pseudo-contadores-acumuladores-3-e4",
-          prompt: "¿Qué pasa si inicializás cont <- 0 adentro de un PARA de cuatro vueltas y después sumás uno?",
+          prompt:
+            "¿Qué pasa si inicializás cont <- 0 adentro de un PARA de cuatro vueltas y después sumás uno?",
           options: [
-            "cont termina valiendo 1, no 4",
+            "El contador no se puede mostrar porque se creó adentro del PARA",
             "cont termina valiendo 4 igual",
-            "El programa no compila por la asignación",
+            "cont termina valiendo 1, no 4",
             "cont termina valiendo 0 siempre"
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "Cada vuelta reinicia cont en 0 y después suma uno, así que al terminar queda en 1. El error típico es inicializar adentro del bucle y perder la cuenta anterior.",
           concept: "escritura-contador",
@@ -405,7 +426,7 @@ export const contadoresYAcumuladores: Topic = {
         {
           title: "Ejemplo completo",
           text: "Ejemplo completo: INICIO, cont <- 0, PARA i <- 1 HASTA 4 HACER SI i MOD 2 == 0 ENTONCES cont <- cont + 1 FIN SI FIN PARA, ESCRIBIR cont, FIN.",
-          visual: "counter",
+          visual: "assignment-update",
           teaches: [
             "uso-contador",
             "contador-bucle",
@@ -491,11 +512,11 @@ export const contadoresYAcumuladores: Topic = {
           prompt: "¿Cuándo conviene un contador y cuándo un acumulador?",
           options: [
             "Contador para sumar valores y acumulador para contar eventos",
-            "Contador para contar eventos y acumulador para sumar valores",
+            "Los dos se usan solo sin bucles dentro del algoritmo",
             "Los dos sirven solo para mostrar textos en pantalla",
-            "Los dos se usan solo sin bucles dentro del algoritmo"
+            "Contador para contar eventos y acumulador para sumar valores"
           ],
-          correctIndex: 1,
+          correctIndex: 3,
           explanation:
             "El contador suma 1 por cada evento y el acumulador suma valores que pueden variar. El error típico es intercambiarlos y usar cada uno para lo que no corresponde.",
           concept: "uso-contador",
@@ -507,12 +528,12 @@ export const contadoresYAcumuladores: Topic = {
           prompt:
             "En el ejemplo que cuenta pares con MOD dentro del PARA, ¿dónde va cont <- cont + 1?",
           options: [
-            "Después del ESCRIBIR, para mostrar el total",
-            "Antes del PARA, para contar todas las vueltas",
             "Dentro del SI, para contar solo las vueltas pares",
+            "Antes del PARA, para contar todas las vueltas",
+            "Después del ESCRIBIR, para mostrar el total",
             "En el encabezado del PARA, junto al contador i"
           ],
-          correctIndex: 2,
+          correctIndex: 0,
           explanation:
             "El aumento va dentro del SI para que solo cuente cuando se cumple la condición de par. El error típico es ponerlo en cada vuelta y contar todos los números.",
           concept: "uso-contador",
@@ -559,7 +580,7 @@ export const contadoresYAcumuladores: Topic = {
         {
           title: "Separar lo que contás de lo que sumás",
           text: "Antes de escribir el código decidí qué contás y qué sumás. Si mezclás las dos ideas en una sola variable, el resultado deja de tener sentido.",
-          visual: "counter",
+          visual: "variable-box",
           teaches: ["contar-acumular"]
         }
       ],
@@ -634,11 +655,11 @@ export const contadoresYAcumuladores: Topic = {
           prompt: "¿Qué problema hay si usás la misma variable para contar y para sumar?",
           options: [
             "Se muestran dos veces los mismos mensajes",
-            "No pasa nada, los dos usos son equivalentes",
-            "El programa pierde el bucle y no termina",
-            "Mezcla dos totales distintos en un solo valor"
+            "Mezcla dos totales distintos en un solo valor",
+            "El programa se queda en un bucle infinito",
+            "No pasa nada, los dos usos son equivalentes"
           ],
-          correctIndex: 3,
+          correctIndex: 1,
           explanation:
             "Una variable no puede guardar a la vez la cantidad de eventos y la suma de sus valores. El error típico es reutilizar la misma variable y perder la separación entre cuenta y total.",
           concept: "contar-acumular",
@@ -649,12 +670,12 @@ export const contadoresYAcumuladores: Topic = {
           id: "pseudo-contadores-acumuladores-5-e4",
           prompt: "En un bucle que cuenta aprobados y suma sus notas, ¿qué hace cada variable?",
           options: [
-            "El contador cuenta aprobados y el acumulador suma notas",
-            "El contador suma notas y el acumulador cuenta aprobados",
             "Las dos variables cuentan aprobados al mismo tiempo",
+            "El contador suma notas y el acumulador cuenta aprobados",
+            "El contador cuenta aprobados y el acumulador suma notas",
             "Las dos variables suman notas y no cuentan nada"
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "El contador aumenta de a uno por cada aprobado y el acumulador añade la nota de cada uno. El error típico es intercambiar los roles y mezclar cantidad con total.",
           concept: "contar-acumular",

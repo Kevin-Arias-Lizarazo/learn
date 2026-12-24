@@ -23,7 +23,7 @@ interface VisualProps {
   replayKey: number;
 }
 
-/** Synergy: separate parts lift little, together they lift the load high. */
+/** Synergy: separate people cannot move the load; together they lift it. */
 export function SynergyVisual({ replayKey }: VisualProps) {
   const layout = VISUAL_LAYOUTS.synergy;
   const story = useVisualStory(VISUAL_SPECS.synergy, replayKey);
@@ -64,20 +64,19 @@ export function SynergyVisual({ replayKey }: VisualProps) {
   });
   const leftLoadProps = useAnimatedProps(() => {
     const appear = windowProgress(time.value, 700, 1400);
-    const solo = windowProgress(time.value, 1700, 3300);
-    const lift = Math.sin(solo * Math.PI) * 5;
+    const trying = windowProgress(time.value, 1700, 3300);
+    const strain = Math.sin(trying * Math.PI);
     return {
       opacity: appear,
-      y: loadLeft.y - lift,
-      strokeDashoffset: interpolate(appear, [0, 1], [leftLoadLength, 0])
+      y: loadLeft.y,
+      strokeDashoffset: interpolate(appear, [0, 1], [leftLoadLength, 0]),
+      fillOpacity: 0.5 + strain * 0.15
     };
   });
-  const leftLoadTextProps = useAnimatedProps(() => {
-    const appear = windowProgress(time.value, 700, 1400);
-    const solo = windowProgress(time.value, 1700, 3300);
-    const lift = Math.sin(solo * Math.PI) * 5;
-    return { opacity: appear, y: loadLeftText.y - lift };
-  });
+  const leftLoadTextProps = useAnimatedProps(() => ({
+    opacity: windowProgress(time.value, 700, 1400),
+    y: loadLeftText.y
+  }));
   const rightLoadProps = useAnimatedProps(() => {
     const appear = windowProgress(time.value, 2900, 3500);
     const lift = windowProgress(time.value, 3700, 5200);
@@ -85,7 +84,7 @@ export function SynergyVisual({ replayKey }: VisualProps) {
     const pulse = ambientPulse(ambient.value, done);
     return {
       opacity: appear,
-      y: loadRight.y + (1 - lift) * 46,
+      y: loadRight.y + (1 - lift) * SYNERGY_INITIAL_OFFSET,
       strokeDashoffset: interpolate(appear, [0, 1], [rightLoadLength, 0]),
       fillOpacity: 0.85 + pulse * 0.15
     };
@@ -93,7 +92,10 @@ export function SynergyVisual({ replayKey }: VisualProps) {
   const rightLoadTextProps = useAnimatedProps(() => {
     const appear = windowProgress(time.value, 2900, 3500);
     const lift = windowProgress(time.value, 3700, 5200);
-    return { opacity: appear, y: loadRightText.y + (1 - lift) * 46 };
+    return {
+      opacity: appear,
+      y: loadRightText.y + (1 - lift) * SYNERGY_INITIAL_OFFSET
+    };
   });
   const noteProps = useAnimatedProps(() => ({
     opacity: windowProgress(time.value, 5500, 6300)
@@ -146,33 +148,31 @@ export function SynergyVisual({ replayKey }: VisualProps) {
         {titleRight.text}
       </SvgText>
 
-      {LEFT_PARTS.map((part, index) => (
-        <PartDot key={`l-${index}`} part={part} index={index} time={time} start={index * 180} />
-      ))}
-      {RIGHT_PARTS.map((part, index) => (
-        <PartDot key={`r-${index}`} part={part} index={index} time={time} start={2900 + index * 180} />
-      ))}
-      {RIGHT_PARTS.map((part, index) => (
-        <LinkLine
-          key={`link-${index}`}
-          x1={part.cx}
-          y1={part.cy}
-          x2={loadRight.x + loadRight.w / 2}
-          y2={loadRight.y + loadRight.h - 2}
+      {LEFT_PEOPLE.map((person, index) => (
+        <Person
+          key={`left-person-${index}`}
+          x={person.x}
+          color={person.color}
           time={time}
-          start={3300 + index * 140}
+          start={index * 180}
         />
       ))}
-      {LEFT_PARTS.slice(1).map((part, index) => (
-        <AnimatedLine
-          key={`l-link-${index}`}
-          x1={part.cx}
-          y1={part.cy}
-          x2={LEFT_PARTS[index]?.cx ?? part.cx}
-          y2={LEFT_PARTS[index]?.cy ?? part.cy}
-          stroke={colors.borderSoft}
-          strokeWidth={1.5}
-          opacity={0.6}
+      {RIGHT_PEOPLE.map((person, index) => (
+        <Person
+          key={`right-person-${index}`}
+          x={person.x}
+          color={person.color}
+          time={time}
+          start={2800 + index * 160}
+        />
+      ))}
+      {RIGHT_PEOPLE.map((person, index) => (
+        <Rope
+          key={`rope-${index}`}
+          x={person.x}
+          load={loadRight}
+          time={time}
+          start={3300 + index * 140}
         />
       ))}
 
@@ -239,73 +239,76 @@ export function SynergyVisual({ replayKey }: VisualProps) {
   );
 }
 
-const LEFT_PARTS = [
-  { cx: 52, cy: 148, color: colors.planetA },
-  { cx: 78, cy: 148, color: colors.planetB },
-  { cx: 104, cy: 148, color: colors.planetC }
+const SYNERGY_INITIAL_OFFSET = 54;
+const LEFT_PEOPLE = [
+  { x: 42, color: colors.planetA },
+  { x: 78, color: colors.planetB },
+  { x: 114, color: colors.planetC }
+] as const;
+const RIGHT_PEOPLE = [
+  { x: 206, color: colors.planetA },
+  { x: 242, color: colors.planetB },
+  { x: 278, color: colors.planetC }
 ] as const;
 
-const RIGHT_PARTS = [
-  { cx: 210, cy: 132, color: colors.planetA },
-  { cx: 242, cy: 132, color: colors.planetB },
-  { cx: 274, cy: 132, color: colors.planetC }
-] as const;
-
-function PartDot({
-  part,
-  index,
+function Person({
+  x,
+  color,
   time,
   start
 }: {
-  part: { cx: number; cy: number; color: string };
-  index: number;
+  x: number;
+  color: string;
   time: SharedValue<number>;
   start: number;
 }) {
-  const props = useAnimatedProps(() => {
+  const lineProps = useAnimatedProps(() => ({
+    opacity: windowProgress(time.value, start, start + 600)
+  }));
+  const headProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, start, start + 600);
-    return {
-      r: interpolate(p, [0, 1], [0, 8]),
-      opacity: p
-    };
+    return { r: interpolate(p, [0, 1], [0, 4]), opacity: p };
   });
   return (
-    <AnimatedCircle cx={part.cx} cy={part.cy} fill={part.color} animatedProps={props} />
+    <>
+      <AnimatedCircle cx={x} cy={145} fill={color} animatedProps={headProps} />
+      <AnimatedLine x1={x} y1={149} x2={x} y2={155} stroke={color} strokeWidth={2} strokeLinecap="round" animatedProps={lineProps} />
+      <AnimatedLine x1={x - 4} y1={151} x2={x + 4} y2={151} stroke={color} strokeWidth={2} strokeLinecap="round" animatedProps={lineProps} />
+      <AnimatedLine x1={x} y1={155} x2={x - 3} y2={158} stroke={color} strokeWidth={2} strokeLinecap="round" animatedProps={lineProps} />
+      <AnimatedLine x1={x} y1={155} x2={x + 3} y2={158} stroke={color} strokeWidth={2} strokeLinecap="round" animatedProps={lineProps} />
+    </>
   );
 }
 
-function LinkLine({
-  x1,
-  y1,
-  x2,
-  y2,
+function Rope({
+  x,
+  load,
   time,
   start
 }: {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
+  x: number;
+  load: { x: number; y: number; w: number; h: number };
   time: SharedValue<number>;
   start: number;
 }) {
-  const length = lineLength(x1, y1, x2, y2);
+  const centerX = load.x + load.w / 2;
   const props = useAnimatedProps(() => {
-    const p = windowProgress(time.value, start, start + 1200);
+    const lift = windowProgress(time.value, 3700, 5200);
+    const loadY = load.y + (1 - lift) * SYNERGY_INITIAL_OFFSET;
     return {
-      opacity: p,
-      strokeDashoffset: interpolate(p, [0, 1], [length, 0])
+      x2: centerX,
+      y2: loadY + load.h,
+      opacity: windowProgress(time.value, start, start + 700)
     };
   });
   return (
     <AnimatedLine
-      x1={x1}
-      y1={y1}
-      x2={x2}
-      y2={y2}
+      x1={x}
+      y1={149}
+      x2={centerX}
+      y2={load.y + load.h}
       stroke={colors.success}
       strokeWidth={1.5}
-      strokeDasharray={dashArray(length)}
       animatedProps={props}
     />
   );
@@ -690,25 +693,18 @@ export function HomeostasisVisual({ replayKey }: VisualProps) {
   );
 }
 
-/** Equifinality: three different paths reach the same goal. */
+/** Equifinality: different initial conditions and paths reach the same final state. */
 export function EquifinalityVisual({ replayKey }: VisualProps) {
   const layout = VISUAL_LAYOUTS.equifinality;
   const story = useVisualStory(VISUAL_SPECS.equifinality, replayKey);
   const { time, ambient } = story;
 
-  const start = layoutBox(layout, "start");
   const goal = layoutBox(layout, "goal");
   const top = layoutText(layout, "top");
-  const startText = layoutText(layout, "start");
   const goalText = layoutText(layout, "goal");
   const bottom = layoutText(layout, "bottom");
-  const startLength = roundedRectPerimeter(start.w, start.h, 12);
-  const goalLength = roundedRectPerimeter(goal.w, goal.h, 12);
+  const goalLength = roundedRectPerimeter(goal.w, goal.h, 14);
 
-  const startProps = useAnimatedProps(() => {
-    const p = windowProgress(time.value, 0, 1100);
-    return { opacity: p, strokeDashoffset: interpolate(p, [0, 1], [startLength, 0]) };
-  });
   const goalProps = useAnimatedProps(() => {
     const p = windowProgress(time.value, 500, 1500);
     const done = windowProgress(time.value, 5700, 6300);
@@ -739,30 +735,11 @@ export function EquifinalityVisual({ replayKey }: VisualProps) {
         fontFamily={svgFontFamily}>
         {top.text}
       </AnimatedText>
-      <AnimatedRect
-        x={start.x}
-        y={start.y}
-        width={start.w}
-        height={start.h}
-        rx={12}
-        fill={colors.surfaceRaised}
-        stroke={colors.primaryBright}
-        strokeWidth={2}
-        strokeDasharray={dashArray(startLength)}
-        animatedProps={startProps}
-      />
-      <SvgText
-        x={startText.x}
-        y={startText.y}
-        fontSize={startText.fontSize}
-        textAnchor={startText.anchor}
-        fill={colors.primaryBright}
-        fontWeight="800"
-        fontFamily={svgFontFamily}>
-        {startText.text}
-      </SvgText>
       {EQUIFINALITY_PATHS.map((path, index) => (
-        <PathLine key={path.id} path={path} index={index} time={time} />
+        <StartDot key={`start-${path.id}`} path={path} index={index} time={time} />
+      ))}
+      {EQUIFINALITY_PATHS.map((path, index) => (
+        <PathLine key={path.id} path={path} time={time} />
       ))}
       {EQUIFINALITY_PATHS.map((path, index) => (
         <PathTraveler key={`token-${path.id}`} path={path} index={index} time={time} />
@@ -772,7 +749,7 @@ export function EquifinalityVisual({ replayKey }: VisualProps) {
         y={goal.y}
         width={goal.w}
         height={goal.h}
-        rx={12}
+        rx={14}
         fill={colors.successSoft}
         stroke={colors.success}
         strokeWidth={2.5}
@@ -807,32 +784,61 @@ export function EquifinalityVisual({ replayKey }: VisualProps) {
 const EQUIFINALITY_PATHS = [
   {
     id: "upper",
-    p0: [70, 86],
-    p1: [125, 34],
-    p2: [195, 34],
-    p3: [250, 86],
+    start: [40, 50],
+    p0: [48, 50],
+    p1: [105, 28],
+    p2: [170, 48],
+    p3: [228, 80],
     color: colors.accent,
     drawStart: 1700
   },
   {
     id: "middle",
-    p0: [70, 95],
-    p1: [130, 95],
-    p2: [190, 95],
-    p3: [250, 95],
+    start: [40, 95],
+    p0: [48, 95],
+    p1: [110, 70],
+    p2: [170, 110],
+    p3: [228, 95],
     color: colors.planetA,
     drawStart: 1900
   },
   {
     id: "lower",
-    p0: [70, 104],
-    p1: [125, 156],
-    p2: [195, 156],
-    p3: [250, 104],
+    start: [40, 140],
+    p0: [48, 140],
+    p1: [105, 162],
+    p2: [170, 122],
+    p3: [228, 110],
     color: colors.warning,
     drawStart: 2100
   }
 ] as const;
+
+function StartDot({
+  path,
+  index,
+  time
+}: {
+  path: (typeof EQUIFINALITY_PATHS)[number];
+  index: number;
+  time: SharedValue<number>;
+}) {
+  const props = useAnimatedProps(() => {
+    const p = windowProgress(time.value, index * 150, index * 150 + 550);
+    return {
+      r: interpolate(p, [0, 1], [0, 7]),
+      opacity: p
+    };
+  });
+  return (
+    <AnimatedCircle
+      cx={path.start[0]}
+      cy={path.start[1]}
+      fill={path.color}
+      animatedProps={props}
+    />
+  );
+}
 
 function pathD(path: (typeof EQUIFINALITY_PATHS)[number]): string {
   return `M ${path.p0[0]} ${path.p0[1]} C ${path.p1[0]} ${path.p1[1]} ${path.p2[0]} ${path.p2[1]} ${path.p3[0]} ${path.p3[1]}`;
@@ -849,11 +855,9 @@ function pathLength(path: (typeof EQUIFINALITY_PATHS)[number]): number {
 
 function PathLine({
   path,
-  index,
   time
 }: {
   path: (typeof EQUIFINALITY_PATHS)[number];
-  index: number;
   time: SharedValue<number>;
 }) {
   const length = pathLength(path);

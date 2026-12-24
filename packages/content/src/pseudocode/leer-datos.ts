@@ -69,11 +69,11 @@ export const leerDatos: Topic = {
           prompt: "¿Qué hace LEER edad en pseudocódigo?",
           options: [
             "Muestra el valor de edad en la pantalla",
-            "Espera un dato de la persona y lo guarda en edad",
+            "Muestra dos veces el valor de edad",
             "Borra el contenido que tenía la variable edad",
-            "Repite la variable edad dos veces seguidas"
+            "Espera un dato de la persona y lo guarda en edad"
           ],
-          correctIndex: 1,
+          correctIndex: 3,
           explanation:
             "LEER recibe un dato de la persona y lo guarda en la variable que le indicás, en este caso edad. El error típico es confundir LEER con ESCRIBIR, que hace lo contrario.",
           concept: "leer-entrada",
@@ -142,12 +142,12 @@ export const leerDatos: Topic = {
           id: "pseudo-leer-datos-2-e2",
           prompt: "Si se ingresan \"5\" y \"9\", con LEER a seguido de LEER b, ¿qué variable recibe 9?",
           options: [
-            "Ninguna variable recibe 9",
-            "La variable a recibe 9",
             "La variable b recibe 9",
+            "La variable a recibe 9",
+            "Ninguna variable recibe 9",
             "Las dos variables reciben 9"
           ],
-          correctIndex: 2,
+          correctIndex: 0,
           explanation:
             "El primer LEER toma el primer dato y el segundo LEER toma el siguiente, así que b recibe 9. El error típico es asignar el segundo dato a la primera variable del código.",
           concept: "seguimiento-entrada",
@@ -176,11 +176,11 @@ export const leerDatos: Topic = {
           prompt: "Si la persona escribe \"7\", ¿qué muestra INICIO, LEER n, ESCRIBIR n, FIN?",
           options: [
             "No muestra ningún valor",
-            "Muestra la letra n",
+            "Muestra el valor 7",
             "Muestra el texto \"7\"",
-            "Muestra el valor 7"
+            "Muestra la letra n"
           ],
-          correctIndex: 3,
+          correctIndex: 1,
           explanation:
             "LEER guarda 7 en n y ESCRIBIR muestra el valor que quedó en la variable. El error típico es creer que ESCRIBIR muestra el nombre de la variable.",
           concept: "seguimiento-entrada",
@@ -195,8 +195,8 @@ export const leerDatos: Topic = {
         "Para escribir un LEER se pone la palabra LEER seguida del nombre de la variable, y conviene avisar antes con ESCRIBIR.",
       cards: [
         {
-          title: "LEER y el nombre",
-          text: "Se escribe LEER seguido de la variable que recibe el dato, sin comillas ni paréntesis: LEER edad. Ejemplo completo: INICIO, LEER edad, ESCRIBIR edad, FIN.",
+          title: "Pedir y guardar",
+          text: "Para escribir un LEER, decidí el nombre de la variable y después poné LEER delante: LEER edad. Ejemplo completo: INICIO, LEER edad, ESCRIBIR \"Tenés \", edad, FIN.",
           visual: "keyboard-input",
           teaches: ["escritura-leer", "leer-entrada", "estructura-algoritmo", "escribir-salida"]
         },
@@ -207,10 +207,10 @@ export const leerDatos: Topic = {
           teaches: ["escritura-leer"]
         },
         {
-          title: "Un dato, una variable",
-          text: "Cada LEER guarda su dato en una variable distinta si vas a necesitar los dos. Si repetís la misma variable, el segundo dato reemplaza al primero.",
+          title: "Errores al escribir LEER",
+          text: "No uses comillas ni flechas al leer: se escribe LEER nombre, no LEER \"nombre\" ni nombre <- LEER. Cada LEER guarda en la variable que nombrás.",
           visual: "variable-box",
-          teaches: ["escritura-leer", "asignacion-sobrescribe"]
+          teaches: ["escritura-leer", "leer-entrada"]
         }
       ],
       soundscape: "machine",
@@ -218,20 +218,24 @@ export const leerDatos: Topic = {
       exercises: [
         {
           kind: "fill_blank",
-          id: "pseudo-leer-datos-3-e1",
+          id: "pseudo-leer-datos-3-e5",
           prompt:
-            "Si la persona escribe \"4\" y después \"9\", completá el algoritmo que lee dos valores y los muestra:",
+            "Si la persona escribe \"Ana\" y después \"25\", completá las dos líneas que leen nombre y edad:",
           codeTemplate: [
             "INICIO",
-            "  ESCRIBIR \"Primer número: \"",
-            "  ___ a",
-            "  LEER b",
-            "  ESCRIBIR \"a = \", a, \", b = \", b",
+            "  ESCRIBIR \"Nombre: \"",
+            "  ___ nombre",
+            "  ESCRIBIR \"Edad: \"",
+            "  ___ edad",
+            "  ESCRIBIR \"Hola, \", nombre",
             "FIN"
           ],
-          blanks: [{ options: ["LEER", "ESCRIBIR", "FIN"], correctIndex: 0 }],
+          blanks: [
+            { options: ["LEER", "ESCRIBIR", "FIN"], correctIndex: 0 },
+            { options: ["LEER", "ESCRIBIR", "FIN"], correctIndex: 0 }
+          ],
           explanation:
-            "La línea que recibe el primer dato debe empezar con LEER y guardarlo en a. El error típico es usar ESCRIBIR, que confirma el valor en lugar de leerlo.",
+            "Cada dato se recibe con LEER seguido de la variable que lo guarda, nombre y edad. El error típico es usar ESCRIBIR, que muestra en lugar de recibir el dato.",
           concept: "escritura-leer",
           requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
         },
@@ -240,12 +244,12 @@ export const leerDatos: Topic = {
           id: "pseudo-leer-datos-3-e2",
           prompt: "¿Cuál línea pide un dato y lo guarda en edad?",
           options: [
-            "LEER edad",
-            "ESCRIBIR edad",
             "edad <- LEER",
+            "ESCRIBIR edad",
+            "LEER edad",
             "LEER \"edad\""
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "LEER se escribe seguido del nombre de la variable, sin comillas ni flechas. El error típico es poner comillas o usar <- en lugar de la palabra LEER.",
           concept: "escritura-leer",
@@ -253,19 +257,19 @@ export const leerDatos: Topic = {
         },
         {
           kind: "mc",
-          id: "pseudo-leer-datos-3-e3",
-          prompt: "¿Qué conviene escribir antes de un LEER para indicar qué dato pedís?",
+          id: "pseudo-leer-datos-3-e6",
+          prompt: "¿Cuál línea está mal escrita para pedir un dato?",
           options: [
-            "Un FIN que cierre el algoritmo",
-            "Un ESCRIBIR que muestre el pedido",
-            "Otra asignación cualquiera",
-            "Un LEER adicional vacío"
+            "LEER edad",
+            "LEER nombre",
+            "ESCRIBIR \"Nombre: \"",
+            "LEER \"nombre\""
           ],
-          correctIndex: 1,
+          correctIndex: 3,
           explanation:
-            "Un ESCRIBIR antes avisa a la persona qué tiene que escribir. El error típico es dejar el LEER sin mensaje y que no se entienda qué dato se espera.",
+            "Después de LEER va el nombre de una variable, sin comillas: LEER nombre. El error típico es poner comillas alrededor del nombre de la variable.",
           concept: "escritura-leer",
-          requires: ["leer-entrada", "escribir-salida", "estructura-algoritmo"]
+          requires: ["leer-entrada", "escribir-salida"]
         },
         {
           kind: "order_steps",
@@ -331,12 +335,12 @@ export const leerDatos: Topic = {
           prompt:
             "Si la persona escribe \"Ana\", después de LEER nombre y copia <- nombre, ¿qué muestra ESCRIBIR copia?",
           options: [
-            "Muestra la palabra copia",
-            "Muestra la palabra nombre",
             "Muestra el valor Ana",
+            "Muestra la palabra nombre",
+            "Muestra la palabra copia",
             "Muestra el texto \"Ana\""
           ],
-          correctIndex: 2,
+          correctIndex: 0,
           explanation:
             "copia recibe el mismo valor que tenía nombre, así que ESCRIBIR muestra Ana. El error típico es creer que muestra el nombre de la variable copia.",
           concept: "uso-entrada",
@@ -393,8 +397,8 @@ export const leerDatos: Topic = {
       cards: [
         {
           title: "Leer, guardar, mostrar",
-          text: "Un programa con entrada suele pedir un dato, guardarlo en una variable y mostrarlo. Ejemplo completo: INICIO, LEER nombre, ESCRIBIR \"Hola, \", nombre, FIN.",
-          visual: "keyboard-input",
+          text: "Un programa con entrada suele pedir un dato, guardarlo en una variable y mostrarlo. Ejemplo completo: INICIO, LEER edad, ESCRIBIR \"Edad: \", edad, FIN.",
+          visual: "screen-output",
           teaches: ["repaso-entrada", "leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
         },
         {
@@ -404,10 +408,10 @@ export const leerDatos: Topic = {
           teaches: ["repaso-entrada"]
         },
         {
-          title: "Revisar el pedido",
-          text: "Antes de LEER, avisá con ESCRIBIR qué dato esperás. Así la persona sabe qué escribir y el programa se entiende mejor.",
-          visual: "screen-output",
-          teaches: ["repaso-entrada"]
+          title: "Dos datos y un cambio",
+          text: "Con dos LEER podés cargar dos variables y después cambiarlas o intercambiarlas usando una variable auxiliar. Ejemplo: INICIO, LEER a, LEER b, temp <- a, a <- b, b <- temp, FIN.",
+          visual: "swap-values",
+          teaches: ["repaso-entrada", "variables-auxiliares", "leer-entrada", "asignacion"]
         }
       ],
       soundscape: "crossroads",
@@ -418,12 +422,12 @@ export const leerDatos: Topic = {
           id: "pseudo-leer-datos-5-e1",
           prompt: "¿Qué error tiene INICIO, ESCRIBIR nombre, LEER nombre, FIN?",
           options: [
-            "Sobra el INICIO al principio del algoritmo",
             "Se lee nombre después de mostrarlo y funciona",
+            "Se muestra nombre antes de leerlo",
             "Falta FIN al final del algoritmo",
-            "Se muestra nombre antes de leerlo"
+            "Sobra el INICIO al principio del algoritmo"
           ],
-          correctIndex: 3,
+          correctIndex: 1,
           explanation:
             "ESCRIBIR se ejecuta antes del LEER, así que nombre todavía no tiene ningún valor. El error típico es poner la salida antes de la entrada.",
           concept: "repaso-entrada",
@@ -456,19 +460,31 @@ export const leerDatos: Topic = {
         },
         {
           kind: "fill_blank",
-          id: "pseudo-leer-datos-5-e3",
-          prompt: "Si la persona escribe \"8\", completá el valor que se muestra:",
+          id: "pseudo-leer-datos-5-e5",
+          prompt:
+            "Si la persona escribe \"3\" y \"7\", completá el intercambio de a y b:",
           codeTemplate: [
             "INICIO",
-            "  LEER numero",
-            "  ESCRIBIR \"Tu número: \", ___",
+            "  LEER a",
+            "  LEER b",
+            "  temp <- a",
+            "  a <- b",
+            "  b <- ___",
+            "  ESCRIBIR \"a = \", a, \", b = \", b",
             "FIN"
           ],
-          blanks: [{ options: ["LEER", "\"numero\"", "numero"], correctIndex: 2 }],
+          blanks: [{ options: ["temp", "a", "b"], correctIndex: 0 }],
           explanation:
-            "Para mostrar el dato recibido se usa la variable numero sin comillas. El error típico es mostrar la palabra numero como texto en lugar del valor.",
+            "Después de guardar a en temp y copiar b en a, b recupera el valor original desde temp. El error típico es escribir b <- a o b <- b y perder el intercambio.",
           concept: "repaso-entrada",
-          requires: ["leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
+          requires: [
+            "leer-entrada",
+            "variables",
+            "asignacion",
+            "variables-auxiliares",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         },
         {
           kind: "order_steps",

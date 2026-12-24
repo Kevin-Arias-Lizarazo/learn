@@ -42,7 +42,7 @@ export const algoritmos: Topic = {
             "Una secuencia finita y ordenada de pasos",
             "Un lenguaje de programación con reglas",
             "Una lista de tareas sueltas y sin orden",
-            "Un dibujo del hardware de la computadora"
+            "Un dibujo de las partes físicas de la computadora"
           ],
           correctIndex: 0,
           explanation:
@@ -191,7 +191,7 @@ export const algoritmos: Topic = {
         },
         {
           title: "Un paso por línea",
-          text: "Cada paso va en su propia línea y en el orden en que querés que ocurra. No juntes dos ideas distintas en la misma línea.",
+          text: "Cada paso va en su propia línea y en el orden en que querés que ocurra. No juntés dos ideas distintas en la misma línea.",
           visual: "algorithm-steps",
           teaches: ["escritura-algoritmo"]
         },
@@ -279,8 +279,8 @@ export const algoritmos: Topic = {
           teaches: ["uso-algoritmo", "estructura-algoritmo"]
         },
         {
-          title: "Mismo problema, otros pasos",
-          text: "Dos algoritmos distintos pueden resolver el mismo problema. Lo importante es que cada uno tenga pasos ordenados y termine con el resultado pedido.",
+          title: "Pasos que se entienden",
+          text: "Un algoritmo bien escrito se entiende sin preguntar: cada paso dice qué hacer y en qué orden. Una receta de cocina con pasos numerados es un buen modelo.",
           visual: "algorithm-steps",
           teaches: ["uso-algoritmo"]
         }
@@ -293,8 +293,8 @@ export const algoritmos: Topic = {
           id: "pseudo-algoritmos-4-e1",
           prompt: "¿Cuál de estas tareas es un algoritmo finito?",
           options: [
-            "Seguir contando números sin parar",
             "Mirar una pared fija todo el día",
+            "Seguir contando números sin parar",
             "Preparar un té en tres pasos",
             "Repetir un saludo para siempre"
           ],
@@ -306,27 +306,37 @@ export const algoritmos: Topic = {
         },
         {
           kind: "order_steps",
-          id: "pseudo-algoritmos-4-e2",
-          prompt: "Ordená los pasos para mostrar el aviso de envío:",
+          id: "pseudo-algoritmos-4-e4",
+          prompt: "Ordená los pasos para preparar una mochila:",
           steps: [
-            "INICIO",
-            "ESCRIBIR \"Escribir mensaje\"",
-            "ESCRIBIR \"Enviar mensaje\"",
-            "FIN"
+            "Elegir los útiles",
+            "Guardarlos en la mochila",
+            "Cerrar la mochila"
           ],
           explanation:
-            "Primero se muestra el aviso de escribir y después el de enviar, en el orden en que ocurren. El error típico es mostrar los avisos al revés.",
+            "Primero se eligen los útiles, después se guardan y recién al final se cierra la mochila. El error típico es cerrarla antes de guardar los útiles.",
           concept: "uso-algoritmo",
-          requires: ["estructura-algoritmo", "escribir-salida"]
+          requires: []
         },
         {
           kind: "fill_blank",
-          id: "pseudo-algoritmos-4-e3",
-          prompt: "Completá el cierre del algoritmo que saluda:",
-          codeTemplate: ["INICIO", "  ESCRIBIR \"Hola\"", "  ___"],
-          blanks: [{ options: ["ESCRIBIR", "INICIO", "FIN"], correctIndex: 2 }],
+          id: "pseudo-algoritmos-4-e5",
+          prompt: "Completá el paso que falta en el algoritmo de la mañana:",
+          codeTemplate: [
+            "INICIO",
+            "  ESCRIBIR \"Despertar\"",
+            "  ___",
+            "  ESCRIBIR \"Salir\"",
+            "FIN"
+          ],
+          blanks: [
+            {
+              options: ["ESCRIBIR \"Lavar\"", "ESCRIBIR \"Salir\"", "ESCRIBIR \"Fin\""],
+              correctIndex: 0
+            }
+          ],
           explanation:
-            "El algoritmo ya abrió con INICIO y mostró el saludo, así que falta cerrarlo con FIN. El error típico es olvidar FIN y dejar el algoritmo abierto.",
+            "Entre despertar y salir falta lavarse, así que la línea correcta muestra Lavar. El error típico es repetir Salir o inventar una salida de cierre en el medio.",
           concept: "uso-algoritmo",
           requires: ["estructura-algoritmo", "escribir-salida"]
         }
@@ -336,24 +346,24 @@ export const algoritmos: Topic = {
       id: "pseudo-algoritmos-5",
       title: "Algoritmos y pasos",
       summary:
-        "Esta fase junta lo anterior: leer un algoritmo, escribir sus pasos y revisar que tenga inicio, orden y final.",
+        "Esta fase junta lo anterior: leer un algoritmo, escribir sus pasos, detectar errores y revisar que tenga inicio, orden y final.",
       cards: [
         {
-          title: "Leer, escribir y revisar",
-          text: "Armar un algoritmo es leer el problema, escribir los pasos en orden y revisar que empiecen y terminen bien. Ejemplo: INICIO, ESCRIBIR \"Inicio\", ESCRIBIR \"Fin\", FIN.",
+          title: "Detectar un error",
+          text: "Para revisar un algoritmo, comparalo con lo que debería hacer: mirá si abre con INICIO, si los pasos están en orden y si cierra con FIN. Ejemplo: INICIO, ESCRIBIR \"Uno\", FIN.",
           visual: "algorithm-steps",
           teaches: ["repaso-algoritmos", "estructura-algoritmo", "escribir-salida"]
         },
         {
-          title: "Tres preguntas antes de cerrar",
-          text: "Antes de dar por listo un algoritmo preguntate: ¿tiene INICIO y FIN?, ¿los pasos están en orden?, ¿termina en algún momento?",
-          visual: "algorithm-steps",
-          teaches: ["repaso-algoritmos", "estructura-algoritmo"]
+          title: "Un paso vago no sirve",
+          text: "Si un paso no dice una acción concreta, cualquier persona lo haría distinto. Cambiá frases vagas por acciones como ESCRIBIR \"Listo\".",
+          visual: "screen-output",
+          teaches: ["repaso-algoritmos"]
         },
         {
-          title: "Errores que se repiten",
-          text: "Olvidar FIN, cambiar el orden de dos pasos o usar frases que no se pueden ejecutar son errores típicos. Revisar el orden evita la mayoría.",
-          visual: "screen-output",
+          title: "Arreglar sin cambiar el sentido",
+          text: "Corregir un algoritmo es agregar lo que falta o mover el paso que está fuera de lugar, sin cambiar lo que el algoritmo debe mostrar. Si falta FIN, agregalo al final.",
+          visual: "algorithm-steps",
           teaches: ["repaso-algoritmos"]
         }
       ],
@@ -377,48 +387,50 @@ export const algoritmos: Topic = {
           requires: ["estructura-algoritmo", "escribir-salida"]
         },
         {
-          kind: "order_steps",
-          id: "pseudo-algoritmos-5-e2",
-          prompt: "Ordená los pasos de un algoritmo para preparar un mate:",
-          steps: [
-            "Calentar el agua para el mate",
-            "Servir el agua en el termo",
-            "Cebar el mate y tomarlo"
+          kind: "mc",
+          id: "pseudo-algoritmos-5-e5",
+          prompt: "¿Cuál algoritmo muestra primero A y después B?",
+          options: [
+            "INICIO, ESCRIBIR \"A\", ESCRIBIR \"B\", FIN",
+            "INICIO, ESCRIBIR \"B\", ESCRIBIR \"A\", FIN",
+            "INICIO, ESCRIBIR \"A\" \"B\", FIN",
+            "INICIO, FIN, ESCRIBIR \"A\", ESCRIBIR \"B\""
           ],
+          correctIndex: 0,
           explanation:
-            "Primero se calienta el agua, después se guarda en el termo y al final se ceba el mate. El error típico es cebar antes de tener el agua lista.",
+            "Las líneas se ejecutan de arriba hacia abajo, así que A sale antes que B y el algoritmo cierra con FIN. El error típico es olvidar la coma entre valores o invertir las dos salidas.",
           concept: "repaso-algoritmos",
-          requires: []
+          requires: ["estructura-algoritmo", "escribir-salida"]
         },
         {
           kind: "fill_blank",
-          id: "pseudo-algoritmos-5-e3",
-          prompt: "Completá la primera salida del algoritmo:",
+          id: "pseudo-algoritmos-5-e6",
+          prompt: "Completá el cierre del algoritmo que muestra dos pasos:",
           codeTemplate: [
             "INICIO",
-            "  ___ \"Listo\"",
-            "  ESCRIBIR \"Chau\"",
-            "FIN"
+            "  ESCRIBIR \"Paso 1\"",
+            "  ESCRIBIR \"Paso 2\"",
+            "  ___"
           ],
-          blanks: [{ options: ["ESCRIBIR", "INICIO", "FIN"], correctIndex: 0 }],
+          blanks: [{ options: ["FIN", "INICIO", "ESCRIBIR"], correctIndex: 0 }],
           explanation:
-            "Cada línea que muestra un texto empieza con ESCRIBIR, incluso la primera. El error típico es creer que alcanza con escribir la palabra clave INICIO.",
+            "El algoritmo ya mostró sus dos pasos y necesita cerrar con FIN. El error típico es volver a escribir INICIO o dejar una línea sin terminar.",
           concept: "repaso-algoritmos",
           requires: ["estructura-algoritmo", "escribir-salida"]
         },
         {
           kind: "mc",
-          id: "pseudo-algoritmos-5-e4",
-          prompt: "En INICIO, ESCRIBIR \"Hola\", ESCRIBIR \"Chau\", ¿cuál es el error?",
+          id: "pseudo-algoritmos-5-e7",
+          prompt: "En INICIO, ESCRIBIR \"Hola\", FIN, ESCRIBIR \"Chau\", ¿cuál es el error?",
           options: [
-            "Falta FIN al final del algoritmo",
-            "Sobra la primera salida Hola",
-            "Los pasos van de abajo hacia arriba",
-            "ESCRIBIR no puede mostrar textos"
+            "Falta INICIO al principio del algoritmo",
+            "Hay una salida después de FIN",
+            "Sobra la primera salida del algoritmo",
+            "Los pasos se ejecutan de abajo hacia arriba"
           ],
-          correctIndex: 0,
+          correctIndex: 1,
           explanation:
-            "El algoritmo abre con INICIO y muestra dos mensajes, pero nunca cierra con FIN. El error típico es olvidar la línea final al terminar de escribir.",
+            "Después de FIN el algoritmo ya terminó, así que ESCRIBIR Chau queda fuera de lugar. El error típico es agregar líneas debajo del cierre sin darse cuenta.",
           concept: "repaso-algoritmos",
           requires: ["estructura-algoritmo", "escribir-salida"]
         }

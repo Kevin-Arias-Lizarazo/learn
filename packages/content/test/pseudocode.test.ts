@@ -193,6 +193,9 @@ function parseProgram(source: string[]): Program {
       new RegExp(`^FUNCION\\s+(${VAR_NAME})\\s*\\(([^)]*)\\)$`, "u")
     );
     if (funcMatch) {
+      if (seenInicio || mainStarted) {
+        throw new Error("Las funciones se definen antes de INICIO");
+      }
       const name = funcMatch[1]!;
       const paramsRaw = funcMatch[2]!.trim();
       const params = paramsRaw.length === 0 ? [] : splitTopLevel(paramsRaw, ",");
@@ -602,6 +605,10 @@ function normalizeOutput(value: string): string {
   return value.trim().toLowerCase().replace(/[ \t]+/g, " ");
 }
 
+function outputKey(lines: readonly string[]): string {
+  return lines.map((line) => line.trim().toLowerCase()).join("\n");
+}
+
 function normalizeText(value: string): string {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -613,15 +620,53 @@ function normalizeProgram(lines: readonly string[]): string {
     .toLowerCase();
 }
 
-function completeTemplate(exercise: Extract<Exercise, { kind: "fill_blank" }>): string[] {
+function completeTemplateWithChoices(
+  exercise: Extract<Exercise, { kind: "fill_blank" }>,
+  choices: readonly number[]
+): string[] {
   let blankIndex = 0;
   return exercise.codeTemplate.map((line) =>
     line.replace(/___/g, () => {
-      const blank = exercise.blanks[blankIndex++];
+      const index = blankIndex++;
+      const blank = exercise.blanks[index];
       if (!blank) throw new Error(`Faltan opciones para los blancos en ${exercise.id}`);
-      return blank.options[blank.correctIndex]!;
+      return blank.options[choices[index] ?? blank.correctIndex]!;
     })
   );
+}
+
+function completeTemplate(exercise: Extract<Exercise, { kind: "fill_blank" }>): string[] {
+  return completeTemplateWithChoices(
+    exercise,
+    exercise.blanks.map((blank) => blank.correctIndex)
+  );
+}
+
+function probeInputSets(code: readonly string[], promptInputs: string[]): string[][] {
+  const probes: string[][] = [promptInputs];
+  if (!code.some((line) => /\bLEER\b/.test(line)) || promptInputs.length === 0) return probes;
+  if (promptInputs.every((value) => /^-?\d+$/.test(value))) {
+    for (const value of ["0", "1", "5", "-3"]) {
+      if (promptInputs.length === 1) probes.push([value]);
+      else {
+        for (let pos = 0; pos < promptInputs.length; pos++) {
+          const copy = [...promptInputs];
+          copy[pos] = value;
+          probes.push(copy);
+        }
+      }
+    }
+  } else {
+    for (const value of ["Ana", "Zoe", "Sol"]) {
+      if (promptInputs.length === 1) probes.push([value]);
+      else {
+        const copy = [...promptInputs];
+        copy[0] = value;
+        probes.push(copy);
+      }
+    }
+  }
+  return [...new Map(probes.map((set) => [set.join("\u0000"), set])).values()];
 }
 
 const PSEUDOCODE_VISUALS = [
@@ -730,6 +775,87 @@ describe("pseudocódigo: estructura de la sección", () => {
     }
   });
 
+  it("cada diagrama exige conceptos que se enseñaron antes o en la misma tarjeta", () => {
+    const visualConcepts: Record<string, readonly string[]> = {
+      "algorithm-steps": ["definicion-algoritmo"],
+      "screen-output": ["estructura-algoritmo", "escribir-salida"],
+      "variable-box": ["variables"],
+      "keyboard-input": ["leer-entrada", "variables"],
+      "assignment-update": [
+        "variables",
+        "asignacion",
+        "asignacion-sobrescribe",
+        "expresiones-aritmeticas"
+      ],
+      "swap-values": [
+        "variables-auxiliares",
+        "variables",
+        "asignacion",
+        "asignacion-sobrescribe"
+      ],
+      "true-false": ["comparaciones"],
+      "condition-branch": ["condicion-si", "comparaciones"],
+      "remainder": ["operador-mod", "expresiones-aritmeticas"],
+      "loop-while": [
+        "mientras-bucle",
+        "comparaciones",
+        "expresiones-aritmeticas",
+        "asignacion",
+        "asignacion-sobrescribe"
+      ],
+      "loop-count": ["para-bucle", "variables", "asignacion"],
+      "arithmetic-operators": ["expresiones-aritmeticas"],
+      "operator-precedence": ["expresiones-aritmeticas", "precedencia-operatoria"],
+      "logic-gates": ["operadores-logicos"],
+      "nested-condition": ["condicional-anidada", "condicion-si", "comparaciones"],
+      "nested-loops": ["bucle-anidado", "para-bucle", "variables", "asignacion"],
+      "function-machine": [
+        "estructura-algoritmo",
+        "funcion",
+        "fin-funcion",
+        "llamada-funcion",
+        "escribir-salida"
+      ],
+      "function-parameters": ["funcion", "parametros", "llamada-funcion"],
+      "function-return": [
+        "funcion",
+        "fin-funcion",
+        "parametros",
+        "retornar",
+        "llamada-funcion",
+        "asignacion",
+        "expresiones-aritmeticas"
+      ],
+      counter: ["contador-bucle", "variables"],
+      accumulator: ["acumulador-bucle", "variables", "expresiones-aritmeticas"],
+      "trace-table": ["rastreo-tabla", "variables"],
+      "problem-breakdown": ["dividir-problema"]
+    };
+    const taught = new Set<string>();
+    const lessons = getPseudoLessons();
+    const operatorsLessonIndex = lessons.findIndex((lesson) => lesson.id === "s1-aritmetica");
+    expect(operatorsLessonIndex).toBeGreaterThanOrEqual(0);
+    lessons.forEach((lesson, lessonIndex) => {
+      for (const card of lesson.cards ?? []) {
+        const visual = card.visual!;
+        expect(visualConcepts[visual], `${lesson.id} / ${card.title}: visual sin tabla de conceptos`).toBeDefined();
+        if (lessonIndex < operatorsLessonIndex) {
+          expect(visual, `${lesson.id} / ${card.title}: assignment-update solo desde operadores`).not.toBe(
+            "assignment-update"
+          );
+        }
+        const available = new Set([...taught, ...card.teaches]);
+        for (const concept of visualConcepts[visual]!) {
+          expect(
+            available.has(concept),
+            `${lesson.id} / ${card.title} (${visual}) muestra "${concept}" antes de que una tarjeta lo enseñe`
+          ).toBe(true);
+        }
+        for (const concept of card.teaches) taught.add(concept);
+      }
+    });
+  });
+
   it("usa todos los visuales de pseudocódigo", () => {
     const used = new Set<string>();
     for (const lesson of getPseudoLessons()) {
@@ -771,6 +897,66 @@ describe("pseudocódigo: estructura de la sección", () => {
         programs.set(key, exercise.id);
       }
     }
+  });
+
+  it("las opciones de multiple choice son únicas y de largo parecido", () => {
+    for (const { exercise } of getPseudoExercises()) {
+      if (exercise.kind !== "mc") continue;
+      expect(new Set(exercise.options).size, exercise.id).toBe(exercise.options.length);
+      const lengths = exercise.options.map((option) => option.length);
+      const shortest = Math.max(1, Math.min(...lengths));
+      const longest = Math.max(...lengths);
+      expect(longest / shortest, `${exercise.id}: ${JSON.stringify(exercise.options)}`).toBeLessThanOrEqual(2.5);
+    }
+  });
+
+  it("no usa jerga ni términos en inglés sin enseñar", () => {
+    const text = JSON.stringify(getPseudoStage()).toLowerCase();
+    for (const term of [
+      "índice",
+      "cociente",
+      "incremento",
+      "compila",
+      "hardware",
+      "slots",
+      "slot ",
+      "no juntes",
+      "confirma el valor",
+      "pierde el bucle y no termina"
+    ]) {
+      expect(text, `término sin enseñar o retirado: ${term}`).not.toContain(term);
+    }
+  });
+
+  it("enseña / en una tarjeta antes de pedirlo en ejercicios", () => {
+    let divisionTaught = false;
+    let foundCard = false;
+    for (const lesson of getPseudoLessons()) {
+      for (const card of lesson.cards ?? []) {
+        if (card.text.includes("/")) divisionTaught = true;
+        if (card.title === "Operaciones básicas" && lesson.id === "s1-aritmetica") {
+          foundCard = true;
+          for (const symbol of ["+", "-", "*", "/"]) {
+            expect(card.text, `s1-aritmetica debe enseñar ${symbol}`).toContain(symbol);
+          }
+          expect(card.text).toContain("8 / 2 da 4");
+        }
+      }
+      for (const exercise of lesson.exercises) {
+        if (JSON.stringify(exercise).includes("/")) {
+          expect(divisionTaught, `${exercise.id} usa / antes de que una tarjeta lo enseñe`).toBe(true);
+        }
+      }
+    }
+    expect(foundCard).toBe(true);
+  });
+
+  it("enseña que las funciones se definen antes de INICIO", () => {
+    const lesson = getPseudoLessons().find((item) => item.id === "pseudo-funciones-1");
+    expect(lesson).toBeDefined();
+    expect(
+      lesson!.cards!.some((card) => /antes de INICIO|fuera del programa principal/i.test(card.text))
+    ).toBe(true);
   });
 
   it("reparte las respuestas correctas entre las posiciones", () => {
@@ -836,43 +1022,77 @@ describe("pseudocódigo: programas ejecutados por el intérprete", () => {
     console.log(`intérprete: fill_blank ejecutados = ${executed}`);
   });
 
+  it("rechaza una función definida después de INICIO", () => {
+    expect(() =>
+      runProgram([
+        "INICIO",
+        "FUNCION tarde()",
+        "  ESCRIBIR 1",
+        "FIN FUNCION",
+        "tarde()",
+        "FIN"
+      ])
+    ).toThrow(/antes de INICIO/);
+  });
+
+  it("la indentación es cosmética: los bloques los marcan las palabras clave", () => {
+    const normal = ["INICIO", "SI 2 > 1 ENTONCES", "ESCRIBIR \"Sí\"", "FIN SI", "FIN"];
+    const weird = ["INICIO", "      SI 2 > 1 ENTONCES", "  ESCRIBIR \"Sí\"", "        FIN SI", " FIN"];
+    expect(runProgram(weird)).toEqual(runProgram(normal));
+    expect(runProgram(normal)).toEqual(["Sí"]);
+  });
+
+  it("every wrong fill_blank option changes the result or breaks the program", () => {
+    let checked = 0;
+    for (const { lesson, exercise } of getPseudoExercises()) {
+      if (exercise.kind !== "fill_blank") continue;
+      const inputs = inputsFromPrompt(exercise.prompt);
+      const correctLines = completeTemplate(exercise);
+      let correctOutput: string;
+      try {
+        correctOutput = outputKey(runProgram(correctLines, inputs));
+      } catch (error) {
+        throw new Error(
+          `No se pudo ejecutar ${exercise.id} (${lesson.id}): ${error instanceof Error ? error.message : String(error)}`
+        );
+      }
+      for (let blankIndex = 0; blankIndex < exercise.blanks.length; blankIndex++) {
+        const blank = exercise.blanks[blankIndex]!;
+        for (let optionIndex = 0; optionIndex < blank.options.length; optionIndex++) {
+          if (optionIndex === blank.correctIndex) continue;
+          const choices = exercise.blanks.map((item) => item.correctIndex);
+          choices[blankIndex] = optionIndex;
+          const wrongLines = completeTemplateWithChoices(exercise, choices);
+          let wrongOutput: string | null = null;
+          try {
+            wrongOutput = outputKey(runProgram(wrongLines, inputs));
+          } catch {
+            wrongOutput = null;
+          }
+          expect(
+            wrongOutput,
+            `${exercise.id}: la opción "${blank.options[optionIndex]}" del blanco ${blankIndex + 1} da el mismo resultado que la correcta`
+          ).not.toBe(correctOutput);
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(30);
+    console.log(`intérprete: opciones incorrectas de fill_blank ejecutadas = ${checked}`);
+  });
+
   it("every complete order_steps program runs and has one defensible order", () => {
     let executed = 0;
     let adjacentChecks = 0;
     for (const { lesson, exercise } of getPseudoExercises()) {
       if (exercise.kind !== "order_steps") continue;
       const steps = exercise.steps;
-      const first = steps[0]?.trim();
       const last = steps[steps.length - 1]?.trim();
       const complete =
         last === "FIN" && steps.some((step) => step.trim() === "INICIO");
       if (!complete) continue;
       const inputs = inputsFromPrompt(exercise.prompt);
-      const probeSets: string[][] = [inputs];
-      if (steps.some((step) => /\bLEER\b/.test(step))) {
-        if (inputs.length > 0 && inputs.every((value) => /^-?\d+$/.test(value))) {
-          for (const value of ["0", "1", "5", "-3"]) {
-            if (inputs.length === 1) probeSets.push([value]);
-            else {
-              for (let pos = 0; pos < inputs.length; pos++) {
-                const copy = [...inputs];
-                copy[pos] = value;
-                probeSets.push(copy);
-              }
-            }
-          }
-        } else if (inputs.length > 0) {
-          for (const value of ["Ana", "Zoe", "Sol"]) {
-            if (inputs.length === 1) probeSets.push([value]);
-            else {
-              const copy = [...inputs];
-              copy[0] = value;
-              probeSets.push(copy);
-            }
-          }
-        }
-      }
-      const uniqueProbes = [...new Map(probeSets.map((set) => [set.join("\u0000"), set])).values()];
+      const uniqueProbes = probeInputSets(steps, inputs);
       const originalOutputs: Array<string | null> = [];
       let originalLines: string[];
       try {
@@ -917,9 +1137,6 @@ describe("pseudocódigo: programas ejecutados por el intérprete", () => {
         ).toBe(true);
       }
       executed++;
-      if (first === "INICIO") {
-        // The wrapper check is implicit in the complete pattern above.
-      }
     }
     expect(executed).toBeGreaterThan(5);
     console.log(

@@ -40,12 +40,12 @@ export const condicionales: Topic = {
           prompt:
             "Con edad <- 20, ¿qué bloque se ejecuta en SI edad >= 18 ... SI NO ... FIN SI?",
           options: [
-            "El bloque que está después del SI",
-            "El bloque que está después del SI NO",
+            "El bloque que está en la rama del SI NO",
+            "El bloque que está entre el SI y el SI NO",
             "Los dos bloques se ejecutan siempre",
             "Ninguno de los dos bloques se ejecuta"
           ],
-          correctIndex: 0,
+          correctIndex: 1,
           explanation:
             "20 >= 18 es verdadero, así que se ejecuta el bloque del SI y se saltea el SI NO. El error típico es creer que los dos bloques se ejecutan.",
           concept: "condicion-si",
@@ -109,12 +109,12 @@ export const condicionales: Topic = {
           id: "s1-l3-e6",
           prompt: "Con edad <- 15, ¿qué bloque se ejecuta en SI edad >= 18 ENTONCES ... SI NO ... FIN SI?",
           options: [
-            "El bloque que está después del SI",
-            "El bloque que está después del SI NO",
+            "El bloque que está entre el SI y el SI NO",
             "Los dos bloques se ejecutan siempre",
+            "El bloque que está en la rama del SI NO",
             "Ninguno de los dos bloques se ejecuta"
           ],
-          correctIndex: 1,
+          correctIndex: 2,
           explanation:
             "15 >= 18 es falso, así que corre el bloque del SI NO. El error típico es seguir el primer camino aunque la condición sea falsa.",
           concept: "condicion-si",
@@ -150,8 +150,14 @@ export const condicionales: Topic = {
         {
           title: "Condición falsa",
           text: "Si la condición es falsa y no hay SI NO, el bloque del SI se saltea y el programa continúa después de FIN SI. Ejemplo: SI 3 > 8 ENTONCES ESCRIBIR \"no\" FIN SI no muestra nada.",
-          visual: "condition-branch",
+          visual: "true-false",
           teaches: ["lectura-condicional", "condicion-si", "estructura-algoritmo"]
+        },
+        {
+          title: "Condiciones compuestas",
+          text: "Un SI también puede evaluar condiciones combinadas con Y, O y NO. Primero se resuelve cada comparación y después la lógica; por ejemplo SI edad >= 18 Y tieneEntrada ENTONCES.",
+          visual: "logic-gates",
+          teaches: ["lectura-condicional", "operadores-logicos", "comparaciones", "condicion-si"]
         }
       ],
       soundscape: "terminal",
@@ -186,23 +192,24 @@ export const condicionales: Topic = {
         },
         {
           kind: "mc",
-          id: "pseudo-condicionales-2-e2",
+          id: "pseudo-condicionales-2-e5",
           prompt:
-            "Con n <- 2 y el SI n > 4 ENTONCES ESCRIBIR \"sí\" SI NO ESCRIBIR \"no\" FIN SI, ¿qué se muestra?",
+            "Con n <- 7 y saldo <- 10, ¿qué muestra SI n > 5 Y saldo > 0 ENTONCES ESCRIBIR \"Sí\" SI NO ESCRIBIR \"No\" FIN SI?",
           options: [
-            "Se muestran las dos palabras",
-            "Se muestra la palabra sí",
-            "Se muestra la palabra no",
-            "No se muestra ninguna palabra"
+            "No muestra ninguna palabra",
+            "Muestra la palabra No",
+            "Muestra las dos palabras",
+            "Muestra la palabra Sí"
           ],
-          correctIndex: 2,
+          correctIndex: 3,
           explanation:
-            "2 > 4 es falso, así que se ejecuta el bloque del SI NO y se muestra no. El error típico es mirar solo la primera palabra del mensaje sin evaluar la condición.",
+            "Las dos comparaciones son verdaderas, así que el Y da verdadero y se muestra Sí. El error típico es evaluar el Y como si alcanzara una sola parte verdadera.",
           concept: "lectura-condicional",
           requires: [
             "variables",
             "asignacion",
             "comparaciones",
+            "operadores-logicos",
             "condicion-si",
             "estructura-algoritmo",
             "escribir-salida"
@@ -210,43 +217,53 @@ export const condicionales: Topic = {
         },
         {
           kind: "mc",
-          id: "pseudo-condicionales-2-e3",
-          prompt: "¿Cuándo se ejecuta el bloque de un SI sin SI NO?",
+          id: "pseudo-condicionales-2-e6",
+          prompt:
+            "Con a <- 2 y b <- 9, ¿qué se muestra en SI a > 5 O b > 5 ENTONCES ESCRIBIR \"Pasó\" SI NO ESCRIBIR \"No pasó\" FIN SI?",
           options: [
-            "Nunca se ejecuta ese bloque",
-            "Siempre, sea verdadera o falsa",
-            "Solo si la condición es falsa",
-            "Solo si la condición es verdadera"
+            "Se muestra la palabra Pasó",
+            "Se muestra la palabra No pasó",
+            "Se muestran las dos palabras",
+            "No se muestra ninguna palabra"
           ],
-          correctIndex: 3,
+          correctIndex: 0,
           explanation:
-            "Sin SI NO, el bloque del SI corre únicamente cuando la condición resulta verdadera. El error típico es pensar que el bloque corre de todos modos.",
+            "a > 5 es falso pero b > 5 es verdadero, y con O alcanza una parte verdadera. El error típico es exigir que las dos comparaciones sean verdaderas.",
           concept: "lectura-condicional",
-          requires: ["condicion-si"]
+          requires: [
+            "variables",
+            "asignacion",
+            "comparaciones",
+            "operadores-logicos",
+            "condicion-si",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         },
         {
           kind: "fill_blank",
-          id: "pseudo-condicionales-2-e4",
+          id: "pseudo-condicionales-2-e7",
           prompt:
-            "Si la persona escribe \"12\", completá la decisión que muestra si es mayor de edad:",
+            "Si la persona escribe \"5\", completá la decisión que muestra si el número está entre 1 y 10:",
           codeTemplate: [
             "INICIO",
-            "  LEER edad",
-            "  SI edad >= 18 ENTONCES",
-            "    ESCRIBIR \"Mayor\"",
+            "  LEER n",
+            "  SI n > 0 Y n < 10 ENTONCES",
+            "    ESCRIBIR \"Dentro\"",
             "  ___",
-            "    ESCRIBIR \"Menor\"",
+            "    ESCRIBIR \"Fuera\"",
             "  FIN SI",
             "FIN"
           ],
-          blanks: [{ options: ["ENTONCES", "FIN SI", "SI NO"], correctIndex: 2 }],
+          blanks: [{ options: ["SI NO", "FIN SI", "ENTONCES"], correctIndex: 0 }],
           explanation:
-            "La rama falsa empieza con SI NO antes de su bloque. El error típico es escribir FIN SI en ese lugar y cerrar la decisión antes de mostrar Menor.",
+            "La rama falsa empieza con SI NO antes de mostrar Fuera. El error típico es cerrar con FIN SI en ese lugar y dejar la salida fuera de la decisión.",
           concept: "lectura-condicional",
           requires: [
             "variables",
             "leer-entrada",
             "comparaciones",
+            "operadores-logicos",
             "condicion-si",
             "estructura-algoritmo",
             "escribir-salida"
@@ -280,7 +297,7 @@ export const condicionales: Topic = {
         },
         {
           title: "Indentar para leer",
-          text: "Indentá los bloques del SI y del SI NO para ver qué pasos quedan adentro de cada camino. Un paso mal indentado o fuera de lugar cambia la decisión.",
+          text: "Indentá los bloques del SI y del SI NO (correlos con espacios) para ver qué pasos quedan adentro de cada camino. Un paso fuera de lugar, por ejemplo después de FIN SI, cambia la decisión; la indentación sola no.",
           visual: "condition-branch",
           teaches: ["escritura-condicional"]
         }
@@ -290,22 +307,22 @@ export const condicionales: Topic = {
       exercises: [
         {
           kind: "fill_blank",
-          id: "pseudo-condicionales-3-e1",
+          id: "pseudo-condicionales-3-e5",
           prompt:
-            "Si la persona escribe \"7\", completá la decisión que muestra si el número es mayor que 5:",
+            "Si la persona escribe \"7\", completá la condición para mostrar Aprobado cuando la nota es 6 o más:",
           codeTemplate: [
             "INICIO",
-            "  LEER n",
-            "  ___ n > 5 ENTONCES",
-            "    ESCRIBIR \"Mayor\"",
+            "  LEER nota",
+            "  SI ___ ENTONCES",
+            "    ESCRIBIR \"Aprobado\"",
             "  SI NO",
-            "    ESCRIBIR \"No es mayor\"",
+            "    ESCRIBIR \"Desaprobado\"",
             "  FIN SI",
             "FIN"
           ],
-          blanks: [{ options: ["SI", "FIN SI", "ESCRIBIR"], correctIndex: 0 }],
+          blanks: [{ options: ["nota >= 6", "nota < 6", "nota == 6"], correctIndex: 0 }],
           explanation:
-            "Toda decisión arranca con SI seguido de la condición y ENTONCES. El error típico es poner FIN SI al principio o confundir la palabra que inicia la decisión.",
+            "La condición nota >= 6 acepta seis o más y con 7 muestra Aprobado. El error típico es usar < o == y mandar a Desaprobado casos que deberían aprobar.",
           concept: "escritura-condicional",
           requires: [
             "variables",
@@ -343,12 +360,12 @@ export const condicionales: Topic = {
           id: "pseudo-condicionales-3-e3",
           prompt: "¿Dónde va FIN SI en una decisión con SI NO?",
           options: [
-            "Después del bloque del SI NO",
             "Antes del bloque del SI NO",
+            "Después del bloque del SI NO",
             "Antes de la palabra ENTONCES",
             "Al principio, antes del mismo SI"
           ],
-          correctIndex: 0,
+          correctIndex: 1,
           explanation:
             "FIN SI cierra toda la decisión, así que va después de los dos caminos posibles. El error típico es ponerlo entre el SI y el SI NO.",
           concept: "escritura-condicional",
@@ -360,12 +377,12 @@ export const condicionales: Topic = {
           prompt:
             "¿Qué error tiene este SI? INICIO, LEER n, SI n > 0 ENTONCES, ESCRIBIR \"pos\", FIN",
           options: [
+            "Falta SI NO para cerrar el SI",
             "Sobra ENTONCES antes del bloque",
             "Falta FIN SI para cerrar la decisión",
-            "Falta SI NO para cerrar el SI",
             "El LEER no puede ir antes del SI"
           ],
-          correctIndex: 1,
+          correctIndex: 2,
           explanation:
             "Toda decisión abierta con SI necesita su FIN SI antes de terminar el algoritmo. El error típico es confundir el FIN general con el cierre del SI.",
           concept: "escritura-condicional",
@@ -384,13 +401,13 @@ export const condicionales: Topic = {
       id: "s1-mod",
       title: "MOD en decisiones",
       summary:
-        "MOD devuelve el resto de dividir un número por otro. Sirve para saber si un número entero es par (n MOD 2 == 0) o impar (n MOD 2 == 1), y se puede usar en una condición.",
+        "MOD devuelve el resto de dividir un número por otro. Dentro de una condición sirve para decidir si un número es par, impar o múltiplo de otro.",
       cards: [
         {
-          title: "Qué es el resto",
-          text: "MOD devuelve el resto de dividir un número por otro. Por ejemplo, 7 MOD 2 da 1, porque 7 dividido 2 es 3 y sobra 1. El resto es lo que no entra en un reparto justo.",
-          visual: "remainder",
-          teaches: ["operador-mod"]
+          title: "MOD en una condición",
+          text: "MOD ya lo conocés: devuelve el resto de una división entera. En una condición se compara ese resto con otro número; por ejemplo n MOD 2 == 0 pregunta si n es par.",
+          visual: "true-false",
+          teaches: ["operador-mod", "comparaciones"]
         },
         {
           title: "Par o impar",
@@ -400,7 +417,7 @@ export const condicionales: Topic = {
         },
         {
           title: "Usar MOD en una decisión",
-          text: "Podés combinar MOD con SI. Ejemplo completo: INICIO, n <- 7, SI n MOD 2 == 0 ENTONCES ESCRIBIR \"par\" SI NO ESCRIBIR \"impar\" FIN SI, FIN.",
+          text: "Ejemplo completo: INICIO, n <- 12, SI n MOD 3 == 0 ENTONCES ESCRIBIR \"Múltiplo de 3\" SI NO ESCRIBIR \"No es múltiplo\" FIN SI, FIN.",
           visual: "condition-branch",
           teaches: ["operador-mod", "comparaciones", "condicion-si", "escribir-salida"]
         }
@@ -424,7 +441,7 @@ export const condicionales: Topic = {
           ],
           acceptedOutputs: ["impar"],
           explanation:
-            "7 MOD 2 da 1, la comparación 1 == 0 es falsa y corre el bloque del SI NO. El error típico es usar el cociente 3 en lugar del resto para decidir.",
+            "7 MOD 2 da 1, la comparación 1 == 0 es falsa y corre el bloque del SI NO. El error típico es usar el 3 de la división en lugar del resto para decidir.",
           concept: "operador-mod",
           requires: [
             "variables",
@@ -437,40 +454,54 @@ export const condicionales: Topic = {
         },
         {
           kind: "mc",
-          id: "s1-mod-e2",
-          prompt: "¿Cuánto vale 9 MOD 2?",
-          options: ["4", "1", "0", "2"],
-          correctIndex: 1,
-          explanation:
-            "9 dividido 2 es 4 y sobra 1, así que 9 MOD 2 devuelve 1. El error típico es responder el cociente 4 en lugar del resto.",
-          concept: "operador-mod",
-          requires: []
-        },
-        {
-          kind: "predict_output",
-          id: "s1-mod-e3",
-          prompt: "Con n = 8, ¿qué resultado muestra el algoritmo sobre par o impar?",
-          code: [
-            "INICIO",
-            "  n <- 8",
-            "  SI n MOD 2 == 0 ENTONCES",
-            "    ESCRIBIR \"par\"",
-            "  SI NO",
-            "    ESCRIBIR \"impar\"",
-            "  FIN SI",
-            "FIN"
+          id: "s1-mod-e5",
+          prompt:
+            "Con n <- 9, ¿qué se muestra en SI n MOD 3 == 0 ENTONCES ESCRIBIR \"Múltiplo\" SI NO ESCRIBIR \"Otro\" FIN SI?",
+          options: [
+            "No se muestra ninguna palabra",
+            "Se muestra la palabra Otro",
+            "Se muestran las dos palabras",
+            "Se muestra la palabra Múltiplo"
           ],
-          acceptedOutputs: ["par"],
+          correctIndex: 3,
           explanation:
-            "8 MOD 2 da 0, la condición es verdadera y corre el bloque del SI. El error típico es invertir los bloques y mostrar impar cuando el resto es cero.",
+            "9 MOD 3 da 0, la condición es verdadera y se muestra Múltiplo. El error típico es usar el 3 de la división en lugar del resto.",
           concept: "operador-mod",
           requires: [
             "variables",
             "asignacion",
             "comparaciones",
             "condicion-si",
-            "escribir-salida",
-            "estructura-algoritmo"
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "fill_blank",
+          id: "s1-mod-e6",
+          prompt:
+            "Si la persona escribe \"4\", completá la condición para mostrar Par:",
+          codeTemplate: [
+            "INICIO",
+            "  LEER n",
+            "  SI ___ ENTONCES",
+            "    ESCRIBIR \"Par\"",
+            "  SI NO",
+            "    ESCRIBIR \"Impar\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          blanks: [{ options: ["n MOD 2 == 0", "n MOD 2 == 1", "n MOD 2"], correctIndex: 0 }],
+          explanation:
+            "n MOD 2 == 0 es verdadero cuando el resto es cero, así que con 4 se muestra Par. El error típico es comparar con 1 o dejar solo n MOD 2 como condición.",
+          concept: "operador-mod",
+          requires: [
+            "variables",
+            "leer-entrada",
+            "comparaciones",
+            "condicion-si",
+            "estructura-algoritmo",
+            "escribir-salida"
           ]
         }
       ]
@@ -497,7 +528,7 @@ export const condicionales: Topic = {
         {
           title: "Pensar en orden",
           text: "Antes de anidar preguntate si las decisiones son independientes. Si podés combinarlas con Y, un solo SI suele ser más claro; anidá solo cuando una depende de la otra.",
-          visual: "nested-condition",
+          visual: "logic-gates",
           teaches: ["condicional-anidada", "operadores-logicos"]
         },
         {
@@ -547,12 +578,12 @@ export const condicionales: Topic = {
           prompt:
             "Si edad <- 15, ¿qué se evalúa en SI edad >= 18 ENTONCES SI edad >= 65 ENTONCES ... FIN SI FIN SI?",
           options: [
-            "Las dos condiciones se evalúan siempre",
-            "La condición interior se evalúa primero",
             "La condición interior no se evalúa",
+            "La condición interior se evalúa primero",
+            "Las dos condiciones se evalúan siempre",
             "El SI interior se ejecuta sin condición"
           ],
-          correctIndex: 2,
+          correctIndex: 0,
           explanation:
             "Con edad = 15 la condición exterior es falsa, así que el bloque interior ni se alcanza. El error típico es creer que las dos condiciones se revisan siempre.",
           concept: "condicional-anidada",
@@ -601,11 +632,11 @@ export const condicionales: Topic = {
             "¿Qué le falta a INICIO, SI a > 0 ENTONCES, SI b > 0 ENTONCES, ESCRIBIR \"ok\", FIN SI, FIN?",
           options: [
             "Falta un ENTONCES en el SI interior",
-            "Falta un INICIO adicional al comienzo",
+            "Falta un FIN SI para el SI exterior",
             "Sobra el FIN SI del SI interior",
-            "Falta un FIN SI para el SI exterior"
+            "Falta un INICIO adicional al comienzo"
           ],
-          correctIndex: 3,
+          correctIndex: 1,
           explanation:
             "Hay dos SI abiertos y solo un FIN SI, así que falta cerrar el SI exterior antes del FIN del algoritmo. El error típico es contar mal los niveles y dejar una decisión abierta.",
           concept: "condicional-anidada",

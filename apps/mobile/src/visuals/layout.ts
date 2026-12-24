@@ -325,7 +325,7 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
       { id: "titleRight", text: "Juntas", x: 242, y: 44, fontSize: 12, anchor: "middle", box: "juntas" },
       { id: "loadLeftText", text: "carga", x: 78, y: 129, fontSize: 10, anchor: "middle", box: "loadLeft" },
       { id: "loadRightText", text: "carga", x: 242, y: 75, fontSize: 10, anchor: "middle", box: "loadRight" },
-      { id: "note", text: "Juntas levantan más", x: 160, y: 181, fontSize: 11, anchor: "middle" }
+      { id: "note", text: "Juntas sí levantan la carga", x: 160, y: 181, fontSize: 11, anchor: "middle" }
     ]
   },
   emergence: {
@@ -353,15 +353,11 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
     ]
   },
   equifinality: {
-    boxes: [
-      { id: "start", x: 14, y: 76, w: 56, h: 38 },
-      { id: "goal", x: 250, y: 76, w: 56, h: 38 }
-    ],
+    boxes: [{ id: "goal", x: 228, y: 68, w: 80, h: 46 }],
     texts: [
-      { id: "top", text: "distintos caminos", x: 160, y: 26, fontSize: 12, anchor: "middle" },
-      { id: "start", text: "inicio", x: 42, y: 100, fontSize: 11, anchor: "middle", box: "start" },
-      { id: "goal", text: "meta", x: 278, y: 100, fontSize: 12, anchor: "middle", box: "goal" },
-      { id: "bottom", text: "llegan al mismo lugar", x: 160, y: 172, fontSize: 11, anchor: "middle" }
+      { id: "top", text: "distintos inicios", x: 160, y: 22, fontSize: 12, anchor: "middle" },
+      { id: "goal", text: "misma meta", x: 268, y: 95, fontSize: 11, anchor: "middle", box: "goal" },
+      { id: "bottom", text: "por distintos caminos", x: 160, y: 178, fontSize: 11, anchor: "middle" }
     ]
   },
   "open-closed-system": {
@@ -376,8 +372,8 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
       { id: "titleClosed", text: "cerrado", x: 238, y: 46, fontSize: 12, anchor: "middle", box: "closed" },
       { id: "sysOpen", text: "sistema", x: 82, y: 101, fontSize: 10, anchor: "middle", box: "openSystem" },
       { id: "sysClosed", text: "sistema", x: 238, y: 101, fontSize: 10, anchor: "middle", box: "closedSystem" },
-      { id: "noteOpen", text: "entra y sale", x: 82, y: 142, fontSize: 10, anchor: "middle", box: "open" },
-      { id: "noteClosed", text: "no intercambia", x: 238, y: 142, fontSize: 10, anchor: "middle", box: "closed" }
+      { id: "noteOpen", text: "materia y energía", x: 82, y: 142, fontSize: 10, anchor: "middle", box: "open" },
+      { id: "noteClosed", text: "solo energía", x: 238, y: 142, fontSize: 10, anchor: "middle", box: "closed" }
     ]
   },
   "black-box": {
@@ -405,11 +401,11 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
       { id: "end", x: 88, y: 152, w: 120, h: 24 }
     ],
     texts: [
-      { id: "startText", text: "inicio", x: 160, y: 24, fontSize: 11, anchor: "middle", box: "start" },
-      { id: "step1Text", text: "paso 1", x: 160, y: 60, fontSize: 11, anchor: "middle", box: "step1" },
-      { id: "step2Text", text: "paso 2", x: 160, y: 96, fontSize: 11, anchor: "middle", box: "step2" },
-      { id: "decisionText", text: "decisión", x: 160, y: 132, fontSize: 11, anchor: "middle", box: "decision" },
-      { id: "endText", text: "fin", x: 160, y: 168, fontSize: 11, anchor: "middle", box: "end" }
+      { id: "startText", text: "inicio", x: 148, y: 24, fontSize: 11, anchor: "middle", box: "start" },
+      { id: "step1Text", text: "paso 1", x: 148, y: 60, fontSize: 11, anchor: "middle", box: "step1" },
+      { id: "step2Text", text: "paso 2", x: 148, y: 96, fontSize: 11, anchor: "middle", box: "step2" },
+      { id: "decisionText", text: "decisión", x: 148, y: 132, fontSize: 11, anchor: "middle", box: "decision" },
+      { id: "endText", text: "fin", x: 148, y: 168, fontSize: 11, anchor: "middle", box: "end" }
     ]
   },
   "arithmetic-operators": {
@@ -472,7 +468,7 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
     ],
     texts: [
       { id: "outerText", text: "SI edad >= 18", x: 160, y: 43, fontSize: 12, anchor: "middle", box: "outer" },
-      { id: "yesTitle", text: "SI", x: 90, y: 90, fontSize: 12, anchor: "middle", box: "yes" },
+      { id: "yesTitle", text: "SÍ", x: 90, y: 90, fontSize: 12, anchor: "middle", box: "yes" },
       { id: "innerText", text: "SI pagó", x: 90, y: 128, fontSize: 12, anchor: "middle", box: "inner" },
       { id: "noTitle", text: "NO", x: 237, y: 90, fontSize: 12, anchor: "middle", box: "no" },
       { id: "noNote", text: "sigue directo", x: 237, y: 132, fontSize: 10, anchor: "middle", box: "no" },
@@ -499,16 +495,18 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
   },
   "function-machine": {
     boxes: [
-      { id: "caller", x: 14, y: 12, w: 292, h: 50 },
-      { id: "machine", x: 48, y: 72, w: 224, h: 102 }
+      { id: "caller", x: 20, y: 8, w: 280, h: 66 },
+      { id: "machine", x: 44, y: 86, w: 168, h: 96 },
+      { id: "screen", x: 230, y: 100, w: 78, h: 54 }
     ],
     texts: [
-      { id: "call", text: "total <- sumar(2, 3)", x: 160, y: 32, fontSize: 13, anchor: "middle", box: "caller" },
-      { id: "result", text: "total = 5", x: 160, y: 53, fontSize: 12, anchor: "middle", box: "caller" },
-      { id: "header", text: "FUNCION sumar(a, b)", x: 160, y: 94, fontSize: 12, anchor: "middle", box: "machine" },
-      { id: "step", text: "paso 1: a + b", x: 160, y: 120, fontSize: 11, anchor: "middle", box: "machine" },
-      { id: "return", text: "RETORNAR a + b", x: 160, y: 145, fontSize: 12, anchor: "middle", box: "machine" },
-      { id: "end", text: "FIN FUNCION", x: 160, y: 165, fontSize: 11, anchor: "middle", box: "machine" }
+      { id: "start", text: "INICIO", x: 160, y: 26, fontSize: 12, anchor: "middle", box: "caller" },
+      { id: "call", text: "saludar()", x: 160, y: 45, fontSize: 13, anchor: "middle", box: "caller" },
+      { id: "fin", text: "FIN", x: 160, y: 64, fontSize: 12, anchor: "middle", box: "caller" },
+      { id: "header", text: "FUNCION saludar()", x: 128, y: 108, fontSize: 12, anchor: "middle", box: "machine" },
+      { id: "step", text: "ESCRIBIR \"Hola\"", x: 128, y: 132, fontSize: 12, anchor: "middle", box: "machine" },
+      { id: "end", text: "FIN FUNCION", x: 128, y: 156, fontSize: 12, anchor: "middle", box: "machine" },
+      { id: "result", text: "Hola", x: 269, y: 132, fontSize: 18, anchor: "middle", box: "screen" }
     ]
   },
   "function-parameters": {

@@ -2,7 +2,7 @@ import { Path, PlannedStage, validateStageGraph } from "@learn/shared";
 import { stageTGS } from "./systems/index.js";
 import { stagePseudocode } from "./pseudocode/index.js";
 
-export const CONTENT_VERSION = "0.3.0";
+export const CONTENT_VERSION = "0.4.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.

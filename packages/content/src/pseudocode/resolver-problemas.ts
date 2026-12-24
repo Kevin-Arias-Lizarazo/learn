@@ -13,8 +13,8 @@ export const resolverProblemas: Topic = {
         "Antes de escribir código hay que entender qué pide el problema, qué datos entrega y qué resultado se espera.",
       cards: [
         {
-          title: "Leer el problema dos veces",
-          text: "Antes de escribir código, leé el enunciado dos veces y decí con tus palabras qué hay que resolver. Si no podés explicarlo en una frase, todavía falta entenderlo.",
+          title: "Qué pide el enunciado",
+          text: "Antes de escribir código, leé el enunciado y decí con tus palabras qué resultado se espera. Si no podés explicarlo en una frase, todavía falta entenderlo.",
           visual: "algorithm-steps",
           teaches: ["entender-enunciado"]
         },
@@ -26,11 +26,13 @@ export const resolverProblemas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: si el enunciado pide saludar, el dato es el nombre y el resultado es el saludo. INICIO, LEER nombre, ESCRIBIR \"Hola, \", nombre, FIN.",
+          text: "Ejemplo completo: el enunciado pide mostrar si un número es positivo. El dato es el número y el resultado es el mensaje. INICIO, LEER n, SI n > 0 ENTONCES ESCRIBIR \"Positivo\" SI NO ESCRIBIR \"No positivo\" FIN SI, FIN.",
           visual: "screen-output",
           teaches: [
             "entender-enunciado",
             "leer-entrada",
+            "condicion-si",
+            "comparaciones",
             "escribir-salida",
             "estructura-algoritmo"
           ]
@@ -41,17 +43,18 @@ export const resolverProblemas: Topic = {
       exercises: [
         {
           kind: "mc",
-          id: "pseudo-resolver-problemas-1-e1",
-          prompt: "¿Qué tenés que hacer primero al resolver un problema de programación?",
+          id: "pseudo-resolver-problemas-1-e5",
+          prompt:
+            "Leé el enunciado: Ingresá la edad de una persona y mostrá si es mayor de edad. ¿Qué dato y qué resultado pide?",
           options: [
-            "Abrir un editor y probar suerte",
-            "Escribir código sin leer el enunciado",
-            "Entender qué pide el enunciado",
-            "Buscar un bucle para usar siempre"
+            "Dos resultados y un solo dato de entrada",
+            "Dos datos de entrada y ningún resultado",
+            "Un resultado sin ningún dato de entrada",
+            "Un dato de entrada (la edad) y un mensaje de salida"
           ],
-          correctIndex: 2,
+          correctIndex: 3,
           explanation:
-            "Primero se entiende el problema y qué resultado se espera; recién después se piensa el algoritmo. El error típico es empezar a escribir código antes de entender el enunciado.",
+            "El enunciado pide una edad como entrada y un mensaje como resultado. El error típico es contar el mensaje como si fuera un dato de entrada.",
           concept: "entender-enunciado",
           requires: []
         },
@@ -61,12 +64,12 @@ export const resolverProblemas: Topic = {
           prompt:
             "El enunciado dice: mostrar el doble de un número. ¿Qué te piden como resultado?",
           options: [
-            "Leer dos números distintos",
-            "Mostrar el número tal cual llega",
-            "Contar cuántos números hay",
-            "Mostrar el doble del número recibido"
+            "Mostrar el doble del número recibido",
+            "Mostrar el número sin cambios al final",
+            "Contar cuántos números hay en total",
+            "Leer dos números distintos del problema"
           ],
-          correctIndex: 3,
+          correctIndex: 0,
           explanation:
             "El resultado pedido es el doble del número, no el número original ni una cuenta de cuántos hay. El error típico es copiar la entrada como salida sin transformarla.",
           concept: "entender-enunciado",
@@ -91,18 +94,32 @@ export const resolverProblemas: Topic = {
           ]
         },
         {
-          kind: "order_steps",
-          id: "pseudo-resolver-problemas-1-e4",
-          prompt: "Ordená lo primero que conviene hacer con un enunciado nuevo:",
-          steps: [
-            "Leer el enunciado con calma",
-            "Explicar con tus palabras qué pide",
-            "Identificar los datos y el resultado esperado"
+          kind: "fill_blank",
+          id: "pseudo-resolver-problemas-1-e6",
+          prompt:
+            "Si la persona escribe \"15\", completá la condición del algoritmo que responde a Mostrar si un número es mayor que 10:",
+          codeTemplate: [
+            "INICIO",
+            "  LEER n",
+            "  SI ___ ENTONCES",
+            "    ESCRIBIR \"Mayor\"",
+            "  SI NO",
+            "    ESCRIBIR \"No es mayor\"",
+            "  FIN SI",
+            "FIN"
           ],
+          blanks: [{ options: ["n > 10", "n < 10", "n == 10"], correctIndex: 0 }],
           explanation:
-            "Primero se lee con calma, después se explica con palabras propias y al final se separan datos y resultado. El error típico es saltear la comprensión e ir directo a escribir un bucle.",
+            "La condición n > 10 responde exactamente al enunciado y con 15 muestra Mayor. El error típico es invertir el signo o comparar solo por igualdad.",
           concept: "entender-enunciado",
-          requires: []
+          requires: [
+            "variables",
+            "leer-entrada",
+            "comparaciones",
+            "condicion-si",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         }
       ]
     },
@@ -126,7 +143,7 @@ export const resolverProblemas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: el enunciado pide saludar con el nombre. Entrada: LEER nombre. Salida: ESCRIBIR \"Hola, \", nombre. Programa: INICIO, LEER nombre, ESCRIBIR \"Hola, \", nombre, FIN.",
+          text: "Ejemplo completo: el enunciado pide ingresar un precio y mostrar un mensaje. Entrada: LEER precio. Salida: ESCRIBIR \"Pagás \", precio. Programa: INICIO, LEER precio, ESCRIBIR \"Pagás \", precio, FIN.",
           visual: "screen-output",
           teaches: ["entradas-salidas", "leer-entrada", "escribir-salida", "estructura-algoritmo"]
         }
@@ -139,12 +156,12 @@ export const resolverProblemas: Topic = {
           id: "pseudo-resolver-problemas-2-e1",
           prompt: "¿Cuál es la salida en un programa que pide dos números y muestra su suma?",
           options: [
-            "La suma que se muestra en pantalla",
             "Los dos números que la persona escribe",
-            "El nombre del programa escrito",
-            "La cantidad de líneas del algoritmo"
+            "La suma que se muestra en pantalla",
+            "Los mensajes que piden los datos",
+            "El orden en que se leen los dos números"
           ],
-          correctIndex: 0,
+          correctIndex: 1,
           explanation:
             "La salida es lo que el programa muestra al final, en este caso la suma. El error típico es confundir la salida con los datos que entran.",
           concept: "entradas-salidas",
@@ -152,20 +169,26 @@ export const resolverProblemas: Topic = {
         },
         {
           kind: "mc",
-          id: "pseudo-resolver-problemas-2-e2",
+          id: "pseudo-resolver-problemas-2-e5",
           prompt:
-            "El enunciado pide calcular el resto de dividir dos números y mostrarlo. ¿Cuántas entradas necesita?",
+            "¿Cuál enunciado corresponde a INICIO, LEER a, LEER b, ESCRIBIR a MOD b, FIN?",
           options: [
-            "Una entrada: solo el resultado",
-            "Dos entradas: los dos números",
-            "Ninguna entrada porque está el resto",
-            "Tres entradas: los dos números y el resto"
+            "Leer un número y mostrar si es par o impar",
+            "Leer dos números y mostrar la suma de a y b",
+            "Leer dos números y mostrar el resto de dividir a por b",
+            "Leer dos números y mostrar cuál de los dos es mayor"
           ],
-          correctIndex: 1,
+          correctIndex: 2,
           explanation:
-            "Para calcular el resto hacen falta los dos números que se dividen, así que hay dos entradas. El error típico es contar el resultado como si también fuera una entrada.",
+            "El programa lee dos entradas y muestra el resto que devuelve MOD. El error típico es confundir MOD con la suma o con una comparación entre los dos números.",
           concept: "entradas-salidas",
-          requires: []
+          requires: [
+            "leer-entrada",
+            "variables",
+            "operador-mod",
+            "estructura-algoritmo",
+            "escribir-salida"
+          ]
         },
         {
           kind: "fill_blank",
@@ -173,7 +196,7 @@ export const resolverProblemas: Topic = {
           prompt:
             "Si la persona escribe \"5\" y \"4\", completá la salida que pide el enunciado Mostrar el resto de dividir a por b:",
           codeTemplate: ["INICIO", "  LEER a", "  LEER b", "  ESCRIBIR a ___ b", "FIN"],
-          blanks: [{ options: ["+", "MOD", "*"], correctIndex: 1 }],
+          blanks: [{ options: ["MOD", "+", "*"], correctIndex: 0 }],
           explanation:
             "El enunciado pide el resto, así que se usa MOD: 5 MOD 4 da 1. El error típico es sumar o multiplicar en lugar de buscar el resto.",
           concept: "entradas-salidas",
@@ -188,8 +211,7 @@ export const resolverProblemas: Topic = {
         {
           kind: "predict_output",
           id: "pseudo-resolver-problemas-2-e4",
-          prompt:
-            "Si la persona escribe \"4\" y después \"9\", ¿qué frase arma la salida?",
+          prompt: "Si la persona escribe \"4\" y después \"9\", ¿qué frase arma la salida?",
           code: [
             "INICIO",
             "  LEER precio",
@@ -218,7 +240,7 @@ export const resolverProblemas: Topic = {
       cards: [
         {
           title: "Un problema, varias partes",
-          text: "Dividí un problema grande en partes más chicas que puedas resolver por separado. Cada parte debería poder explicarse en una o dos líneas y después se juntan.",
+          text: "Dividí un problema grande en partes más chicas que puedas resolver por separado. Por ejemplo, mostrar si un número es positivo y su doble se separa en dos partes.",
           visual: "problem-breakdown",
           teaches: ["dividir-problema"]
         },
@@ -230,7 +252,7 @@ export const resolverProblemas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: si piden mostrar si un número es positivo y su doble, dividí en dos partes. Programa: INICIO, LEER n, SI n > 0 ENTONCES ESCRIBIR \"Positivo\" FIN SI, ESCRIBIR n * 2, FIN.",
+          text: "Ejemplo completo: si piden mostrar si un número es positivo y su doble, dividí en dos partes. Programa: INICIO, LEER n, SI n > 0 ENTONCES ESCRIBIR \"Positivo\" SI NO ESCRIBIR \"No positivo\" FIN SI, ESCRIBIR n * 2, FIN.",
           visual: "problem-breakdown",
           teaches: [
             "dividir-problema",
@@ -248,17 +270,18 @@ export const resolverProblemas: Topic = {
       exercises: [
         {
           kind: "mc",
-          id: "pseudo-resolver-problemas-3-e1",
-          prompt: "¿Qué conviene hacer con un problema grande antes de programarlo?",
+          id: "pseudo-resolver-problemas-3-e5",
+          prompt:
+            "Para el enunciado Mostrar si un número es positivo y su doble, ¿qué dos partes conviene resolver?",
           options: [
-            "Cambiarle el nombre a las variables",
-            "Escribirlo todo en una línea larga",
-            "Dividirlo en partes más chicas",
-            "Agregar bucles sin leer el enunciado"
+            "Mostrar un saludo y después el número",
+            "Leer el número y no mostrar nada más",
+            "Calcular el doble y olvidar si es positivo",
+            "Mostrar si es positivo y, aparte, calcular su doble"
           ],
-          correctIndex: 2,
+          correctIndex: 3,
           explanation:
-            "Partir el problema en partes chicas permite resolver y probar cada una sin perderte. El error típico es intentar resolver todo de una sola vez y mezclar pasos.",
+            "El enunciado tiene dos resultados: el mensaje de positivo y el doble del número. El error típico es resolver solo el cálculo y olvidar una de las partes.",
           concept: "dividir-problema",
           requires: []
         },
@@ -268,12 +291,12 @@ export const resolverProblemas: Topic = {
           prompt:
             "Para el enunciado Leer dos números y mostrar el mayor, ¿qué parte resuelve primero la lectura?",
           options: [
-            "Cerrar el algoritmo con FIN",
+            "Pedir los dos números con dos LEER",
             "Mostrar el resultado con ESCRIBIR",
             "Comparar el resultado final del algoritmo",
-            "Pedir los dos números con dos LEER"
+            "Cerrar el algoritmo con FIN"
           ],
-          correctIndex: 3,
+          correctIndex: 0,
           explanation:
             "La lectura es la parte de entrada: pedir los dos números antes de calcular o mostrar. El error típico es empezar por la salida cuando todavía no hay datos.",
           concept: "dividir-problema",
@@ -285,7 +308,7 @@ export const resolverProblemas: Topic = {
           prompt:
             "Si la persona escribe \"4\", completá la parte que muestra el doble de n:",
           codeTemplate: ["INICIO", "  LEER n", "  ___", "FIN"],
-          blanks: [{ options: ["LEER n", "ESCRIBIR n", "ESCRIBIR n * 2"], correctIndex: 2 }],
+          blanks: [{ options: ["ESCRIBIR n * 2", "ESCRIBIR n", "LEER n"], correctIndex: 0 }],
           explanation:
             "La parte de salida debe mostrar el doble de n con ESCRIBIR n * 2, que da 8. El error típico es mostrar n sin operarlo o volver a leer en lugar de mostrar.",
           concept: "dividir-problema",
@@ -390,7 +413,7 @@ export const resolverProblemas: Topic = {
         {
           kind: "fill_blank",
           id: "pseudo-resolver-problemas-4-e2",
-          prompt: "Completá el paso que hace que x llegue a 3 en la tabla:",
+          prompt: "Completá el paso que hace que x pase por 0, 1, 2 y 3 en la tabla:",
           codeTemplate: [
             "INICIO",
             "  x <- 0",
@@ -400,9 +423,9 @@ export const resolverProblemas: Topic = {
             "  ESCRIBIR x",
             "FIN"
           ],
-          blanks: [{ options: ["1", "3", "0"], correctIndex: 0 }],
+          blanks: [{ options: ["1", "2", "0"], correctIndex: 0 }],
           explanation:
-            "Con incremento 1, x se mueve 0, 1, 2, 3 y el bucle termina mostrando 3. El error típico es sumar 0 y quedar en un bucle infinito.",
+            "Si sumás 1 en cada vuelta, x se mueve 0, 1, 2, 3 y el bucle termina mostrando 3. El error típico es sumar 0 y quedar en un bucle infinito.",
           concept: "rastreo-tabla",
           requires: [
             "variables",
@@ -418,8 +441,8 @@ export const resolverProblemas: Topic = {
           kind: "mc",
           id: "pseudo-resolver-problemas-4-e3",
           prompt: "Si x <- 2 y después x <- x + 3, ¿qué valor final tiene x en la tabla?",
-          options: ["x vale 5 al terminar", "x vale 2 al terminar", "x vale 3 al terminar", "x vale 23 al terminar"],
-          correctIndex: 0,
+          options: ["x vale 2 al terminar", "x vale 5 al terminar", "x vale 3 al terminar", "x vale 23 al terminar"],
+          correctIndex: 1,
           explanation:
             "La asignación calcula el lado derecho con el valor anterior: 2 + 3 da 5 y reemplaza a x. El error típico es quedarse con 2 o juntar los números como texto.",
           concept: "rastreo-tabla",
@@ -430,12 +453,12 @@ export const resolverProblemas: Topic = {
           id: "pseudo-resolver-problemas-4-e4",
           prompt: "En una tabla de rastreo, ¿qué anotás en cada fila?",
           options: [
-            "El valor de las variables después de cada paso",
+            "El resultado final de cada vuelta",
             "Solo el resultado final del programa",
-            "El nombre de todas las funciones usadas",
-            "La cantidad de líneas que tiene el algoritmo"
+            "El valor de las variables después de cada paso",
+            "Solo los valores que cambian en la última vuelta"
           ],
-          correctIndex: 0,
+          correctIndex: 2,
           explanation:
             "Cada fila muestra el estado después de una línea o una vuelta, y así se sigue la evolución. El error típico es anotar solo el final y no poder ver dónde cambió.",
           concept: "rastreo-tabla",
@@ -463,8 +486,8 @@ export const resolverProblemas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Si el programa debe contar del 1 al 3, mirá límites y dónde mostrás. Ejemplo correcto: INICIO, cont <- 0, PARA i <- 1 HASTA 3 HACER cont <- cont + 1 FIN PARA, ESCRIBIR cont, FIN.",
-          visual: "trace-table",
+          text: "Si el programa debe contar cuántos números hay del 1 al 3, mirá límites y dónde mostrás. Ejemplo correcto: INICIO, cont <- 0, PARA i <- 1 HASTA 3 HACER cont <- cont + 1 FIN PARA, ESCRIBIR cont, FIN.",
+          visual: "counter",
           teaches: [
             "encontrar-error",
             "contador-bucle",
@@ -486,11 +509,11 @@ export const resolverProblemas: Topic = {
             "¿Qué error tiene INICIO, cont <- 0, PARA i <- 1 HASTA 3 HACER, ESCRIBIR cont, cont <- cont + 1, FIN PARA, FIN?",
           options: [
             "Falta inicializar cont en cero antes del PARA",
-            "ESCRIBIR va dentro del bucle y muestra antes de terminar",
+            "Falta incrementar cont dentro del bucle",
             "El PARA debería empezar en 0 en lugar de 1",
-            "Falta incrementar cont dentro del bucle"
+            "ESCRIBIR va dentro del bucle y muestra antes de terminar"
           ],
-          correctIndex: 1,
+          correctIndex: 3,
           explanation:
             "El ESCRIBIR está dentro del bucle y corre antes del aumento, así que muestra 0, 1 y 2 en vez del total 3. El error típico es mostrar adentro cuando se quería el resultado final.",
           concept: "encontrar-error",
@@ -509,16 +532,16 @@ export const resolverProblemas: Topic = {
           prompt:
             "Si un programa pide mostrar el mayor de dos números, ¿qué error es más típico al empezar?",
           options: [
-            "Usar una variable para cada número leído",
-            "Mostrar el resultado una sola vez al final",
             "No leer los dos números antes de comparar",
-            "Cerrar el algoritmo con FIN después de todo"
+            "Mostrar el resultado adentro de cada SI antes de terminar",
+            "Usar la misma variable para los dos números leídos",
+            "Olvidar el FIN después de mostrar el resultado"
           ],
-          correctIndex: 2,
+          correctIndex: 0,
           explanation:
             "Para comparar dos números primero hay que leerlos y guardarlos; si falta una lectura no hay con qué comparar. El error típico es comparar variables que todavía no recibieron valor.",
           concept: "encontrar-error",
-          requires: ["estructura-algoritmo"]
+          requires: ["estructura-algoritmo", "condicion-si"]
         },
         {
           kind: "fill_blank",
