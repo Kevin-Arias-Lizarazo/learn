@@ -396,7 +396,21 @@ describe("content schema", () => {
       "function-return",
       "counter",
       "trace-table",
-      "problem-breakdown"
+      "problem-breakdown",
+      "list-boxes",
+      "list-traverse",
+      "list-maximum",
+      "linear-search",
+      "binary-search",
+      "selection-sort",
+      "bubble-sort",
+      "insertion-sort",
+      "growth-curves",
+      "step-counter",
+      "recursion-stack",
+      "divide-conquer",
+      "test-cases",
+      "algorithm-properties"
     ]);
     expect(LESSON_SOUNDSCAPES).toEqual([
       "orbit",

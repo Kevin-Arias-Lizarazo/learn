@@ -138,7 +138,21 @@ export const LESSON_CARD_VISUALS = [
   "function-return",
   "counter",
   "trace-table",
-  "problem-breakdown"
+  "problem-breakdown",
+  "list-boxes",
+  "list-traverse",
+  "list-maximum",
+  "linear-search",
+  "binary-search",
+  "selection-sort",
+  "bubble-sort",
+  "insertion-sort",
+  "growth-curves",
+  "step-counter",
+  "recursion-stack",
+  "divide-conquer",
+  "test-cases",
+  "algorithm-properties"
 ] as const;
 export type LessonCardVisual = (typeof LESSON_CARD_VISUALS)[number];
 

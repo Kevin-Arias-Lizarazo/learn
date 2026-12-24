@@ -207,11 +207,6 @@ export default function LessonScreen({ route, navigation }: Props) {
   }, [index, phase]);
 
   useEffect(() => {
-    return () => {
-    };
-  }, []);
-
-  useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [phase, cardIndex, index]);
 
