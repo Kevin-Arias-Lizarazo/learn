@@ -21,7 +21,7 @@ export const pasosCrecimiento: Topic = {
         },
         {
           title: "Contar comparaciones",
-          text: "Contar comparaciones suma uno cada vez que se compara un valor de la lista con otro; la condición del bucle no se cuenta. Así medís el trabajo sin usar segundos.",
+          text: "Contar comparaciones suma uno cada vez que se compara un valor de la lista; la condición del bucle no se cuenta. Así medís el trabajo sin usar segundos.",
           visual: "step-counter",
           teaches: ["contar-comparaciones", "contar-pasos"]
         },
@@ -457,7 +457,7 @@ export const pasosCrecimiento: Topic = {
         },
         {
           title: "Mejor y peor caso",
-          text: "El mismo algoritmo tiene mejor y peor caso: la búsqueda binaria hace una comparación si el valor está en el medio y O(log n) comparaciones en el peor; recorrer una lista compara según dónde esté el valor.",
+          text: "El mismo algoritmo tiene mejor y peor caso: la búsqueda binaria hace una comparación si el valor está en el medio y O(log n) comparaciones en el peor; la búsqueda uno por uno depende de dónde esté.",
           visual: "growth-curves",
           teaches: ["repaso-pasos", "caso-mejor", "caso-peor"]
         },

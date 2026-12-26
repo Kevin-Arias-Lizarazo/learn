@@ -461,10 +461,9 @@ export const listas: Topic = {
             "INICIO",
             "  vacia <- []",
             "  ESCRIBIR LONGITUD(vacia)",
-            "  ESCRIBIR 0",
             "FIN"
           ],
-          output: ["0", "0"],
+          output: ["0"],
           visual: "list-boxes",
           teaches: ["repaso-listas", "listas", "longitud-lista", "caso-borde"]
         },

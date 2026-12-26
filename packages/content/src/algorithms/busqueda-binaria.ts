@@ -133,7 +133,7 @@ export const busquedaBinaria: Topic = {
         },
         {
           title: "Descartar una mitad",
-          text: "Si el valor del medio es menor que el buscado, inicio avanza una posición; si es mayor, fin retrocede una posición. Así la lista se achica a la mitad.",
+          text: "Si el valor del medio es menor que el buscado, inicio pasa a la posición siguiente al medio; si es mayor, fin pasa a la anterior al medio. Así queda solo una mitad.",
           visual: "binary-search",
           teaches: ["leer-busqueda-binaria"]
         },
@@ -291,12 +291,12 @@ export const busquedaBinaria: Topic = {
           teaches: ["escribir-busqueda-binaria", "busqueda-binaria"]
         },
         {
-          title: "Ejemplo",
-          text: "Mirá cómo el bucle encuentra el 23 en la posición 6 y se detiene apenas guarda pos.",
+          title: "Si el valor no está",
+          text: "El 10 no está en la lista. Cada vuelta achica el rango hasta que inicio supera a fin, y pos queda en 0.",
           code: [
             "INICIO",
             "  datos <- [2, 5, 8, 12, 16, 23, 38]",
-            "  buscado <- 23",
+            "  buscado <- 10",
             "  inicio <- 1",
             "  fin <- LONGITUD(datos)",
             "  pos <- 0",
@@ -315,7 +315,7 @@ export const busquedaBinaria: Topic = {
             "  ESCRIBIR pos",
             "FIN"
           ],
-          output: ["6"],
+          output: ["0"],
           visual: "binary-search",
           teaches: ["escribir-busqueda-binaria", "busqueda-binaria"]
         }

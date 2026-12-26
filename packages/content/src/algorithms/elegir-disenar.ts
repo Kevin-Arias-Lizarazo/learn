@@ -27,7 +27,7 @@ export const elegirDisenar: Topic = {
         },
         {
           title: "Ejemplo",
-          text: "La fuerza bruta prueba todas las posiciones hasta encontrar el 7. Mirá qué posición muestra el programa.",
+          text: "La fuerza bruta prueba todas las posiciones, una por una, y muestra dónde está el 7.",
           code: [
             "INICIO",
             "  datos <- [2, 9, 7]",
@@ -112,7 +112,7 @@ export const elegirDisenar: Topic = {
       cards: [
         {
           title: "Partir el problema",
-          text: "Dividir y conquistar parte un problema en casos más chicos, resuelve cada parte y junta las respuestas. El mayor de 4, 9, 2 y 7 sale de resolver 4, 9 y 2, 7 por separado y juntar la mayor.",
+          text: "Dividir y conquistar parte un problema en casos más chicos, resuelve cada parte y junta las respuestas. Para el mayor de 4, 9, 2 y 7, buscás el mayor de cada mitad y te quedás con el más grande.",
           visual: "divide-conquer",
           teaches: ["dividir-conquistar", "unir-soluciones", "dividir-problema"]
         },

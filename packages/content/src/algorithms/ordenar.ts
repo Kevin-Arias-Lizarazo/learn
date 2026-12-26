@@ -433,7 +433,7 @@ export const ordenar: Topic = {
         },
         {
           title: "Cuánto recorre cada uno",
-          text: "Las tres comparan de a dos valores por vuelta. Selección y burbujeo recorren casi toda la lista aunque ya esté ordenada; inserción aprovecha lo que ya está en orden.",
+          text: "Los tres comparan valores de a dos. Selección y burbujeo recorren casi toda la lista aunque ya esté ordenada; inserción aprovecha lo que ya está en orden.",
           visual: "bubble-sort",
           teaches: ["comparar-ordenamientos"]
         },

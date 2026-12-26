@@ -161,7 +161,7 @@ export const recursion: Topic = {
         },
         {
           title: "Ejemplo",
-          text: "La función suma baja de n en n hasta el caso base y después vuelve sumando. Mirá qué devuelve para 3.",
+          text: "La función suma baja de uno en uno hasta el caso base y después vuelve sumando. Mirá qué devuelve para 3.",
           code: [
             "FUNCION suma(n)",
             "  SI n == 0 ENTONCES",
