@@ -348,7 +348,7 @@ describe("content schema", () => {
   });
 
   it("keeps an example program apart from the 40 word text", () => {
-    const code = Array.from({ length: 20 }, () => "  total <- total + numeros[i]");
+    const code = Array.from({ length: 24 }, () => "  total <- total + numeros[i]");
     const card = LessonCard.parse({ title: "t", text: "Mirá", code, output: ["8", "2"], teaches: ["x"] });
     expect(card.code).toEqual(code);
     expect(card.output).toEqual(["8", "2"]);

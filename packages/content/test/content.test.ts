@@ -47,6 +47,20 @@ const ALGORITHM_VISUALS = [
   "test-cases",
   "algorithm-properties"
 ];
+const OBJECT_VISUALS = [
+  "class-mold",
+  "own-state",
+  "method-call",
+  "constructor-build",
+  "capsule-guard",
+  "has-a",
+  "inherit-tree",
+  "override-action",
+  "same-message",
+  "contract-check",
+  "responsibility-split",
+  "composition-swap"
+];
 const PARADIGM_VISUALS = [
   "paradigm-lenses",
   "state-changes",
@@ -93,15 +107,16 @@ describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
     expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
-    expect(CONTENT_VERSION).toBe("0.6.0");
+    expect(CONTENT_VERSION).toBe("0.7.0");
   });
 
-  it("TGS, pseudocode, bases de algoritmos and paradigms are playable in order", () => {
+  it("TGS, pseudocode, bases de algoritmos, paradigms and objects are playable in order", () => {
     expect(LEARN_PATH.stages.map((s) => s.id)).toEqual([
       "stage-tgs",
       "stage-pseudocode",
       "stage-algorithms",
-      "stage-paradigms"
+      "stage-paradigms",
+      "stage-objects"
     ]);
     const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
     const pseudocode = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
@@ -111,6 +126,7 @@ describe("seed content", () => {
     expect(pseudocode.dependsOn).toEqual(["stage-tgs"]);
     expect(algorithms.dependsOn).toEqual(["stage-pseudocode"]);
     expect(paradigms.dependsOn).toEqual(["stage-algorithms"]);
+    expect(LEARN_PATH.stages.find((s) => s.id === "stage-objects")!.dependsOn).toEqual(["stage-paradigms"]);
   });
 
   it("groups phases into topics with an id, title, description and at least one lesson each", () => {
@@ -155,15 +171,13 @@ describe("seed content", () => {
   });
 
   it("planned sections cover the remaining S5 topics with id, title, description and dependsOn", () => {
-    expect(PLANNED_STAGES).toHaveLength(6);
+    expect(PLANNED_STAGES).toHaveLength(5);
     expect(PLANNED_STAGES.some((s) => s.id === "planned-algorithms")).toBe(false);
     expect(PLANNED_STAGES.some((s) => s.id === "planned-paradigms")).toBe(false);
     expect(
       PLANNED_STAGES.find((s) => s.id === "planned-data-structures")!.dependsOn
     ).toEqual(["stage-algorithms"]);
-    expect(
-      PLANNED_STAGES.find((s) => s.id === "planned-oop")!.dependsOn
-    ).toEqual(["stage-paradigms"]);
+    expect(PLANNED_STAGES.some((s) => s.id === "planned-oop")).toBe(false);
     expect(
       PLANNED_STAGES.find((s) => s.id === "planned-functional")!.dependsOn
     ).toEqual(["stage-paradigms"]);
@@ -175,7 +189,6 @@ describe("seed content", () => {
     }
     const titles = PLANNED_STAGES.map((s) => s.title.toLowerCase()).join(" | ");
     for (const keyword of [
-      "objetos",
       "funcional",
       "estructuras de datos",
       "requerimientos",
@@ -209,9 +222,9 @@ describe("seed content", () => {
     }
   });
 
-  it("planned graph branches instead of being a line", () => {
+  it("the whole roadmap branches instead of being a line", () => {
     const dependents = new Map<string, number>();
-    for (const stage of PLANNED_STAGES) {
+    for (const stage of [...LEARN_PATH.stages, ...PLANNED_STAGES]) {
       for (const dep of stage.dependsOn) {
         dependents.set(dep, (dependents.get(dep) ?? 0) + 1);
       }
@@ -242,7 +255,7 @@ describe("seed content", () => {
   });
 
   it("classifies every card visual for exactly one section", () => {
-    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS, ...ALGORITHM_VISUALS, ...PARADIGM_VISUALS].sort();
+    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS, ...ALGORITHM_VISUALS, ...PARADIGM_VISUALS, ...OBJECT_VISUALS].sort();
     expect(new Set(classified).size).toBe(classified.length);
     expect(classified).toEqual([...LESSON_CARD_VISUALS].sort());
   });

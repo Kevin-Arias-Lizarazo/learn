@@ -3,15 +3,16 @@ import { stageTGS } from "./systems/index.js";
 import { stagePseudocode } from "./pseudocode/index.js";
 import { stageAlgorithms } from "./algorithms/index.js";
 import { stageParadigms } from "./paradigms/index.js";
+import { stageObjects } from "./objects/index.js";
 
-export const CONTENT_VERSION = "0.6.0";
+export const CONTENT_VERSION = "0.7.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
  * Stages are authored data validated against the shared Zod schema, so a
  * content mistake fails loudly at load time instead of in the app.
  *
- * TGS, pseudocode, the bases of algorithms and paradigms are playable.
+ * TGS, pseudocode, the bases of algorithms, paradigms and objects are playable.
  * Each section lives in its own folder with one file per topic and an index
  * that orders the topics.
  */
@@ -19,7 +20,7 @@ export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects]
 });
 
 /**
@@ -34,12 +35,6 @@ export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
     title: "Estructuras de datos",
     description: "Vectores, listas, pilas, colas y mapas: cómo organizar la información para operar con ella.",
     dependsOn: ["stage-algorithms"]
-  },
-  {
-    id: "planned-oop",
-    title: "Programación orientada a objetos",
-    description: "Objetos, clases, encapsulamiento, herencia y polimorfismo para modelar dominios.",
-    dependsOn: ["stage-paradigms"]
   },
   {
     id: "planned-functional",
@@ -57,7 +52,7 @@ export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
     id: "planned-architecture",
     title: "Arquitecturas",
     description: "Capas, modularidad y estilos de arquitectura para organizar sistemas completos.",
-    dependsOn: ["planned-data-structures", "planned-oop", "planned-requirements"]
+    dependsOn: ["planned-data-structures", "stage-objects", "planned-requirements"]
   },
   {
     id: "planned-patterns",

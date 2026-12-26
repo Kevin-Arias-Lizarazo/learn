@@ -204,7 +204,7 @@ export const LessonCard = z.object({
       message: "Lesson card text must be 40 words or fewer"
     }),
   /** Example program, one instruction per line; not counted as card text. */
-  code: z.array(z.string().min(1)).min(1).max(20).optional(),
+  code: z.array(z.string().min(1)).min(1).max(24).optional(),
   /** What the example program shows, one entry per ESCRIBIR. */
   output: z.array(z.string()).min(1).optional(),
   visual: z.enum(LESSON_CARD_VISUALS).optional(),
