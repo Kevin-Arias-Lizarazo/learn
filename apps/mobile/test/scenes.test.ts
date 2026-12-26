@@ -132,6 +132,14 @@ describe("diagrams written as data", () => {
     expect([...new Set(problems)]).toEqual([]);
   });
 
+  it("fades one line without hiding a later one between the same boxes", () => {
+    const scene = SCENES["version-history"];
+    const last = scene.links[scene.links.length - 1]!;
+    expect(last.id.startsWith("now.top>v2.bottom")).toBe(true);
+    expect(scene.fades[last.id]).toBeUndefined();
+    expect(Object.keys(scene.fades)).toHaveLength(3);
+  });
+
   it("describes each scene for who cannot see it", () => {
     for (const id of SCENE_VISUALS) expect(SCENE_SOURCES[id].label, id).toMatch(/^Diagrama: .{40,}/);
   });

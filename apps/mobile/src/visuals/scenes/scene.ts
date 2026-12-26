@@ -213,7 +213,7 @@ export function compileScene(id: LessonCardVisual, scene: Scene): CompiledScene 
       }
       case "link":
         result.links.push({
-          id: `${item.from}>${item.to}`,
+          id: `${item.from}>${item.to}#${result.links.length}`,
           from: point(item.from, 4, 4),
           to: point(item.to, 4, 4),
           arrow: item.arrow,
@@ -228,8 +228,10 @@ export function compileScene(id: LessonCardVisual, scene: Scene): CompiledScene 
         return { next: start + 350, over: start + (item.keep ? 350 : TIMES.light) };
       case "fade":
         item.ids.forEach((target) => {
-          if (!boxes.has(target) && !target.includes(">")) textOf(target);
-          (result.fades[target] ??= []).push({ start, end: start + TIMES.fade, to: item.to });
+          // The same two boxes can be joined twice: only the last line fades.
+          const line = result.links.filter((item) => item.id.startsWith(`${target}#`)).pop();
+          if (!boxes.has(target) && !line) textOf(target);
+          (result.fades[line?.id ?? target] ??= []).push({ start, end: start + TIMES.fade, to: item.to });
         });
         return { next: start + TIMES.fade, over: start + TIMES.fade };
       case "together": {
@@ -259,6 +261,8 @@ export function compileScene(id: LessonCardVisual, scene: Scene): CompiledScene 
     return { caption: item.caption, duration, sfx: index === 0 ? "drop" : last ? "arrive" : travels ? "travel" : "process" };
   });
 
+  // Big boxes go behind the small ones, whatever the order in which they appear.
+  result.boxes.sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h);
   result.values = [...changing.values()];
   const extra = result.tokens.map((token) => token.text);
   const finals: VisualText[] = [];

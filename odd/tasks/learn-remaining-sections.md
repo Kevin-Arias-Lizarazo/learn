@@ -15,8 +15,8 @@ Same rules as `learn-sections.md` (S5, S8, `## Contract`). Each section: 10 topi
 
 ## Tasks
 
-- **T1** Estructuras de datos — written, independent reading pending
-- **T2** Programación funcional
+- **T1** Estructuras de datos — done; read by an independent reviewer (30 points fixed)
+- **T2** Programación funcional — written, independent reading pending
 - **T3** Requerimientos y procesos
 - **T4** Arquitecturas
 - **T5** Patrones de diseño

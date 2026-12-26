@@ -116,7 +116,23 @@ export const SCENE_VISUALS = [
   "set-unique",
   "tree-search",
   "graph-walk",
-  "structure-choice"
+  "structure-choice",
+  // Functional programming
+  "pure-substitute",
+  "pure-core",
+  "immutable-copy",
+  "version-history",
+  "function-value",
+  "function-factory",
+  "map-each",
+  "filter-gate",
+  "reduce-fold",
+  "compose-pipe",
+  "head-tail",
+  "maybe-value",
+  "two-tracks",
+  "lazy-take",
+  "parallel-split"
 ] as const;
 export type SceneVisualId = (typeof SCENE_VISUALS)[number];
 

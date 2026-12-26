@@ -364,6 +364,39 @@ function renderIcon(kind: IconKind, color: string): React.ReactNode {
           <Path d="M4 26a5 4 0 0 0 10 0M34 26a5 4 0 0 0 10 0" {...stroke} />
         </>
       );
+    case "arrow":
+      return (
+        <>
+          <Circle cx={11} cy={24} r={5} {...stroke} />
+          <Path d="M19 24h22M34 17l7 7-7 7" {...stroke} />
+        </>
+      );
+    case "factory":
+      return (
+        <>
+          <Path d="M6 40V20l11 7v-7l11 7V9h12v31Z" {...stroke} />
+          <Path d="M14 34h4M25 34h4" {...stroke} />
+        </>
+      );
+    case "funnel":
+      return (
+        <>
+          <Path d="M7 9h34L28 25v14l-8-5v-9Z" {...stroke} />
+        </>
+      );
+    case "merge":
+      return (
+        <>
+          <Path d="M8 9l16 15L40 9M24 24v14M18.500 33l5.500 5.500 5.500-5.500" {...stroke} />
+        </>
+      );
+    case "missing":
+      return (
+        <>
+          <Rect x={8} y={8} width={32} height={32} rx={6} {...stroke} strokeDasharray="4 5" />
+          <Path d="M19 19a5 5 0 1 1 7 5c-2 1-2 2-2 4M24 33v.500" {...stroke} />
+        </>
+      );
     case "chain":
       return (
         <>

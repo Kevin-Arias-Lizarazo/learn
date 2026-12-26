@@ -5,23 +5,23 @@ import { stageAlgorithms } from "./algorithms/index.js";
 import { stageParadigms } from "./paradigms/index.js";
 import { stageObjects } from "./objects/index.js";
 import { stageStructures } from "./structures/index.js";
+import { stageFunctional } from "./functional/index.js";
 
-export const CONTENT_VERSION = "0.8.0";
+export const CONTENT_VERSION = "0.9.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
  * Stages are authored data validated against the shared Zod schema, so a
  * content mistake fails loudly at load time instead of in the app.
  *
- * TGS, pseudocode, the bases of algorithms, paradigms, objects and data structures are playable.
- * Each section lives in its own folder with one file per topic and an index
+ * Every stage here is playable. Each section lives in its own folder with one file per topic and an index
  * that orders the topics.
  */
 export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures, stageFunctional]
 });
 
 /**
@@ -31,12 +31,6 @@ export const LEARN_PATH = Path.parse({
  * rejoins instead of being a single line.
  */
 export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
-  {
-    id: "planned-functional",
-    title: "Programación funcional",
-    description: "Funciones puras, inmutabilidad y composición como forma de pensar el código.",
-    dependsOn: ["stage-paradigms"]
-  },
   {
     id: "planned-requirements",
     title: "Requerimientos y procesos",

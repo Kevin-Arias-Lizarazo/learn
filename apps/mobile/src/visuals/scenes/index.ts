@@ -2,12 +2,13 @@ import type { SceneVisualId } from "@learn/shared";
 import type { VisualLayout } from "../layout";
 import type { VisualSpec } from "../specs";
 import { compileScene, type CompiledScene } from "./scene";
+import { FUNCTIONAL_SCENES } from "./functional";
 import { STRUCTURE_SCENES } from "./structures";
 
 export type { SceneVisualId } from "@learn/shared";
 
 /** Every diagram written as data, by section. */
-export const SCENE_SOURCES = { ...STRUCTURE_SCENES };
+export const SCENE_SOURCES = { ...STRUCTURE_SCENES, ...FUNCTIONAL_SCENES };
 
 const each = <T>(make: (scene: CompiledScene) => T): Record<SceneVisualId, T> =>
   Object.fromEntries(Object.entries(SCENES).map(([id, scene]) => [id, make(scene)])) as Record<SceneVisualId, T>;

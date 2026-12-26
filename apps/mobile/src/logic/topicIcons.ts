@@ -48,7 +48,12 @@ export type IconKind =
   | "stack"
   | "queue"
   | "key"
-  | "venn";
+  | "venn"
+  | "arrow"
+  | "factory"
+  | "funnel"
+  | "merge"
+  | "missing";
 
 /** Topic ids of the algorithms section, keyed before keyword matching. */
 const ALGO_TOPIC_ICONS: Record<string, IconKind> = {
@@ -110,10 +115,25 @@ const STRUCTURE_TOPIC_ICONS: Record<string, IconKind> = {
   "estr-elegir": "compass"
 };
 
+/** Topic ids of the functional section. */
+const FUNCTIONAL_TOPIC_ICONS: Record<string, IconKind> = {
+  "func-puras": "function",
+  "func-inmutable": "lock",
+  "func-valores": "arrow",
+  "func-fabricas": "factory",
+  "func-listas": "funnel",
+  "func-reducir": "merge",
+  "func-componer": "chain",
+  "func-recursion": "recursion",
+  "func-ausentes": "missing",
+  "func-pensar": "design"
+};
+
 const OWN_ICONS: Record<string, IconKind> = {
   ...PARADIGM_TOPIC_ICONS,
   ...OBJECT_TOPIC_ICONS,
-  ...STRUCTURE_TOPIC_ICONS
+  ...STRUCTURE_TOPIC_ICONS,
+  ...FUNCTIONAL_TOPIC_ICONS
 };
 
 /** Deterministic icon choice from the topic name, falling back to its position. */
