@@ -6,6 +6,7 @@ import { colors, motion, radii, spacing, typography } from "../theme";
 import { AnimatedCard } from "./kit/AnimatedCard";
 import { Pressable3D } from "./kit/Pressable3D";
 import { Reveal } from "./kit/Reveal";
+import { CardCode } from "./CardCode";
 import { LessonVisual } from "./visuals/LessonVisual";
 import { MascotLine, RobotMascot } from "./mascot/RobotMascot";
 import { useMascotLine } from "./mascot/useMascotLine";
@@ -70,6 +71,11 @@ export function TheoryPhase({
           <Reveal delay={motion.stagger.normal} slide={12}>
             <Text style={styles.cardText}>{card!.text}</Text>
           </Reveal>
+          {card!.code ? (
+            <Reveal delay={motion.stagger.normal + motion.stagger.fast} slide={12}>
+              <CardCode code={card!.code} output={card!.output} />
+            </Reveal>
+          ) : null}
           {card!.visual ? (
             <Reveal delay={motion.stagger.slow + motion.stagger.fast} slide={14} scale={0.97}>
               <LessonVisual visual={card!.visual} />

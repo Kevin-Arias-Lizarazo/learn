@@ -347,6 +347,15 @@ describe("content schema", () => {
     expect(() => LessonCard.parse({ title: "t", text: words, teaches: ["x"] })).toThrow();
   });
 
+  it("keeps an example program apart from the 40 word text", () => {
+    const code = Array.from({ length: 20 }, () => "  total <- total + numeros[i]");
+    const card = LessonCard.parse({ title: "t", text: "Mirá", code, output: ["8", "2"], teaches: ["x"] });
+    expect(card.code).toEqual(code);
+    expect(card.output).toEqual(["8", "2"]);
+    expect(() => LessonCard.parse({ title: "t", text: "a", code: [...code, "FIN"], teaches: ["x"] })).toThrow();
+    expect(() => LessonCard.parse({ title: "t", text: "a", code: [], teaches: ["x"] })).toThrow();
+  });
+
   it("rejects cards with empty title or text", () => {
     expect(() => LessonCard.parse({ title: "", text: "ok", teaches: ["x"] })).toThrow();
     expect(() => LessonCard.parse({ title: "ok", text: "", teaches: ["x"] })).toThrow();

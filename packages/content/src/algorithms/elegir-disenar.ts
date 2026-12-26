@@ -438,7 +438,7 @@ export const elegirDisenar: Topic = {
           prompt:
             "Tenés dos soluciones correctas para el mismo problema. ¿Qué conviene comparar para elegir?",
           options: ["Supuestos, crecimiento en el peor caso y claridad", "Solo qué tan largo es el código", "Solo cuántas veces la ejecutaste en tu máquina", "Solo qué tan difícil es de leer"],
-          correctIndex: 2,
+          correctIndex: 0,
           explanation:
             "Comparar supuestos, crecimiento y claridad ayuda a elegir la solución que sirve para los datos reales. El error típico es mirar solo segundos de una prueba en tu máquina.",
           concept: "comparar-soluciones",

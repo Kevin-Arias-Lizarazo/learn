@@ -46,7 +46,7 @@ export const ordenar: Topic = {
           id: "algo-ordenar-1-e1",
           prompt: "¿Qué hace la ordenación por selección en cada vuelta?",
           options: ["Busca el menor de la parte sin ordenar y lo lleva al frente", "Cambia de lugar cualquier valor sin buscar el menor", "Mueve siempre el primer valor al final de la lista", "Recorre la lista una sola vez y la deja ordenada"],
-          correctIndex: 1,
+          correctIndex: 0,
           explanation:
             "La selección elige el menor de lo que falta ordenar y lo intercambia con la primera posición libre. El error típico es cambiar valores sin buscar primero el menor.",
           concept: "orden-seleccion",
@@ -504,7 +504,7 @@ export const ordenar: Topic = {
           prompt:
             "Tenés precios <- [900, 250, 600] y querés usar búsqueda binaria. ¿Qué hacés primero?",
           options: ["Ordenar la lista de menor a mayor", "Recorrer la lista para encontrar el más caro", "Buscar cada precio con búsqueda lineal", "Cambiar la búsqueda por uno por uno"],
-          correctIndex: 3,
+          correctIndex: 0,
           explanation:
             "La búsqueda binaria necesita una lista ordenada para saber de qué lado descartar. El error típico es usarla directamente en una lista desordenada y perder el valor.",
           concept: "uso-orden",

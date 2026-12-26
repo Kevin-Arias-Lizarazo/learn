@@ -177,6 +177,10 @@ export const LessonCard = z.object({
     .refine((value) => value.trim().split(/\s+/).length <= 40, {
       message: "Lesson card text must be 40 words or fewer"
     }),
+  /** Example program, one instruction per line; not counted as card text. */
+  code: z.array(z.string().min(1)).min(1).max(20).optional(),
+  /** What the example program shows, one entry per ESCRIBIR. */
+  output: z.array(z.string()).min(1).optional(),
   visual: z.enum(LESSON_CARD_VISUALS).optional(),
   /** Concept ids this card teaches; used to validate learning order. */
   teaches: z.array(z.string().min(1)).min(1)
