@@ -25,7 +25,12 @@ import type { Exercise } from "@learn/shared";
 // verify every step count stated in cards and exercises.
 // ---------------------------------------------------------------------------
 
-export type Value = number | string | boolean | undefined | Value[];
+export interface FunctionRefValue {
+  kind: "function-ref";
+  name: string;
+}
+
+export type Value = number | string | boolean | undefined | Value[] | FunctionRefValue;
 
 type Stmt =
   | { kind: "assign"; name: string; expr: string }
@@ -301,6 +306,10 @@ class Runner {
     private readonly inputs: string[]
   ) {}
 
+  hasFunction(name: string): boolean {
+    return this.program.functions.has(name);
+  }
+
   run(): string[] {
     const globals = new Map<string, Value>();
     this.executeBlock(this.program.main, globals, true);
@@ -416,6 +425,51 @@ class Runner {
     const parser = new ExpressionParser(tokens, env, this);
     const value = parser.parse();
     return value;
+  }
+
+  callBuiltin(name: string, args: Value[]): Value {
+    const functionRef = (value: Value): FunctionRefValue => {
+      if (
+        value === null ||
+        typeof value !== "object" ||
+        Array.isArray(value) ||
+        value.kind !== "function-ref"
+      ) {
+        throw new Error(`El argumento de ${name} debe ser una función`);
+      }
+      return value;
+    };
+    const requireList = (value: Value): Value[] => {
+      if (!Array.isArray(value)) throw new Error(`${name} espera una lista`);
+      return value;
+    };
+    if (name === "FILTRAR") {
+      if (args.length !== 2) throw new Error("FILTRAR espera una lista y una función");
+      const list = requireList(args[0]);
+      const fn = functionRef(args[1]);
+      const kept: Value[] = [];
+      for (const item of list) {
+        if (this.truthy(this.callFunction(fn.name, [item]))) kept.push(item);
+      }
+      return kept;
+    }
+    if (name === "TRANSFORMAR") {
+      if (args.length !== 2) throw new Error("TRANSFORMAR espera una lista y una función");
+      const list = requireList(args[0]);
+      const fn = functionRef(args[1]);
+      return list.map((item) => this.callFunction(fn.name, [item]));
+    }
+    if (name === "SUMAR") {
+      if (args.length !== 1) throw new Error("SUMAR espera una sola lista");
+      const list = requireList(args[0]);
+      let total = 0;
+      for (const item of list) {
+        if (typeof item !== "number") throw new Error("SUMAR espera una lista de números");
+        total += item;
+      }
+      return total;
+    }
+    throw new Error(`Función incorporada desconocida: ${name}`);
   }
 
   callFunction(name: string, args: Value[]): Value {
@@ -670,6 +724,9 @@ class ExpressionParser {
           if (!Array.isArray(list)) throw new Error("LONGITUD espera una lista");
           return list.length;
         }
+        if (token.value === "FILTRAR" || token.value === "TRANSFORMAR" || token.value === "SUMAR") {
+          return this.runner.callBuiltin(token.value, args);
+        }
         return this.runner.callFunction(token.value, args);
       }
       if (this.matchOp("[")) {
@@ -689,10 +746,11 @@ class ExpressionParser {
       if (this.suppress > 0) return undefined;
       if (token.value === "verdadero") return true;
       if (token.value === "falso") return false;
-      if (!this.env.has(token.value)) {
-        throw new Error(`Variable no definida: ${token.value}`);
+      if (this.env.has(token.value)) return this.env.get(token.value);
+      if (this.runner.hasFunction(token.value)) {
+        return { kind: "function-ref", name: token.value };
       }
-      return this.env.get(token.value);
+      throw new Error(`Variable no definida: ${token.value}`);
     }
     throw new Error(`Token inesperado: "${token.value}"`);
   }

@@ -93,21 +93,24 @@ describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
     expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
-    expect(CONTENT_VERSION).toBe("0.5.0");
+    expect(CONTENT_VERSION).toBe("0.6.0");
   });
 
-  it("TGS, pseudocode and bases de algoritmos are playable in order", () => {
+  it("TGS, pseudocode, bases de algoritmos and paradigms are playable in order", () => {
     expect(LEARN_PATH.stages.map((s) => s.id)).toEqual([
       "stage-tgs",
       "stage-pseudocode",
-      "stage-algorithms"
+      "stage-algorithms",
+      "stage-paradigms"
     ]);
     const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
     const pseudocode = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
     const algorithms = LEARN_PATH.stages.find((s) => s.id === "stage-algorithms")!;
+    const paradigms = LEARN_PATH.stages.find((s) => s.id === "stage-paradigms")!;
     expect(tgs.dependsOn).toEqual([]);
     expect(pseudocode.dependsOn).toEqual(["stage-tgs"]);
     expect(algorithms.dependsOn).toEqual(["stage-pseudocode"]);
+    expect(paradigms.dependsOn).toEqual(["stage-algorithms"]);
   });
 
   it("groups phases into topics with an id, title, description and at least one lesson each", () => {
@@ -152,11 +155,18 @@ describe("seed content", () => {
   });
 
   it("planned sections cover the remaining S5 topics with id, title, description and dependsOn", () => {
-    expect(PLANNED_STAGES).toHaveLength(7);
+    expect(PLANNED_STAGES).toHaveLength(6);
     expect(PLANNED_STAGES.some((s) => s.id === "planned-algorithms")).toBe(false);
+    expect(PLANNED_STAGES.some((s) => s.id === "planned-paradigms")).toBe(false);
     expect(
       PLANNED_STAGES.find((s) => s.id === "planned-data-structures")!.dependsOn
     ).toEqual(["stage-algorithms"]);
+    expect(
+      PLANNED_STAGES.find((s) => s.id === "planned-oop")!.dependsOn
+    ).toEqual(["stage-paradigms"]);
+    expect(
+      PLANNED_STAGES.find((s) => s.id === "planned-functional")!.dependsOn
+    ).toEqual(["stage-paradigms"]);
     for (const stage of PLANNED_STAGES) {
       expect(stage.id.length).toBeGreaterThan(0);
       expect(stage.title.length).toBeGreaterThan(0);
@@ -165,7 +175,6 @@ describe("seed content", () => {
     }
     const titles = PLANNED_STAGES.map((s) => s.title.toLowerCase()).join(" | ");
     for (const keyword of [
-      "paradigmas",
       "objetos",
       "funcional",
       "estructuras de datos",
@@ -330,6 +339,29 @@ describe("seed content", () => {
     expect(usedVisuals.size, "pseudocode section uses varied visuals").toBeGreaterThanOrEqual(6);
   });
 
+  it("paradigm lessons keep cards, fitting visuals, a soundscape and 3-4 exercises each", () => {
+    const stage = LEARN_PATH.stages.find((s) => s.id === "stage-paradigms")!;
+    const usedVisuals = new Set<string>();
+    for (const lesson of stageLessons(stage)) {
+      expect(lesson.cards, lesson.id).toBeDefined();
+      expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
+      expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
+      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(LESSON_SOUNDSCAPES).toContain(lesson.soundscape);
+      for (const card of lesson.cards!) {
+        expect(card.title.trim().length).toBeGreaterThan(0);
+        expect(card.text.trim().length).toBeGreaterThan(0);
+        const words = card.text.trim().split(/\s+/);
+        expect(words.length, `${lesson.id}: ${card.title}`).toBeLessThanOrEqual(40);
+        expect(card.visual, `${lesson.id}: ${card.title}`).toBeDefined();
+        expect(LESSON_CARD_VISUALS).toContain(card.visual);
+        usedVisuals.add(card.visual!);
+      }
+    }
+    expect(usedVisuals.size, "paradigm section uses varied visuals").toBeGreaterThanOrEqual(6);
+  });
+
   it("algorithm lessons keep cards, fitting visuals, a soundscape and 3-4 exercises each", () => {
     const stage = LEARN_PATH.stages.find((s) => s.id === "stage-algorithms")!;
     const usedVisuals = new Set<string>();
@@ -395,9 +427,14 @@ describe("seed content", () => {
         expect(() => Exercise.parse(exercise)).not.toThrow();
       }
     }
-    // Program outputs in pseudocode and algorithms keep the strict single-answer rule.
+    // Program outputs in pseudocode, algorithms and paradigms keep the strict single-answer rule.
     const algorithms = LEARN_PATH.stages.find((s) => s.id === "stage-algorithms")!;
-    for (const lesson of [...stageLessons(pseudo), ...stageLessons(algorithms)]) {
+    const paradigms = LEARN_PATH.stages.find((s) => s.id === "stage-paradigms")!;
+    for (const lesson of [
+      ...stageLessons(pseudo),
+      ...stageLessons(algorithms),
+      ...stageLessons(paradigms)
+    ]) {
       for (const exercise of lesson.exercises) {
         if (exercise.kind === "predict_output") {
           expect(exercise.acceptedOutputs.length, exercise.id).toBeGreaterThan(0);

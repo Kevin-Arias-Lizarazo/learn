@@ -4,12 +4,14 @@ import { LEARN_PATH } from "../src/index.js";
 
 /**
  * Expected correct option TEXT for every multiple-choice exercise across the
- * three playable sections, keyed by exercise id.
+ * four playable sections, keyed by exercise id.
  *
  * Algorithms: all 75 keys were read question by question after review 2 and
  * are transcribed here from the content.
- * Systems and pseudocode: included from the current content while the other
- * agent audits their keys; they have not been independently re-read here.
+ * Paradigms: the expected text is the option its author wrote as right in the
+ * content and transcribed here.
+ * Systems and pseudocode: an independent audit answered all of them before
+ * looking at the key and found no wrong one.
  */
 const EXPECTED_CORRECT_OPTION: Record<string, string> = {
   "tgs-l1-e1": "Un equipo de música: piezas conectadas que suenan",
@@ -293,7 +295,82 @@ const EXPECTED_CORRECT_OPTION: Record<string, string> = {
   "algo-elegir-3-e3": "Búsqueda binaria: pocas comparaciones y la lista ya está ordenada",
   "algo-elegir-4-e1": "Buscar uno por uno sin gastar en ordenar",
   "algo-elegir-5-e1": "Búsqueda binaria: parte en mitades y respeta el orden",
-  "algo-elegir-5-e2": "Supuestos, crecimiento en el peor caso y claridad"
+  "algo-elegir-5-e2": "Supuestos, crecimiento en el peor caso y claridad",
+  "para-que-es-1-e1": "La forma de encarar el mismo problema",
+  "para-que-es-1-e3": "Desde qué mirada organizar una solución",
+  "para-que-es-2-e3": "Que el resultado es el mismo y cambia la forma",
+  "para-que-es-3-e1": "La herramienta con la forma de pensar",
+  "para-que-es-3-e2": "Cambió la herramienta y no la forma de pensar",
+  "para-que-es-4-e1": "\"Quiero la mesa puesta para cuatro\"",
+  "para-que-es-4-e2": "Del imperativo, porque da los pasos en orden",
+  "para-que-es-5-e1": "Describe el resultado y no da ningún paso",
+  "para-que-es-5-e2": "Mirá cada mail, y si es viejo, movelo al archivo",
+  "para-imperativo-1-e1": "Es una serie de órdenes que se ejecutan en orden",
+  "para-imperativo-2-e1": "Los valores de nivel y vidas: 3 y 2",
+  "para-imperativo-3-e2": "En la cuarta línea y en los valores que usa",
+  "para-imperativo-4-e1": "Porque cada orden usa los valores que dejó la anterior",
+  "para-imperativo-5-e1": "Cuando la tarea es una secuencia clara de pasos",
+  "para-imperativo-5-e2": "Que cuesta saber qué parte lo cambió",
+  "para-estructurado-1-e1": "Una decisión: elige uno de dos caminos",
+  "para-estructurado-1-e2": "Una repetición, porque vuelve al mismo paso",
+  "para-estructurado-2-e1": "En las vueltas en que la condición se cumple",
+  "para-estructurado-3-e1": "Hay que corregir las cinco y es fácil saltear una",
+  "para-estructurado-4-e1": "Una que solo calcule cuántos turnos quedan",
+  "para-estructurado-5-e1": "Porque el orden escrito no era el orden real",
+  "para-estructurado-5-e2": "El camino del programa quedó ordenado en piezas",
+  "para-declarativo-1-e1": "Cómo tiene que buscar los asientos",
+  "para-declarativo-1-e2": "Los productos agotados",
+  "para-declarativo-2-e1": "Dice qué condición tienen que cumplir las filas",
+  "para-declarativo-4-e1": "La máquina que ejecuta la consulta",
+  "para-declarativo-4-e2": "El control sobre cómo se hace cada paso",
+  "para-declarativo-5-e1": "Una consulta, porque solo elegís filas",
+  "para-declarativo-5-e2": "Un bucle, porque importan los pasos y su orden",
+  "para-objetos-1-e1": "Sus acciones",
+  "para-objetos-1-e3": "Que todo lo de la cuenta está en un solo lugar",
+  "para-objetos-2-e1": "Un dato que viaja con el mensaje",
+  "para-objetos-3-e1": "Porque la cuenta puede rechazar cambios inválidos",
+  "para-objetos-4-e1": "Cada uno hace su parte y pide lo demás",
+  "para-objetos-4-e3": "La boletería, cuando recibe el mensaje",
+  "para-objetos-5-e1": "Un personaje con vida, energía y movimientos",
+  "para-objetos-5-e2": "Que con una función alcanza: no guarda estado",
+  "para-funcional-1-e1": "Una tabla del 7: pedís 7 por 3 y siempre da 21",
+  "para-funcional-2-e1": "La que lee la edad que escribe la persona",
+  "para-funcional-2-e2": "Porque también depende de lo que pasa afuera",
+  "para-funcional-3-e1": "FILTRAR, porque hay que elegir algunos",
+  "para-funcional-4-e1": "FILTRAR, porque está adentro",
+  "para-funcional-5-e2": "Quien la use después encuentra los mismos datos",
+  "para-funcional-5-e3": "Que se guardan más datos al mismo tiempo",
+  "para-logico-1-e1": "Quito es la capital de Ecuador",
+  "para-logico-1-e2": "Cambia quién es madre de quién",
+  "para-logico-2-e1": "La hermana de la madre de Z",
+  "para-logico-2-e2": "Para deducir cosas que nadie escribió",
+  "para-logico-3-e2": "¿madre(X, Leo)?",
+  "para-logico-4-e1": "Inés",
+  "para-logico-5-e1": "Que nadie escribió ese hecho",
+  "para-eventos-1-e1": "Que llegue un mensaje nuevo",
+  "para-eventos-1-e3": "No se ejecuta, y está bien que así sea",
+  "para-eventos-3-e1": "La del evento que pase primero",
+  "para-eventos-3-e3": "Que los eventos pueden llegar en otro orden",
+  "para-eventos-4-e1": "El total de una planilla que cambia con sus celdas",
+  "para-eventos-5-e1": "La flecha, para guardar el valor de ese momento",
+  "para-comparar-1-e1": "Una cambia un contador y la otra no cambia nada",
+  "para-comparar-2-e1": "Cuál se entiende y se prueba mejor",
+  "para-comparar-2-e2": "La pura, porque alcanza con darle la entrada",
+  "para-comparar-3-e1": "Busco en qué caso difieren y corrijo la condición",
+  "para-comparar-3-e3": "Una edad de 18, justo en el límite",
+  "para-comparar-4-e1": "A TRANSFORMAR con una función que suma 10",
+  "para-comparar-5-e1": "Que depende del problema que haya que resolver",
+  "para-comparar-5-e2": "Que cuando haya que cambiarla nadie va a poder",
+  "para-elegir-1-e1": "Eventos, porque algo dispara una reacción",
+  "para-elegir-1-e2": "Declarativa, porque describe qué filas querés",
+  "para-elegir-2-e1": "Que usa distintas miradas en distintas partes",
+  "para-elegir-2-e3": "Porque es un cálculo que no recuerda nada",
+  "para-elegir-3-e1": "El carrito, que guarda y cambia lo elegido",
+  "para-elegir-3-e2": "Partir el problema y ver qué necesita cada parte",
+  "para-elegir-4-e1": "Usar una mirada que el problema no pide",
+  "para-elegir-4-e2": "Cuando cada parte queda más clara así",
+  "para-elegir-5-e1": "De la lógica",
+  "para-elegir-5-e2": "Suelen dar órdenes que cambian un estado"
 };
 
 function allMultipleChoice(): Array<Extract<Exercise, { kind: "mc" }>> {

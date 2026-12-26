@@ -2,23 +2,24 @@ import { Path, PlannedStage, validateStageGraph } from "@learn/shared";
 import { stageTGS } from "./systems/index.js";
 import { stagePseudocode } from "./pseudocode/index.js";
 import { stageAlgorithms } from "./algorithms/index.js";
+import { stageParadigms } from "./paradigms/index.js";
 
-export const CONTENT_VERSION = "0.5.0";
+export const CONTENT_VERSION = "0.6.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
  * Stages are authored data validated against the shared Zod schema, so a
  * content mistake fails loudly at load time instead of in the app.
  *
- * TGS, pseudocode and the bases of algorithms are playable. Each section
- * lives in its own folder with one file per topic and an index that orders
- * the topics.
+ * TGS, pseudocode, the bases of algorithms and paradigms are playable.
+ * Each section lives in its own folder with one file per topic and an index
+ * that orders the topics.
  */
 export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms]
 });
 
 /**
@@ -35,22 +36,16 @@ export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
     dependsOn: ["stage-algorithms"]
   },
   {
-    id: "planned-paradigms",
-    title: "Paradigmas de programación",
-    description: "Qué es un paradigma de programación y cómo se diferencian el imperativo, el declarativo y sus familias.",
-    dependsOn: ["stage-pseudocode"]
-  },
-  {
     id: "planned-oop",
     title: "Programación orientada a objetos",
     description: "Objetos, clases, encapsulamiento, herencia y polimorfismo para modelar dominios.",
-    dependsOn: ["planned-paradigms"]
+    dependsOn: ["stage-paradigms"]
   },
   {
     id: "planned-functional",
     title: "Programación funcional",
     description: "Funciones puras, inmutabilidad y composición como forma de pensar el código.",
-    dependsOn: ["planned-paradigms"]
+    dependsOn: ["stage-paradigms"]
   },
   {
     id: "planned-requirements",
