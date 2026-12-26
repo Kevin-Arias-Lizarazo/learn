@@ -137,9 +137,9 @@ class-mold: `clase-molde`, `instancia`; own-state: `estado-propio`; method-call:
 ## Tasks
 
 - **T1** [S3] Texts, positions, times and scripts of the 12 diagrams — done by the parent
-- **T2** [S3] Group A: 6 diagrams — commit pending
-- **T3** [S3] Group B: 6 diagrams — commit pending
-- **T4** [S1 S2] Class interpreter for tests and the 50 phases, written by the parent — commit pending
+- **T2** [S3] Group A: 6 diagrams — done, looked at frame by frame
+- **T3** [S3] Group B: 6 diagrams — done, looked at frame by frame
+- **T4** [S1 S2] Class interpreter for tests and the 50 phases, written by the parent — done, 02733e6
 - **T5** [S2] Independent reading, fixes, browser walk — commit pending
 
 ## Log
