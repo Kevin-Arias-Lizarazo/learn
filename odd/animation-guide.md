@@ -77,6 +77,8 @@ At most 4 colours in one diagram, and a colour means the same thing during the w
 - A "disordered list" that was in order.
 - The value changing before the arrow arrived.
 - A border with a made-up dash length, left half drawn.
+- A token travelling to the centre of a box and covering its name: enter and leave by the edges.
+- A circle or token visible before its moment: with progress 0 its opacity must be 0.
 - All tests green and nobody had looked at the drawing.
 
 ## 7. How to check

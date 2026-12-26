@@ -113,7 +113,7 @@ Texts, boxes, durations and captions are already in `src/visuals/specs.ts` and `
 
 **procedure-reuse**
 - b0: `main`, `fn`, `screen` with `call1`, `call2`, `fn`, `once`. `out1` and `out2` do not exist yet.
-- b1: `ActiveLine` on `call1` 0-1700. Token `Ana` (width 36, `accent`) from the right of `main` minus 8, y of call1, to the centre of `fn`: stops 450 and 1150, hides at 1100; `fn` lights 1100-1800.
+- b1: `ActiveLine` on `call1` 0-1700. Token `Ana` (width 36, `accent`) from the right of `main` minus 8, y of call1, to the left edge of `fn`: stops 450 and 1150, hides at 1100; `fn` lights 1100-1800.
 - b2: token `Hola, Ana` (width 62, `success`) from the right of `fn` minus 8 to `out1`: stops 200 and 850, hides at 800; `out1` appears at 850.
 - b3 and b4: the same with `call2`, `Leo`, `out2`, in `warning` for the token `Leo`. In b4 also halo `keep` on `fn` at 1000: it is the same one both times.
 
@@ -192,11 +192,12 @@ paradigm-lenses: `paradigma`; state-changes: `estado-programa`, `paradigma-imper
 ## Tasks
 
 - **T1** [S3] Guide, movement pieces, frame sheet, texts and positions of the 14 diagrams, reference diagram — done by the parent
-- **T2** [S3] Group A: 6 diagrams — commit pending
-- **T3** [S3] Group B: 7 diagrams — commit pending
+- **T2** [S3] Group A: 6 diagrams — done, looked at frame by frame
+- **T3** [S3] Group B: 7 diagrams — done, looked at frame by frame
 - **T4** [S1 S2] Content: 50 phases — commit pending
 - **T5** [S2] Independent readings, fixes, browser walk — commit pending
 
 ## Log
 
 - **L1** (user): "continua, un corte de luz pero ya volvimos especifica muy bien el tema animaciones porque el modelo de sub agente no es ni opus ni fable".
+- **L2** (review of the frame sheets): three scripts sent a pill over the name of its target box and one circle showed before its moment; fixed, and added to the guide.
