@@ -4,15 +4,16 @@ import { stagePseudocode } from "./pseudocode/index.js";
 import { stageAlgorithms } from "./algorithms/index.js";
 import { stageParadigms } from "./paradigms/index.js";
 import { stageObjects } from "./objects/index.js";
+import { stageStructures } from "./structures/index.js";
 
-export const CONTENT_VERSION = "0.7.0";
+export const CONTENT_VERSION = "0.8.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
  * Stages are authored data validated against the shared Zod schema, so a
  * content mistake fails loudly at load time instead of in the app.
  *
- * TGS, pseudocode, the bases of algorithms, paradigms and objects are playable.
+ * TGS, pseudocode, the bases of algorithms, paradigms, objects and data structures are playable.
  * Each section lives in its own folder with one file per topic and an index
  * that orders the topics.
  */
@@ -20,7 +21,7 @@ export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures]
 });
 
 /**
@@ -30,12 +31,6 @@ export const LEARN_PATH = Path.parse({
  * rejoins instead of being a single line.
  */
 export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
-  {
-    id: "planned-data-structures",
-    title: "Estructuras de datos",
-    description: "Vectores, listas, pilas, colas y mapas: cómo organizar la información para operar con ella.",
-    dependsOn: ["stage-algorithms"]
-  },
   {
     id: "planned-functional",
     title: "Programación funcional",
@@ -52,7 +47,7 @@ export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
     id: "planned-architecture",
     title: "Arquitecturas",
     description: "Capas, modularidad y estilos de arquitectura para organizar sistemas completos.",
-    dependsOn: ["planned-data-structures", "stage-objects", "planned-requirements"]
+    dependsOn: ["stage-structures", "stage-objects", "planned-requirements"]
   },
   {
     id: "planned-patterns",

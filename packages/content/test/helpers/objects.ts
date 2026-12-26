@@ -358,9 +358,12 @@ export function runObjectProgram(source: readonly string[], inputs: readonly str
       const [, name, field, index, expression] = match;
       const value = evaluate(expression!, scope);
       if (index) {
-        const list = evaluate(field ? `${name}.${field}` : name!, scope);
+        // `m[2][1] <- 8` changes position 1 of the list that is in m[2].
+        const cut = index.lastIndexOf("][");
+        const inner = cut < 0 ? "" : `[${index.slice(0, cut)}]`;
+        const list = evaluate(`${field ? `${name}.${field}` : name}${inner}`, scope);
         if (!Array.isArray(list)) return fail(`${name} no es una lista`);
-        const position = Number(evaluate(index, scope));
+        const position = Number(evaluate(cut < 0 ? index : index.slice(cut + 2), scope));
         if (position < 1 || position > list.length) fail("Posición fuera de rango");
         list[position - 1] = value;
       } else if (field) {

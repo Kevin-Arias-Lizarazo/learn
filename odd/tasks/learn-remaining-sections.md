@@ -1,0 +1,26 @@
+# learn-remaining-sections — the last five sections of the roadmap
+
+Same rules as `learn-sections.md` (S5, S8, `## Contract`). Each section: 10 topics x 5 phases, its own diagrams, an independent reading, browser walk.
+
+## Specs
+
+- **S1** (user): "dale, continua con las 5 secciones".
+- **S2** (still binding): nothing is asked, used or drawn before a card teaches it; about 50 phases; calm rioplatense Spanish; varied situations; a card with its own program carries no diagram with other data.
+- **S3** (user): "especifica muy bien el tema animaciones porque el modelo de sub agente no es ni opus ni fable" — diagrams are now data in `apps/mobile/src/visuals/scenes`, written by the parent and played by one component; `scenes.test.ts` finds pills or lines over texts at any moment.
+
+## Notation added
+
+- **Data structures**: `VECTOR(n)`, `AGREGAR/INSERTAR/QUITAR`, tables `t[f][c]`; `NODO, ENLAZAR, SIGUIENTE, VALOR, NADA`; `PILA, APILAR, DESAPILAR, TOPE, VACIA`; `COLA, ENCOLAR, DESENCOLAR, FRENTE`; `MAPA, PONER, OBTENER, TIENE, CLAVES, BORRAR`; `CONJUNTO, UNION, COMUNES`; `RAMA, IZQUIERDA, DERECHA`.
+- **Functional**: functions as values, `(x) -> x * 2`, `FILTRAR, TRANSFORMAR, REDUCIR(lista, f, inicial), PRIMERO, RESTO`.
+
+## Tasks
+
+- **T1** Estructuras de datos — written, independent reading pending
+- **T2** Programación funcional
+- **T3** Requerimientos y procesos
+- **T4** Arquitecturas
+- **T5** Patrones de diseño
+
+## Log
+
+- **L1** (user): "dale, continua con las 5 secciones"

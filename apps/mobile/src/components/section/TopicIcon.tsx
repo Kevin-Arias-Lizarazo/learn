@@ -364,6 +364,44 @@ function renderIcon(kind: IconKind, color: string): React.ReactNode {
           <Path d="M4 26a5 4 0 0 0 10 0M34 26a5 4 0 0 0 10 0" {...stroke} />
         </>
       );
+    case "chain":
+      return (
+        <>
+          <Rect x={5} y={18} width={14} height={12} rx={6} {...stroke} />
+          <Rect x={29} y={18} width={14} height={12} rx={6} {...stroke} />
+          <Path d="M15 24h18" {...stroke} />
+        </>
+      );
+    case "stack":
+      return (
+        <>
+          <Rect x={11} y={32} width={26} height={8} rx={2.500} {...stroke} />
+          <Rect x={11} y={21} width={26} height={8} rx={2.500} {...stroke} />
+          <Path d="M24 16V6M19.500 10.500 24 6l4.500 4.500" {...stroke} />
+        </>
+      );
+    case "queue":
+      return (
+        <>
+          <Circle cx={13} cy={24} r={5} {...stroke} />
+          <Circle cx={26} cy={24} r={5} {...stroke} />
+          <Path d="M35 24h8M39.500 20l4 4-4 4M4 15v18" {...stroke} />
+        </>
+      );
+    case "key":
+      return (
+        <>
+          <Circle cx={15} cy={24} r={8} {...stroke} />
+          <Path d="M23 24h19M36 24v7M30 24v5" {...stroke} />
+        </>
+      );
+    case "venn":
+      return (
+        <>
+          <Circle cx={18} cy={24} r={11} {...stroke} />
+          <Circle cx={30} cy={24} r={11} {...stroke} />
+        </>
+      );
     case "mold":
       return (
         <>

@@ -43,7 +43,12 @@ export type IconKind =
   | "nested"
   | "tree"
   | "masks"
-  | "contract";
+  | "contract"
+  | "chain"
+  | "stack"
+  | "queue"
+  | "key"
+  | "venn";
 
 /** Topic ids of the algorithms section, keyed before keyword matching. */
 const ALGO_TOPIC_ICONS: Record<string, IconKind> = {
@@ -91,9 +96,29 @@ const OBJECT_TOPIC_ICONS: Record<string, IconKind> = {
   "obj-diseno": "design"
 };
 
+/** Topic ids of the data structures section. */
+const STRUCTURE_TOPIC_ICONS: Record<string, IconKind> = {
+  "estr-que-es": "puzzle",
+  "estr-vectores": "table",
+  "estr-listas": "list",
+  "estr-enlazadas": "chain",
+  "estr-pilas": "stack",
+  "estr-colas": "queue",
+  "estr-mapas": "key",
+  "estr-conjuntos": "venn",
+  "estr-arboles": "tree",
+  "estr-elegir": "compass"
+};
+
+const OWN_ICONS: Record<string, IconKind> = {
+  ...PARADIGM_TOPIC_ICONS,
+  ...OBJECT_TOPIC_ICONS,
+  ...STRUCTURE_TOPIC_ICONS
+};
+
 /** Deterministic icon choice from the topic name, falling back to its position. */
 export function iconKindFor(topicId: string, title: string): IconKind {
-  const own = PARADIGM_TOPIC_ICONS[topicId] ?? OBJECT_TOPIC_ICONS[topicId];
+  const own = OWN_ICONS[topicId];
   if (own) return own;
   const key = `${topicId} ${title}`.toLowerCase();
   if (topicId.startsWith("algo-")) {

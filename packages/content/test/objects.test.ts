@@ -1,162 +1,26 @@
-import { describe, expect, it } from "vitest";
-import type { Exercise, Lesson } from "@learn/shared";
 import { stageObjects } from "../src/objects/index.js";
-import { runObjectProgram } from "./helpers/objects.js";
+import { checkSection } from "./helpers/section.js";
 
-const TITLES = [
-  "Clases y objetos",
-  "Datos de cada objeto",
-  "Acciones",
-  "Construir objetos",
-  "Encapsulamiento",
-  "Objetos que tienen objetos",
-  "Herencia",
-  "Polimorfismo",
-  "Contratos",
-  "Diseñar con objetos"
-];
-const lessons: Lesson[] = stageObjects.topics.flatMap((topic) => topic.lessons);
-const exercises: Exercise[] = lessons.flatMap((lesson) => lesson.exercises);
-
-type FillBlank = Extract<Exercise, { kind: "fill_blank" }>;
-
-function fill(exercise: FillBlank, picks: readonly number[]): string[] {
-  let blank = 0;
-  return exercise.codeTemplate.map((line) =>
-    line.replace(/___/g, () => exercise.blanks[blank]!.options[picks[blank++]!]!)
-  );
-}
-
-function outcome(lines: readonly string[]): string {
-  try {
-    return runObjectProgram(lines).join("\n");
-  } catch (error) {
-    return `ERROR ${(error as Error).message}`;
-  }
-}
-
-describe("objects section", () => {
-  it("has ten topics of five phases with steady ids and difficulty", () => {
-    expect(stageObjects.topics.map((topic) => topic.title)).toEqual(TITLES);
-    for (const topic of stageObjects.topics) {
-      expect(topic.lessons.map((lesson) => lesson.id)).toEqual(
-        [1, 2, 3, 4, 5].map((n) => `${topic.id}-${n}`)
-      );
-    }
-    expect(lessons.map((lesson) => lesson.difficulty)).toEqual(lessons.map((_, i) => 201 + i));
-  });
-
-  it("gives every phase 3-4 cards, a diagram and at least two kinds of exercise", () => {
-    for (const lesson of lessons) {
-      expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
-      expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(new Set(lesson.exercises.map((item) => item.kind)).size, lesson.id).toBeGreaterThanOrEqual(2);
-      expect(lesson.soundscape, lesson.id).toBeDefined();
-    }
-    const without = lessons.filter((lesson) => !lesson.cards!.some((card) => card.visual));
-    expect(without.map((lesson) => lesson.id)).toEqual([]);
-  });
-
-  it("shows exactly what every card program prints", () => {
-    for (const lesson of lessons) {
-      for (const card of lesson.cards!) {
-        if (!card.code) continue;
-        expect(outcome(card.code), `${lesson.id}: ${card.title}`).toBe((card.output ?? []).join("\n"));
-      }
-    }
-  });
-
-  it("accepts exactly what every program of an exercise prints", () => {
-    for (const item of exercises) {
-      if (item.kind !== "predict_output") continue;
-      expect(item.acceptedOutputs, item.id).toEqual([outcome(item.code)]);
-    }
-  });
-
-  it("makes every wrong option of a blank change the result", () => {
-    for (const item of exercises) {
-      if (item.kind !== "fill_blank") continue;
-      const right = item.blanks.map((blank) => blank.correctIndex);
-      const expected = outcome(fill(item, right));
-      expect(expected, item.id).not.toMatch(/^ERROR|^$/);
-      item.blanks.forEach((blank, index) =>
-        blank.options.forEach((option, pick) => {
-          if (pick === blank.correctIndex) return;
-          const picks = [...right];
-          picks[index] = pick;
-          expect(outcome(fill(item, picks)), `${item.id}: ${option}`).not.toBe(expected);
-        })
-      );
-    }
-  });
-
-  it("leaves a single valid order in every ordering", () => {
-    for (const item of exercises) {
-      if (item.kind !== "order_steps") continue;
-      const expected = outcome(item.steps);
-      expect(expected, item.id).not.toMatch(/^ERROR|^$/);
-      for (let i = 0; i + 1 < item.steps.length; i += 1) {
-        const swapped = [...item.steps];
-        [swapped[i], swapped[i + 1]] = [swapped[i + 1]!, swapped[i]!];
-        expect(outcome(swapped), `${item.id}: ${i + 1} y ${i + 2}`).not.toBe(expected);
-      }
-    }
-  });
-
-  it("never repeats a prompt or a program", () => {
-    const seen = new Set<string>();
-    const add = (text: string, owner: string) => {
-      const key = text.toLowerCase().replace(/\s+/g, " ").trim();
-      expect(seen.has(key), owner).toBe(false);
-      seen.add(key);
-    };
-    for (const lesson of lessons) {
-      for (const card of lesson.cards!) if (card.code) add(card.code.join("\n"), `${lesson.id}: ${card.title}`);
-      for (const item of lesson.exercises) {
-        add(item.prompt, item.id);
-        if (item.kind === "predict_output") add(item.code.join("\n"), item.id);
-        if (item.kind === "fill_blank") add(item.codeTemplate.join("\n"), item.id);
-      }
-    }
-  });
-
-  it("offers four choices of similar length and spreads the right one", () => {
-    const positions = [0, 0, 0, 0];
-    for (const item of exercises) {
-      if (item.kind !== "mc") continue;
-      expect(new Set(item.options).size, item.id).toBe(4);
-      const lengths = item.options.map((option) => option.length);
-      if (Math.max(...lengths) - Math.min(...lengths) > 14) {
-        expect(Math.max(...lengths) / Math.min(...lengths), item.id).toBeLessThanOrEqual(2.5);
-      }
-      positions[item.correctIndex]! += 1;
-    }
-    for (const count of positions) expect(count, positions.join("/")).toBeGreaterThanOrEqual(12);
-  });
-
-  it("explains each answer in two sentences and names the usual mistake", () => {
-    for (const item of exercises) {
-      expect(item.explanation, item.id).toMatch(/El error típico es/);
-      expect(item.explanation.split(/[.!?]+(?=\s|$)/).filter((part) => part.trim()).length, item.id).toBeLessThanOrEqual(2);
-    }
-  });
-
-  it("uses each piece of the notation only after a card shows it", () => {
-    const pieces: [RegExp, string][] = [
-      [/\bCONSTRUIR\b/, "constructor"],
-      [/\bPRIVADO\b/, "dato-privado"],
-      [/\bHEREDA\b/, "herencia"],
-      [/\bCONTRATO\b|\bCUMPLE\b/, "contrato"],
-      [/\bESTE\b/, "este-objeto"]
-    ];
-    const taught = new Set<string>();
-    for (const lesson of lessons) {
-      for (const card of lesson.cards!) for (const concept of card.teaches) taught.add(concept);
-      const text = JSON.stringify([lesson.cards, lesson.exercises]);
-      for (const [pattern, concept] of pieces) {
-        if (pattern.test(text)) expect(taught.has(concept), `${lesson.id}: ${concept}`).toBe(true);
-      }
-    }
-  });
+checkSection({
+  stage: stageObjects,
+  titles: [
+    "Clases y objetos",
+    "Datos de cada objeto",
+    "Acciones",
+    "Construir objetos",
+    "Encapsulamiento",
+    "Objetos que tienen objetos",
+    "Herencia",
+    "Polimorfismo",
+    "Contratos",
+    "Diseñar con objetos"
+  ],
+  firstDifficulty: 201,
+  pieces: [
+    [/\bCONSTRUIR\b/, "constructor"],
+    [/\bPRIVADO\b/, "dato-privado"],
+    [/\bHEREDA\b/, "herencia"],
+    [/\bCONTRATO\b|\bCUMPLE\b/, "contrato"],
+    [/\bESTE\b/, "este-objeto"]
+  ]
 });
