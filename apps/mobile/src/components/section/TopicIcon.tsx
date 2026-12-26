@@ -1,5 +1,6 @@
 import React from "react";
 import Svg, { Circle, Line, Path, Polyline, Rect } from "react-native-svg";
+import { iconKindFor, type IconKind } from "../../logic/topicIcons";
 
 interface Props {
   topicId: string;
@@ -7,102 +8,6 @@ interface Props {
   size?: number;
   color?: string;
   opacity?: number;
-}
-
-type IconKind =
-  | "orbit"
-  | "parts"
-  | "software"
-  | "boundary"
-  | "model"
-  | "feedback"
-  | "hierarchy"
-  | "stars"
-  | "grid"
-  | "input"
-  | "steps"
-  | "variable"
-  | "operators"
-  | "condition"
-  | "loop"
-  | "counter"
-  | "function"
-  | "puzzle"
-  | "quality"
-  | "testCases"
-  | "list"
-  | "traverse"
-  | "linearSearch"
-  | "binarySearch"
-  | "sort"
-  | "growth"
-  | "recursion"
-  | "design";
-
-/** Topic ids of the algorithms section, keyed before keyword matching. */
-const ALGO_TOPIC_ICONS: Record<string, IconKind> = {
-  "algo-bueno": "quality",
-  "algo-casos": "testCases",
-  "algo-listas": "list",
-  "algo-recorrer": "traverse",
-  "algo-lineal": "linearSearch",
-  "algo-binaria": "binarySearch",
-  "algo-ordenar": "sort",
-  "algo-pasos": "growth",
-  "algo-recursion": "recursion",
-  "algo-recursividad": "recursion",
-  "algo-elegir": "design",
-  "algo-diseno": "design",
-  "algo-elegir-disenar": "design",
-  "algo-elegir-y-disenar": "design"
-};
-
-/** Deterministic icon choice from the topic name, falling back to its position. */
-export function iconKindFor(topicId: string, title: string): IconKind {
-  const key = `${topicId} ${title}`.toLowerCase();
-  if (topicId.startsWith("algo-")) {
-    const mapped = ALGO_TOPIC_ICONS[topicId];
-    if (mapped) return mapped;
-    if (/recurs/.test(key)) return "recursion";
-    if (/binaria|binary/.test(key)) return "binarySearch";
-    if (/lineal|uno-por-uno|buscar/.test(key)) return "linearSearch";
-    if (/recorrer|recorrido|traverse/.test(key)) return "traverse";
-    if (/ordenar|orden|burbuja|burbujeo|seleccion|insercion|sort/.test(key)) return "sort";
-    if (/pasos|crecimiento|growth|contar/.test(key)) return "growth";
-    if (/caso|probar|prueba|test/.test(key)) return "testCases";
-    if (/elegir|disen|design/.test(key)) return "design";
-    if (/bueno|propiedad|calidad/.test(key)) return "quality";
-    if (/lista/.test(key)) return "list";
-    return "steps";
-  }
-  if (/algoritmo|paso/.test(key)) return "steps";
-  if (/variable/.test(key)) return "variable";
-  if (/leer|entrada|input/.test(key)) return "input";
-  if (/operador|precedencia|aritm/.test(key)) return "operators";
-  if (/condicional|decisi|si\b/.test(key)) return "condition";
-  if (/bucle|repet|mientras|para\b/.test(key)) return "loop";
-  if (/contador|acumul|contar/.test(key)) return "counter";
-  if (/funci|procedim/.test(key)) return "function";
-  if (/problema|resolver/.test(key)) return "puzzle";
-  if (/retroaliment|feedback|ciclo/.test(key)) return "feedback";
-  if (/subsistema|jerarqu/.test(key)) return "hierarchy";
-  if (/propiedad|sinergia|emergencia|entrop/.test(key)) return "stars";
-  if (/tipo/.test(key)) return "grid";
-  if (/limite|límite|entorno|frontera/.test(key)) return "boundary";
-  if (/modelar|modelo/.test(key)) return "model";
-  if (/software|programa/.test(key)) return "software";
-  if (/parte|relacion|relación/.test(key)) return "parts";
-  if (/sistema/.test(key)) return "orbit";
-  const fallback: IconKind[] = ["orbit", "steps", "variable", "input", "operators"];
-  return fallback[Math.abs(hash(topicId)) % fallback.length]!;
-}
-
-function hash(value: string): number {
-  let h = 0;
-  for (let i = 0; i < value.length; i += 1) {
-    h = (h * 31 + value.charCodeAt(i)) | 0;
-  }
-  return h;
 }
 
 /** Topic icon drawn in SVG (orbit, steps, branches, loops...). */
@@ -406,6 +311,64 @@ function renderIcon(kind: IconKind, color: string): React.ReactNode {
           <Path d="M12 35l4-11 18-18 6 6-18 18-11 4 1-9Z" {...stroke} />
           <Line x1={30} y1={12} x2={36} y2={18} {...stroke} />
           <Line x1={7} y1={41} x2={22} y2={41} {...stroke} />
+        </>
+      );
+    case "lenses":
+      return (
+        <>
+          <Circle cx={17} cy={19} r={9} {...stroke} />
+          <Circle cx={31} cy={19} r={9} {...stroke} />
+          <Circle cx={24} cy={31} r={9} {...stroke} />
+        </>
+      );
+    case "blocks":
+      return (
+        <>
+          <Rect x={8} y={8} width={32} height={9} rx={2.5} {...stroke} />
+          <Path d="M24 20l7 5.5-7 5.5-7-5.5Z" {...stroke} />
+          <Path d="M13 40a11 4 0 0 1 22 0" {...stroke} />
+          <Path d="M32 36l3 4 3.6-3.4" {...stroke} />
+        </>
+      );
+    case "table":
+      return (
+        <>
+          <Rect x={7} y={10} width={34} height={28} rx={3} {...stroke} />
+          <Path d="M7 19h34M7 28h34M20 10v28" {...stroke} />
+        </>
+      );
+    case "object":
+      return (
+        <>
+          <Path d="M24 6l15 8.5v18L24 41 9 32.500v-18Z" {...stroke} />
+          <Path d="M9 14.500l15 8.500 15-8.500M24 23v18" {...stroke} />
+        </>
+      );
+    case "logic":
+      return (
+        <>
+          <Circle cx={11} cy={13} r={4.500} {...stroke} />
+          <Circle cx={11} cy={35} r={4.500} {...stroke} />
+          <Path d="M16 14.500l12 7.500M16 33.500l12-7.500" {...stroke} />
+          <Circle cx={34} cy={24} r={6.500} {...stroke} />
+          <Path d="M31 24l2.200 2.400 4-4.600" {...stroke} />
+        </>
+      );
+    case "event":
+      return <Path d="M27 5L11 27h11l-2 16 17-23H26Z" {...stroke} />;
+    case "scale":
+      return (
+        <>
+          <Path d="M24 8v32M15 40h18M9 14h30" {...stroke} />
+          <Path d="M9 14l-5 12h10ZM39 14l-5 12h10Z" {...stroke} />
+          <Path d="M4 26a5 4 0 0 0 10 0M34 26a5 4 0 0 0 10 0" {...stroke} />
+        </>
+      );
+    case "compass":
+      return (
+        <>
+          <Circle cx={24} cy={24} r={17} {...stroke} />
+          <Path d="M31 17l-4 10-10 4 4-10Z" {...stroke} />
         </>
       );
   }
