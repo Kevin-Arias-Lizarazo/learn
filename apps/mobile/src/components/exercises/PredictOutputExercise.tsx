@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { ClientExercise } from "@learn/shared";
 import type { Answer } from "../../logic/types";
 import { colors, radii, spacing, typography } from "../../theme";
+import { CodeLines } from "../CodeLines";
 import { Reveal } from "../kit/Reveal";
 
 type PredictExercise = Extract<ClientExercise, { kind: "predict_output" }>;
@@ -20,11 +21,7 @@ export function PredictOutputExercise({ exercise, answer, onChange, disabled }: 
     <View>
       <Reveal key={`code-${exercise.id}`} delay={40} slide={12}>
       <View style={styles.codeBlock}>
-        {exercise.code.map((line, index) => (
-          <Text key={index} style={styles.codeLine}>
-            {line}
-          </Text>
-        ))}
+        <CodeLines lines={exercise.code} />
       </View>
       </Reveal>
       <Reveal key={`input-${exercise.id}`} delay={130} slide={10}>
@@ -51,7 +48,6 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.md
   },
-  codeLine: { ...typography.code, color: colors.success, fontFamily: "monospace" },
   input: {
     backgroundColor: colors.surfaceRaised,
     color: colors.text,

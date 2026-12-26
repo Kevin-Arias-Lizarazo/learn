@@ -1,5 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { CodeLines } from "./CodeLines";
 import { colors, radii, spacing, typography } from "../theme";
 
 interface Props {
@@ -11,19 +12,11 @@ interface Props {
 export function CardCode({ code, output }: Props) {
   return (
     <View style={styles.block}>
-      {code.map((line, index) => (
-        <Text key={index} style={styles.line}>
-          {line}
-        </Text>
-      ))}
+      <CodeLines lines={code} />
       {output ? (
         <View style={styles.output}>
           <Text style={styles.outputLabel}>MUESTRA</Text>
-          {output.map((line, index) => (
-            <Text key={index} style={styles.outputLine}>
-              {line}
-            </Text>
-          ))}
+          <CodeLines lines={output} color={colors.text} />
         </View>
       ) : null}
     </View>
@@ -38,13 +31,11 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     padding: spacing.md
   },
-  line: { ...typography.code, color: colors.success, fontFamily: "monospace" },
   output: {
     marginTop: spacing.md,
     paddingTop: spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.borderSoft
   },
-  outputLabel: { ...typography.label, color: colors.textMuted },
-  outputLine: { ...typography.code, color: colors.text, fontFamily: "monospace" }
+  outputLabel: { ...typography.label, color: colors.textMuted }
 });

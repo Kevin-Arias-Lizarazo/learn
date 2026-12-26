@@ -96,7 +96,7 @@ export const MASCOT_LINES: Record<MascotSituation, readonly string[]> = {
   reading: [
     "Leé con calma; cuando quieras seguimos.",
     "Tomate tu tiempo para mirar el dibujo.",
-    "Esta tarjeta es corta: releela si te sirve."
+    "Podés releer esta tarjeta las veces que quieras."
   ],
   correct: [
     "¡Muy bien! La tenés clara.",

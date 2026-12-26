@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { ClientExercise } from "@learn/shared";
+import { CODE_CHAR_RATIO, splitIndent } from "../../logic/codeLayout";
 import { splitBlankTemplate } from "../../logic/blank";
 import type { Answer } from "../../logic/types";
 import { colors, motion, radii, spacing, typography } from "../../theme";
@@ -17,6 +18,12 @@ interface Props {
 }
 
 /** Renders every `___` as its own inline blank and shows the chosen option in place. */
+/** Indentation as padding, so a wrapped line keeps it. */
+function lineIndent(first: { type: string; text?: string } | undefined): number {
+  const text = first?.type === "text" ? (first.text ?? "") : "";
+  return splitIndent(text).indent * typography.code.fontSize * CODE_CHAR_RATIO;
+}
+
 export function FillBlankExercise({ exercise, answer, onChange, disabled }: Props) {
   const parsed = splitBlankTemplate(exercise.codeTemplate);
   const selectedIndices =
@@ -35,12 +42,15 @@ export function FillBlankExercise({ exercise, answer, onChange, disabled }: Prop
       <Reveal key={`code-${exercise.id}`} delay={40} slide={12}>
       <View style={styles.codeBlock}>
         {parsed.lines.map((tokens, lineIndex) => (
-          <View key={lineIndex} style={styles.codeLineRow}>
+          <View
+            key={lineIndex}
+            style={[styles.codeLineRow, { paddingLeft: lineIndent(tokens[0]) }]}
+          >
             {tokens.map((token, tokenIndex) => {
               if (token.type === "text") {
                 return (
                   <Text key={tokenIndex} style={styles.codeText}>
-                    {token.text}
+                    {tokenIndex === 0 ? splitIndent(token.text).text : token.text}
                   </Text>
                 );
               }
