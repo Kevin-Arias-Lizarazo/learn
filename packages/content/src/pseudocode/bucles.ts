@@ -246,7 +246,7 @@ export const bucles: Topic = {
           ],
           blanks: [{ options: ["n <- n - 1", "n <- n + 1", "FIN MIENTRAS"], correctIndex: 0 }],
           explanation:
-            "Restar 1 a n acerca la condición n > 0 a falsa y el bucle termina mostrando 3, 2, 1 y 0. El error típico es sumar 1 o cerrar el bucle antes de tiempo.",
+            "Restar 1 a n acerca la condición n > 0 a falsa y el bucle termina después de mostrar 2, 1 y 0. El error típico es sumar 1 o cerrar el bucle antes de tiempo.",
           concept: "escritura-bucle",
           requires: [
             "variables",

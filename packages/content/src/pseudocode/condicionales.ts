@@ -244,7 +244,7 @@ export const condicionales: Topic = {
           kind: "fill_blank",
           id: "pseudo-condicionales-2-e7",
           prompt:
-            "Si la persona escribe \"5\", completá la decisión que muestra si el número está entre 1 y 10:",
+            "Si la persona escribe \"5\", completá la decisión que muestra si el número es mayor que 0 y menor que 10:",
           codeTemplate: [
             "INICIO",
             "  LEER n",
