@@ -377,7 +377,7 @@ const EXPECTED_CORRECT_OPTION: Record<string, string> = {
   "obj-clases-3-e1": "El auto de Marta tiene 80.000 kilómetros",
   "obj-clases-3-e2": "Crear alguno con NUEVO",
   "obj-clases-3-e3": "Que Mesa es la clase y mesa1 un objeto",
-  "obj-clases-4-e1": "El color favorito de quien la fabricó",
+  "obj-clases-4-e1": "La marca de los pedales",
   "obj-clases-4-e2": "Una acción",
   "obj-clases-5-e3": "El objeto que está en la posición 2",
   "obj-atributos-1-e1": "Su título y su duración",

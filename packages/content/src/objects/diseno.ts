@@ -270,12 +270,13 @@ export const diseno: Topic = {
             "  CONSTRUIR(cual)",
             "    voz <- cual",
             "  FIN CONSTRUIR",
+            "  ACCION hablar()",
+            "    RETORNAR voz.hablar()",
+            "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
-            "  a <- NUEVO Muneco(NUEVO Mudo())",
-            "  b <- NUEVO Muneco(NUEVO Charlatan())",
-            "  ESCRIBIR a.voz.hablar()",
-            "  ESCRIBIR b.voz.hablar()",
+            "  ESCRIBIR NUEVO Muneco(NUEVO Mudo()).hablar()",
+            "  ESCRIBIR NUEVO Muneco(NUEVO Charlatan()).hablar()",
             "FIN"
           ],
           output: ["(silencio)", "bla bla"],
@@ -337,17 +338,21 @@ export const diseno: Topic = {
             "  CONSTRUIR(cual)",
             "    masa <- cual",
             "  FIN CONSTRUIR",
+            "  ACCION precio()",
+            "    RETORNAR masa.precio",
+            "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
             "  chica <- NUEVO Pizza(NUEVO Fina())",
             "  grande <- NUEVO Pizza(NUEVO Rellena())",
-            "  ESCRIBIR chica.masa.precio + grande.masa.precio",
+            "  ESCRIBIR chica.precio() + grande.precio()",
             "FIN"
           ],
           acceptedOutputs: ["260"],
           explanation: "Cada pizza usa el precio de su masa: 100 y 160. El error típico es pensar que las dos comparten la última pieza.",
           concept: "preferir-composicion",
           requires: [
+            "objeto",
             "clase-molde",
             "instancia",
             "constructor",
@@ -355,7 +360,8 @@ export const diseno: Topic = {
             "estructura-algoritmo",
             "escribir-salida",
             "asignacion",
-            "expresiones-aritmeticas"
+            "expresiones-aritmeticas",
+            "retornar"
           ]
         }
       ]
@@ -367,13 +373,13 @@ export const diseno: Topic = {
       cards: [
         {
           title: "Leer el pedido",
-          text: "\"La biblioteca presta libros a sus socios. Cada libro se puede prestar una vez y hay que devolverlo.\" Subrayá sustantivos y verbos.",
+          text: "\"La biblioteca presta libros a sus socios. Cada libro se presta a un solo socio por vez y hay que devolverlo.\" Subrayá sustantivos y verbos.",
           visual: "problem-breakdown",
           teaches: ["disenar-clases"]
         },
         {
           title: "Repartir las tareas",
-          text: "Un libro sabe si está prestado y cuida que no se preste dos veces. No hace falta que la biblioteca lo controle.",
+          text: "prestado guarda verdadero o falso, así que SI prestado pregunta si es verdadero. El libro cuida que no lo presten dos veces: la biblioteca no necesita controlarlo.",
           code: [
             "CLASE Libro",
             "  PRIVADO prestado <- falso",
@@ -430,7 +436,7 @@ export const diseno: Topic = {
             "  PRIVADO afuera <- falso",
             "  PRIVADO veces <- 0",
             "  ACCION prestar()",
-            "    SI NO afuera ENTONCES",
+            "    SI afuera == falso ENTONCES",
             "      afuera <- verdadero",
             "      veces <- veces + 1",
             "    FIN SI",
@@ -465,7 +471,8 @@ export const diseno: Topic = {
             "asignacion",
             "condicion-si",
             "retornar",
-            "expresiones-aritmeticas"
+            "expresiones-aritmeticas",
+            "comparaciones"
           ]
         },
         {
@@ -546,7 +553,7 @@ export const diseno: Topic = {
             "  ACCION puntos()",
             "FIN CONTRATO",
             "CLASE Desafio CUMPLE Puntuable",
-            "  PRIVADO base",
+            "  base",
             "  CONSTRUIR(cuantos)",
             "    base <- cuantos",
             "  FIN CONSTRUIR",
@@ -572,7 +579,6 @@ export const diseno: Topic = {
             "clase-molde",
             "instancia",
             "constructor",
-            "dato-privado",
             "herencia",
             "contrato",
             "estructura-algoritmo",

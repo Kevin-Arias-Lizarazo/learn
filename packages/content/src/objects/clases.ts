@@ -139,7 +139,6 @@ export const clases: Topic = {
         {
           title: "Lo que no tocaste",
           text: "Los datos que no cambiaste siguen con el valor que puso la clase. Por eso conviene que ese valor inicial tenga sentido.",
-          visual: "class-mold",
           teaches: ["instancia"]
         }
       ],
@@ -334,12 +333,12 @@ export const clases: Topic = {
         {
           title: "Mirar y elegir",
           text: "Una persona tiene mil datos: altura, sueños, talle. Para un turno médico alcanza con nombre, teléfono y cobertura.",
-          visual: "problem-breakdown",
           teaches: ["elegir-datos"]
         },
         {
           title: "Depende del problema",
           text: "La misma persona, en un gimnasio, necesita peso y rutina. No hay una clase Persona correcta para todo: hay una para cada problema.",
+          visual: "class-mold",
           teaches: ["elegir-datos"]
         },
         {
@@ -372,7 +371,7 @@ export const clases: Topic = {
           options: [
             "Si está prestada o libre",
             "El número que la identifica",
-            "El color favorito de quien la fabricó",
+            "La marca de los pedales",
             "La estación donde está"
           ],
           correctIndex: 2,
@@ -393,7 +392,7 @@ export const clases: Topic = {
         {
           kind: "predict_output",
           id: "obj-clases-4-e3",
-          prompt: "¿Qué muestra este contador de colectivos?",
+          prompt: "¿Qué muestra esta parada de colectivos?",
           code: [
             "CLASE Parada",
             "  esperando <- 4",
@@ -430,7 +429,7 @@ export const clases: Topic = {
       cards: [
         {
           title: "Una lista de objetos",
-          text: "Una lista puede guardar objetos, igual que guarda números. En cada posición hay uno, con sus propios datos.",
+          text: "Una lista puede guardar objetos, igual que guarda números. En cada posición hay uno, con sus propios datos. Si escribís NUEVO entre los corchetes, el objeto se crea ahí mismo.",
           visual: "list-boxes",
           teaches: ["lista-objetos"]
         },

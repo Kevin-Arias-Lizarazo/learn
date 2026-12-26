@@ -24,7 +24,7 @@ export const construir: Topic = {
         },
         {
           title: "CONSTRUIR",
-          text: "CONSTRUIR es lo primero que se ejecuta cuando nace un objeto. Recibe los datos y los guarda en los atributos.",
+          text: "CONSTRUIR es lo primero que se ejecuta cuando nace un objeto: guarda los datos en los atributos. Por eso titular y saldo se escriben sin valor inicial.",
           code: [
             "CLASE Cuenta",
             "  titular",
@@ -467,7 +467,9 @@ export const construir: Topic = {
             "  FIN CONSTRUIR",
             "FIN CLASE",
             "INICIO",
-            "  ESCRIBIR NUEVO Dado(2).caras + NUEVO Dado(20).caras",
+            "  chico <- NUEVO Dado(2)",
+            "  grande <- NUEVO Dado(20)",
+            "  ESCRIBIR chico.caras + grande.caras",
             "FIN"
           ],
           blanks: [
@@ -482,6 +484,7 @@ export const construir: Topic = {
             "clase-molde",
             "instancia",
             "constructor",
+            "mensaje",
             "estructura-algoritmo",
             "escribir-salida",
             "asignacion",
@@ -495,7 +498,7 @@ export const construir: Topic = {
     {
       id: "obj-construir-5",
       title: "Construir de a muchos",
-      summary: "Un bucle puede crear todos los objetos que hagan falta.",
+      summary: "Podés crear objetos directamente en una lista y usarlos por su posición.",
       cards: [
         {
           title: "NUEVO adentro de una lista",

@@ -140,8 +140,9 @@ class-mold: `clase-molde`, `instancia`; own-state: `estado-propio`; method-call:
 - **T2** [S3] Group A: 6 diagrams — done, looked at frame by frame
 - **T3** [S3] Group B: 6 diagrams — done, looked at frame by frame
 - **T4** [S1 S2] Class interpreter for tests and the 50 phases, written by the parent — done, 02733e6
-- **T5** [S2] Independent reading, fixes, browser walk — commit pending
+- **T5** [S2] Independent reading, fixes, browser walk — done: one independent reading (42 points), browser walk and exam
 
 ## Log
 
 - **L1** (user): "continua".
+- **L2** (independent reading): no wrong key in 153 exercises; 42 points fixed, ten of them things used before being taught.

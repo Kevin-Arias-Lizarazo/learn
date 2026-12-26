@@ -1288,7 +1288,7 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
       { id: "childTitle", text: "Pinguino", x: 244, y: 70, fontSize: 13, anchor: "middle", box: "child" },
       { id: "childAction", text: "mover()", x: 244, y: 88, fontSize: 10, anchor: "middle", box: "child" },
       { id: "childValue", text: "nadando", x: 244, y: 108, fontSize: 12, anchor: "middle", box: "child" },
-      { id: "note", text: "el hijo puede cambiar lo que hereda", x: 160, y: 156, fontSize: 10, anchor: "middle" }
+      { id: "note", text: "la hija puede cambiar lo que hereda", x: 160, y: 156, fontSize: 10, anchor: "middle" }
     ],
     extraTexts: ["volando"]
   },
@@ -1357,7 +1357,7 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
     texts: [
       { id: "title", text: "robot", x: 160, y: 42, fontSize: 13, anchor: "middle", box: "robot" },
       { id: "slot", text: "patas", x: 160, y: 76, fontSize: 12, anchor: "middle", box: "slot" },
-      { id: "action", text: "mover()", x: 160, y: 104, fontSize: 10, anchor: "middle", box: "robot" },
+      { id: "action", text: "avanzar()", x: 160, y: 104, fontSize: 10, anchor: "middle", box: "robot" },
       { id: "result", text: "camina", x: 160, y: 124, fontSize: 11, anchor: "middle", box: "robot" },
       { id: "note", text: "cambia la pieza y cambia lo que hace", x: 160, y: 166, fontSize: 10, anchor: "middle" }
     ],

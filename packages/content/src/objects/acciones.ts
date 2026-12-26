@@ -270,12 +270,12 @@ export const acciones: Topic = {
         },
         {
           title: "Los dos juntos",
-          text: "propina llega y se va; propinas se queda y crece. Después de dos mensajes, el objeto recuerda el total.",
+          text: "monto llega y se va; propinas se queda y crece. Después de dos mensajes, el objeto recuerda el total.",
           code: [
             "CLASE Mozo",
             "  propinas <- 0",
-            "  ACCION recibir(propina)",
-            "    propinas <- propinas + propina",
+            "  ACCION recibir(monto)",
+            "    propinas <- propinas + monto",
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
@@ -302,7 +302,7 @@ export const acciones: Topic = {
           id: "obj-acciones-3-e1",
           prompt: "En leo.recibir(50), ¿qué pasa con el 50 cuando termina la acción?",
           options: [
-            "Sigue guardado en el parámetro propina",
+            "Sigue guardado en el parámetro monto",
             "Se pierde y propinas no cambia",
             "Pasa a ser un atributo nuevo del objeto",
             "Queda sumado en propinas, y el parámetro desaparece"
@@ -378,7 +378,7 @@ export const acciones: Topic = {
         },
         {
           title: "Una acción que usa otra",
-          text: "saludarFuerte aprovecha saludar en vez de copiar su código. ESTE.saludar() es \"que yo mismo salude\".",
+          text: "Entre textos, + los une; también une un texto con un número. saludarFuerte aprovecha saludar en vez de copiar su código: ESTE.saludar() es \"que yo mismo salude\".",
           code: [
             "CLASE Vecino",
             "  nombre <- \"Rosa\"",
@@ -503,11 +503,12 @@ export const acciones: Topic = {
     {
       id: "obj-acciones-5",
       title: "Preguntar o cambiar",
-      summary: "Conviene que una acción responda o modifique, pero no las dos cosas.",
+      summary: "Una acción que pregunta no debería cambiar nada.",
       cards: [
         {
           title: "Dos clases de acciones",
-          text: "Algunas acciones responden una pregunta. Otras cambian el objeto. Si una hace las dos cosas, preguntar tiene consecuencias.",
+          text: "Algunas acciones responden una pregunta. Otras cambian el objeto y, a veces, avisan cómo les fue. Lo peligroso es una pregunta que cambia algo sin decirlo.",
+          visual: "method-call",
           teaches: ["preguntar-o-cambiar"]
         },
         {
@@ -536,9 +537,8 @@ export const acciones: Topic = {
           teaches: ["preguntar-o-cambiar"]
         },
         {
-          title: "Como las funciones puras",
-          text: "Una acción que solo responde no cambia nada: podés llamarla cuantas veces quieras. Es la misma idea de las funciones puras.",
-          visual: "pure-function",
+          title: "Casi como una función pura",
+          text: "Una acción que solo responde no cambia nada: podés llamarla cuantas veces quieras. No llega a ser función pura: su respuesta depende de cómo esté el objeto.",
           teaches: ["preguntar-o-cambiar"]
         }
       ],

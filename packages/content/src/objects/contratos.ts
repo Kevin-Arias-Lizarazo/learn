@@ -239,8 +239,8 @@ export const contratos: Topic = {
       cards: [
         {
           title: "Pedir lo justo",
-          text: "Una tienda no necesita saber si pagás con tarjeta o efectivo. Le alcanza con recibir algo que se pueda pagar.",
-          visual: "composition-swap",
+          text: "Una tienda no necesita saber si pagás con tarjeta o efectivo. Le alcanza con recibir algo con lo que se pueda pagar.",
+          visual: "contract-check",
           teaches: ["depender-del-contrato"]
         },
         {
@@ -416,7 +416,7 @@ export const contratos: Topic = {
         },
         {
           title: "Se pueden usar juntos",
-          text: "Una clase puede heredar de una madre y además cumplir un contrato. Pato puede ser un Ave y, además, Volador.",
+          text: "Una clase puede heredar de una madre y además cumplir un contrato. Se escribe en ese orden: CLASE Pato HEREDA Ave CUMPLE Volador.",
           teaches: ["contrato-o-herencia"]
         }
       ],
@@ -538,8 +538,8 @@ export const contratos: Topic = {
           prompt: "El contrato Animal pide volar() y Perro lo cumple con una acción vacía. ¿Qué harías?",
           options: [
             "Dejarlo así: igual no da error",
-            "Hacer que el perro vuele un poquito",
-            "Borrar la clase Perro del programa",
+            "Hacer que volar() muestre \"No puedo\"",
+            "Sacarle volar() a Perro y nada más",
             "Sacar volar() a otro contrato, para los que vuelan"
           ],
           correctIndex: 3,

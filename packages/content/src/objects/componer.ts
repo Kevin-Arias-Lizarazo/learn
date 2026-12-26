@@ -19,7 +19,7 @@ export const componer: Topic = {
         },
         {
           title: "Armar con piezas",
-          text: "Eso se llama composición: un objeto hecho con otros. El motor nace junto con el auto.",
+          text: "Eso se llama composición: un objeto hecho con otros. auto.motor.estado se lee de izquierda a derecha: el motor del auto y, después, su estado.",
           code: [
             "CLASE Motor",
             "  estado <- \"apagado\"",
@@ -279,7 +279,7 @@ export const componer: Topic = {
         },
         {
           title: "El grande recorre a los chicos",
-          text: "La playlist suma los minutos de cada canción. Quien la usa pregunta el total y no ve el bucle.",
+          text: "La playlist suma los minutos de cada canción. total no es un atributo: es una variable que solo existe mientras se ejecuta la acción.",
           code: [
             "CLASE Cancion",
             "  minutos",
@@ -310,7 +310,7 @@ export const componer: Topic = {
         },
         {
           title: "Cada chico responde por sí mismo",
-          text: "La playlist no sabe cómo se calcula una duración: se la pregunta a cada tema. Así, cada clase queda corta.",
+          text: "La playlist no sabe de antemano cuánto dura cada tema: se lo pregunta a cada uno y suma.",
           teaches: ["lista-de-partes"]
         }
       ],
@@ -335,7 +335,7 @@ export const componer: Topic = {
         {
           kind: "predict_output",
           id: "obj-componer-3-e2",
-          prompt: "El camión pesa sus cajas. ¿Qué muestra?",
+          prompt: "El camión busca su bulto más pesado. ¿Qué muestra?",
           code: [
             "CLASE Bulto",
             "  peso",
@@ -439,7 +439,6 @@ export const componer: Topic = {
         {
           title: "La impresora de la oficina",
           text: "Diez escritorios usan una sola impresora. No es una parte de cada uno: es un objeto compartido.",
-          visual: "parts-to-system",
           teaches: ["compartir-objeto"]
         },
         {
@@ -469,6 +468,7 @@ export const componer: Topic = {
         {
           title: "Propia o compartida",
           text: "Si la pieza se crea adentro con NUEVO, cada objeto tiene la suya. Si llega de afuera, puede que la usen varios.",
+          visual: "has-a",
           teaches: ["compartir-objeto"]
         }
       ],
@@ -666,7 +666,7 @@ export const componer: Topic = {
           prompt: "Un juego tiene personajes que cambian de arma en medio de la partida. ¿Qué diseño ayuda?",
           options: [
             "Una clase de personaje por cada arma",
-            "Un personaje que ya nace con todas las armas usadas",
+            "Un personaje con una acción distinta por cada arma",
             "Crear otro personaje cada vez que cambia",
             "Que el personaje tenga un arma y se la pueda cambiar"
           ],

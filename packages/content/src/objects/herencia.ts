@@ -70,7 +70,7 @@ export const herencia: Topic = {
           code: [
             "CLASE Instrumento",
             "  volumen <- 3",
-            "  ACCION afinar()",
+            "  ACCION amplificar()",
             "    volumen <- volumen + 1",
             "  FIN ACCION",
             "FIN CLASE",
@@ -79,12 +79,12 @@ export const herencia: Topic = {
             "FIN CLASE",
             "INICIO",
             "  criolla <- NUEVO Guitarra()",
-            "  criolla.afinar()",
+            "  criolla.amplificar()",
             "  ESCRIBIR criolla.volumen + criolla.cuerdas",
             "FIN"
           ],
           acceptedOutputs: ["10"],
-          explanation: "Tiene volumen por herencia (4 después de afinar) y sus 6 cuerdas. El error típico es olvidar que afinar también se hereda.",
+          explanation: "Tiene volumen por herencia (4 después de amplificar) y sus 6 cuerdas. El error típico es olvidar que amplificar también se hereda.",
           concept: "herencia",
           requires: [
             "objeto",
@@ -264,7 +264,7 @@ export const herencia: Topic = {
         },
         {
           title: "Gana la más cercana",
-          text: "Cuando un objeto recibe un mensaje, primero busca en su propia clase. Si no está, sube a la madre.",
+          text: "Cuando un objeto recibe un mensaje, primero busca en su propia clase; si no está, sube a la madre. NUEVO Pinguino().mover() crea el objeto y le manda el mensaje en la misma línea.",
           code: [
             "CLASE Ave",
             "  ACCION mover()",
@@ -422,7 +422,7 @@ export const herencia: Topic = {
         },
         {
           title: "O el suyo propio",
-          text: "Si la hija necesita más datos, escribe su propio CONSTRUIR. En ese caso tiene que llenar también los atributos que heredó.",
+          text: "Si la hija necesita más datos, escribe su propio CONSTRUIR. En este curso llena ahí también los atributos heredados; muchos lenguajes permiten pedírselo al constructor de la madre.",
           code: [
             "CLASE Persona",
             "  nombre",
@@ -559,12 +559,12 @@ export const herencia: Topic = {
         },
         {
           title: "Heredar para ahorrar sale caro",
-          text: "Una Pila con una acción que le sirve a Cocina no justifica que Cocina herede de Pila. Heredarías también todo lo que no tiene sentido.",
+          text: "Que Reloj tenga una acción útil para Cocina no justifica que Cocina herede de Reloj. Heredaría también todo lo que no tiene sentido.",
           teaches: ["es-o-tiene"]
         },
         {
           title: "Bien usada",
-          text: "Un taxi es un auto: todo lo del auto le corresponde. Y tiene un reloj, que es otra cosa con vida propia.",
+          text: "Un taxi es un auto: todo lo del auto le corresponde. Y tiene un marcador, el aparato que cuenta las fichas del viaje: es otro objeto.",
           code: [
             "CLASE Auto",
             "  ruedas <- 4",
@@ -624,7 +624,7 @@ export const herencia: Topic = {
           codeTemplate: [
             "CLASE Espejo",
             "  ACCION reflejar()",
-            "    RETORNAR \"te ves bien\"",
+            "    RETORNAR \"te queda bien\"",
             "  FIN ACCION",
             "FIN CLASE",
             "CLASE Cartera",

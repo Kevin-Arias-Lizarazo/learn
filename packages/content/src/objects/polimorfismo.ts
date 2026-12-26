@@ -403,7 +403,7 @@ export const polimorfismo: Topic = {
         },
         {
           title: "El bucle es siempre el mismo",
-          text: "Mail y Carta ya estaban. Se agregó Paloma, y la función enviarTodo quedó como estaba.",
+          text: "Mail ya estaba. Se agregó Paloma, y la función enviarTodo quedó como estaba.",
           code: [
             "CLASE Mail",
             "  ACCION enviar()",
@@ -430,7 +430,7 @@ export const polimorfismo: Topic = {
         },
         {
           title: "Menos miedo a cambiar",
-          text: "Lo que ya andaba no se toca, así que no se rompe. Solo hay que probar la clase nueva.",
+          text: "Lo que ya andaba no se toca, así que es más difícil romperlo. Hay que probar sobre todo la clase nueva.",
           teaches: ["agregar-sin-tocar"]
         }
       ],
@@ -589,7 +589,7 @@ export const polimorfismo: Topic = {
         {
           kind: "predict_output",
           id: "obj-polimorfismo-5-e3",
-          prompt: "Esta hija sí cumple: baja el saldo y cobra una comisión. ¿Qué muestra?",
+          prompt: "Esta hija sí cumple: baja el saldo y además cuenta los retiros. ¿Qué muestra?",
           code: [
             "CLASE Caja",
             "  plata <- 100",
@@ -597,19 +597,21 @@ export const polimorfismo: Topic = {
             "    plata <- plata - monto",
             "  FIN ACCION",
             "FIN CLASE",
-            "CLASE CajaConComision HEREDA Caja",
+            "CLASE CajaConRegistro HEREDA Caja",
+            "  retiros <- 0",
             "  ACCION sacar(monto)",
-            "    plata <- plata - monto - 5",
+            "    plata <- plata - monto",
+            "    retiros <- retiros + 1",
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
-            "  sucursal <- NUEVO CajaConComision()",
+            "  sucursal <- NUEVO CajaConRegistro()",
             "  sucursal.sacar(20)",
             "  ESCRIBIR sucursal.plata",
             "FIN"
           ],
-          acceptedOutputs: ["75"],
-          explanation: "Saca 20 y cobra 5: quedan 75. El error típico es aplicar las dos versiones y descontar 45.",
+          acceptedOutputs: ["80"],
+          explanation: "La versión de la hija reemplaza a la heredada: descuenta 20 una sola vez. El error típico es aplicar las dos versiones y descontar 40.",
           concept: "sustitucion",
           requires: [
             "objeto",

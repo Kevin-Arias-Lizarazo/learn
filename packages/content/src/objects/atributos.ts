@@ -279,8 +279,8 @@ export const atributos: Topic = {
           id: "obj-atributos-3-e1",
           prompt: "Una clase Semáforo tiene el atributo luz. ¿Con qué valor conviene que nazca?",
           options: [
-            "\"arcoiris\", para que se note",
-            "El número de la calle",
+            "\"verde\", para que nadie espere",
+            "\"amarillo\", porque está en el medio",
             "Sin valor, hasta que alguien lo ponga",
             "\"rojo\", porque es lo más seguro"
           ],
@@ -323,7 +323,7 @@ export const atributos: Topic = {
         {
           kind: "fill_blank",
           id: "obj-atributos-3-e3",
-          prompt: "Un termómetro de vidas nace con 3. Completá:",
+          prompt: "Queremos que, después de perder una, queden 2 vidas. Completá:",
           codeTemplate: [
             "CLASE Partida",
             "  vidas <- ___",
@@ -488,7 +488,7 @@ export const atributos: Topic = {
         {
           title: "Gemelos",
           text: "Dos remeras idénticas son iguales, pero no son la misma: si manchás una, la otra sigue limpia. Con los objetos pasa lo mismo.",
-          visual: "class-mold",
+          visual: "own-state",
           teaches: ["identidad"]
         },
         {

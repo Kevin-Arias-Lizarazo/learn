@@ -245,7 +245,7 @@ export const encapsular: Topic = {
         },
         {
           title: "El objeto las defiende",
-          text: "Hay tres lugares. Aunque se intente cuatro veces, la regla se cumple porque el único camino es entrar.",
+          text: "Hay tres lugares. Aunque se intente cuatro veces, la regla se cumple porque el único camino es subir().",
           code: [
             "CLASE Bote",
             "  PRIVADO personas <- 0",
