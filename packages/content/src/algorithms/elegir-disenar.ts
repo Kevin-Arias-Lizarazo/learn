@@ -26,8 +26,20 @@ export const elegirDisenar: Topic = {
           teaches: ["fuerza-bruta"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 9, 7]\n  buscado <- 7\n  PARA i <- 1 HASTA LONGITUD(datos) HACER\n    SI datos[i] == buscado ENTONCES\n      ESCRIBIR i\n    FIN SI\n  FIN PARA\nFIN.\nMuestra 3: probó todas las posiciones.",
+          title: "Ejemplo",
+          text: "La fuerza bruta prueba todas las posiciones hasta encontrar el 7. Mirá qué posición muestra el programa.",
+          code: [
+            "INICIO",
+            "  datos <- [2, 9, 7]",
+            "  buscado <- 7",
+            "  PARA i <- 1 HASTA LONGITUD(datos) HACER",
+            "    SI datos[i] == buscado ENTONCES",
+            "      ESCRIBIR i",
+            "    FIN SI",
+            "  FIN PARA",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "linear-search",
           teaches: ["disenar-algoritmo", "fuerza-bruta"]
         }
@@ -100,19 +112,44 @@ export const elegirDisenar: Topic = {
       cards: [
         {
           title: "Partir el problema",
-          text: "Dividir y conquistar parte un problema en casos más chicos, resuelve cada parte y junta las respuestas. El mayor de [4, 9, 2, 7] sale de resolver [4, 9] y [2, 7] y juntar la mayor.",
+          text: "Dividir y conquistar parte un problema en casos más chicos, resuelve cada parte y junta las respuestas. El mayor de 4, 9, 2 y 7 sale de resolver 4, 9 y 2, 7 por separado y juntar la mayor.",
           visual: "divide-conquer",
           teaches: ["dividir-conquistar", "unir-soluciones", "dividir-problema"]
         },
         {
           title: "Resolver cada mitad",
-          text: "La división sirve si las partes son más fáciles que el problema original. Para [4, 9, 2, 7], cada mitad tiene dos valores y después se unen sus mayores para obtener 9.",
+          text: "La división sirve si las partes son más fáciles que el problema original. En la lista 4, 9, 2 y 7 cada mitad tiene dos valores y después se unen sus mayores para obtener 9.",
           visual: "divide-conquer",
           teaches: ["dividir-conquistar", "unir-soluciones"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [4, 9, 2, 7]\n  izquierda <- datos[2]\n  derecha <- datos[4]\n  SI izquierda > derecha ENTONCES\n    ESCRIBIR izquierda\n  SI NO\n    ESCRIBIR derecha\n  FIN SI\nFIN.\nMuestra 9: el mayor sale de juntar las mitades.",
+          title: "Cómo trabaja la función",
+          text: "La función recibe la lista, inicio y fin. Si inicio y fin coinciden devuelve ese valor; si no, parte en dos mitades, busca el mayor de cada una y los junta.",
+          visual: "divide-conquer",
+          teaches: ["dividir-conquistar", "unir-soluciones", "recursion"]
+        },
+        {
+          title: "Ejemplo",
+          text: "La función parte la lista en dos mitades, busca el mayor de cada una y los junta en 9.",
+          code: [
+            "FUNCION mayor(datos, inicio, fin)",
+            "  SI inicio == fin ENTONCES",
+            "    RETORNAR datos[inicio]",
+            "  FIN SI",
+            "  medio <- (inicio + fin) DIV 2",
+            "  izquierda <- mayor(datos, inicio, medio)",
+            "  derecha <- mayor(datos, medio + 1, fin)",
+            "  SI izquierda > derecha ENTONCES",
+            "    RETORNAR izquierda",
+            "  FIN SI",
+            "  RETORNAR derecha",
+            "FIN FUNCION",
+            "INICIO",
+            "  datos <- [4, 9, 2, 7]",
+            "  ESCRIBIR mayor(datos, 1, 4)",
+            "FIN"
+          ],
+          output: ["9"],
           visual: "divide-conquer",
           teaches: ["dividir-conquistar", "unir-soluciones"]
         }
@@ -165,7 +202,7 @@ export const elegirDisenar: Topic = {
       cards: [
         {
           title: "Dos soluciones, mismo problema",
-          text: "Para el mismo problema puede haber varias soluciones. Una búsqueda lineal revisa uno por uno y una búsqueda binaria parte en mitades si la lista está ordenada. Compará casos y pasos.",
+          text: "Para el mismo problema puede haber varias soluciones: una búsqueda lineal revisa uno por uno y una búsqueda binaria parte en mitades si la lista está ordenada. Compará casos y pasos.",
           visual: "growth-curves",
           teaches: ["comparar-soluciones", "busqueda-lineal", "busqueda-binaria"]
         },
@@ -176,8 +213,20 @@ export const elegirDisenar: Topic = {
           teaches: ["elegir-solucion", "comparar-soluciones"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nFUNCION mitad(n)\n  SI n == 0 ENTONCES\n    RETORNAR 0\n  FIN SI\n  RETORNAR 1 + mitad(n DIV 2)\nFIN FUNCION\nINICIO\n  ESCRIBIR mitad(8)\nFIN.\nMuestra 4; divide 8 en mitades hasta 0.",
+          title: "Ejemplo",
+          text: "La función divide el número en mitades hasta llegar a 0 y cuenta cuántas veces pudo partir. Mirá el resultado para 8.",
+          code: [
+            "FUNCION mitad(n)",
+            "  SI n == 0 ENTONCES",
+            "    RETORNAR 0",
+            "  FIN SI",
+            "  RETORNAR 1 + mitad(n DIV 2)",
+            "FIN FUNCION",
+            "INICIO",
+            "  ESCRIBIR mitad(8)",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "growth-curves",
           teaches: ["comparar-soluciones", "crecimiento-logaritmico"]
         }
@@ -219,7 +268,8 @@ export const elegirDisenar: Topic = {
             "  RETORNAR ___",
             "FIN FUNCION",
             "INICIO",
-            "  ESCRIBIR mayor([2, 7, 4], 1, 3)",
+            "  datos <- [2, 7, 4]",
+            "  ESCRIBIR mayor(datos, 1, 3)",
             "FIN"
           ],
           blanks: [{ options: ["medio", "der", "izq"], correctIndex: 1 }],
@@ -288,8 +338,21 @@ export const elegirDisenar: Topic = {
           teaches: ["uso-diseno", "disenar-algoritmo"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [2, 5, 4]\n  ordenada <- 1\n  PARA i <- 1 HASTA LONGITUD(numeros) - 1 HACER\n    SI numeros[i] > numeros[i + 1] ENTONCES\n      ordenada <- 0\n    FIN SI\n  FIN PARA\n  ESCRIBIR ordenada\nFIN.\nMuestra 0.",
+          title: "Ejemplo",
+          text: "El programa revisa si cada par vecino está en orden y marca la lista como desordenada si encuentra uno al revés. Mirá el resultado.",
+          code: [
+            "INICIO",
+            "  numeros <- [2, 5, 4]",
+            "  ordenada <- 1",
+            "  PARA i <- 1 HASTA LONGITUD(numeros) - 1 HACER",
+            "    SI numeros[i] > numeros[i + 1] ENTONCES",
+            "      ordenada <- 0",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR ordenada",
+            "FIN"
+          ],
+          output: ["0"],
           visual: "list-traverse",
           teaches: ["uso-diseno", "lista-ordenada"]
         }
@@ -398,13 +461,25 @@ export const elegirDisenar: Topic = {
         },
         {
           title: "Comparar antes de elegir",
-          text: "Antes de elegir compará supuestos, crecimiento en el peor caso y cuánto se entiende cada solución. Una solución más rápida puede no servir si los datos no cumplen su supuesto.",
+          text: "Antes de elegir compará supuestos, crecimiento en el peor caso y cuánto se entiende cada solución. Una solución con menos pasos puede no servir si los datos no cumplen su supuesto.",
           visual: "growth-curves",
           teaches: ["repaso-diseno", "comparar-soluciones", "elegir-solucion"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nFUNCION mayor(a, b)\n  SI a > b ENTONCES\n    RETORNAR a\n  FIN SI\n  RETORNAR b\nFIN FUNCION\nINICIO\n  ESCRIBIR mayor(4, 9)\nFIN.\nMuestra 9; es el paso de unir dos casos en uno chico.",
+          title: "Ejemplo",
+          text: "Junta dos mitades ya resueltas en un caso chico; mirá el mayor que devuelve.",
+          code: [
+            "FUNCION mayor(a, b)",
+            "  SI a > b ENTONCES",
+            "    RETORNAR a",
+            "  FIN SI",
+            "  RETORNAR b",
+            "FIN FUNCION",
+            "INICIO",
+            "  ESCRIBIR mayor(4, 9)",
+            "FIN"
+          ],
+          output: ["9"],
           visual: "algorithm-properties",
           teaches: ["repaso-diseno", "dividir-conquistar", "unir-soluciones"]
         }
@@ -459,7 +534,8 @@ export const elegirDisenar: Topic = {
             "  RETORNAR izquierda + derecha",
             "FIN FUNCION",
             "INICIO",
-            "  ESCRIBIR sumaMitades([1, 2, 3, 4], 1, 4)",
+            "  datos <- [1, 2, 3, 4]",
+            "  ESCRIBIR sumaMitades(datos, 1, 4)",
             "FIN"
           ],
           acceptedOutputs: ["10"],

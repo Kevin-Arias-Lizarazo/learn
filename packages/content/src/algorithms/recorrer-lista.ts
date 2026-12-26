@@ -15,19 +15,28 @@ export const recorrerLista: Topic = {
       cards: [
         {
           title: "Visitar cada posición",
-          text: "Recorrer una lista es visitar sus posiciones en orden, una por una, desde la 1 hasta LONGITUD(lista). En cada vuelta se trabaja con el valor de esa posición.",
+          text: "Recorrer una lista es visitar sus posiciones en orden, una por una, desde la 1 hasta la última. En cada vuelta se trabaja con el valor de esa posición.",
           visual: "list-traverse",
           teaches: ["recorrido-lista", "mostrar-lista"]
         },
         {
           title: "Mostrar cada valor",
-          text: "Con un PARA y el contador i se recorre la lista y se muestra cada valor con ESCRIBIR lista[i]. El contador i va tomando las posiciones 1, 2 y 3.",
+          text: "Con un bucle y un contador se recorre la lista y se muestra cada valor. El contador va tomando las posiciones 1, 2 y 3.",
           visual: "list-traverse",
           teaches: ["recorrido-lista", "mostrar-lista", "posicion-lista"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [4, 7, 2]\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    ESCRIBIR numeros[i]\n  FIN PARA\nFIN.\nMuestra 4, 7 y 2.",
+          title: "Ejemplo",
+          text: "Mirá cómo el contador visita las tres posiciones y muestra cada valor en orden.",
+          code: [
+            "INICIO",
+            "  numeros <- [4, 7, 2]",
+            "  PARA i <- 1 HASTA LONGITUD(numeros) HACER",
+            "    ESCRIBIR numeros[i]",
+            "  FIN PARA",
+            "FIN"
+          ],
+          output: ["4", "7", "2"],
           visual: "list-traverse",
           teaches: ["recorrido-lista", "mostrar-lista"]
         }
@@ -127,13 +136,38 @@ export const recorrerLista: Topic = {
         },
         {
           title: "Acumular y contar",
-          text: "Sumar junta los valores con suma <- suma + lista[i]. Contar hace lo mismo pero suma 1 por cada elemento: cont <- cont + 1. Las dos variables empiezan en 0.",
+          text: "Sumar junta los valores en un acumulador; contar sube un contador de a uno por cada elemento. Las dos variables empiezan en 0.",
+          code: [
+            "INICIO",
+            "  numeros <- [2, 4, 6]",
+            "  suma <- 0",
+            "  cont <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(numeros) HACER",
+            "    suma <- suma + numeros[i]",
+            "    cont <- cont + 1",
+            "  FIN PARA",
+            "  ESCRIBIR suma",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["12", "3"],
           visual: "list-traverse",
           teaches: ["sumar-lista", "contar-lista"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [2, 4, 6]\n  suma <- 0\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    suma <- suma + numeros[i]\n  FIN PARA\n  ESCRIBIR suma\nFIN.\nMuestra 12.",
+          title: "Ejemplo",
+          text: "El acumulador arranca en 0 y suma cada valor; mirá cuánto queda al terminar el recorrido.",
+          code: [
+            "INICIO",
+            "  numeros <- [2, 4, 6]",
+            "  suma <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(numeros) HACER",
+            "    suma <- suma + numeros[i]",
+            "  FIN PARA",
+            "  ESCRIBIR suma",
+            "FIN"
+          ],
+          output: ["12"],
           visual: "list-traverse",
           teaches: ["leer-recorrido", "sumar-lista"]
         }
@@ -226,19 +260,39 @@ export const recorrerLista: Topic = {
       cards: [
         {
           title: "Escribir el PARA",
-          text: "Para recorrer una lista escribí PARA i <- 1 HASTA LONGITUD(lista) HACER y cerrá con FIN PARA. El contador i arranca en 1 y llega a la última posición.",
+          text: "Para recorrer una lista usá un bucle que vaya de la posición 1 hasta la última. El contador arranca en 1 y llega a la última posición.",
+          code: [
+            "INICIO",
+            "  lista <- [3, 6]",
+            "  PARA i <- 1 HASTA LONGITUD(lista) HACER",
+            "    ESCRIBIR lista[i]",
+            "  FIN PARA",
+            "FIN"
+          ],
+          output: ["3", "6"],
           visual: "list-traverse",
           teaches: ["escribir-recorrido", "recorrido-lista"]
         },
         {
           title: "Inicializar antes",
-          text: "Las variables que juntan datos, como una suma o un contador, se inicializan antes del PARA y se actualizan adentro con lista[i]. Así no se pierde el total.",
+          text: "Las variables que juntan datos, como una suma o un contador, se inicializan antes del recorrido y se actualizan adentro con cada valor. Así no se pierde el total.",
           visual: "list-traverse",
           teaches: ["escribir-recorrido", "sumar-lista", "contar-lista"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  lista <- [3, 6]\n  cont <- 0\n  PARA i <- 1 HASTA LONGITUD(lista) HACER\n    cont <- cont + 1\n  FIN PARA\n  ESCRIBIR cont\nFIN.\nMuestra 2.",
+          title: "Ejemplo",
+          text: "El contador se inicializa antes del bucle y sube una vez por cada valor; mirá cuánto da al terminar.",
+          code: [
+            "INICIO",
+            "  lista <- [3, 6]",
+            "  cont <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(lista) HACER",
+            "    cont <- cont + 1",
+            "  FIN PARA",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["2"],
           visual: "list-traverse",
           teaches: ["escribir-recorrido", "contar-lista"]
         }
@@ -351,8 +405,21 @@ export const recorrerLista: Topic = {
           teaches: ["minimo-lista", "recorrido-lista"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [3, 9]\n  mayor <- numeros[1]\n  PARA i <- 2 HASTA LONGITUD(numeros) HACER\n    SI numeros[i] > mayor ENTONCES\n      mayor <- numeros[i]\n    FIN SI\n  FIN PARA\n  ESCRIBIR mayor\nFIN.\nMuestra 9.",
+          title: "Ejemplo",
+          text: "El máximo arranca con el primer valor y solo cambia si aparece uno mayor; mirá qué número queda.",
+          code: [
+            "INICIO",
+            "  numeros <- [3, 9]",
+            "  mayor <- numeros[1]",
+            "  PARA i <- 2 HASTA LONGITUD(numeros) HACER",
+            "    SI numeros[i] > mayor ENTONCES",
+            "      mayor <- numeros[i]",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR mayor",
+            "FIN"
+          ],
+          output: ["9"],
           visual: "list-maximum",
           teaches: ["maximo-lista", "recorrido-lista"]
         }
@@ -449,7 +516,7 @@ export const recorrerLista: Topic = {
       cards: [
         {
           title: "Repaso de recorridos",
-          text: "Recorrer sirve para mostrar, sumar, contar y buscar el máximo o el mínimo. Todos usan el mismo PARA desde 1 hasta LONGITUD(lista).",
+          text: "Recorrer sirve para mostrar, sumar, contar y buscar el máximo o el mínimo. Casi todos empiezan en la posición 1; el máximo y el mínimo arrancan con el primer valor y miran desde la posición 2.",
           visual: "list-traverse",
           teaches: ["repaso-recorrido", "recorrido-lista", "maximo-lista", "minimo-lista"]
         },
@@ -460,8 +527,19 @@ export const recorrerLista: Topic = {
           teaches: ["repaso-recorrido", "caso-borde", "maximo-lista"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 4, 6]\n  cont <- 0\n  PARA i <- 1 HASTA LONGITUD(datos) HACER\n    cont <- cont + 1\n  FIN PARA\n  ESCRIBIR cont\nFIN.\nMuestra 3.",
+          title: "Ejemplo",
+          text: "El contador sube una vez por cada valor de la lista. Mirá cuántos valores cuenta al final.",
+          code: [
+            "INICIO",
+            "  datos <- [2, 4, 6]",
+            "  cont <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(datos) HACER",
+            "    cont <- cont + 1",
+            "  FIN PARA",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "list-traverse",
           teaches: ["repaso-recorrido", "contar-lista"]
         }

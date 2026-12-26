@@ -45,3 +45,4 @@ Topics: 1 qué hace bueno a un algoritmo; 2 probar con casos; 3 listas; 4 recorr
 ## Log
 
 - **L1** (user): "continua". The question of which section comes next was open; the agent chose Bases de algoritmos because the user's first list puts it right after pseudocode.
+- **L2** (review): the 40 word limit counted code, so card examples were cut until they lost their idea. Cards now have `code` (up to 20 lines) and `output`; `text` stays at 40 words. Three answer keys were wrong after options were moved; fixed, and all 75 multiple-choice keys were read one by one.

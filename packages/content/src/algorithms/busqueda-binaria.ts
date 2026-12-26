@@ -15,13 +15,27 @@ export const busquedaBinaria: Topic = {
       cards: [
         {
           title: "Lista ordenada",
-          text: "Una lista ordenada tiene los valores de menor a mayor, como [2, 4, 6, 8]. La búsqueda binaria necesita una lista ordenada para poder descartar una mitad.",
+          text: "Una lista ordenada tiene los valores de menor a mayor. La búsqueda binaria necesita una lista ordenada para poder descartar una mitad.",
+          code: [
+            "INICIO",
+            "  datos <- [2, 4, 6, 8]",
+            "  ESCRIBIR datos[1]",
+            "  ESCRIBIR datos[4]",
+            "FIN"
+          ],
+          output: ["2", "8"],
           visual: "list-boxes",
           teaches: ["lista-ordenada", "busqueda-binaria"]
         },
         {
           title: "DIV: división entera",
-          text: "DIV es la división entera: 7 DIV 2 da 3 porque se queda con la parte entera. La búsqueda binaria usa DIV para calcular el medio de la lista.",
+          text: "DIV es la división entera: se queda con la parte entera del resultado. La búsqueda binaria usa DIV para calcular el medio de la lista.",
+          code: [
+            "INICIO",
+            "  ESCRIBIR 7 DIV 2",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "binary-search",
           teaches: ["division-entera", "busqueda-binaria"]
         },
@@ -32,8 +46,18 @@ export const busquedaBinaria: Topic = {
           teaches: ["lista-ordenada"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [1, 3, 5, 7]\n  inicio <- 1\n  fin <- 4\n  medio <- (inicio + fin) DIV 2\n  ESCRIBIR datos[medio]\nFIN.\nMuestra 3.",
+          title: "Ejemplo",
+          text: "Con inicio en 1 y fin en 4, el medio se calcula con DIV. Mirá qué valor queda en esa posición de la lista.",
+          code: [
+            "INICIO",
+            "  datos <- [1, 3, 5, 7]",
+            "  inicio <- 1",
+            "  fin <- 4",
+            "  medio <- (inicio + fin) DIV 2",
+            "  ESCRIBIR datos[medio]",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "binary-search",
           teaches: ["division-entera", "busqueda-binaria"]
         }
@@ -103,19 +127,34 @@ export const busquedaBinaria: Topic = {
       cards: [
         {
           title: "Inicio, fin y medio",
-          text: "Para leer la búsqueda binaria seguí inicio, fin y medio. El medio se calcula con (inicio + fin) DIV 2 y se compara con el valor buscado.",
+          text: "Para leer la búsqueda binaria seguí inicio, fin y medio. El medio se calcula sumando los límites y dividiendo con DIV, y se compara con el valor buscado.",
           visual: "binary-search",
           teaches: ["leer-busqueda-binaria", "busqueda-binaria"]
         },
         {
           title: "Descartar una mitad",
-          text: "Si el valor del medio es menor que el buscado, la respuesta está a la derecha e inicio pasa a medio + 1. Si es mayor, fin pasa a medio - 1. Así la lista se achica a la mitad.",
+          text: "Si el valor del medio es menor que el buscado, inicio avanza una posición; si es mayor, fin retrocede una posición. Así la lista se achica a la mitad.",
           visual: "binary-search",
           teaches: ["leer-busqueda-binaria"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 4, 6, 8, 10]\n  buscado <- 8\n  medio <- (1 + 5) DIV 2\n  SI datos[medio] < buscado ENTONCES\n    ESCRIBIR \"Derecha\"\n  SI NO\n    ESCRIBIR \"Izquierda\"\n  FIN SI\nFIN.\nMuestra Derecha.",
+          title: "Ejemplo",
+          text: "Mirá cómo el programa calcula el medio y decide de qué lado sigue la búsqueda del 23.",
+          code: [
+            "INICIO",
+            "  datos <- [2, 5, 8, 12, 16, 23, 38]",
+            "  buscado <- 23",
+            "  inicio <- 1",
+            "  fin <- 7",
+            "  medio <- (inicio + fin) DIV 2",
+            "  SI datos[medio] < buscado ENTONCES",
+            "    ESCRIBIR \"Derecha\"",
+            "  SI NO",
+            "    ESCRIBIR \"Izquierda\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Derecha"],
           visual: "binary-search",
           teaches: ["leer-busqueda-binaria"]
         }
@@ -212,25 +251,71 @@ export const busquedaBinaria: Topic = {
       cards: [
         {
           title: "El bucle completo",
-          text: "La búsqueda binaria repite mientras inicio <= fin y la posición siga en 0. En cada vuelta calcula el medio con DIV y compara con el buscado.",
+          text: "La búsqueda binaria repite mientras inicio no supere a fin y la posición siga en 0. En cada vuelta calcula el medio con DIV y compara con el buscado.",
           visual: "binary-search",
           teaches: ["escribir-busqueda-binaria", "busqueda-binaria"]
         },
         {
           title: "Ajustar los límites",
-          text: "Si el medio es menor que el buscado, inicio <- medio + 1. Si es mayor, fin <- medio - 1. Si es igual, guardá la posición del medio y el bucle se corta.",
-          visual: "binary-search",
-          teaches: ["escribir-busqueda-binaria"]
-        },
-        {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [3, 9]\n  buscado <- 2\n  inicio <- 1\n  fin <- 2\n  medio <- (inicio + fin) DIV 2\n  SI datos[medio] > buscado ENTONCES\n    fin <- medio - 1\n  FIN SI\n  ESCRIBIR fin\nFIN.\nMuestra 0.",
+          text: "Si el medio es menor que el buscado, inicio se corre a medio más uno; si es mayor, fin se corre a medio menos uno. Si es igual, se guarda la posición y el bucle se corta.",
           visual: "binary-search",
           teaches: ["escribir-busqueda-binaria"]
         },
         {
           title: "El esqueleto del bucle",
-          text: "El bucle repite mientras inicio <= fin Y pos == 0. Adentro: medio <- (inicio + fin) DIV 2; si coincide guarda pos; si el medio es menor sube inicio; si es mayor baja fin. Así una mitad queda descartada.",
+          text: "Este es el esqueleto del bucle: calcula el medio y mueve inicio o fin según la comparación. Mirá cómo pos queda con la posición encontrada.",
+          code: [
+            "INICIO",
+            "  datos <- [2, 5, 8, 12, 16, 23, 38]",
+            "  buscado <- 23",
+            "  inicio <- 1",
+            "  fin <- LONGITUD(datos)",
+            "  pos <- 0",
+            "  MIENTRAS inicio <= fin Y pos == 0 HACER",
+            "    medio <- (inicio + fin) DIV 2",
+            "    SI datos[medio] == buscado ENTONCES",
+            "      pos <- medio",
+            "    FIN SI",
+            "    SI datos[medio] < buscado ENTONCES",
+            "      inicio <- medio + 1",
+            "    FIN SI",
+            "    SI datos[medio] > buscado ENTONCES",
+            "      fin <- medio - 1",
+            "    FIN SI",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          output: ["6"],
+          visual: "binary-search",
+          teaches: ["escribir-busqueda-binaria", "busqueda-binaria"]
+        },
+        {
+          title: "Ejemplo",
+          text: "Mirá cómo el bucle encuentra el 23 en la posición 6 y se detiene apenas guarda pos.",
+          code: [
+            "INICIO",
+            "  datos <- [2, 5, 8, 12, 16, 23, 38]",
+            "  buscado <- 23",
+            "  inicio <- 1",
+            "  fin <- LONGITUD(datos)",
+            "  pos <- 0",
+            "  MIENTRAS inicio <= fin Y pos == 0 HACER",
+            "    medio <- (inicio + fin) DIV 2",
+            "    SI datos[medio] == buscado ENTONCES",
+            "      pos <- medio",
+            "    SI NO",
+            "      SI datos[medio] < buscado ENTONCES",
+            "        inicio <- medio + 1",
+            "      SI NO",
+            "        fin <- medio - 1",
+            "      FIN SI",
+            "    FIN SI",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          output: ["6"],
           visual: "binary-search",
           teaches: ["escribir-busqueda-binaria", "busqueda-binaria"]
         }
@@ -371,10 +456,39 @@ export const busquedaBinaria: Topic = {
           teaches: ["uso-busqueda-binaria", "valor-ausente"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  edades <- [12, 15, 18, 21]\n  inicio <- 1\n  fin <- 4\n  medio <- (inicio + fin) DIV 2\n  SI edades[medio] < 18 ENTONCES\n    inicio <- medio + 1\n  FIN SI\n  ESCRIBIR inicio\nFIN.\nMuestra 3.",
+          title: "Las partes del bucle",
+          text: "El bucle usa inicio, fin y pos. Calcula el medio con DIV, compara con el nombre buscado y achica el rango hasta encontrarlo o cruzarlo.",
           visual: "binary-search",
-          teaches: ["uso-busqueda-binaria", "busqueda-binaria"]
+          teaches: ["uso-busqueda-binaria", "busqueda-binaria", "division-entera", "comparaciones"]
+        },
+        {
+          title: "Ejemplo",
+          text: "La agenda busca Leo: el bucle calcula el medio, compara nombres y descarta mitades hasta guardar la posición 3.",
+          code: [
+            "INICIO",
+            "  nombres <- [\"Ana\", \"Carla\", \"Leo\", \"Sol\"]",
+            "  buscado <- \"Leo\"",
+            "  inicio <- 1",
+            "  fin <- LONGITUD(nombres)",
+            "  pos <- 0",
+            "  MIENTRAS inicio <= fin Y pos == 0 HACER",
+            "    medio <- (inicio + fin) DIV 2",
+            "    SI nombres[medio] == buscado ENTONCES",
+            "      pos <- medio",
+            "    FIN SI",
+            "    SI nombres[medio] < buscado ENTONCES",
+            "      inicio <- medio + 1",
+            "    FIN SI",
+            "    SI nombres[medio] > buscado ENTONCES",
+            "      fin <- medio - 1",
+            "    FIN SI",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          output: ["3"],
+          visual: "binary-search",
+          teaches: ["uso-busqueda-binaria", "busqueda-binaria", "comparacion-textos"]
         }
       ],
       soundscape: "network",
@@ -464,13 +578,7 @@ export const busquedaBinaria: Topic = {
           title: "Repaso de la binaria",
           text: "La búsqueda binaria solo usa listas ordenadas, parte con DIV y descarta una mitad por vuelta. Si inicio supera a fin, el valor no está y la posición queda en 0.",
           visual: "binary-search",
-          teaches: [
-            "repaso-busqueda-binaria",
-            "busqueda-binaria",
-            "lista-ordenada",
-            "division-entera",
-            "valor-ausente"
-          ]
+          teaches: ["repaso-busqueda-binaria", "busqueda-binaria", "lista-ordenada", "division-entera", "valor-ausente"]
         },
         {
           title: "Casos borde",
@@ -479,8 +587,37 @@ export const busquedaBinaria: Topic = {
           teaches: ["repaso-busqueda-binaria", "caso-borde", "division-entera"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [1, 9]\n  buscado <- 9\n  inicio <- 1\n  fin <- 2\n  medio <- (inicio + fin) DIV 2\n  SI datos[medio] < buscado ENTONCES\n    inicio <- medio + 1\n  FIN SI\n  ESCRIBIR inicio\nFIN.\nMuestra 2.",
+          title: "Las partes del bucle",
+          text: "El bucle repite mientras inicio no supere a fin y pos siga en 0. Calcula el medio, compara con igualdad y mueve un límite; si no encuentra, pos queda en 0.",
+          visual: "binary-search",
+          teaches: ["repaso-busqueda-binaria", "busqueda-binaria", "division-entera", "valor-ausente"]
+        },
+        {
+          title: "Ejemplo",
+          text: "Con un solo valor, el medio es 1 y coincide con el buscado. Mirá cómo el bucle guarda pos y termina.",
+          code: [
+            "INICIO",
+            "  datos <- [9]",
+            "  buscado <- 9",
+            "  inicio <- 1",
+            "  fin <- LONGITUD(datos)",
+            "  pos <- 0",
+            "  MIENTRAS inicio <= fin Y pos == 0 HACER",
+            "    medio <- (inicio + fin) DIV 2",
+            "    SI datos[medio] == buscado ENTONCES",
+            "      pos <- medio",
+            "    SI NO",
+            "      SI datos[medio] > buscado ENTONCES",
+            "        fin <- medio - 1",
+            "      SI NO",
+            "        inicio <- medio + 1",
+            "      FIN SI",
+            "    FIN SI",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          output: ["1"],
           visual: "binary-search",
           teaches: ["repaso-busqueda-binaria", "busqueda-binaria"]
         }

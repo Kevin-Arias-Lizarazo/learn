@@ -555,15 +555,16 @@ class ExpressionParser {
       this.pos++;
       const right = this.parseAdditive();
       if (this.suppress === 0) this.runner.countComparison();
+      const bothText = typeof left === "string" && typeof right === "string";
       switch (token.value) {
         case ">":
-          return Number(left) > Number(right);
+          return bothText ? left > right : Number(left) > Number(right);
         case "<":
-          return Number(left) < Number(right);
+          return bothText ? left < right : Number(left) < Number(right);
         case ">=":
-          return Number(left) >= Number(right);
+          return bothText ? left >= right : Number(left) >= Number(right);
         case "<=":
-          return Number(left) <= Number(right);
+          return bothText ? left <= right : Number(left) <= Number(right);
         case "==":
           return left === right;
         case "!=":

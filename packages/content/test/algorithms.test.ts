@@ -77,24 +77,15 @@ function learnerTexts(value: unknown): string[] {
   return [];
 }
 
-const CARD_EXAMPLE_MARKER = /Ejemplo(?: completo)?:/;
+const NON_TERMINATING_CARDS = new Set<string>([
+  "algo-recursion-4|Así no: no termina"
+]);
 
-function cardExampleMarker(text: string): RegExpExecArray | null {
-  return CARD_EXAMPLE_MARKER.exec(text);
-}
-
-function cardExampleLines(text: string): string[] | null {
-  const match = cardExampleMarker(text);
-  if (!match) return null;
-  const rest = text.slice(match.index + match[0].length).trim();
-  const end = rest.indexOf(".");
-  if (end < 0) throw new Error(`Ejemplo sin punto final: ${text}`);
-  const code = rest.slice(0, end).trim();
-  const separator = code.includes(";") ? ";" : /\n/;
-  return code
-    .split(separator)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+function cardInputs(card: { text: string; code?: readonly string[] }): string[] {
+  if (!card.code?.some((line) => /\bLEER\b/.test(line))) return [];
+  const match = card.text.match(/Entrada:\s*(-?\d+)/);
+  if (!match) throw new Error(`Card with LEER lacks Entrada in text: ${card.text}`);
+  return [match[1]!];
 }
 
 const VISUAL_CONCEPTS: Record<string, readonly string[]> = {
@@ -268,23 +259,30 @@ describe("bases de algoritmos: estructura de la sección", () => {
     }
   });
 
-  it("writes card examples with line breaks and spaced operators", () => {
+  it("writes card code with two-space indentation and no program lines in text", () => {
+    const programLine = /(?:<-|\bLONGITUD\s*\(|\b[\p{L}_][\p{L}\p{N}_]*\s*\[\s*\d+\s*\]|\[[^\]\n]*\d[^\]\n]*\]|\[[^\]\n]*"|(?:^|\n)\s*(?:INICIO|FIN|ESCRIBIR|LEER|MIENTRAS|PARA|FUNCION|RETORNAR|SI\b|SI NO|FIN SI|FIN MIENTRAS|FIN PARA|FIN FUNCION)\b)/u;
     for (const lesson of getLessons()) {
+      expect(
+        (lesson.cards ?? []).some((card) => card.code),
+        `${lesson.id}: debería tener al menos una tarjeta con código`
+      ).toBe(true);
       for (const card of lesson.cards ?? []) {
-        const marker = cardExampleMarker(card.text);
-        if (!marker) continue;
-        const rest = card.text.slice(marker.index + marker[0].length).trim();
-        const codeText = rest.slice(0, rest.indexOf("."));
-        expect(codeText, `${lesson.id}/${card.title}: ejemplo en una sola línea`).toContain("\n");
-        expect(codeText, `${lesson.id}/${card.title}: ejemplo con punto y coma`).not.toContain(";");
-        expect(
-          /(?:[^\s])<-|<-\S/.test(codeText),
-          `${lesson.id}/${card.title}: falta espacio alrededor de <-`
-        ).toBe(false);
-        expect(
-          /(?:[^\s=!<>])==|==\S/.test(codeText),
-          `${lesson.id}/${card.title}: falta espacio alrededor de ==`
-        ).toBe(false);
+        expect(card.text, `${lesson.id}/${card.title}: ejemplo completo en texto`).not.toMatch(/Ejemplo completo:/i);
+        expect(card.text, `${lesson.id}/${card.title}: Muestra en texto`).not.toMatch(/\bMuestra\b/);
+        expect(card.text, `${lesson.id}/${card.title}: línea de programa en texto: ${card.text}`).not.toMatch(programLine);
+        const sentences = card.text
+          .split(/[.!?]+(?=\s|$)/)
+          .map((part) => part.trim())
+          .filter(Boolean);
+        expect(sentences.length, `${lesson.id}/${card.title}: más de dos oraciones`).toBeLessThanOrEqual(2);
+        if (!card.code) continue;
+        expect(card.code.length, `${lesson.id}/${card.title}`).toBeGreaterThanOrEqual(1);
+        expect(card.code.length, `${lesson.id}/${card.title}`).toBeLessThanOrEqual(20);
+        for (const line of card.code) {
+          expect(line, `${lesson.id}/${card.title}: tabulación`).not.toContain("\t");
+          const indent = line.match(/^ */)![0].length;
+          expect(indent % 2, `${lesson.id}/${card.title}: sangría impar en "${line}"`).toBe(0);
+        }
       }
     }
   });
@@ -330,44 +328,45 @@ describe("bases de algoritmos: estructura de la sección", () => {
     }
   });
 
-  it("runs every complete card example (between 'Ejemplo completo:' and the period)", () => {
-    let examples = 0;
+  it("executes every card program and compares its output exactly", () => {
+    let executed = 0;
+    let nonTerminating = 0;
     for (const lesson of getLessons()) {
-      const cardsWithExample = (lesson.cards ?? []).filter((card) =>
-        cardExampleMarker(card.text)
-      );
-      expect(cardsWithExample.length, `${lesson.id}: falta un ejemplo completo en una tarjeta`).toBeGreaterThan(0);
-      for (const card of cardsWithExample) {
-        const lines = cardExampleLines(card.text);
-        expect(lines, `${lesson.id}: ${card.title}`).not.toBeNull();
-        expect(lines!.includes("INICIO"), `${lesson.id}: ${card.title}`).toBe(true);
-        expect(lines![lines!.length - 1], `${lesson.id}: ${card.title}`).toBe("FIN");
+      for (const card of lesson.cards ?? []) {
+        if (!card.code) continue;
+        const key = `${lesson.id}|${card.title}`;
+        if (NON_TERMINATING_CARDS.has(key)) {
+          expect(card.title, key).toMatch(/así no|no termina/i);
+          expect(card.text.toLowerCase(), key).toMatch(/mal|no termina/);
+          expect(card.output, `${key}: ejemplo que no termina no debe declarar salida`).toBeUndefined();
+          expect(
+            () => runProgramWithStats(card.code!, []),
+            `${key}: debe chocar con el límite de llamadas`
+          ).toThrow(/Demasiadas llamadas|recursión/);
+          nonTerminating++;
+          continue;
+        }
+        const hasPrint = card.code.some((line) => /\bESCRIBIR\b/.test(line));
+        if (hasPrint) {
+          expect(card.output, `${lesson.id}/${card.title}: falta output para un programa con ESCRIBIR`).toBeDefined();
+        }
+        let output: string[];
         try {
-          const leerCount = lines!.filter((line) => /\bLEER\b/.test(line)).length;
-          const output = runProgram(lines!, Array(leerCount).fill("10"));
-          expect(output.length, `${lesson.id}: ${card.title} no muestra nada`).toBeGreaterThan(0);
-          const marker = cardExampleMarker(card.text)!;
-          const tail = card.text.slice(marker.index + marker[0].length).trim();
-          const afterCode = tail.slice(tail.indexOf(".") + 1).trim();
-          const shown = afterCode.match(/^Muestra ([^.;:]+)[.;]/);
-          if (shown && !/[,]| y /.test(shown[1]!)) {
-            expect(
-              normalizeOutput(output.join(" ")),
-              `${lesson.id}: ${card.title} dice "Muestra ${shown[1]}" pero imprime "${output.join(" ")}"`
-            ).toBe(normalizeOutput(shown[1]!));
-          }
+          output = runProgram(card.code, cardInputs(card));
         } catch (error) {
           throw new Error(
-            `No se pudo ejecutar el ejemplo de ${lesson.id} / ${card.title}: ${
+            `No se pudo ejecutar el código de ${lesson.id} / ${card.title}: ${
               error instanceof Error ? error.message : String(error)
-            }\n${lines!.join("\n")}`
+            }\n${card.code.join("\n")}`
           );
         }
-        examples++;
+        expect(output, `${lesson.id}/${card.title}: salida del programa`).toEqual(card.output ?? []);
+        executed++;
       }
     }
-    expect(examples).toBeGreaterThanOrEqual(50);
-    console.log(`intérprete: ejemplos completos de tarjetas ejecutados = ${examples}`);
+    expect(executed).toBeGreaterThanOrEqual(50);
+    expect(nonTerminating).toBeGreaterThanOrEqual(1);
+    console.log(`intérprete: programas de tarjetas ejecutados = ${executed}, no terminantes = ${nonTerminating}`);
   });
 
   it("las explicaciones tienen a lo sumo dos oraciones y nombran el error típico", () => {
@@ -396,8 +395,7 @@ describe("bases de algoritmos: estructura de la sección", () => {
     };
     for (const lesson of getLessons()) {
       for (const card of lesson.cards ?? []) {
-        const cardLines = cardExampleLines(card.text);
-        if (cardLines) registerProgram(cardLines, `${lesson.id}/${card.title}`);
+        if (card.code) registerProgram(card.code, `${lesson.id}/${card.title}`);
       }
     }
     for (const { lesson, exercise } of getExercises()) {
@@ -414,6 +412,27 @@ describe("bases de algoritmos: estructura de la sección", () => {
       if (exercise.kind === "order_steps") programLines = exercise.steps;
       if (programLines) registerProgram(programLines, exercise.id);
     }
+  });
+
+  it("does not repeat a card program with the same data in an exercise", () => {
+    const cardPrograms = new Map<string, string>();
+    for (const lesson of getLessons()) {
+      for (const card of lesson.cards ?? []) {
+        if (!card.code) continue;
+        cardPrograms.set(normalizeProgram(card.code), `${lesson.id}/${card.title}`);
+      }
+    }
+    const violations: string[] = [];
+    for (const { exercise } of getExercises()) {
+      let lines: readonly string[] | null = null;
+      if (exercise.kind === "predict_output") lines = exercise.code;
+      if (exercise.kind === "fill_blank") lines = completeTemplate(exercise);
+      if (exercise.kind === "order_steps") lines = exercise.steps;
+      if (!lines) continue;
+      const owner = cardPrograms.get(normalizeProgram(lines));
+      if (owner) violations.push(`${exercise.id} repite ${owner}`);
+    }
+    expect(violations).toEqual([]);
   });
 
   it("las opciones de multiple choice son únicas y de largo parecido", () => {
@@ -742,14 +761,14 @@ describe("bases de algoritmos: programas ejecutados por el intérprete", () => {
     };
     const cardClaim = (lessonId: string, title: string, expectedComparisons: number) => {
       const card = findCard(lessonId, title);
-      const lines = cardExampleLines(card.text)!;
+      if (!card.code) throw new Error(`card ${lessonId}/${title} has no code`);
       addClaim({
         owner: `${lessonId}/${title}`,
         expectedComparisons,
-        program: lines
+        program: card.code
       });
     };
-    cardClaim("algo-pasos-5", "Ejemplo completo", 2);
+    cardClaim("algo-pasos-5", "Ejemplo", 2);
     const maxCounterProgram = (data: string[]) => [
       "INICIO",
       `  numeros <- [${data.join(", ")}]`,
@@ -1048,7 +1067,7 @@ describe("bases de algoritmos: defect guards", () => {
     };
     for (const lesson of lessons) {
       for (const card of lesson.cards ?? []) {
-        check(`${lesson.id}/${card.title}`, cardExampleLines(card.text));
+        check(`${lesson.id}/${card.title}`, card.code ?? null);
       }
       for (const exercise of lesson.exercises) {
         if (exercise.kind === "predict_output") check(exercise.id, exercise.code);

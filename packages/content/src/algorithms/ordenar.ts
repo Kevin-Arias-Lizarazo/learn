@@ -21,19 +21,37 @@ export const ordenar: Topic = {
         },
         {
           title: "Buscar el menor y cambiar",
-          text: "En cada vuelta de selección buscás la posición del menor entre las que faltan y la intercambiás con la primera sin ordenar usando un auxiliar. Así crece la parte ordenada.",
+          text: "En cada vuelta, menor guarda la posición del menor y j recorre lo que falta. Al final, un auxiliar intercambia el menor con la primera posición sin ordenar.",
           visual: "selection-sort",
           teaches: ["orden-seleccion", "variables-auxiliares"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [5, 2]\n  menor <- 2\n  SI datos[menor] < datos[1] ENTONCES\n    aux <- datos[1]\n    datos[1] <- datos[menor]\n    datos[menor] <- aux\n  FIN SI\n  ESCRIBIR datos[1], \" \", datos[2]\nFIN.\nMuestra 2 5.",
+          title: "Ejemplo",
+          text: "El programa busca el menor de la parte sin ordenar y lo cambia al frente en cada vuelta. Mirá la lista ordenada que muestra.",
+          code: [
+            "INICIO",
+            "  datos <- [5, 2, 4, 1]",
+            "  PARA i <- 1 HASTA LONGITUD(datos) - 1 HACER",
+            "    menor <- i",
+            "    PARA j <- i + 1 HASTA LONGITUD(datos) HACER",
+            "      SI datos[j] < datos[menor] ENTONCES",
+            "        menor <- j",
+            "      FIN SI",
+            "    FIN PARA",
+            "    aux <- datos[i]",
+            "    datos[i] <- datos[menor]",
+            "    datos[menor] <- aux",
+            "  FIN PARA",
+            "  ESCRIBIR datos[1], \" \", datos[2], \" \", datos[3], \" \", datos[4]",
+            "FIN"
+          ],
+          output: ["1 2 4 5"],
           visual: "selection-sort",
           teaches: ["orden-seleccion", "variables-auxiliares"]
         },
         {
           title: "Selección paso a paso",
-          text: "Selección con [3, 1, 2]: la vuelta 1 busca el menor, que es 1, y deja [1, 3, 2]; la vuelta 2 busca el menor de lo que queda, que es 2, y deja [1, 2, 3].",
+          text: "Selección con 3, 1 y 2: la vuelta 1 busca el menor, que es 1, y deja 1, 3, 2; la vuelta 2 busca el menor de lo que queda, que es 2, y deja 1, 2, 3.",
           visual: "selection-sort",
           teaches: ["orden-seleccion"]
         }
@@ -127,14 +145,30 @@ export const ordenar: Topic = {
           teaches: ["orden-burbuja", "variables-auxiliares"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [3, 1]\n  aux <- datos[1]\n  datos[1] <- datos[2]\n  datos[2] <- aux\n  ESCRIBIR datos[1], \" \", datos[2]\nFIN.\nMuestra 1 3.",
+          title: "Ejemplo",
+          text: "El burbujeo compara vecinos y los cambia si están al revés. Mirá cómo el mayor sube hasta el final en cada pasada.",
+          code: [
+            "INICIO",
+            "  datos <- [5, 2, 4, 1]",
+            "  PARA i <- 1 HASTA LONGITUD(datos) - 1 HACER",
+            "    PARA j <- 1 HASTA LONGITUD(datos) - i HACER",
+            "      SI datos[j] > datos[j + 1] ENTONCES",
+            "        aux <- datos[j]",
+            "        datos[j] <- datos[j + 1]",
+            "        datos[j + 1] <- aux",
+            "      FIN SI",
+            "    FIN PARA",
+            "  FIN PARA",
+            "  ESCRIBIR datos[1], \" \", datos[2], \" \", datos[3], \" \", datos[4]",
+            "FIN"
+          ],
+          output: ["1 2 4 5"],
           visual: "bubble-sort",
           teaches: ["orden-burbuja", "variables-auxiliares"]
         },
         {
           title: "Burbujeo paso a paso",
-          text: "Burbujeo con [3, 1, 2]: comparás 3 con 1 y quedan [1, 3, 2]; comparás 3 con 2 y queda [1, 2, 3]. La segunda pasada confirma el orden.",
+          text: "Burbujeo con 3, 1 y 2: comparás 3 con 1 y quedan 1, 3, 2; comparás 3 con 2 y queda 1, 2, 3. La segunda pasada confirma el orden.",
           visual: "bubble-sort",
           teaches: ["orden-burbuja"]
         }
@@ -254,14 +288,30 @@ export const ordenar: Topic = {
           teaches: ["orden-insercion", "variables-auxiliares"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 5, 3]\n  clave <- datos[3]\n  datos[3] <- datos[2]\n  datos[2] <- clave\n  ESCRIBIR datos[1], \" \", datos[2], \" \", datos[3]\nFIN.\nMuestra 2 3 5.",
+          title: "Ejemplo",
+          text: "La inserción toma cada valor y lo ubica entre los que ya están ordenados. Mirá cómo el 1 llega al principio y la lista queda ordenada.",
+          code: [
+            "INICIO",
+            "  datos <- [5, 2, 4, 1]",
+            "  PARA i <- 2 HASTA LONGITUD(datos) HACER",
+            "    clave <- datos[i]",
+            "    j <- i - 1",
+            "    MIENTRAS j >= 1 Y datos[j] > clave HACER",
+            "      datos[j + 1] <- datos[j]",
+            "      j <- j - 1",
+            "    FIN MIENTRAS",
+            "    datos[j + 1] <- clave",
+            "  FIN PARA",
+            "  ESCRIBIR datos[1], \" \", datos[2], \" \", datos[3], \" \", datos[4]",
+            "FIN"
+          ],
+          output: ["1 2 4 5"],
           visual: "insertion-sort",
           teaches: ["orden-insercion", "variables-auxiliares"]
         },
         {
           title: "Inserción paso a paso",
-          text: "Inserción con [3, 1, 2]: tomás el 1, corrés el 3 a la derecha y queda [1, 3, 2]; tomás el 2, corrés el 3 y queda [1, 2, 3].",
+          text: "Inserción con 3, 1 y 2: tomás el 1, corrés el 3 a la derecha y queda 1, 3, 2; tomás el 2, corrés el 3 y queda 1, 2, 3.",
           visual: "insertion-sort",
           teaches: ["orden-insercion"]
         }
@@ -379,12 +429,7 @@ export const ordenar: Topic = {
           title: "Los tres ordenan distinto",
           text: "Selección busca el menor y lo intercambia; burbujeo compara vecinos y los intercambia; inserción corre mayores e inserta. Los tres dejan la lista ordenada.",
           visual: "selection-sort",
-          teaches: [
-            "comparar-ordenamientos",
-            "orden-seleccion",
-            "orden-burbuja",
-            "orden-insercion"
-          ]
+          teaches: ["comparar-ordenamientos", "orden-seleccion", "orden-burbuja", "orden-insercion"]
         },
         {
           title: "Cuánto recorre cada uno",
@@ -393,8 +438,20 @@ export const ordenar: Topic = {
           teaches: ["comparar-ordenamientos"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [3, 1]\n  SI datos[1] > datos[2] ENTONCES\n    aux <- datos[1]\n    datos[1] <- datos[2]\n    datos[2] <- aux\n  FIN SI\n  ESCRIBIR datos[1], \" \", datos[2]\nFIN.\nMuestra 1 3.",
+          title: "Ejemplo",
+          text: "Mirá cómo el burbujeo cambia dos vecinos solo cuando están al revés y deja la lista ordenada.",
+          code: [
+            "INICIO",
+            "  datos <- [3, 1]",
+            "  SI datos[1] > datos[2] ENTONCES",
+            "    aux <- datos[1]",
+            "    datos[1] <- datos[2]",
+            "    datos[2] <- aux",
+            "  FIN SI",
+            "  ESCRIBIR datos[1], \" \", datos[2]",
+            "FIN"
+          ],
+          output: ["1 3"],
           visual: "bubble-sort",
           teaches: ["comparar-ordenamientos", "orden-burbuja"]
         }
@@ -489,8 +546,19 @@ export const ordenar: Topic = {
           teaches: ["uso-orden", "comparar-ordenamientos"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 9]\n  SI datos[1] > datos[2] ENTONCES\n    ESCRIBIR \"Al revés\"\n  SI NO\n    ESCRIBIR \"En orden\"\n  FIN SI\nFIN.\nMuestra En orden.",
+          title: "Ejemplo",
+          text: "El programa revisa si la lista ya está ordenada comparando sus dos valores. Mirá qué mensaje muestra.",
+          code: [
+            "INICIO",
+            "  datos <- [2, 9]",
+            "  SI datos[1] > datos[2] ENTONCES",
+            "    ESCRIBIR \"Al revés\"",
+            "  SI NO",
+            "    ESCRIBIR \"En orden\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["En orden"],
           visual: "selection-sort",
           teaches: ["uso-orden"]
         }

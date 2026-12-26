@@ -617,6 +617,9 @@ describe("algorithms section diagrams", () => {
     expect(VISUAL_SPECS["bubble-sort"].beats[0]?.caption.toLowerCase()).toContain(
       "burbujeo"
     );
+    expect(VISUAL_SPECS["bubble-sort"].beats[3]?.caption).toContain(
+      "el 4 queda en su lugar, antes del 5"
+    );
   });
 
   it("keeps growth labels in words, one shared chart and avoids big-O and seconds", () => {

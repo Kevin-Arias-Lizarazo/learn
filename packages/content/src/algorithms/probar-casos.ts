@@ -17,13 +17,7 @@ export const probarCasos: Topic = {
           title: "Tres clases de casos",
           text: "Probar un algoritmo es ejecutarlo con casos: normal (dato común), borde (límite), inválido (dato que no corresponde) y comparar lo obtenido con el resultado esperado.",
           visual: "test-cases",
-          teaches: [
-            "casos-prueba",
-            "caso-normal",
-            "caso-borde",
-            "caso-invalido",
-            "resultado-esperado"
-          ]
+          teaches: ["casos-prueba", "caso-normal", "caso-borde", "caso-invalido", "resultado-esperado"]
         },
         {
           title: "Para qué sirven",
@@ -32,8 +26,19 @@ export const probarCasos: Topic = {
           teaches: ["casos-prueba", "resultado-esperado"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  LEER edad\n  SI edad >= 18 ENTONCES\n    ESCRIBIR \"Mayor\"\n  SI NO\n    ESCRIBIR \"Menor\"\n  FIN SI\nFIN.\nCon 10 esperás Menor; con 20, Mayor.",
+          title: "El mismo programa con dos entradas",
+          text: "Entrada: 10. Con 20 el programa mostraría Mayor; fijate cómo cambia la rama según la edad.",
+          code: [
+            "INICIO",
+            "  LEER edad",
+            "  SI edad >= 18 ENTONCES",
+            "    ESCRIBIR \"Mayor\"",
+            "  SI NO",
+            "    ESCRIBIR \"Menor\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Menor"],
           visual: "test-cases",
           teaches: ["casos-prueba", "caso-normal", "caso-borde"]
         }
@@ -107,7 +112,14 @@ export const probarCasos: Topic = {
         },
         {
           title: "Anotar en tabla",
-          text: "Anotá cada caso en una fila: entrada, resultado esperado y resultado obtenido. Si coinciden el caso pasa; si no, encontraste un problema. Ejemplo completo:\nINICIO\n  LEER a\n  ESCRIBIR a * 2\nFIN.\nCon 4 esperás 8.",
+          text: "Anotá cada caso en una fila: entrada, resultado esperado y resultado obtenido. Entrada: 4; mirá la salida que se guarda para comparar.",
+          code: [
+            "INICIO",
+            "  LEER a",
+            "  ESCRIBIR a * 2",
+            "FIN"
+          ],
+          output: ["8"],
           visual: "test-cases",
           teaches: ["leer-caso", "resultado-esperado", "casos-prueba"]
         },
@@ -165,7 +177,7 @@ export const probarCasos: Topic = {
         {
           kind: "fill_blank",
           id: "algo-casos-2-e3",
-          prompt: "Completá el caso inválido que muestra Fuera para n = 12:",
+          prompt: "Completá la salida del caso inválido para n = 12:",
           codeTemplate: [
             "INICIO",
             "  n <- 12",
@@ -211,8 +223,19 @@ export const probarCasos: Topic = {
           teaches: ["escribir-casos", "resultado-esperado"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  LEER nota\n  SI nota >= 6 ENTONCES\n    ESCRIBIR \"Aprobado\"\n  SI NO\n    ESCRIBIR \"Desaprobado\"\n  FIN SI\nFIN.\nUn caso borde es la nota 6.",
+          title: "Ejemplo",
+          text: "Un caso borde es la nota 6. Entrada: 6; fijate si el programa aprueba justo en el límite.",
+          code: [
+            "INICIO",
+            "  LEER nota",
+            "  SI nota >= 6 ENTONCES",
+            "    ESCRIBIR \"Aprobado\"",
+            "  SI NO",
+            "    ESCRIBIR \"Desaprobado\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Aprobado"],
           visual: "test-cases",
           teaches: ["escribir-casos"]
         }
@@ -283,16 +306,18 @@ export const probarCasos: Topic = {
           title: "Probar un cajero",
           text: "Antes de usar un cajero nuevo probá una extracción normal, una por el saldo justo y una por más que el saldo. Las dos primeras deben funcionar y la última avisar.",
           visual: "test-cases",
-          teaches: [
-            "uso-casos",
-            "caso-normal",
-            "caso-borde",
-            "caso-invalido"
-          ]
+          teaches: ["uso-casos", "caso-normal", "caso-borde", "caso-invalido"]
         },
         {
           title: "Probar una receta",
-          text: "Si cambiás una receta probala con la porción normal, con el mínimo de ingredientes y con uno vencido. Anotá qué esperabas. Ejemplo completo:\nINICIO\n  porciones <- 4\n  ESCRIBIR porciones * 2\nFIN.\nCon 4 esperás 8; anotalo antes de probar.",
+          text: "Si cambiás una receta probala con la porción normal, con el mínimo de ingredientes y con uno vencido. Mirá cuántas porciones muestra para 4.",
+          code: [
+            "INICIO",
+            "  porciones <- 4",
+            "  ESCRIBIR porciones * 2",
+            "FIN"
+          ],
+          output: ["8"],
           visual: "test-cases",
           teaches: ["uso-casos"]
         },
@@ -387,8 +412,18 @@ export const probarCasos: Topic = {
           teaches: ["repaso-casos", "casos-prueba", "resultado-esperado"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  n <- 0\n  MIENTRAS n < 3 HACER\n    ESCRIBIR n\n    n <- n + 1\n  FIN MIENTRAS\nFIN.\nMuestra 0, 1 y 2; si esperabas 1, 2 y 3, el caso borde revela el error.",
+          title: "Ejemplo",
+          text: "Si esperabas 1, 2 y 3, la salida no coincide y falla la corrección: el bucle empieza en 0.",
+          code: [
+            "INICIO",
+            "  n <- 0",
+            "  MIENTRAS n < 3 HACER",
+            "    ESCRIBIR n",
+            "    n <- n + 1",
+            "  FIN MIENTRAS",
+            "FIN"
+          ],
+          output: ["0", "1", "2"],
           visual: "test-cases",
           teaches: ["repaso-casos"]
         },

@@ -21,13 +21,27 @@ export const pasosCrecimiento: Topic = {
         },
         {
           title: "Contar comparaciones",
-          text: "Contar comparaciones suma uno cada vez que se compara un valor de la lista, como numeros[i] > mayor; la condición del PARA no se cuenta. Así medís el trabajo sin usar segundos.",
+          text: "Contar comparaciones suma uno cada vez que se compara un valor de la lista con otro; la condición del bucle no se cuenta. Así medís el trabajo sin usar segundos.",
           visual: "step-counter",
           teaches: ["contar-comparaciones", "contar-pasos"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [3, 8]\n  comparaciones <- 0\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    comparaciones <- comparaciones + 1\n  FIN PARA\n  ESCRIBIR comparaciones\nFIN.\nMuestra 2.",
+          title: "Ejemplo",
+          text: "El contador sube una vez por cada comparación con 5, y solo se muestra el valor que la cumple. Mirá las dos salidas.",
+          code: [
+            "INICIO",
+            "  numeros <- [3, 8]",
+            "  comparaciones <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(numeros) HACER",
+            "    comparaciones <- comparaciones + 1",
+            "    SI numeros[i] > 5 ENTONCES",
+            "      ESCRIBIR numeros[i]",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR comparaciones",
+            "FIN"
+          ],
+          output: ["8", "2"],
           visual: "step-counter",
           teaches: ["contar-pasos"]
         }
@@ -131,14 +145,45 @@ export const pasosCrecimiento: Topic = {
           teaches: ["caso-mejor", "caso-peor"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [4, 9]\n  mayor <- numeros[1]\n  i <- 2\n  MIENTRAS i <= LONGITUD(numeros) HACER\n    SI numeros[i] > mayor ENTONCES\n      mayor <- numeros[i]\n    FIN SI\n    i <- i + 1\n  FIN MIENTRAS\n  ESCRIBIR mayor\nFIN.\nMuestra 9.",
+          title: "Ejemplo",
+          text: "El máximo arranca con el primer valor y solo cambia si aparece uno mayor; mirá qué número muestra.",
+          code: [
+            "INICIO",
+            "  numeros <- [4, 9]",
+            "  mayor <- numeros[1]",
+            "  i <- 2",
+            "  MIENTRAS i <= LONGITUD(numeros) HACER",
+            "    SI numeros[i] > mayor ENTONCES",
+            "      mayor <- numeros[i]",
+            "    FIN SI",
+            "    i <- i + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR mayor",
+            "FIN"
+          ],
+          output: ["9"],
           visual: "step-counter",
           teaches: ["caso-mejor", "caso-peor", "contar-comparaciones"]
         },
         {
           title: "Cuánto crece el peor caso",
-          text: "Con 2 valores el máximo hace 1 comparación; con 5 valores hace 4 comparaciones. Siempre compara un valor menos que la cantidad de elementos: el peor caso crece con la lista.",
+          text: "Con 5 valores el máximo hace 4 comparaciones; con 2 haría 1. Siempre compara un valor menos que la cantidad de elementos.",
+          code: [
+            "INICIO",
+            "  numeros <- [4, 9, 3, 7, 2]",
+            "  mayor <- numeros[1]",
+            "  comparaciones <- 0",
+            "  PARA i <- 2 HASTA LONGITUD(numeros) HACER",
+            "    comparaciones <- comparaciones + 1",
+            "    SI numeros[i] > mayor ENTONCES",
+            "      mayor <- numeros[i]",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR mayor",
+            "  ESCRIBIR comparaciones",
+            "FIN"
+          ],
+          output: ["9", "4"],
           visual: "step-counter",
           teaches: ["caso-peor", "contar-comparaciones"]
         }
@@ -216,27 +261,28 @@ export const pasosCrecimiento: Topic = {
           title: "Cuatro formas de crecer",
           text: "En los mismos ejes, las curvas muestran cómo crecen los pasos al crecer n: constante (igual), logarítmico (muy despacio), lineal (proporcional) y cuadrático (como n por n).",
           visual: "growth-curves",
-          teaches: [
-            "crecimiento-constante",
-            "crecimiento-logaritmico",
-            "crecimiento-lineal",
-            "crecimiento-cuadratico"
-          ]
+          teaches: ["crecimiento-constante", "crecimiento-logaritmico", "crecimiento-lineal", "crecimiento-cuadratico"]
         },
         {
           title: "Ejemplos de cada crecimiento",
           text: "Revisar siempre el primero es constante; partir a la mitad es logarítmico; recorrer la lista es lineal; comparar todos los pares es cuadrático. n es la cantidad de datos.",
           visual: "growth-curves",
-          teaches: [
-            "crecimiento-constante",
-            "crecimiento-logaritmico",
-            "crecimiento-lineal",
-            "crecimiento-cuadratico"
-          ]
+          teaches: ["crecimiento-constante", "crecimiento-logaritmico", "crecimiento-lineal", "crecimiento-cuadratico"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  n <- 4\n  pasos <- 0\n  PARA i <- 1 HASTA n HACER\n    pasos <- pasos + 1\n  FIN PARA\n  ESCRIBIR pasos\nFIN.\nPara n = 4 el contador muestra 4 y crece de forma lineal.",
+          title: "Ejemplo",
+          text: "El contador sube una vez por cada vuelta del bucle. Para 4 datos muestra 4 y crece de forma lineal.",
+          code: [
+            "INICIO",
+            "  n <- 4",
+            "  pasos <- 0",
+            "  PARA i <- 1 HASTA n HACER",
+            "    pasos <- pasos + 1",
+            "  FIN PARA",
+            "  ESCRIBIR pasos",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "growth-curves",
           teaches: ["crecimiento-lineal", "contar-pasos"]
         }
@@ -298,13 +344,7 @@ export const pasosCrecimiento: Topic = {
           title: "Las cuatro O",
           text: "O(1) es constante, O(log n) logarítmico, O(n) lineal y O(n²) cuadrático, que se lee n por n. Cada una corresponde a una curva distinta de los mismos ejes.",
           visual: "growth-curves",
-          teaches: [
-            "notacion-o",
-            "crecimiento-constante",
-            "crecimiento-logaritmico",
-            "crecimiento-lineal",
-            "crecimiento-cuadratico"
-          ]
+          teaches: ["notacion-o", "crecimiento-constante", "crecimiento-logaritmico", "crecimiento-lineal", "crecimiento-cuadratico"]
         },
         {
           title: "No son segundos",
@@ -313,8 +353,19 @@ export const pasosCrecimiento: Topic = {
           teaches: ["notacion-o"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  n <- 3\n  cont <- 0\n  PARA i <- 1 HASTA n HACER\n    cont <- cont + 1\n  FIN PARA\n  ESCRIBIR cont\nFIN.\nEl bucle hace n vueltas, así que crece como O(n).",
+          title: "Ejemplo",
+          text: "El bucle hace tres vueltas y el contador termina en 3. Así se ve un crecimiento lineal.",
+          code: [
+            "INICIO",
+            "  n <- 3",
+            "  cont <- 0",
+            "  PARA i <- 1 HASTA n HACER",
+            "    cont <- cont + 1",
+            "  FIN PARA",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "growth-curves",
           teaches: ["notacion-o"]
         }
@@ -411,8 +462,21 @@ export const pasosCrecimiento: Topic = {
           teaches: ["repaso-pasos", "caso-mejor", "caso-peor"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [2, 4]\n  cont <- 0\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    SI numeros[i] > 3 ENTONCES\n      cont <- cont + 1\n    FIN SI\n  FIN PARA\n  ESCRIBIR cont\nFIN.\nMuestra 1; hace 2 comparaciones.",
+          title: "Ejemplo",
+          text: "El recorrido revisa cada valor y cuenta cuántos superan 3. Mirá la salida y fijate que hizo 2 comparaciones.",
+          code: [
+            "INICIO",
+            "  numeros <- [2, 4]",
+            "  cont <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(numeros) HACER",
+            "    SI numeros[i] > 3 ENTONCES",
+            "      cont <- cont + 1",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["1"],
           visual: "step-counter",
           teaches: ["repaso-pasos", "contar-comparaciones"]
         }

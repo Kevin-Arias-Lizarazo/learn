@@ -15,7 +15,7 @@ export const buscarLineal: Topic = {
       cards: [
         {
           title: "Comparar posición por posición",
-          text: "Buscar uno por uno es recorrer la lista y comparar cada valor con el buscado. Para encontrar 16 en [15, 4, 23, 16, 8] se comparan las posiciones en orden hasta la 4.",
+          text: "Buscar uno por uno es recorrer la lista y comparar cada valor con el buscado. Mirá cómo el recorrido revisa las posiciones en orden.",
           visual: "linear-search",
           teaches: ["busqueda-lineal", "recorrido-lista"]
         },
@@ -26,8 +26,22 @@ export const buscarLineal: Topic = {
           teaches: ["busqueda-lineal", "valor-ausente"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [15, 4, 23, 16, 8]\n  buscado <- 16\n  pos <- 0\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    SI numeros[i] == buscado ENTONCES\n      pos <- i\n    FIN SI\n  FIN PARA\n  ESCRIBIR pos\nFIN.\nMuestra 4.",
+          title: "Ejemplo",
+          text: "El programa revisa la lista completa y guarda la posición del 16. Mirá qué número aparece al final.",
+          code: [
+            "INICIO",
+            "  numeros <- [15, 4, 23, 16, 8]",
+            "  buscado <- 16",
+            "  pos <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(numeros) HACER",
+            "    SI numeros[i] == buscado ENTONCES",
+            "      pos <- i",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR \"Posición: \", pos",
+            "FIN"
+          ],
+          output: ["Posición: 4"],
           visual: "linear-search",
           teaches: ["busqueda-lineal", "valor-ausente"]
         }
@@ -129,20 +143,50 @@ export const buscarLineal: Topic = {
       cards: [
         {
           title: "Sin corte: revisar todo",
-          text: "Una búsqueda sin corte recorre la lista completa aunque ya haya encontrado el valor. Al final devuelve la posición guardada o 0 si no coincide nunca.",
-          visual: "linear-search",
+          text: "Una búsqueda sin corte recorre la lista completa aunque ya haya encontrado el valor. Mirá cómo el recorrido igual llega hasta el final.",
+          code: [
+            "INICIO",
+            "  datos <- [4, 8, 15]",
+            "  buscado <- 8",
+            "  pos <- 0",
+            "  i <- 1",
+            "  MIENTRAS i <= LONGITUD(datos) HACER",
+            "    SI datos[i] == buscado ENTONCES",
+            "      pos <- i",
+            "    FIN SI",
+            "    i <- i + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          output: ["2"],
+          visual: "list-traverse",
           teaches: ["busqueda-sin-corte", "busqueda-lineal", "valor-ausente"]
         },
         {
           title: "Qué pasa si se repite",
           text: "Si el valor aparece dos veces, una búsqueda sin corte guarda la última posición encontrada porque sigue revisando hasta el final. Para la primera posición conviene cortar al encontrar.",
-          visual: "linear-search",
+          visual: "list-traverse",
           teaches: ["busqueda-sin-corte"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [6, 2, 8, 2]\n  buscado <- 2\n  pos <- 0\n  PARA i <- 1 HASTA LONGITUD(datos) HACER\n    SI datos[i] == buscado ENTONCES\n      pos <- i\n    FIN SI\n  FIN PARA\n  ESCRIBIR pos\nFIN.\nMuestra 4.",
-          visual: "linear-search",
+          title: "Ejemplo",
+          text: "Si el valor aparece dos veces, la búsqueda sin corte guarda la última posición encontrada. El diagrama muestra la visita a todas las posiciones, aunque esta lista sea distinta.",
+          code: [
+            "INICIO",
+            "  datos <- [6, 2, 8, 2]",
+            "  buscado <- 2",
+            "  pos <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(datos) HACER",
+            "    SI datos[i] == buscado ENTONCES",
+            "      pos <- i",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          output: ["4"],
+          visual: "list-traverse",
           teaches: ["leer-busqueda-lineal", "busqueda-sin-corte"]
         }
       ],
@@ -226,13 +270,29 @@ export const buscarLineal: Topic = {
         },
         {
           title: "Cómo se corta",
-          text: "Para cortar sin salir del bucle, la condición del MIENTRAS pide que i no pase el largo y que la posición siga en 0. Cuando la posición cambia, el bucle se detiene.",
+          text: "Para cortar sin salir del bucle, la condición pide que el contador no pase el largo y que todavía no se haya encontrado el valor. Cuando se encuentra, el bucle se detiene.",
           visual: "linear-search",
           teaches: ["busqueda-con-corte", "mientras-bucle", "operadores-logicos"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo:\nINICIO\n  datos <- [4,9]\n  pos <- 0\n  i <- 1\n  MIENTRAS i <= LONGITUD(datos) Y pos == 0 HACER\n    SI datos[i] == 9 ENTONCES\n      pos <- i\n    FIN SI\n    i <- i + 1\n  FIN MIENTRAS\n  ESCRIBIR pos\nFIN.",
+          title: "Ejemplo",
+          text: "La búsqueda con corte se detiene apenas encuentra el 16. Mirá cómo la condición del bucle frena las vueltas.",
+          code: [
+            "INICIO",
+            "  datos <- [15, 4, 23, 16, 8]",
+            "  buscado <- 16",
+            "  pos <- 0",
+            "  i <- 1",
+            "  MIENTRAS i <= LONGITUD(datos) Y pos == 0 HACER",
+            "    SI datos[i] == buscado ENTONCES",
+            "      pos <- i",
+            "    FIN SI",
+            "    i <- i + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "linear-search",
           teaches: ["busqueda-con-corte", "mientras-bucle"]
         }
@@ -351,8 +411,24 @@ export const buscarLineal: Topic = {
           teaches: ["valor-ausente", "busqueda-lineal"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo:\nINICIO\n  nombres <- [\"Ana\", \"Leo\"]\n  buscado <- \"Leo\"\n  pos <- 0\n  i <- 1\n  MIENTRAS i <= LONGITUD(nombres) HACER\n    SI nombres[i] == buscado ENTONCES\n      pos <- i\n    FIN SI\n    i <- i + 1\n  FIN MIENTRAS\n  ESCRIBIR pos\nFIN.",
+          title: "Ejemplo",
+          text: "El programa recorre los nombres y guarda la posición de Leo. Mirá qué número aparece al final.",
+          code: [
+            "INICIO",
+            "  nombres <- [\"Ana\", \"Leo\", \"Sol\"]",
+            "  buscado <- \"Leo\"",
+            "  pos <- 0",
+            "  i <- 1",
+            "  MIENTRAS i <= LONGITUD(nombres) HACER",
+            "    SI nombres[i] == buscado ENTONCES",
+            "      pos <- i",
+            "    FIN SI",
+            "    i <- i + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR \"Posición: \", pos",
+            "FIN"
+          ],
+          output: ["Posición: 2"],
           visual: "linear-search",
           teaches: ["uso-busqueda-lineal", "busqueda-con-corte"]
         }
@@ -463,8 +539,22 @@ export const buscarLineal: Topic = {
           teaches: ["repaso-busqueda-lineal", "caso-borde", "valor-ausente"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  datos <- [5, 8, 3]\n  buscado <- 8\n  pos <- 0\n  PARA i <- 1 HASTA LONGITUD(datos) HACER\n    SI datos[i] == buscado ENTONCES\n      pos <- i\n    FIN SI\n  FIN PARA\n  ESCRIBIR pos\nFIN.\nMuestra 2.",
+          title: "Ejemplo",
+          text: "La búsqueda sin corte revisa todas las posiciones y guarda la del 8. Mirá qué posición informa al final.",
+          code: [
+            "INICIO",
+            "  datos <- [5, 8, 3]",
+            "  buscado <- 8",
+            "  pos <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(datos) HACER",
+            "    SI datos[i] == buscado ENTONCES",
+            "      pos <- i",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR \"Está en la posición \", pos",
+            "FIN"
+          ],
+          output: ["Está en la posición 2"],
           visual: "linear-search",
           teaches: ["repaso-busqueda-lineal", "busqueda-sin-corte"]
         }

@@ -501,7 +501,7 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
       { caption: "Burbujeo: se comparan vecinos y se cambian si están al revés.", duration: 1600, sfx: "drop" },
       { caption: "5 y 2 están al revés: se cambian.", duration: 1400, sfx: "travel" },
       { caption: "El 5 sigue avanzando hasta quedar último.", duration: 1600, sfx: "tick" },
-      { caption: "En la vuelta siguiente el 4 también queda al final.", duration: 1500, sfx: "tick" },
+      { caption: "Luego el 4 queda en su lugar, antes del 5.", duration: 1500, sfx: "tick" },
       { caption: "Al final la lista queda ordenada: 1, 2, 4 y 5.", duration: 1800, sfx: "arrive" }
     ]
   },

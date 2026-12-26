@@ -15,19 +15,43 @@ export const listas: Topic = {
       cards: [
         {
           title: "Varios valores en fila",
-          text: "Una lista guarda varios valores en fila bajo un nombre. Se escribe entre corchetes: numeros <- [4, 8, 15]. Las posiciones empiezan en 1, así que numeros[1] es 4.",
+          text: "Una lista guarda varios valores en fila bajo un nombre. Las posiciones empiezan en 1: fijate qué valor muestra la posición 1.",
+          code: [
+            "INICIO",
+            "  numeros <- [4, 8, 15]",
+            "  ESCRIBIR numeros[1]",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "list-boxes",
           teaches: ["listas", "posicion-lista"]
         },
         {
           title: "Un nombre, varios valores",
-          text: "La lista se guarda en una variable y cada posición tiene un valor. En [6, 2, 9] hay tres valores: la posición 1 es 6, la 2 es 2 y la 3 es 9.",
+          text: "La lista se guarda en una variable y cada posición tiene un valor. Mirá cómo se leen la primera, la segunda y la tercera posición.",
+          code: [
+            "INICIO",
+            "  valores <- [6, 2, 9]",
+            "  ESCRIBIR valores[1]",
+            "  ESCRIBIR valores[2]",
+            "  ESCRIBIR valores[3]",
+            "FIN"
+          ],
+          output: ["6", "2", "9"],
           visual: "list-boxes",
           teaches: ["listas", "posicion-lista"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  edades <- [12, 15, 18]\n  ESCRIBIR edades[2]\nFIN.\nLa salida es 15 porque la posición 2 guarda ese valor.",
+          title: "Ejemplo",
+          text: "La posición 2 guarda el 15; seguí cómo se pide un valor por su posición.",
+          code: [
+            "INICIO",
+            "  edades <- [12, 15, 18]",
+            "  edad <- edades[2]",
+            "  ESCRIBIR edad",
+            "FIN"
+          ],
+          output: ["15"],
           visual: "list-boxes",
           teaches: ["listas", "posicion-lista"]
         }
@@ -96,13 +120,29 @@ export const listas: Topic = {
         },
         {
           title: "Leer una posición",
-          text: "Para leer una posición escribí el nombre de la lista y la posición entre corchetes: colores[3]. Eso entrega el valor que está en ese lugar, no la lista entera.",
+          text: "Para leer una posición escribí el nombre de la lista y la posición entre corchetes. Mirá qué valor devuelve la posición 3.",
+          code: [
+            "INICIO",
+            "  colores <- [\"rojo\", \"verde\", \"azul\"]",
+            "  valor <- colores[3]",
+            "  ESCRIBIR valor",
+            "FIN"
+          ],
+          output: ["azul"],
           visual: "list-boxes",
           teaches: ["posicion-lista"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  dias <- [\"lunes\", \"martes\", \"miércoles\"]\n  ESCRIBIR dias[3]\nFIN.\nMuestra miércoles, que ocupa la posición 3. Los textos también se pueden guardar en una lista y comparar con ==.",
+          title: "Ejemplo",
+          text: "La posición 3 guarda miércoles. Los textos también se pueden guardar en una lista y comparar con ==.",
+          code: [
+            "INICIO",
+            "  dias <- [\"lunes\", \"martes\", \"miércoles\"]",
+            "  posicion <- 3",
+            "  ESCRIBIR dias[posicion]",
+            "FIN"
+          ],
+          output: ["miércoles"],
           visual: "list-boxes",
           teaches: ["posicion-lista", "listas", "comparacion-textos"]
         }
@@ -170,19 +210,43 @@ export const listas: Topic = {
       cards: [
         {
           title: "Cambiar una posición",
-          text: "Para cambiar un valor de la lista escribí la posición a la izquierda: numeros[2] <- 10. Solo se reemplaza esa posición; las demás quedan igual.",
+          text: "Para cambiar un valor de la lista escribí la posición a la izquierda. Solo se reemplaza esa posición: mirá qué queda en pantalla.",
+          code: [
+            "INICIO",
+            "  numeros <- [1, 2, 3]",
+            "  numeros[2] <- 10",
+            "  ESCRIBIR numeros[2]",
+            "FIN"
+          ],
+          output: ["10"],
           visual: "list-boxes",
           teaches: ["modificar-lista", "posicion-lista", "listas"]
         },
         {
           title: "Cuántos valores hay",
-          text: "LONGITUD(numeros) devuelve cuántos valores tiene la lista. Si numeros <- [4, 8, 15], entonces LONGITUD(numeros) es 3.",
+          text: "LONGITUD cuenta cuántos valores tiene la lista. Mirá cuántos valores tiene esta lista de tres.",
+          code: [
+            "INICIO",
+            "  numeros <- [4, 8, 15]",
+            "  ESCRIBIR LONGITUD(numeros)",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "list-boxes",
           teaches: ["longitud-lista", "listas"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  numeros <- [1, 2, 3]\n  numeros[2] <- 9\n  ESCRIBIR numeros[2]\n  ESCRIBIR LONGITUD(numeros)\nFIN.\nMuestra 9 y después 3.",
+          title: "Ejemplo",
+          text: "Se cambió la posición 2 por 9 y después se pidió el largo. Fijate en las dos salidas.",
+          code: [
+            "INICIO",
+            "  numeros <- [1, 2, 3]",
+            "  numeros[2] <- 9",
+            "  ESCRIBIR numeros[2]",
+            "  ESCRIBIR LONGITUD(numeros)",
+            "FIN"
+          ],
+          output: ["9", "3"],
           visual: "list-boxes",
           teaches: ["modificar-lista", "longitud-lista"]
         }
@@ -261,19 +325,43 @@ export const listas: Topic = {
       cards: [
         {
           title: "Lista de precios",
-          text: "En una lista de precios podés guardar lo que cuesta cada producto. La posición 1 es el primer producto y LONGITUD(precios) te dice cuántos hay.",
+          text: "En una lista de precios podés guardar lo que cuesta cada producto. La posición 1 es el primer producto y LONGITUD dice cuántos hay.",
+          code: [
+            "INICIO",
+            "  precios <- [100, 200, 350]",
+            "  ESCRIBIR precios[1]",
+            "  ESCRIBIR LONGITUD(precios)",
+            "FIN"
+          ],
+          output: ["100", "3"],
           visual: "list-boxes",
           teaches: ["uso-listas", "listas", "posicion-lista", "longitud-lista"]
         },
         {
           title: "Actualizar un precio",
-          text: "Si cambia el precio de un producto reemplazá solo su posición: precios[2] <- 350. Ejemplo completo:\nINICIO\n  precios <- [100, 200]\n  precios[2] <- 350\n  ESCRIBIR precios[2]\nFIN.",
+          text: "Si cambia el precio de un producto reemplazá solo su posición. Mirá cómo queda el segundo precio después del cambio.",
+          code: [
+            "INICIO",
+            "  precios <- [100, 200]",
+            "  precios[2] <- 350",
+            "  ESCRIBIR precios[1]",
+            "  ESCRIBIR precios[2]",
+            "FIN"
+          ],
+          output: ["100", "350"],
           visual: "list-boxes",
           teaches: ["uso-listas", "modificar-lista"]
         },
         {
           title: "Leer el último",
-          text: "Para leer el último valor usá la posición LONGITUD(lista). Ejemplo completo:\nINICIO\n  marcas <- [\"A\", \"B\", \"C\"]\n  ESCRIBIR marcas[LONGITUD(marcas)]\nFIN.\nMuestra C.",
+          text: "Para leer el último valor usá la posición que devuelve LONGITUD. Mirá qué marca muestra el programa para la última posición.",
+          code: [
+            "INICIO",
+            "  marcas <- [\"A\", \"B\", \"C\"]",
+            "  ESCRIBIR marcas[LONGITUD(marcas)]",
+            "FIN"
+          ],
+          output: ["C"],
           visual: "list-boxes",
           teaches: ["uso-listas", "longitud-lista", "posicion-lista"]
         }
@@ -368,19 +456,35 @@ export const listas: Topic = {
       cards: [
         {
           title: "Lista y caso borde",
-          text: "Una lista vacía es un caso borde: LONGITUD([]) da 0 y no tiene posiciones para leer. Probar una lista con un solo valor también ayuda.",
+          text: "Una lista vacía es un caso borde: no tiene posiciones para leer. Probar una lista con un solo valor también ayuda.",
+          code: [
+            "INICIO",
+            "  vacia <- []",
+            "  ESCRIBIR LONGITUD(vacia)",
+            "  ESCRIBIR 0",
+            "FIN"
+          ],
+          output: ["0", "0"],
           visual: "list-boxes",
           teaches: ["repaso-listas", "listas", "longitud-lista", "caso-borde"]
         },
         {
-          title: "Ejemplo completo",
-          text: "Ejemplo completo:\nINICIO\n  notas <- [8]\n  ESCRIBIR LONGITUD(notas)\n  ESCRIBIR notas[1]\nFIN.\nMuestra 1 y después 8; con una sola nota no hay posición 2.",
+          title: "Ejemplo",
+          text: "Con una sola nota no hay posición 2; mirá las dos salidas de la lista de un solo valor.",
+          code: [
+            "INICIO",
+            "  notas <- [8]",
+            "  ESCRIBIR LONGITUD(notas)",
+            "  ESCRIBIR notas[1]",
+            "FIN"
+          ],
+          output: ["1", "8"],
           visual: "list-boxes",
           teaches: ["repaso-listas", "caso-borde", "longitud-lista", "posicion-lista"]
         },
         {
           title: "Revisar antes de leer",
-          text: "Antes de leer una posición verificá que exista: si pedís la posición 3 de una lista de dos valores, el programa da error de posición fuera de rango. Compará la posición con LONGITUD(lista).",
+          text: "Antes de leer una posición verificá que exista: si pedís la posición 3 de una lista de dos valores, el programa da error de posición fuera de rango. Compará la posición con el largo de la lista.",
           visual: "list-boxes",
           teaches: ["repaso-listas", "posicion-lista", "longitud-lista"]
         }

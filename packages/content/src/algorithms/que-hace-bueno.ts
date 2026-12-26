@@ -27,7 +27,14 @@ export const queHaceBueno: Topic = {
         },
         {
           title: "Finito y correcto",
-          text: "Finito quiere decir que termina después de una cantidad limitada de pasos y correcto que da lo pedido. Ejemplo completo:\nINICIO\n  n <- 5\n  ESCRIBIR n * 2\nFIN.",
+          text: "Finito quiere decir que termina después de una cantidad limitada de pasos y correcto que da lo pedido. Mirá qué valor queda en pantalla.",
+          code: [
+            "INICIO",
+            "  n <- 5",
+            "  ESCRIBIR n * 2",
+            "FIN"
+          ],
+          output: ["10"],
           visual: "algorithm-properties",
           teaches: ["algoritmo-finito", "algoritmo-correcto"]
         }
@@ -91,13 +98,29 @@ export const queHaceBueno: Topic = {
         },
         {
           title: "Finito en la práctica",
-          text: "Un algoritmo es finito si cada vuelta acerca al final y no hay bucles que repitan sin terminar. Ejemplo completo:\nINICIO\n  n <- 2\n  MIENTRAS n < 4 HACER\n    n <- n + 1\n  FIN MIENTRAS\n  ESCRIBIR n\nFIN.",
+          text: "Un algoritmo es finito si cada vuelta acerca al final y no hay bucles que repitan sin terminar. Fijate cómo n crece hasta salir del bucle.",
+          code: [
+            "INICIO",
+            "  n <- 2",
+            "  MIENTRAS n < 4 HACER",
+            "    n <- n + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR n",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "algorithm-properties",
           teaches: ["leer-propiedades", "algoritmo-finito"]
         },
         {
           title: "Correcto según el problema",
-          text: "Correcto no es mostrar cualquier cosa: es dar el resultado que el problema pide. Revisá la salida contra lo pedido. Ejemplo completo:\nINICIO\n  ESCRIBIR 2 + 2\nFIN.",
+          text: "Correcto no es mostrar cualquier cosa: es dar el resultado que el problema pide. Compará la salida con lo pedido.",
+          code: [
+            "INICIO",
+            "  ESCRIBIR 2 + 2",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "algorithm-properties",
           teaches: ["leer-propiedades", "algoritmo-correcto"]
         }
@@ -165,23 +188,42 @@ export const queHaceBueno: Topic = {
       cards: [
         {
           title: "Pasos claros y finitos",
-          text: "Para un buen algoritmo, escribí pasos concretos uno por línea y asegurate de que cada vuelta acerque el final. Ejemplo completo:\nINICIO\n  n <- 3\n  MIENTRAS n > 0 HACER\n    n <- n - 1\n  FIN MIENTRAS\n  ESCRIBIR n\nFIN.",
+          text: "Escribí pasos concretos uno por línea y asegurate de que cada vuelta acerque el final. Mirá cómo baja n hasta cero.",
+          code: [
+            "INICIO",
+            "  n <- 3",
+            "  MIENTRAS n > 0 HACER",
+            "    n <- n - 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR n",
+            "FIN"
+          ],
+          output: ["0"],
           visual: "algorithm-properties",
-          teaches: [
-            "escritura-algoritmo-bueno",
-            "algoritmo-preciso",
-            "algoritmo-finito"
-          ]
+          teaches: ["escritura-algoritmo-bueno", "algoritmo-preciso", "algoritmo-finito"]
         },
         {
           title: "Comparar con lo pedido",
-          text: "Antes de cerrar el algoritmo, compará su salida con lo que pide el enunciado. Si muestra otra cosa no es correcto aunque funcione. Ejemplo completo:\nINICIO\n  ESCRIBIR \"Listo\"\nFIN.",
+          text: "Antes de cerrar el algoritmo, compará su salida con lo que pide el enunciado. Si muestra otra cosa no es correcto aunque funcione.",
+          code: [
+            "INICIO",
+            "  ESCRIBIR \"Listo\"",
+            "FIN"
+          ],
+          output: ["Listo"],
           visual: "algorithm-properties",
           teaches: ["escritura-algoritmo-bueno", "algoritmo-correcto"]
         },
         {
           title: "Revisar con un caso",
-          text: "Probá el algoritmo con un valor concreto antes de darlo por bueno. Si un paso no cambia o el resultado no coincide, corregilo. Ejemplo completo:\nINICIO\n  n <- 3\n  ESCRIBIR n + 1\nFIN.",
+          text: "Probá el algoritmo con un valor concreto antes de darlo por bueno. Fijate si el paso cambia el valor como esperabas.",
+          code: [
+            "INICIO",
+            "  n <- 3",
+            "  ESCRIBIR n + 1",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "algorithm-properties",
           teaches: ["escritura-algoritmo-bueno"]
         }
@@ -263,14 +305,20 @@ export const queHaceBueno: Topic = {
       cards: [
         {
           title: "Plan para regar plantas",
-          text: "Mirá si la tierra está seca, regá si hace falta y esperá si no. Ejemplo completo:\nINICIO\n  humedad <- 2\n  SI humedad < 5 ENTONCES\n    ESCRIBIR \"Regar\"\n  SI NO\n    ESCRIBIR \"Esperar\"\n  FIN SI\nFIN.",
+          text: "Mirá si la tierra está seca, regá si hace falta y esperá si no. El programa decide comparando la humedad con 5.",
+          code: [
+            "INICIO",
+            "  humedad <- 2",
+            "  SI humedad < 5 ENTONCES",
+            "    ESCRIBIR \"Regar\"",
+            "  SI NO",
+            "    ESCRIBIR \"Esperar\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Regar"],
           visual: "algorithm-properties",
-          teaches: [
-            "uso-algoritmo-bueno",
-            "algoritmo-preciso",
-            "algoritmo-finito",
-            "algoritmo-correcto"
-          ]
+          teaches: ["uso-algoritmo-bueno", "algoritmo-preciso", "algoritmo-finito", "algoritmo-correcto"]
         },
         {
           title: "Plan para servir agua",
@@ -280,7 +328,14 @@ export const queHaceBueno: Topic = {
         },
         {
           title: "Cuando algo falla",
-          text: "Si el plan no termina o da otro número, revisá el paso que falla. Probá con calma. Ejemplo completo:\nINICIO\n  x <- 2\n  ESCRIBIR x + 2\nFIN.\nMuestra 4; si mostrara 5, revisá esa suma.",
+          text: "Si el plan no termina o da otro número, revisá el paso que falla. Acá la suma da lo esperado; si diera 5, habría que revisarla.",
+          code: [
+            "INICIO",
+            "  x <- 2",
+            "  ESCRIBIR x + 2",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "algorithm-properties",
           teaches: ["uso-algoritmo-bueno"]
         }
@@ -348,7 +403,15 @@ export const queHaceBueno: Topic = {
       cards: [
         {
           title: "Repaso de las tres propiedades",
-          text: "Un buen algoritmo es preciso, finito y correcto. Repasá cada propiedad antes de probarlo con un ejemplo. Ejemplo completo:\nINICIO\n  a <- 3\n  b <- 4\n  ESCRIBIR a + b\nFIN.",
+          text: "Un buen algoritmo es preciso, finito y correcto. Mirá cómo suma dos valores y muestra el resultado.",
+          code: [
+            "INICIO",
+            "  a <- 3",
+            "  b <- 4",
+            "  ESCRIBIR a + b",
+            "FIN"
+          ],
+          output: ["7"],
           visual: "algorithm-properties",
           teaches: ["repaso-algoritmo-bueno", "buen-algoritmo"]
         },
@@ -360,7 +423,17 @@ export const queHaceBueno: Topic = {
         },
         {
           title: "Corregir y volver a probar",
-          text: "Al corregir un algoritmo cambiá solo lo necesario y volvé a probar con un caso. Ejemplo completo:\nINICIO\n  n <- 1\n  MIENTRAS n < 3 HACER\n    n <- n + 1\n  FIN MIENTRAS\n  ESCRIBIR n * 2\nFIN.",
+          text: "Al corregir un algoritmo cambiá solo lo necesario y volvé a probar con un caso. Mirá qué valor queda al final del bucle.",
+          code: [
+            "INICIO",
+            "  n <- 1",
+            "  MIENTRAS n < 3 HACER",
+            "    n <- n + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR n * 2",
+            "FIN"
+          ],
+          output: ["6"],
           visual: "algorithm-properties",
           teaches: ["repaso-algoritmo-bueno"]
         }
