@@ -11,7 +11,7 @@ export const STRUCTURE_SCENES = {
     beats: [
       beat("Un vector: casilleros iguales, uno al lado del otro.", show("c1 c2 c3 c4 c5"), write("p1 p2 p3 p4 p5", "textMuted")),
       beat("Alguien pide el casillero 4.", send("notas[4]", [[100, 26], "c4.top"])),
-      beat("No mira los otros tres: va directo.", light("c4"), send("25", ["c4.top", [280, 26]], "success", true)),
+      beat("No mira los tres anteriores: va directo.", light("c4"), send("25", ["c4.top", [280, 26]], "success", true)),
       beat("Con mil casilleros haría el mismo trabajo.", keep("c4"))
     ]
   },

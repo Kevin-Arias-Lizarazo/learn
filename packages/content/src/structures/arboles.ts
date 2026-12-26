@@ -119,7 +119,7 @@ export const arboles: Topic = {
         },
         {
           title: "Buscar bajando",
-          text: "Se compara y se baja por un solo lado. Si se llega a NADA, el valor no está.",
+          text: "Se compara y se baja por un solo lado. Acá se busca el 5: del 8 al 4, y del 4 a NADA. No está. Si un nodo lo tuviera, se pararía ahí.",
           code: [
             "INICIO",
             "  t <- RAMA(8, RAMA(4, NADA, NADA), RAMA(12, NADA, NADA))",
@@ -139,7 +139,7 @@ export const arboles: Topic = {
         },
         {
           title: "Si está parejo, vuela",
-          text: "En un árbol parejo, cada paso descarta la mitad: O(log n). Si todos cuelgan del mismo lado, parece una lista enlazada y es O(n).",
+          text: "Un valor nuevo se cuelga donde la búsqueda llega a NADA. Con ramas parejas, cada paso descarta cerca de la mitad: O(log n). Si todo cuelga de un solo lado, parece una lista enlazada: O(n).",
           visual: "growth-curves",
           teaches: ["arbol-busqueda"]
         }
@@ -454,7 +454,7 @@ export const arboles: Topic = {
             "    ESCRIBIR x",
             "    v <- OBTENER(g, x)",
             "    PARA i <- 1 HASTA LONGITUD(v) HACER",
-            "      SI NO TIENE(vistos, v[i]) ENTONCES",
+            "      SI TIENE(vistos, v[i]) == falso ENTONCES",
             "        AGREGAR(vistos, v[i])",
             "        ENCOLAR(q, v[i])",
             "      FIN SI",
@@ -517,7 +517,7 @@ export const arboles: Topic = {
         {
           kind: "fill_blank",
           id: "estr-arboles-5-e4",
-          prompt: "Completá para tomar al que más tiempo lleva esperando:",
+          prompt: "Completá para sacar de la cola al que más tiempo lleva esperando:",
           codeTemplate: [
             "INICIO",
             "  pendientes <- COLA()",

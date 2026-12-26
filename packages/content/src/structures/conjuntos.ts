@@ -221,6 +221,7 @@ export const conjuntos: Topic = {
         {
           title: "Dos grupos de amigos",
           text: "Juntar a todos, sin repetir a nadie, es la unión. Los que están en los dos grupos son la intersección.",
+          visual: "logic-gates",
           teaches: ["union-interseccion"]
         },
         {
@@ -239,7 +240,6 @@ export const conjuntos: Topic = {
             "FIN"
           ],
           output: ["3", "1"],
-          visual: "logic-gates",
           teaches: ["union-interseccion"]
         },
         {
@@ -465,7 +465,7 @@ export const conjuntos: Topic = {
         {
           title: "Tres preguntas distintas",
           text: "¿Qué hay en el lugar 5? Lista. ¿Está esto? Conjunto. ¿Qué dato tiene esto? Mapa.",
-          visual: "structure-choice",
+          visual: "map-lookup",
           teaches: ["conjunto-o-lista"]
         },
         {
@@ -517,7 +517,7 @@ export const conjuntos: Topic = {
         {
           kind: "predict_output",
           id: "estr-conjuntos-5-e3",
-          prompt: "¿Cuántas palabras de más hay por repetirlas?",
+          prompt: "¿Cuántas palabras del texto repiten una anterior?",
           code: [
             "INICIO",
             "  texto <- [\"sol\", \"y\", \"sol\", \"y\", \"mar\"]",

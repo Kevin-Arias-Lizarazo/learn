@@ -33,7 +33,7 @@ export const mapas: Topic = {
         },
         {
           title: "Una clave, un valor",
-          text: "Las claves no se repiten. Si ponés otra vez una clave que ya está, el valor nuevo reemplaza al anterior.",
+          text: "Las claves no se repiten. Si ponés otra vez una que ya está, el valor nuevo reemplaza al anterior. LONGITUD(mapa) dice cuántas claves hay.",
           teaches: ["mapa"]
         }
       ],
@@ -126,7 +126,7 @@ export const mapas: Topic = {
         },
         {
           title: "Falta no es cero",
-          text: "Una goma con stock 0 está en el mapa: se vende, pero se agotó. Una que no está nunca se vendió. No es lo mismo.",
+          text: "Una goma con stock 0 está en el mapa: se vende, pero se agotó. Si la clave no está, el mapa no tiene ningún dato de ese producto.",
           teaches: ["clave-ausente"]
         }
       ],
@@ -140,9 +140,9 @@ export const mapas: Topic = {
           code: [
             "INICIO",
             "  stock <- MAPA()",
-            "  PONER(stock, \"pila\", 0)",
-            "  SI TIENE(stock, \"pila\") ENTONCES",
-            "    ESCRIBIR \"quedan \", OBTENER(stock, \"pila\")",
+            "  PONER(stock, \"vela\", 0)",
+            "  SI TIENE(stock, \"vela\") ENTONCES",
+            "    ESCRIBIR \"quedan \", OBTENER(stock, \"vela\")",
             "  SI NO",
             "    ESCRIBIR \"no existe\"",
             "  FIN SI",
@@ -328,12 +328,11 @@ export const mapas: Topic = {
         {
           title: "Los buzones del edificio",
           text: "El cartero no lee todos los buzones: el número del departamento le dice cuál es. Un mapa hace una cuenta con la clave y va directo.",
-          visual: "hash-buckets",
           teaches: ["funcion-hash"]
         },
         {
           title: "La función hash",
-          text: "Esa cuenta se llama función hash. Con la misma clave da siempre lo mismo. Así se guarda y así se vuelve a encontrar.",
+          text: "Esa cuenta se llama función hash. Esta recibe cuántas letras tiene la clave, y el resto da un casillero del 0 al 3. Con la misma clave da siempre lo mismo.",
           code: [
             "FUNCION casillero(letras)",
             "  RETORNAR letras MOD 4",

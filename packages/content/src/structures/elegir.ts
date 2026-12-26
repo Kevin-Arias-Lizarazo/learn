@@ -199,7 +199,7 @@ export const elegir: Topic = {
         },
         {
           title: "Un mapa con listas",
-          text: "El valor de una clave puede ser otra estructura. Acá, cada mesa tiene su lista de platos.",
+          text: "El valor de una clave puede ser una lista. OBTENER da esa misma lista, no una copia: lo que le agregás queda guardado en el mapa.",
           code: [
             "INICIO",
             "  mesas <- MAPA()",
@@ -311,13 +311,13 @@ export const elegir: Topic = {
           id: "estr-elegir-4-e1",
           prompt: "Un programa anda bien con 50 clientes y se vuelve lentísimo con 500.000. ¿Qué mirarías primero?",
           options: [
-            "El color de la pantalla de clientes",
-            "Los nombres de las variables",
-            "La cantidad de comentarios del código",
+            "Cuántas líneas de código tiene en total",
+            "Qué tan nueva es la computadora que lo usa",
+            "Cuánto tarda en abrirse con 50 clientes",
             "Qué operación se repite y cuánto cuesta"
           ],
           correctIndex: 3,
-          explanation: "Algo que crece con los datos se repite mucho. El error típico es tocar detalles que no cambian la cantidad de pasos.",
+          explanation: "Lo que se repite por cada cliente crece con los datos. El error típico es culpar a la máquina, cuando con 50 clientes anda bien.",
           concept: "errores-estructura",
           requires: []
         },
@@ -380,7 +380,6 @@ export const elegir: Topic = {
         {
           title: "Una para cada una",
           text: "Buscar por código: mapa. ¿Está prestado?: conjunto. Lista de espera: cola. No hace falta que una resuelva todo.",
-          visual: "structure-choice",
           teaches: ["disenar-estructura"]
         },
         {
@@ -394,7 +393,7 @@ export const elegir: Topic = {
             "  ENCOLAR(espera, \"Ana\")",
             "  ENCOLAR(espera, \"Leo\")",
             "  BORRAR(prestados, \"L7\")",
-            "  SI NO VACIA(espera) ENTONCES",
+            "  SI LONGITUD(espera) > 0 ENTONCES",
             "    ESCRIBIR \"avisar a \", DESENCOLAR(espera)",
             "    AGREGAR(prestados, \"L7\")",
             "  FIN SI",

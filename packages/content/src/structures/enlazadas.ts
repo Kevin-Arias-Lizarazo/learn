@@ -91,7 +91,7 @@ export const enlazadas: Topic = {
               correctIndex: 0
             }
           ],
-          explanation: "La flecha sale del primero y llega al segundo. El error típico es dar vuelta los nombres y dejar a sin siguiente.",
+          explanation: "La flecha sale del primero y llega al segundo. El error típico es dar vuelta los nombres y dejar al nodo de \"ida\" sin siguiente.",
           concept: "enlace",
           requires: ["nodo", "estructura-algoritmo", "escribir-salida", "asignacion"]
         }
@@ -319,7 +319,7 @@ export const enlazadas: Topic = {
         },
         {
           title: "En código",
-          text: "SIGUIENTE(SIGUIENTE(a)) es el que está dos lugares más adelante. a lo señala y el del medio queda afuera.",
+          text: "SIGUIENTE(SIGUIENTE(a)) es el que está dos lugares más adelante. El primer nodo pasa a señalarlo y el del medio queda afuera.",
           code: [
             "INICIO",
             "  a <- NODO(\"Ana\")",
@@ -439,15 +439,15 @@ export const enlazadas: Topic = {
         {
           kind: "mc",
           id: "estr-enlazadas-5-e2",
-          prompt: "En un editor, el cursor ya está en su lugar y se insertan miles de letras ahí. ¿Qué operación hay que abaratar?",
+          prompt: "En un editor, el cursor ya está en su lugar y se insertan miles de letras ahí. ¿Dónde cuesta menos cada inserción?",
           options: [
-            "Leer la letra número 300",
-            "Contar todas las letras",
-            "Insertar donde ya estás",
-            "Recorrer el texto entero"
+            "En un vector",
+            "En una lista dinámica",
+            "En una lista enlazada",
+            "En una tabla"
           ],
           correctIndex: 2,
-          explanation: "Es lo que se repite miles de veces. El error típico es elegir según la operación más conocida y no según la más repetida.",
+          explanation: "Cada letra cambia dos flechas y no corre a las demás. El error típico es elegir un vector, que mueve todo lo que viene después.",
           concept: "vector-o-enlazada",
           requires: []
         },

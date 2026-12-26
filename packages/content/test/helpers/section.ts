@@ -19,6 +19,17 @@ function outcome(lines: readonly string[]): string {
   }
 }
 
+/** Every order of the steps, for the exercises short enough to try them all. */
+function* orders(steps: readonly string[]): Generator<string[]> {
+  if (steps.length < 2) {
+    yield [...steps];
+    return;
+  }
+  for (let i = 0; i < steps.length; i += 1) {
+    for (const rest of orders([...steps.slice(0, i), ...steps.slice(i + 1)])) yield [steps[i]!, ...rest];
+  }
+}
+
 export interface SectionRules {
   stage: Stage;
   titles: readonly string[];
@@ -97,6 +108,13 @@ export function checkSection({ stage, titles, firstDifficulty, pieces }: Section
           const swapped = [...item.steps];
           [swapped[i], swapped[i + 1]] = [swapped[i + 1]!, swapped[i]!];
           expect(outcome(swapped), `${item.id}: ${i + 1} y ${i + 2}`).not.toBe(expected);
+        }
+        // A learner must never be told that a program that works is wrong.
+        const inner = item.steps.slice(1, -1);
+        if (item.steps[0] !== "INICIO" || inner.length > 7) continue;
+        for (const other of orders(inner)) {
+          if (other.join() === inner.join()) continue;
+          expect(outcome(["INICIO", ...other, "FIN"]), `${item.id}: ${other.join(" / ")}`).not.toBe(expected);
         }
       }
     });

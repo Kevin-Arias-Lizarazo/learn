@@ -34,8 +34,8 @@ export const colas: Topic = {
           teaches: ["cola"]
         },
         {
-          title: "Justa por construcción",
-          text: "Nadie se adelanta: el orden de salida es el de llegada. Por eso se usa donde importa que cada uno espere su turno.",
+          title: "Cada uno en su turno",
+          text: "Nadie se adelanta: el orden de salida es el de llegada. LONGITUD(fila) dice cuántos están esperando.",
           teaches: ["cola"]
         }
       ],
@@ -116,8 +116,8 @@ export const colas: Topic = {
           teaches: ["atender-cola"]
         },
         {
-          title: "Cuánto espera cada uno",
-          text: "Si cada uno tarda distinto, el que sigue espera la suma de los anteriores. Una cola te deja calcularlo.",
+          title: "Cuándo termina cada una",
+          text: "El reloj suma lo que tarda cada tarea. La primera termina en el minuto 5 y la segunda en el 7, porque antes esperó los 5 de la primera.",
           code: [
             "INICIO",
             "  tareas <- COLA()",
@@ -293,7 +293,7 @@ export const colas: Topic = {
         {
           kind: "mc",
           id: "estr-colas-3-e3",
-          prompt: "Un programa que tarda mucho está con otros tres en esta ronda. ¿Qué pasa con los otros?",
+          prompt: "Cuatro programas se turnan: cada uno trabaja un ratito y vuelve al final. Uno tarda muchísimo. ¿Qué pasa con los otros?",
           options: [
             "Avanzan un poco en cada vuelta",
             "Esperan a que termine el largo",
@@ -433,7 +433,6 @@ export const colas: Topic = {
         {
           title: "Las dos son baratas",
           text: "Por dentro solo se toca una punta para entrar y una para salir. Bien hechas, todas sus operaciones son O(1).",
-          visual: "linked-nodes",
           teaches: ["pila-o-cola"]
         }
       ],
@@ -444,7 +443,7 @@ export const colas: Topic = {
           kind: "mc",
           id: "estr-colas-5-e1",
           prompt: "Un sitio procesa las compras en el orden en que se hicieron. ¿Qué usa?",
-          options: ["Una cola", "Una pila", "Un árbol", "Un conjunto"],
+          options: ["Una cola", "Una pila", "Un vector", "Una tabla"],
           correctIndex: 0,
           explanation: "Sale la más vieja que esté esperando. El error típico es usar una pila y dejar esperando para siempre a las primeras.",
           concept: "pila-o-cola",

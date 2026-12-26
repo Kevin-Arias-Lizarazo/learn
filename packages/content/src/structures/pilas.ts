@@ -281,15 +281,13 @@ export const pilas: Topic = {
         {
           kind: "order_steps",
           id: "estr-pilas-3-e3",
-          prompt: "Ordená para mostrar primero el 2 y después el 1:",
+          prompt: "Ordená para mostrar el 2 y después el 1, en la misma línea:",
           steps: [
             "INICIO",
             "p <- PILA()",
             "APILAR(p, 1)",
             "APILAR(p, 2)",
-            "ESCRIBIR DESAPILAR(p)",
-            "x <- DESAPILAR(p)",
-            "ESCRIBIR x",
+            "ESCRIBIR DESAPILAR(p), DESAPILAR(p)",
             "FIN"
           ],
           explanation: "El 1 entra primero y por eso sale último. El error típico es apilarlos en el orden en que querés verlos.",
@@ -417,7 +415,7 @@ export const pilas: Topic = {
         },
         {
           title: "La receta",
-          text: "Por cada \"abre\" se apila. Por cada \"cierra\" se desapila. Si al final la pila está vacía, todo cerró bien.",
+          text: "Cada paréntesis que abre se apila y cada uno que cierra desapila. Si hay que desapilar y no queda nada, sobra un cierre. Si al final quedó vacía, todo cerró bien.",
           code: [
             "INICIO",
             "  signos <- [\"abre\", \"abre\", \"cierra\"]",

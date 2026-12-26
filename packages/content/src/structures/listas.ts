@@ -14,8 +14,8 @@ export const listasDinamicas: Topic = {
         {
           title: "No siempre sabés cuántos",
           text: "¿Cuántos mensajes va a tener un chat? No se sabe. Hace falta una lista que crezca: se llama lista dinámica.",
-          visual: "array-grow",
-          teaches: ["lista-dinamica", "capacidad", "agregar-dato"]
+          visual: "list-boxes",
+          teaches: ["lista-dinamica", "agregar-dato"]
         },
         {
           title: "AGREGAR",
@@ -109,7 +109,7 @@ export const listasDinamicas: Topic = {
             "No se puede recorrer"
           ],
           correctIndex: 0,
-          explanation: "Las dos tienen posiciones y se recorren igual. El error típico es pensar que por crecer pierde el acceso por posición.",
+          explanation: "Los dos tienen posiciones y se recorren igual, pero solo la lista crece. El error típico es pensar que por crecer pierde el acceso por posición.",
           concept: "lista-dinamica",
           requires: []
         }
@@ -221,7 +221,7 @@ export const listasDinamicas: Topic = {
     {
       id: "estr-listas-3",
       title: "Cómo crece por dentro",
-      summary: "Cuando se queda sin lugar, la lista se muda a casilleros más grandes.",
+      summary: "Cuando se queda sin lugar, la lista se muda a un espacio con más casilleros.",
       cards: [
         {
           title: "Lugar de sobra",
@@ -446,7 +446,7 @@ export const listasDinamicas: Topic = {
         },
         {
           title: "La salida simple",
-          text: "Armar una lista nueva con los que se quedan. Es lo que hiciste en el nivel anterior y no tiene trampas.",
+          text: "Armar una lista nueva con los que se quedan. Es lo que hiciste en la fase anterior y no tiene trampas.",
           visual: "list-traverse",
           teaches: ["quitar-recorriendo"]
         },

@@ -481,7 +481,7 @@ const EXPECTED_CORRECT_OPTION: Record<string, string> = {
   "estr-enlazadas-4-e2": "En el segundo",
   "estr-enlazadas-4-e3": "Lo mismo que en una de 10",
   "estr-enlazadas-5-e1": "Un vector",
-  "estr-enlazadas-5-e2": "Insertar donde ya estás",
+  "estr-enlazadas-5-e2": "En una lista enlazada",
   "estr-pilas-1-e2": "Las bandejas de un comedor",
   "estr-pilas-2-e3": "Si la pila está vacía",
   "estr-pilas-3-e2": "Como al principio",

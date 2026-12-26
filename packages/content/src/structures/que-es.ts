@@ -169,18 +169,18 @@ export const queEs: Topic = {
     },
     {
       id: "estr-que-es-3",
-      title: "Cada orden tiene un costo",
+      title: "Cada operación tiene un costo",
       summary: "Una misma operación puede dar pocos pasos o muchísimos, según la estructura.",
       cards: [
         {
           title: "Contar pasos",
-          text: "Ya sabés contar pasos. Con estructuras se cuenta igual: cuántos datos hay que mirar o mover para cumplir una orden.",
+          text: "Ya sabés contar pasos. Con estructuras se cuenta igual: cuántos datos hay que mirar o mover para hacer una operación.",
           visual: "growth-curves",
           teaches: ["costo-operacion"]
         },
         {
           title: "Dos costos muy distintos",
-          text: "O(1): el trabajo es el mismo con diez datos o con un millón. O(n): el trabajo crece a la par de los datos.",
+          text: "O(1): el trabajo es el mismo con diez datos o con un millón, como leer una posición de una lista. O(n): crece a la par de los datos, como buscar uno por uno.",
           teaches: ["costo-operacion"]
         },
         {
