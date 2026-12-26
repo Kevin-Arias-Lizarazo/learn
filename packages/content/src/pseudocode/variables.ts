@@ -20,7 +20,7 @@ export const variables: Topic = {
         },
         {
           title: "Guardar con <-",
-          text: "La asignación se escribe con <-: a la izquierda va el nombre de la variable y a la derecha el valor que se guarda. Por ejemplo, edad <- 15 guarda 15 en edad.",
+          text: "La asignación guarda un valor con una flecha: edad <- 15 guarda 15 en edad. A la izquierda va el nombre de la variable y a la derecha, el valor.",
           visual: "variable-box",
           teaches: ["asignacion", "asignacion-sobrescribe"]
         },
