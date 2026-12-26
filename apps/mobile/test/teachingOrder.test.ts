@@ -3,6 +3,7 @@ import { LESSON_CARD_VISUALS, type LessonCardVisual } from "@learn/shared";
 import { LEARN_PATH } from "../../../packages/content/src/index";
 import { VISUAL_SPECS } from "../src/visuals/specs";
 import { VISUAL_LAYOUTS } from "../src/visuals/layout";
+import { SCENE_CONCEPTS } from "../src/visuals/scenes";
 
 /** The real lessons, so this test can never drift from the content. */
 const LESSONS = LEARN_PATH.stages.flatMap((stage) =>
@@ -24,6 +25,7 @@ const VISUAL_FIRST_LESSON = Object.fromEntries(
 
 /** Concepts each visual really draws, read from its texts and captions. */
 const VISUAL_CONCEPTS: Record<LessonCardVisual, readonly string[]> = {
+  ...SCENE_CONCEPTS,
   "parts-to-system": ["definicion-sistema"],
   "input-process-output": ["entrada-proceso-salida", "flujo-sistema"],
   "feedback-loop": ["retroalimentacion"],

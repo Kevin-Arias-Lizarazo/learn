@@ -253,8 +253,8 @@ export function HaloRect({
   inset = 2
 }: HaloRectProps) {
   const props = useAnimatedProps(() => {
-    if (keep && time.value >= end) return { opacity: 1 };
     const p = windowProgress(time.value, start, end);
+    if (keep) return { opacity: p };
     return { opacity: p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0 };
   });
   return (

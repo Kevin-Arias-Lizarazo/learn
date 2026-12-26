@@ -1,9 +1,10 @@
 /**
- * Small evaluator for the class notation of the objects section. It covers the
- * whole teaching pseudocode used there and fails on anything a learner should
+ * Small evaluator for the class notation of the objects section, plus data
+ * structures and functions as values. It covers the whole teaching pseudocode
+ * used there and fails on anything a learner should
  * not write: undefined names, private data from outside, broken contracts.
  */
-type Value = number | string | boolean | Instance | Value[] | undefined;
+export type Value = number | string | boolean | null | Instance | Store | Callable | Value[] | undefined;
 
 interface Action {
   params: string[];
@@ -17,6 +18,11 @@ interface ClassDef {
   fields: { name: string; secret: boolean; init?: string }[];
   build?: Action;
   actions: Map<string, Action>;
+}
+
+/** A function used as a value: a named one or an anonymous one. */
+export class Callable {
+  constructor(readonly run: (args: Value[]) => Value) {}
 }
 
 class Instance {
@@ -33,6 +39,148 @@ type Node =
 class Return {
   constructor(readonly value: Value) {}
 }
+
+/** Stacks, queues, maps, sets and linked nodes share one container. */
+class Store {
+  readonly items: Value[] = [];
+  readonly keys: Value[] = [];
+  constructor(readonly kind: "pila" | "cola" | "mapa" | "conjunto" | "nodo" | "rama") {}
+}
+
+type Builtin = (args: Value[], fail: (message: string) => never) => Value;
+const listOf = (value: Value, fail: (message: string) => never) =>
+  Array.isArray(value) ? value : fail("Hace falta una lista");
+const storeOf = (value: Value, kinds: string, fail: (message: string) => never) =>
+  value instanceof Store && kinds.includes(value.kind) ? value : fail(`Hace falta ${kinds}`);
+const functionOf = (value: Value, fail: (message: string) => never) =>
+  value instanceof Callable ? value : fail("Hace falta una función");
+const place = (list: Value[], position: Value, extra: number, fail: (message: string) => never) => {
+  const index = Number(position) - 1;
+  return index >= 0 && index < list.length + extra ? index : fail("Posición fuera de rango");
+};
+
+const BUILTINS: Record<string, Builtin> = {
+  VECTOR: ([size]) => Array.from({ length: Number(size) }, () => 0),
+  AGREGAR: ([target, value], fail) => {
+    if (Array.isArray(target)) target.push(value);
+    else {
+      const set = storeOf(target, "conjunto", fail);
+      if (!set.items.includes(value)) set.items.push(value);
+    }
+    return undefined;
+  },
+  INSERTAR: ([list, position, value], fail) => {
+    const items = listOf(list, fail);
+    items.splice(place(items, position, 1, fail), 0, value);
+    return undefined;
+  },
+  QUITAR: ([list, position], fail) => {
+    const items = listOf(list, fail);
+    return items.splice(place(items, position, 0, fail), 1)[0];
+  },
+  NODO: ([value]) => {
+    const node = new Store("nodo");
+    node.items.push(value, null);
+    return node;
+  },
+  RAMA: ([value, left, right]) => {
+    const node = new Store("rama");
+    node.items.push(value, left ?? null, right ?? null);
+    return node;
+  },
+  VALOR: ([node], fail) => storeOf(node, "nodo o rama", fail).items[0],
+  SIGUIENTE: ([node], fail) => storeOf(node, "nodo", fail).items[1],
+  ENLAZAR: ([from, to], fail) => {
+    storeOf(from, "nodo", fail).items[1] = to;
+    return undefined;
+  },
+  IZQUIERDA: ([node], fail) => storeOf(node, "rama", fail).items[1],
+  DERECHA: ([node], fail) => storeOf(node, "rama", fail).items[2],
+  PILA: () => new Store("pila"),
+  APILAR: ([stack, value], fail) => {
+    storeOf(stack, "pila", fail).items.push(value);
+    return undefined;
+  },
+  DESAPILAR: ([stack], fail) => {
+    const { items } = storeOf(stack, "pila", fail);
+    return items.length ? items.pop() : fail("La pila está vacía");
+  },
+  TOPE: ([stack], fail) => {
+    const { items } = storeOf(stack, "pila", fail);
+    return items.length ? items[items.length - 1] : fail("La pila está vacía");
+  },
+  COLA: () => new Store("cola"),
+  ENCOLAR: ([queue, value], fail) => {
+    storeOf(queue, "cola", fail).items.push(value);
+    return undefined;
+  },
+  DESENCOLAR: ([queue], fail) => {
+    const { items } = storeOf(queue, "cola", fail);
+    return items.length ? items.shift() : fail("La cola está vacía");
+  },
+  FRENTE: ([queue], fail) => {
+    const { items } = storeOf(queue, "cola", fail);
+    return items.length ? items[0] : fail("La cola está vacía");
+  },
+  VACIA: ([store], fail) => storeOf(store, "pila o cola", fail).items.length === 0,
+  MAPA: () => new Store("mapa"),
+  PONER: ([map, key, value], fail) => {
+    const { keys, items } = storeOf(map, "mapa", fail);
+    const at = keys.indexOf(key);
+    if (at < 0) {
+      keys.push(key);
+      items.push(value);
+    } else items[at] = value;
+    return undefined;
+  },
+  OBTENER: ([map, key], fail) => {
+    const { keys, items } = storeOf(map, "mapa", fail);
+    const at = keys.indexOf(key);
+    return at < 0 ? fail("Esa clave no está") : items[at];
+  },
+  CLAVES: ([map], fail) => [...storeOf(map, "mapa", fail).keys],
+  TIENE: ([store, value], fail) => {
+    const target = storeOf(store, "mapa o conjunto", fail);
+    return (target.kind === "mapa" ? target.keys : target.items).includes(value);
+  },
+  BORRAR: ([store, value], fail) => {
+    const target = storeOf(store, "mapa o conjunto", fail);
+    const at = (target.kind === "mapa" ? target.keys : target.items).indexOf(value);
+    if (at < 0) return fail("Eso no está");
+    if (target.kind === "mapa") target.keys.splice(at, 1);
+    target.items.splice(at, 1);
+    return undefined;
+  },
+  CONJUNTO: () => new Store("conjunto"),
+  UNION: ([a, b], fail) => {
+    const made = new Store("conjunto");
+    made.items.push(...new Set([...storeOf(a, "conjunto", fail).items, ...storeOf(b, "conjunto", fail).items]));
+    return made;
+  },
+  COMUNES: ([a, b], fail) => {
+    const other = storeOf(b, "conjunto", fail).items;
+    const made = new Store("conjunto");
+    made.items.push(...storeOf(a, "conjunto", fail).items.filter((item) => other.includes(item)));
+    return made;
+  },
+  FILTRAR: ([list, test], fail) => {
+    const check = functionOf(test, fail);
+    return listOf(list, fail).filter((item) => {
+      const kept = check.run([item]);
+      return typeof kept === "boolean" ? kept : fail("FILTRAR pide una función que dé verdadero o falso");
+    });
+  },
+  TRANSFORMAR: ([list, change], fail) => {
+    const apply = functionOf(change, fail);
+    return listOf(list, fail).map((item) => apply.run([item]) ?? fail("Esa función no devuelve nada"));
+  },
+  REDUCIR: ([list, join, start], fail) => {
+    const apply = functionOf(join, fail);
+    return listOf(list, fail).reduce<Value>((total, item) => apply.run([total, item]), start);
+  },
+  PRIMERO: ([list], fail) => listOf(list, fail)[0] ?? fail("La lista está vacía"),
+  RESTO: ([list], fail) => listOf(list, fail).slice(1)
+};
 
 const NAME = "[\\p{L}_][\\p{L}\\p{N}_]*";
 const MAX_STEPS = 20000;
@@ -242,12 +390,14 @@ export function runObjectProgram(source: readonly string[], inputs: readonly str
       const value = scope.self.data.get(name);
       return value === undefined ? fail(`${name} todavía no tiene valor`) : value;
     }
+    const named = functions.get(name);
+    if (named) return new Callable((values) => call(named, values));
     return fail(`${name} no está definido`);
   }
 
   function evaluate(expression: string, scope: Scope): Value {
     const tokens =
-      expression.match(/"[^"]*"|\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<=|>=|==|!=|[-+*/()<>[\],.]/gu) ?? [];
+      expression.match(/"[^"]*"|->|\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<=|>=|==|!=|[-+*/()<>[\],.]/gu) ?? [];
     if (tokens.join("").length !== expression.replace(/\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/g, "").length) {
       fail(`No se entiende la expresión: ${expression}`);
     }
@@ -355,9 +505,33 @@ export function runObjectProgram(source: readonly string[], inputs: readonly str
       }
       return value;
     }
+    /** `(a, b) -> a + b`: the opening parenthesis was already taken. */
+    function anonymous(): Callable | undefined {
+      const close = tokens.indexOf(")", pos);
+      if (close < 0 || tokens[close + 1] !== "->") return undefined;
+      const names = tokens.slice(pos, close).filter((item) => item !== ",");
+      let depth = 0;
+      let end = close + 2;
+      for (; end < tokens.length; end += 1) {
+        const item = tokens[end]!;
+        if ("([".includes(item)) depth += 1;
+        if (")]".includes(item) && --depth < 0) break;
+        if (item === "," && depth === 0) break;
+      }
+      const body = tokens.slice(close + 2, end).join(" ");
+      pos = end;
+      return new Callable((values) => {
+        if (values.length !== names.length) fail("La cantidad de datos no coincide");
+        const locals = new Map(scope.locals);
+        names.forEach((name, index) => locals.set(name, values[index]));
+        return evaluate(body, { locals, self: scope.self });
+      });
+    }
     function primary(): Value {
       const token = take();
       if (token === "(") {
+        const lambda = anonymous();
+        if (lambda) return lambda;
         const value = or();
         take(")");
         return value;
@@ -374,11 +548,20 @@ export function runObjectProgram(source: readonly string[], inputs: readonly str
       if (token.startsWith('"')) return token.slice(1, -1);
       if (/^\d/.test(token)) return Number(token);
       if (token === "verdadero" || token === "falso") return token === "verdadero";
+      if (token === "NADA") return null;
       if (token === "ESTE") return scope.self ?? fail("ESTE solo vale dentro de una clase");
       if (token === "NUEVO") return create(take(), args());
       if (next() === "(") {
         const values = args();
-        if (token === "LONGITUD") return Array.isArray(values[0]) ? values[0].length : fail("LONGITUD pide una lista");
+        if (token === "LONGITUD") {
+          const target = values[0];
+          if (target instanceof Store) return target.items.length;
+          return Array.isArray(target) ? target.length : fail("LONGITUD pide una lista");
+        }
+        const local = scope.locals.get(token) ?? scope.self?.data.get(token);
+        if (local instanceof Callable) return local.run(values);
+        const builtin = BUILTINS[token];
+        if (builtin) return builtin(values, fail);
         if (token === "SUMAR") return (values[0] as number[]).reduce((total, item) => total + item, 0);
         return call(functions.get(token) ?? fail(`No existe ${token}()`), values);
       }
@@ -421,6 +604,9 @@ export function runObjectProgram(source: readonly string[], inputs: readonly str
 function show(value: Value): string {
   if (typeof value === "boolean") return value ? "verdadero" : "falso";
   if (Array.isArray(value)) return `[${value.map(show).join(", ")}]`;
+  if (value === null) return "NADA";
+  if (value instanceof Callable) throw new Error("Una función no se puede mostrar");
+  if (value instanceof Store) throw new Error(`Un ${value.kind} no se muestra entero`);
   if (value instanceof Instance) return `un objeto ${value.def.name}`;
   if (value === undefined) throw new Error("Esa acción no devuelve ningún valor");
   return String(value);

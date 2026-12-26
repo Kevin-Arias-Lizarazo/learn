@@ -1,5 +1,6 @@
 import type { LessonCardVisual } from "@learn/shared";
 import type { TimelineBeatInput } from "../logic/timeline";
+import { SCENE_SPECS } from "./scenes";
 
 export interface VisualSpec {
   id: LessonCardVisual;
@@ -14,6 +15,7 @@ export interface VisualSpec {
  * they are read-only text and never animate.
  */
 export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
+  ...SCENE_SPECS,
   "parts-to-system": {
     id: "parts-to-system",
     label:

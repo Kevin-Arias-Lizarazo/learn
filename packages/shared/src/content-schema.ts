@@ -100,6 +100,26 @@ export type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 // Theory cards
 // ---------------------------------------------------------------------------
 
+/** Diagrams the app draws from data (a scene), listed by section. */
+export const SCENE_VISUALS = [
+  // Data structures
+  "vector-access",
+  "vector-shift",
+  "matrix-cell",
+  "array-grow",
+  "linked-nodes",
+  "linked-insert",
+  "stack-lifo",
+  "queue-fifo",
+  "map-lookup",
+  "hash-buckets",
+  "set-unique",
+  "tree-search",
+  "graph-walk",
+  "structure-choice"
+] as const;
+export type SceneVisualId = (typeof SCENE_VISUALS)[number];
+
 /** The closed set of animated diagrams a theory card may request. */
 export const LESSON_CARD_VISUALS = [
   "parts-to-system",
@@ -178,7 +198,8 @@ export const LESSON_CARD_VISUALS = [
   "same-message",
   "contract-check",
   "responsibility-split",
-  "composition-swap"
+  "composition-swap",
+  ...SCENE_VISUALS
 ] as const;
 export type LessonCardVisual = (typeof LESSON_CARD_VISUALS)[number];
 

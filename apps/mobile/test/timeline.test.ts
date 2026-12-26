@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { LESSON_CARD_VISUALS } from "@learn/shared";
+import { LESSON_CARD_VISUALS, SCENE_VISUALS } from "@learn/shared";
 import {
   activeBeat,
   ambientStrength,
@@ -83,7 +83,9 @@ describe("visual implementation registry", () => {
       join(__dirname, "..", "src", "components", "visuals", "LessonVisual.tsx"),
       "utf8"
     );
+    expect(source).toContain("...SCENE_COMPONENTS");
     for (const id of LESSON_CARD_VISUALS) {
+      if (SCENE_VISUALS.some((scene) => scene === id)) continue;
       expect(source, id).toContain(id);
     }
   });
@@ -130,7 +132,7 @@ describe("visual specs cover every shared visual with a staged story", () => {
       expect(spec.beats.length, id).toBeLessThanOrEqual(5);
       const timeline = buildTimeline(spec.beats);
       expect(timeline.total, id).toBeGreaterThanOrEqual(5000);
-      expect(timeline.total, id).toBeLessThanOrEqual(9000);
+      expect(timeline.total, id).toBeLessThanOrEqual(SCENE_VISUALS.some((scene) => scene === id) ? 17000 : 9000);
       for (const beat of spec.beats) {
         expect(beat.duration, id).toBeGreaterThanOrEqual(900);
         expect(beat.caption.trim().length, id).toBeGreaterThan(8);

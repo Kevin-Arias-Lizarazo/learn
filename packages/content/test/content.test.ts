@@ -4,6 +4,7 @@ import {
   Exercise,
   EXERCISE_KINDS,
   LESSON_CARD_VISUALS,
+  SCENE_VISUALS,
   LESSON_SOUNDSCAPES,
   validateStageGraph,
   validateLearningOrder,
@@ -255,7 +256,7 @@ describe("seed content", () => {
   });
 
   it("classifies every card visual for exactly one section", () => {
-    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS, ...ALGORITHM_VISUALS, ...PARADIGM_VISUALS, ...OBJECT_VISUALS].sort();
+    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS, ...ALGORITHM_VISUALS, ...PARADIGM_VISUALS, ...OBJECT_VISUALS, ...SCENE_VISUALS].sort();
     expect(new Set(classified).size).toBe(classified.length);
     expect(classified).toEqual([...LESSON_CARD_VISUALS].sort());
   });

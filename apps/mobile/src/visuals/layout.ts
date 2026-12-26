@@ -1,4 +1,5 @@
 import type { LessonCardVisual } from "@learn/shared";
+import { SCENE_LAYOUTS } from "./scenes";
 
 /**
  * Final-frame layout of every diagram's texts and boxes (SVG viewBox 320x190).
@@ -74,6 +75,7 @@ export function layoutText(layout: VisualLayout, id: string): VisualText {
 }
 
 export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
+  ...SCENE_LAYOUTS,
   "parts-to-system": {
     boxes: [{ id: "center", x: 104, y: 59, w: 112, h: 72 }],
     texts: []

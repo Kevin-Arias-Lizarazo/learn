@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { SCENE_COMPONENTS } from "./SceneVisual";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { LessonCardVisual } from "@learn/shared";
 import { markUserGesture } from "../../audio/service";
@@ -106,6 +107,7 @@ import {
 type VisualComponent = React.ComponentType<{ replayKey: number }>;
 
 const VISUALS: Record<LessonCardVisual, VisualComponent> = {
+  ...SCENE_COMPONENTS,
   "parts-to-system": PartsToSystemVisual,
   "input-process-output": InputProcessOutputVisual,
   "feedback-loop": FeedbackLoopVisual,

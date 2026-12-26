@@ -13,6 +13,7 @@ import {
   ReviewItem,
   LessonCard,
   LESSON_CARD_VISUALS,
+  SCENE_VISUALS,
   LESSON_SOUNDSCAPES,
   validateStageGraph,
   validateLearningOrder,
@@ -445,7 +446,8 @@ describe("content schema", () => {
       "same-message",
       "contract-check",
       "responsibility-split",
-      "composition-swap"
+      "composition-swap",
+      ...SCENE_VISUALS
     ]);
     expect(LESSON_SOUNDSCAPES).toEqual([
       "orbit",
