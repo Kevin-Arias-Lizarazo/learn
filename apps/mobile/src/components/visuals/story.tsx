@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg from "react-native-svg";
 import Animated, {
@@ -24,6 +24,9 @@ import type { VisualSpec } from "../../visuals/specs";
 
 export const STORY_HEIGHT = 190;
 
+/** Development gallery: a fixed moment, in ms, for every story below it. */
+export const StoryFreeze = createContext<number | null>(null);
+
 export interface StoryState {
   time: SharedValue<number>;
   ambient: SharedValue<number>;
@@ -47,6 +50,7 @@ export function useVisualStory(spec: VisualSpec, replayKey: number): StoryState 
   const [beatIndex, setBeatIndex] = useState(reduced ? timeline.beats.length - 1 : 0);
   const [paused, setPaused] = useState(false);
   const firedRef = useRef("");
+  const frozenAt = useContext(StoryFreeze);
 
   const fireBeat = useCallback(
     (index: number, replay: number) => {
@@ -64,6 +68,12 @@ export function useVisualStory(spec: VisualSpec, replayKey: number): StoryState 
     cancelAnimation(ambient);
     setPaused(false);
     firedRef.current = "";
+
+    if (frozenAt !== null) {
+      time.value = frozenAt;
+      setBeatIndex(beatIndexAt(frozenAt, timeline));
+      return undefined;
+    }
 
     if (reduced) {
       time.value = timeline.total;
@@ -95,15 +105,15 @@ export function useVisualStory(spec: VisualSpec, replayKey: number): StoryState 
       cancelAnimation(time);
       cancelAnimation(ambient);
     };
-  }, [replayKey, reduced, timeline, time, ambient]);
+  }, [replayKey, reduced, timeline, time, ambient, frozenAt]);
 
   const onBeat = useCallback(
     (index: number) => {
       setBeatIndex(index);
-      if (reduced || index === 0) return;
+      if (reduced || frozenAt !== null || index === 0) return;
       fireBeat(index, replayKey);
     },
-    [reduced, fireBeat, replayKey]
+    [reduced, frozenAt, fireBeat, replayKey]
   );
 
   useAnimatedReaction(

@@ -152,7 +152,21 @@ export const LESSON_CARD_VISUALS = [
   "recursion-stack",
   "divide-conquer",
   "test-cases",
-  "algorithm-properties"
+  "algorithm-properties",
+  "paradigm-lenses",
+  "state-changes",
+  "structured-blocks",
+  "procedure-reuse",
+  "how-vs-what",
+  "query-filter",
+  "object-message",
+  "objects-collaborate",
+  "pure-function",
+  "function-pipeline",
+  "facts-rules",
+  "event-flow",
+  "reactive-cells",
+  "paradigm-mix"
 ] as const;
 export type LessonCardVisual = (typeof LESSON_CARD_VISUALS)[number];
 

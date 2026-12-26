@@ -910,5 +910,252 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
       { id: "note", text: "si cumple las tres, el algoritmo sirve", x: 160, y: 176, fontSize: 10, anchor: "middle" }
     ],
     extraTexts: ["¿es preciso?", "¿finito? siempre llega al final", "¿da la respuesta?"]
+  },
+  "paradigm-lenses": {
+    boxes: [
+      { id: "problem", x: 90, y: 8, w: 140, h: 28 },
+      { id: "steps", x: 10, y: 58, w: 94, h: 62 },
+      { id: "want", x: 113, y: 58, w: 94, h: 62 },
+      { id: "fn", x: 216, y: 58, w: 94, h: 62 },
+      { id: "result", x: 130, y: 148, w: 60, h: 30 }
+    ],
+    texts: [
+      { id: "problem", text: "sumar 2, 4 y 6", x: 160, y: 26, fontSize: 11, anchor: "middle", box: "problem" },
+      { id: "steps1", text: "paso a paso", x: 57, y: 76, fontSize: 10, anchor: "middle", box: "steps" },
+      { id: "steps2", text: "total <- 0", x: 57, y: 94, fontSize: 9, anchor: "middle", box: "steps" },
+      { id: "steps3", text: "suma cada uno", x: 57, y: 110, fontSize: 9, anchor: "middle", box: "steps" },
+      { id: "want1", text: "decir qué", x: 160, y: 76, fontSize: 10, anchor: "middle", box: "want" },
+      { id: "want2", text: "la suma", x: 160, y: 94, fontSize: 9, anchor: "middle", box: "want" },
+      { id: "want3", text: "de la lista", x: 160, y: 110, fontSize: 9, anchor: "middle", box: "want" },
+      { id: "fn1", text: "función", x: 263, y: 76, fontSize: 10, anchor: "middle", box: "fn" },
+      { id: "fn2", text: "SUMAR(lista)", x: 263, y: 94, fontSize: 9, anchor: "middle", box: "fn" },
+      { id: "fn3", text: "da un valor", x: 263, y: 110, fontSize: 9, anchor: "middle", box: "fn" },
+      { id: "result", text: "12", x: 160, y: 169, fontSize: 16, anchor: "middle", box: "result" }
+    ]
+  },
+  "state-changes": {
+    boxes: [
+      { id: "code", x: 12, y: 34, w: 176, h: 104 },
+      { id: "state", x: 214, y: 50, w: 92, h: 72 }
+    ],
+    texts: [
+      { id: "line1", text: "saldo <- 100", x: 24, y: 62, fontSize: 11, anchor: "start", box: "code" },
+      { id: "line2", text: "saldo <- saldo + 50", x: 24, y: 90, fontSize: 11, anchor: "start", box: "code" },
+      { id: "line3", text: "saldo <- saldo - 30", x: 24, y: 118, fontSize: 11, anchor: "start", box: "code" },
+      { id: "name", text: "saldo", x: 260, y: 70, fontSize: 11, anchor: "middle", box: "state" },
+      { id: "value", text: "120", x: 260, y: 104, fontSize: 24, anchor: "middle", box: "state" },
+      { id: "note", text: "cada orden cambia el estado", x: 160, y: 168, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["100", "150"]
+  },
+  "structured-blocks": {
+    boxes: [
+      { id: "seq", x: 10, y: 30, w: 94, h: 112 },
+      { id: "dec", x: 113, y: 30, w: 94, h: 112 },
+      { id: "rep", x: 216, y: 30, w: 94, h: 112 }
+    ],
+    texts: [
+      { id: "seq", text: "secuencia", x: 57, y: 48, fontSize: 10, anchor: "middle", box: "seq" },
+      { id: "dec", text: "decisión", x: 160, y: 48, fontSize: 10, anchor: "middle", box: "dec" },
+      { id: "rep", text: "repetición", x: 263, y: 48, fontSize: 10, anchor: "middle", box: "rep" },
+      { id: "note", text: "con estas tres piezas se arma todo", x: 160, y: 170, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "procedure-reuse": {
+    boxes: [
+      { id: "main", x: 8, y: 44, w: 100, h: 76 },
+      { id: "fn", x: 124, y: 54, w: 80, h: 56 },
+      { id: "screen", x: 220, y: 44, w: 92, h: 76 }
+    ],
+    texts: [
+      { id: "call1", text: "saludar(\"Ana\")", x: 58, y: 74, fontSize: 9, anchor: "middle", box: "main" },
+      { id: "call2", text: "saludar(\"Leo\")", x: 58, y: 100, fontSize: 9, anchor: "middle", box: "main" },
+      { id: "fn", text: "saludar", x: 164, y: 79, fontSize: 12, anchor: "middle", box: "fn" },
+      { id: "once", text: "una vez", x: 164, y: 97, fontSize: 9, anchor: "middle", box: "fn" },
+      { id: "out1", text: "Hola, Ana", x: 266, y: 74, fontSize: 10, anchor: "middle", box: "screen" },
+      { id: "out2", text: "Hola, Leo", x: 266, y: 100, fontSize: 10, anchor: "middle", box: "screen" },
+      { id: "note", text: "se escribe una vez y se usa dos", x: 160, y: 154, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "how-vs-what": {
+    boxes: [
+      { id: "how", x: 10, y: 24, w: 144, h: 98 },
+      { id: "what", x: 166, y: 24, w: 144, h: 98 },
+      { id: "result", x: 110, y: 146, w: 100, h: 30 }
+    ],
+    texts: [
+      { id: "howTitle", text: "cómo", x: 82, y: 42, fontSize: 12, anchor: "middle", box: "how" },
+      { id: "how1", text: "mirar cada nota", x: 82, y: 64, fontSize: 10, anchor: "middle", box: "how" },
+      { id: "how2", text: "¿es 6 o más?", x: 82, y: 84, fontSize: 10, anchor: "middle", box: "how" },
+      { id: "how3", text: "mostrar el nombre", x: 82, y: 104, fontSize: 10, anchor: "middle", box: "how" },
+      { id: "whatTitle", text: "qué", x: 238, y: 42, fontSize: 12, anchor: "middle", box: "what" },
+      { id: "what1", text: "los nombres con", x: 238, y: 74, fontSize: 10, anchor: "middle", box: "what" },
+      { id: "what2", text: "nota 6 o más", x: 238, y: 94, fontSize: 10, anchor: "middle", box: "what" },
+      { id: "result", text: "Ana, Leo", x: 160, y: 165, fontSize: 12, anchor: "middle", box: "result" }
+    ]
+  },
+  "query-filter": {
+    boxes: [
+      { id: "query", x: 14, y: 8, w: 292, h: 28 },
+      { id: "row1", x: 20, y: 52, w: 116, h: 28 },
+      { id: "row2", x: 20, y: 86, w: 116, h: 28 },
+      { id: "row3", x: 20, y: 120, w: 116, h: 28 },
+      { id: "out1", x: 200, y: 58, w: 96, h: 30 },
+      { id: "out2", x: 200, y: 112, w: 96, h: 30 }
+    ],
+    texts: [
+      { id: "query", text: "MOSTRAR nombre DE alumnos DONDE nota >= 6", x: 160, y: 26, fontSize: 10, anchor: "middle", box: "query" },
+      { id: "name1", text: "Ana", x: 50, y: 70, fontSize: 11, anchor: "middle", box: "row1" },
+      { id: "grade1", text: "8", x: 114, y: 70, fontSize: 11, anchor: "middle", box: "row1" },
+      { id: "name2", text: "Luz", x: 50, y: 104, fontSize: 11, anchor: "middle", box: "row2" },
+      { id: "grade2", text: "4", x: 114, y: 104, fontSize: 11, anchor: "middle", box: "row2" },
+      { id: "name3", text: "Leo", x: 50, y: 138, fontSize: 11, anchor: "middle", box: "row3" },
+      { id: "grade3", text: "6", x: 114, y: 138, fontSize: 11, anchor: "middle", box: "row3" },
+      { id: "out1", text: "Ana", x: 248, y: 77, fontSize: 12, anchor: "middle", box: "out1" },
+      { id: "out2", text: "Leo", x: 248, y: 131, fontSize: 12, anchor: "middle", box: "out2" },
+      { id: "note", text: "Luz no cumple la condición", x: 160, y: 174, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "object-message": {
+    boxes: [
+      { id: "object", x: 156, y: 20, w: 152, h: 122 },
+      { id: "data", x: 168, y: 50, w: 128, h: 34 },
+      { id: "action", x: 168, y: 96, w: 128, h: 34 }
+    ],
+    texts: [
+      { id: "title", text: "cuenta", x: 232, y: 40, fontSize: 13, anchor: "middle", box: "object" },
+      { id: "dataName", text: "saldo:", x: 200, y: 72, fontSize: 11, anchor: "middle", box: "data" },
+      { id: "value", text: "150", x: 262, y: 72, fontSize: 13, anchor: "middle", box: "data" },
+      { id: "action", text: "depositar(monto)", x: 232, y: 117, fontSize: 10, anchor: "middle", box: "action" },
+      { id: "message", text: "depositar(50)", x: 74, y: 136, fontSize: 10, anchor: "middle" },
+      { id: "note", text: "el objeto cambia su propio dato", x: 160, y: 172, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["100"]
+  },
+  "objects-collaborate": {
+    boxes: [
+      { id: "order", x: 12, y: 40, w: 104, h: 88 },
+      { id: "account", x: 204, y: 40, w: 104, h: 88 }
+    ],
+    texts: [
+      { id: "orderTitle", text: "pedido", x: 64, y: 62, fontSize: 13, anchor: "middle", box: "order" },
+      { id: "orderLabel", text: "estado:", x: 64, y: 88, fontSize: 10, anchor: "middle", box: "order" },
+      { id: "orderValue", text: "pagado", x: 64, y: 110, fontSize: 12, anchor: "middle", box: "order" },
+      { id: "accountTitle", text: "cuenta", x: 256, y: 62, fontSize: 13, anchor: "middle", box: "account" },
+      { id: "accountLabel", text: "saldo:", x: 256, y: 88, fontSize: 10, anchor: "middle", box: "account" },
+      { id: "accountValue", text: "70", x: 256, y: 110, fontSize: 14, anchor: "middle", box: "account" },
+      { id: "note", text: "cada objeto cuida sus propios datos", x: 160, y: 164, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["pendiente", "100", "pagar(30)", "listo"]
+  },
+  "pure-function": {
+    boxes: [
+      { id: "machine", x: 114, y: 38, w: 92, h: 56 }
+    ],
+    texts: [
+      { id: "machine", text: "doble(n)", x: 160, y: 71, fontSize: 13, anchor: "middle", box: "machine" },
+      { id: "first", text: "1.ª vez: 4 da 8", x: 160, y: 122, fontSize: 11, anchor: "middle" },
+      { id: "second", text: "2.ª vez: 4 da 8", x: 160, y: 144, fontSize: 11, anchor: "middle" },
+      { id: "note", text: "misma entrada, misma salida", x: 160, y: 172, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["4", "8"]
+  },
+  "function-pipeline": {
+    boxes: [
+      { id: "a1", x: 98, y: 8, w: 44, h: 28 },
+      { id: "a2", x: 150, y: 8, w: 44, h: 28 },
+      { id: "a3", x: 202, y: 8, w: 44, h: 28 },
+      { id: "a4", x: 254, y: 8, w: 44, h: 28 },
+      { id: "b2", x: 150, y: 56, w: 44, h: 28 },
+      { id: "b4", x: 254, y: 56, w: 44, h: 28 },
+      { id: "c2", x: 150, y: 104, w: 44, h: 28 },
+      { id: "c4", x: 254, y: 104, w: 44, h: 28 },
+      { id: "sum", x: 194, y: 152, w: 60, h: 30 }
+    ],
+    texts: [
+      { id: "la", text: "lista", x: 44, y: 27, fontSize: 11, anchor: "middle" },
+      { id: "lb", text: "pares", x: 44, y: 75, fontSize: 11, anchor: "middle" },
+      { id: "lc", text: "dobles", x: 44, y: 123, fontSize: 11, anchor: "middle" },
+      { id: "ls", text: "suma", x: 44, y: 172, fontSize: 11, anchor: "middle" },
+      { id: "a1", text: "1", x: 120, y: 27, fontSize: 14, anchor: "middle", box: "a1" },
+      { id: "a2", text: "2", x: 172, y: 27, fontSize: 14, anchor: "middle", box: "a2" },
+      { id: "a3", text: "3", x: 224, y: 27, fontSize: 14, anchor: "middle", box: "a3" },
+      { id: "a4", text: "4", x: 276, y: 27, fontSize: 14, anchor: "middle", box: "a4" },
+      { id: "b2", text: "2", x: 172, y: 75, fontSize: 14, anchor: "middle", box: "b2" },
+      { id: "b4", text: "4", x: 276, y: 75, fontSize: 14, anchor: "middle", box: "b4" },
+      { id: "c2", text: "4", x: 172, y: 123, fontSize: 14, anchor: "middle", box: "c2" },
+      { id: "c4", text: "8", x: 276, y: 123, fontSize: 14, anchor: "middle", box: "c4" },
+      { id: "sum", text: "12", x: 224, y: 173, fontSize: 16, anchor: "middle", box: "sum" }
+    ]
+  },
+  "facts-rules": {
+    boxes: [
+      { id: "fact1", x: 10, y: 18, w: 124, h: 32 },
+      { id: "fact2", x: 10, y: 72, w: 124, h: 32 },
+      { id: "rule", x: 170, y: 18, w: 140, h: 86 },
+      { id: "conclusion", x: 96, y: 136, w: 128, h: 34 }
+    ],
+    texts: [
+      { id: "fact1", text: "madre(Ana, Luz)", x: 72, y: 38, fontSize: 10, anchor: "middle", box: "fact1" },
+      { id: "fact2", text: "madre(Luz, Leo)", x: 72, y: 92, fontSize: 10, anchor: "middle", box: "fact2" },
+      { id: "rule1", text: "abuela(X, Z) SI", x: 240, y: 42, fontSize: 10, anchor: "middle", box: "rule" },
+      { id: "rule2", text: "madre(X, Y) Y", x: 240, y: 65, fontSize: 10, anchor: "middle", box: "rule" },
+      { id: "rule3", text: "madre(Y, Z)", x: 240, y: 88, fontSize: 10, anchor: "middle", box: "rule" },
+      { id: "conclusion", text: "abuela(Ana, Leo)", x: 160, y: 157, fontSize: 10, anchor: "middle", box: "conclusion" }
+    ]
+  },
+  "event-flow": {
+    boxes: [
+      { id: "button", x: 10, y: 56, w: 76, h: 40 },
+      { id: "handler", x: 118, y: 42, w: 110, h: 68 },
+      { id: "cart", x: 246, y: 42, w: 66, h: 68 }
+    ],
+    texts: [
+      { id: "button", text: "Comprar", x: 48, y: 80, fontSize: 11, anchor: "middle", box: "button" },
+      { id: "handler1", text: "CUANDO tocan", x: 173, y: 66, fontSize: 10, anchor: "middle", box: "handler" },
+      { id: "handler2", text: "sumar 1", x: 173, y: 92, fontSize: 10, anchor: "middle", box: "handler" },
+      { id: "cartName", text: "carrito", x: 279, y: 62, fontSize: 9, anchor: "middle", box: "cart" },
+      { id: "cartValue", text: "1", x: 279, y: 94, fontSize: 20, anchor: "middle", box: "cart" },
+      { id: "note", text: "el programa espera y reacciona", x: 160, y: 150, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["0", "toque"]
+  },
+  "reactive-cells": {
+    boxes: [
+      { id: "price", x: 22, y: 20, w: 96, h: 56 },
+      { id: "amount", x: 22, y: 96, w: 96, h: 56 },
+      { id: "total", x: 204, y: 54, w: 96, h: 64 }
+    ],
+    texts: [
+      { id: "priceName", text: "precio", x: 70, y: 38, fontSize: 10, anchor: "middle", box: "price" },
+      { id: "priceValue", text: "10", x: 70, y: 64, fontSize: 18, anchor: "middle", box: "price" },
+      { id: "amountName", text: "cantidad", x: 70, y: 114, fontSize: 10, anchor: "middle", box: "amount" },
+      { id: "amountValue", text: "3", x: 70, y: 140, fontSize: 18, anchor: "middle", box: "amount" },
+      { id: "totalName", text: "total", x: 252, y: 74, fontSize: 11, anchor: "middle", box: "total" },
+      { id: "totalValue", text: "30", x: 252, y: 104, fontSize: 22, anchor: "middle", box: "total" },
+      { id: "note", text: "total = precio * cantidad", x: 160, y: 176, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["2", "20"]
+  },
+  "paradigm-mix": {
+    boxes: [
+      { id: "app", x: 10, y: 8, w: 300, h: 150 },
+      { id: "screen", x: 22, y: 38, w: 134, h: 50 },
+      { id: "cart", x: 164, y: 38, w: 134, h: 50 },
+      { id: "total", x: 22, y: 98, w: 134, h: 50 },
+      { id: "data", x: 164, y: 98, w: 134, h: 50 }
+    ],
+    texts: [
+      { id: "app", text: "una tienda", x: 160, y: 27, fontSize: 12, anchor: "middle", box: "app" },
+      { id: "screen1", text: "pantalla", x: 89, y: 59, fontSize: 11, anchor: "middle", box: "screen" },
+      { id: "screen2", text: "eventos", x: 89, y: 77, fontSize: 10, anchor: "middle", box: "screen" },
+      { id: "cart1", text: "carrito", x: 231, y: 59, fontSize: 11, anchor: "middle", box: "cart" },
+      { id: "cart2", text: "objeto", x: 231, y: 77, fontSize: 10, anchor: "middle", box: "cart" },
+      { id: "total1", text: "total", x: 89, y: 119, fontSize: 11, anchor: "middle", box: "total" },
+      { id: "total2", text: "función", x: 89, y: 137, fontSize: 10, anchor: "middle", box: "total" },
+      { id: "data1", text: "productos", x: 231, y: 119, fontSize: 11, anchor: "middle", box: "data" },
+      { id: "data2", text: "consulta", x: 231, y: 137, fontSize: 10, anchor: "middle", box: "data" },
+      { id: "note", text: "cada parte usa lo que le conviene", x: 160, y: 177, fontSize: 10, anchor: "middle" }
+    ]
   }
 };

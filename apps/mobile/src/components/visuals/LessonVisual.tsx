@@ -59,6 +59,24 @@ import {
   SynergyVisual
 } from "./SystemPropertyVisuals";
 import {
+  HowVsWhatVisual,
+  ParadigmLensesVisual,
+  ParadigmMixVisual,
+  ProcedureReuseVisual,
+  QueryFilterVisual,
+  StateChangesVisual,
+  StructuredBlocksVisual
+} from "./ParadigmBasicsVisuals";
+import {
+  EventFlowVisual,
+  FactsRulesVisual,
+  FunctionPipelineVisual,
+  ObjectMessageVisual,
+  ObjectsCollaborateVisual,
+  PureFunctionVisual,
+  ReactiveCellsVisual
+} from "./ParadigmStyleVisuals";
+import {
   BlackBoxVisual,
   OpenClosedSystemVisual,
   ProcessMapVisual
@@ -122,7 +140,21 @@ const VISUALS: Record<LessonCardVisual, VisualComponent> = {
   "recursion-stack": RecursionStackVisual,
   "divide-conquer": DivideConquerVisual,
   "test-cases": TestCasesVisual,
-  "algorithm-properties": AlgorithmPropertiesVisual
+  "algorithm-properties": AlgorithmPropertiesVisual,
+  "state-changes": StateChangesVisual,
+  "paradigm-lenses": ParadigmLensesVisual,
+  "structured-blocks": StructuredBlocksVisual,
+  "procedure-reuse": ProcedureReuseVisual,
+  "how-vs-what": HowVsWhatVisual,
+  "query-filter": QueryFilterVisual,
+  "paradigm-mix": ParadigmMixVisual,
+  "object-message": ObjectMessageVisual,
+  "objects-collaborate": ObjectsCollaborateVisual,
+  "pure-function": PureFunctionVisual,
+  "function-pipeline": FunctionPipelineVisual,
+  "facts-rules": FactsRulesVisual,
+  "event-flow": EventFlowVisual,
+  "reactive-cells": ReactiveCellsVisual
 };
 
 /** Renders a card diagram story with replay; pause lives in the diagram frame. */

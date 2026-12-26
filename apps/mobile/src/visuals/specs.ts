@@ -585,5 +585,170 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
       { caption: "¿Da la respuesta esperada? Su resultado es correcto.", duration: 1700, sfx: "tick" },
       { caption: "Si cumple las tres, el algoritmo es bueno.", duration: 1700, sfx: "arrive" }
     ]
+  },
+  "paradigm-lenses": {
+    id: "paradigm-lenses",
+    label:
+      "Diagrama: el mismo problema, sumar 2, 4 y 6, se resuelve paso a paso, diciendo qué se quiere o con una función, y siempre da 12",
+    beats: [
+      { caption: "Hay un problema: sumar 2, 4 y 6.", duration: 1600, sfx: "drop" },
+      { caption: "Una forma: dar órdenes paso a paso.", duration: 1700, sfx: "travel" },
+      { caption: "Otra: decir qué resultado querés.", duration: 1700, sfx: "travel" },
+      { caption: "Otra: usar una función que da el valor.", duration: 1700, sfx: "travel" },
+      { caption: "Las tres llegan a 12: cambia la forma de pensar.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "state-changes": {
+    id: "state-changes",
+    label:
+      "Diagrama: tres órdenes se ejecutan de arriba abajo y el valor de saldo cambia de 100 a 150 y después a 120",
+    beats: [
+      { caption: "Hay tres órdenes y una caja llamada saldo.", duration: 1500, sfx: "drop" },
+      { caption: "La primera orden guarda 100 en saldo.", duration: 1700, sfx: "process" },
+      { caption: "La segunda suma 50: saldo pasa a 150.", duration: 1700, sfx: "process" },
+      { caption: "La tercera resta 30: saldo queda en 120.", duration: 1700, sfx: "process" },
+      { caption: "Cada orden cambió el estado de saldo.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "structured-blocks": {
+    id: "structured-blocks",
+    label:
+      "Diagrama: las tres piezas de un programa estructurado son la secuencia, la decisión y la repetición",
+    beats: [
+      { caption: "Un programa ordenado se arma con tres piezas.", duration: 1500, sfx: "drop" },
+      { caption: "Secuencia: un paso después del otro.", duration: 1800, sfx: "tick" },
+      { caption: "Decisión: se sigue un solo camino.", duration: 1800, sfx: "branch" },
+      { caption: "Repetición: el paso se repite y después sale.", duration: 1900, sfx: "process" },
+      { caption: "Con esas tres piezas alcanza.", duration: 1600, sfx: "arrive" }
+    ]
+  },
+  "procedure-reuse": {
+    id: "procedure-reuse",
+    label:
+      "Diagrama: el programa llama dos veces a saludar, una con Ana y otra con Leo, y la función está escrita una sola vez",
+    beats: [
+      { caption: "La función saludar está escrita una sola vez.", duration: 1600, sfx: "drop" },
+      { caption: "El programa la llama con Ana.", duration: 1900, sfx: "travel" },
+      { caption: "La función muestra Hola, Ana.", duration: 1500, sfx: "arrive" },
+      { caption: "La llama otra vez, ahora con Leo.", duration: 1900, sfx: "travel" },
+      { caption: "Misma función, otro dato: Hola, Leo.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "how-vs-what": {
+    id: "how-vs-what",
+    label:
+      "Diagrama: a la izquierda se dice cómo hacerlo paso a paso, a la derecha se dice qué se quiere, y las dos formas dan Ana y Leo",
+    beats: [
+      { caption: "Queremos los nombres con nota 6 o más.", duration: 1500, sfx: "drop" },
+      { caption: "Decir cómo: cada paso, uno por uno.", duration: 2100, sfx: "tick" },
+      { caption: "Decir qué: solo la descripción del resultado.", duration: 1900, sfx: "travel" },
+      { caption: "Las dos formas dan Ana y Leo.", duration: 2000, sfx: "arrive" }
+    ]
+  },
+  "query-filter": {
+    id: "query-filter",
+    label:
+      "Diagrama: una consulta pide los nombres con nota 6 o más; de Ana 8, Luz 4 y Leo 6 quedan Ana y Leo",
+    beats: [
+      { caption: "Hay tres alumnos con su nota.", duration: 1600, sfx: "drop" },
+      { caption: "La consulta dice qué filas querés.", duration: 1700, sfx: "process" },
+      { caption: "Ana tiene 8 y pasa al resultado.", duration: 1600, sfx: "travel" },
+      { caption: "Luz tiene 4 y queda afuera.", duration: 1500, sfx: "drop" },
+      { caption: "Leo tiene 6 y también pasa.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "object-message": {
+    id: "object-message",
+    label:
+      "Diagrama: el objeto cuenta guarda saldo 100, recibe el mensaje depositar 50 y su saldo pasa a 150",
+    beats: [
+      { caption: "Un objeto junta sus datos y lo que sabe hacer.", duration: 1700, sfx: "drop" },
+      { caption: "Le llega el mensaje depositar(50).", duration: 2000, sfx: "travel" },
+      { caption: "El objeto usa su acción depositar.", duration: 1600, sfx: "process" },
+      { caption: "Él mismo cambia su saldo a 150.", duration: 2000, sfx: "arrive" }
+    ]
+  },
+  "objects-collaborate": {
+    id: "objects-collaborate",
+    label:
+      "Diagrama: el objeto pedido le manda pagar 30 a cuenta; cuenta baja su saldo de 100 a 70 y responde listo; el pedido queda pagado",
+    beats: [
+      { caption: "Hay dos objetos: pedido y cuenta.", duration: 1600, sfx: "drop" },
+      { caption: "El pedido le manda el mensaje pagar(30).", duration: 1900, sfx: "travel" },
+      { caption: "La cuenta baja su saldo a 70.", duration: 1600, sfx: "process" },
+      { caption: "La cuenta responde listo.", duration: 1700, sfx: "travel" },
+      { caption: "El pedido queda pagado: cada uno hizo su parte.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "pure-function": {
+    id: "pure-function",
+    label:
+      "Diagrama: la función doble recibe 4 y da 8; recibe 4 otra vez y vuelve a dar 8, sin cambiar nada de afuera",
+    beats: [
+      { caption: "doble(n) recibe un valor y devuelve otro.", duration: 1500, sfx: "drop" },
+      { caption: "Entra un 4 y sale un 8.", duration: 2200, sfx: "travel" },
+      { caption: "Entra otra vez un 4.", duration: 1500, sfx: "travel" },
+      { caption: "Vuelve a salir un 8: siempre lo mismo.", duration: 2100, sfx: "arrive" }
+    ]
+  },
+  "function-pipeline": {
+    id: "function-pipeline",
+    label:
+      "Diagrama: la lista 1, 2, 3, 4 pasa por filtrar pares, que deja 2 y 4, por el doble, que da 4 y 8, y por la suma, que da 12",
+    beats: [
+      { caption: "Entra la lista 1, 2, 3, 4.", duration: 1600, sfx: "drop" },
+      { caption: "Primera función: deja solo los pares, 2 y 4.", duration: 1900, sfx: "travel" },
+      { caption: "Segunda función: da el doble, 4 y 8.", duration: 1900, sfx: "travel" },
+      { caption: "Tercera función: suma todo y da 12.", duration: 1800, sfx: "travel" },
+      { caption: "La lista original no cambió.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "facts-rules": {
+    id: "facts-rules",
+    label:
+      "Diagrama: de dos hechos, Ana es madre de Luz y Luz es madre de Leo, y una regla sale que Ana es abuela de Leo",
+    beats: [
+      { caption: "Un hecho es algo que damos por cierto.", duration: 1800, sfx: "drop" },
+      { caption: "Segundo hecho: Luz es madre de Leo.", duration: 1500, sfx: "drop" },
+      { caption: "La regla dice cuándo alguien es abuela.", duration: 1900, sfx: "process" },
+      { caption: "Los dos hechos encajan en la regla.", duration: 1700, sfx: "travel" },
+      { caption: "Conclusión: Ana es abuela de Leo.", duration: 1800, sfx: "arrive" }
+    ]
+  },
+  "event-flow": {
+    id: "event-flow",
+    label:
+      "Diagrama: el programa espera; alguien toca comprar, el evento llega a su reacción y el carrito pasa de 0 a 1",
+    beats: [
+      { caption: "El programa está esperando.", duration: 1700, sfx: "drop" },
+      { caption: "Alguien toca el botón: eso es un evento.", duration: 1900, sfx: "tick" },
+      { caption: "El evento llega a la reacción preparada.", duration: 1800, sfx: "travel" },
+      { caption: "La reacción suma 1 al carrito.", duration: 1600, sfx: "process" },
+      { caption: "Y el programa vuelve a esperar.", duration: 1600, sfx: "arrive" }
+    ]
+  },
+  "reactive-cells": {
+    id: "reactive-cells",
+    label:
+      "Diagrama: total depende de precio y cantidad; al cambiar cantidad de 2 a 3, total pasa solo de 20 a 30",
+    beats: [
+      { caption: "total depende de precio y de cantidad.", duration: 1700, sfx: "drop" },
+      { caption: "Con 10 y 2, total vale 20.", duration: 1700, sfx: "process" },
+      { caption: "Cambia cantidad: ahora es 3.", duration: 1700, sfx: "tick" },
+      { caption: "El cambio viaja hasta total.", duration: 1600, sfx: "travel" },
+      { caption: "total se actualiza solo: 30.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "paradigm-mix": {
+    id: "paradigm-mix",
+    label:
+      "Diagrama: una misma tienda usa eventos en la pantalla, objetos para el carrito, funciones para el total y consultas para los datos",
+    beats: [
+      { caption: "Una tienda no usa una sola forma de pensar.", duration: 1600, sfx: "drop" },
+      { caption: "La pantalla reacciona a eventos.", duration: 1500, sfx: "tick" },
+      { caption: "El carrito es un objeto.", duration: 1500, sfx: "tick" },
+      { caption: "El total, función; los productos, una consulta.", duration: 2300, sfx: "tick" },
+      { caption: "Cada parte usa la forma que le conviene.", duration: 1700, sfx: "arrive" }
+    ]
   }
 };
