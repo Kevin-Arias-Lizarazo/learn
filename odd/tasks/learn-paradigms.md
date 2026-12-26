@@ -14,14 +14,82 @@ Id `stage-paradigms`, depends on `stage-algorithms` (lists are used). It replace
 
 Topics: 1 qué es un paradigma; 2 imperativo: órdenes y estado; 3 estructurado y por funciones; 4 declarativo: decir qué; 5 objetos; 6 funcional; 7 lógico; 8 eventos y reactivo; 9 comparar soluciones; 10 elegir y combinar.
 
-## Syntax added by this section
+## Notation, exact
 
-- Query: `MOSTRAR nombre DE alumnos DONDE nota >= 6`
-- Object: `saldo` is its data, `depositar(monto)` its action; a message is `cuenta.depositar(50)`
-- Functions on lists: `FILTRAR(lista, esPar)`, `TRANSFORMAR(lista, doble)`, `SUMAR(lista)`
-- Logic: fact `madre(Ana, Luz)`; rule `abuela(X, Z) SI madre(X, Y) Y madre(Y, Z)`; capital single letters stand for anyone
-- Event: `CUANDO tocan comprar HACER ... FIN CUANDO`
-- Reactive: `SIEMPRE total = precio * cantidad`
+Taught in this section, in this order, always in a card before it is used. Ordinary pseudocode and lists come from the earlier sections. Words in capitals are fixed.
+
+```
+TABLA alumnos: nombre, nota          MOSTRAR nombre DE alumnos DONDE nota >= 6
+  "Ana", 8                           (one output per row that matches, in table order)
+  "Luz", 4
+  "Leo", 6
+FIN TABLA
+
+OBJETO cuenta                        INICIO
+  saldo <- 100                         cuenta.depositar(50)
+  ACCION depositar(monto)              ESCRIBIR cuenta.saldo
+    saldo <- saldo + monto           FIN            => 150
+  FIN ACCION
+FIN OBJETO
+
+FUNCION esPar(n)                     INICIO
+  RETORNAR n MOD 2 == 0                pares <- FILTRAR([1, 2, 3, 4], esPar)
+FIN FUNCION                            ESCRIBIR pares
+                                     FIN            => [2, 4]
+FILTRAR(lista, f): keeps the values for which f gives verdadero
+TRANSFORMAR(lista, f): new list with f applied to each value
+SUMAR(lista): the total. None of the three changes the original list.
+
+madre(Ana, Luz)                      ¿abuela(Ana, X)?   => X = Leo
+madre(Luz, Leo)                      ¿madre(Leo, Ana)?  => falso
+abuela(X, Z) SI madre(X, Y) Y madre(Y, Z)
+A single capital letter stands for anyone. What cannot be deduced is falso.
+
+carrito <- 0                         Text of the card: "Si tocan comprar dos veces, ..."
+CUANDO tocan comprar HACER           => 1, 2
+  carrito <- carrito + 1
+  ESCRIBIR carrito
+FIN CUANDO
+
+INICIO
+  precio <- 10
+  cantidad <- 2
+  SIEMPRE total = precio * cantidad
+  cantidad <- 3
+  ESCRIBIR total                     => 30
+FIN
+```
+
+This is teaching notation, not a real language: one card of topic 1 or 4 says so. `=` appears only after SIEMPRE and means "is always"; `<-` keeps meaning "store now".
+
+## Phases
+
+Phase ids `para-<topic>-<n>`. Each line: title: what the phase teaches (concept) and what it must show. Four cards when a program needs a card that explains its parts first; otherwise three.
+
+1. **Qué es un paradigma** (`para-que-es`)
+   1. Una forma de pensar: a paradigm is a way of thinking and organising a solution, not a language (`paradigma`). Visual paradigm-lenses.
+   2. El mismo problema, tres formas: add 2, 4, 6 with orders, by saying what is wanted, and with a function; all give 12.
+   3. Paradigma no es lenguaje: one language allows several paradigms; a paradigm exists in many languages.
+   4. Un mapa de paradigmas: imperative (how, step by step) and declarative (what); the others belong mostly to one side: structured and objects usually imperative, functional and logic declarative. Say "usualmente".
+   5. Reconocer pistas: given a short everyday description, tell which side it is on.
+2. **Imperativo: órdenes y estado** (`para-imperativo`)
+   1. Órdenes en secuencia (`paradigma-imperativo`). 2. El estado: all the values stored at a moment (`estado-programa`), visual state-changes. 3. Seguir el estado línea por línea. 4. El orden cambia el resultado: same orders, other order, other state. 5. Ventajas y riesgos: direct control; many variables that change are hard to follow.
+3. **Estructurado y por funciones** (`para-estructurado`)
+   1. Tres piezas: sequence, decision, repetition (`programacion-estructurada`), visual structured-blocks. 2. Leer un programa por piezas. 3. Funciones para no repetir (`programa-por-funciones`), visual procedure-reuse. 4. Partir un problema en funciones. 5. Saltar sin orden confunde: before structured programming, programs jumped from line to line; structure is still imperative.
+4. **Declarativo: decir qué** (`para-declarativo`)
+   1. Cómo y qué (`como-y-que`), visual how-vs-what. 2. Una consulta (`consulta-declarativa`): table and MOSTRAR, visual query-filter. 3. Escribir consultas with other conditions. 4. Quién decide los pasos: somebody still executes steps, but the program does not write them. 5. Consulta o bucle: the same result with a loop and with a query.
+5. **Objetos** (`para-objetos`)
+   1. Datos y acciones juntos (`objeto`), visual object-message. 2. Mandar un mensaje (`mensaje`): `cuenta.depositar(50)`. 3. El objeto cuida su dato: an action that refuses a withdrawal larger than the balance. 4. Objetos que colaboran (`objetos-colaboran`), visual objects-collaborate. 5. Cuándo ayudan: things with their own state and behaviour. No classes, inheritance or polymorphism: "lo vas a ver en su sección".
+6. **Funcional** (`para-funcional`)
+   1. Funciones puras (`funcion-pura`): same input same output and nothing outside changes, visual pure-function. 2. Reconocer una función impura: it shows something, reads, or changes a variable of outside. 3. Filtrar y transformar. 4. Encadenar funciones (`funciones-encadenadas`), visual function-pipeline: `SUMAR(TRANSFORMAR(FILTRAR(lista, esPar), doble))` is read from inside to outside; show it also in three lines. 5. No cambiar la lista original: a new list is produced.
+7. **Lógico** (`para-logico`)
+   1. Hechos (`hecho-logico`). 2. Reglas (`regla-logica`), visual facts-rules. 3. Preguntar: questions with and without X. 4. Seguir una deducción step by step. 5. Lo que no se sabe es falso: only what follows from facts and rules is true for the program.
+8. **Eventos y reactivo** (`para-eventos`)
+   1. Un programa que espera (`evento`), visual event-flow. 2. Escribir una reacción with CUANDO. 3. Varios eventos: the order in which they happen decides, not the order in which they are written. 4. Valores que se actualizan solos (`valor-reactivo`), visual reactive-cells. 5. SIEMPRE no es <-: with `<-` total keeps the old value; with SIEMPRE it is recalculated.
+9. **Comparar soluciones** (`para-comparar`)
+   1. Un problema, dos soluciones: count the passing grades with a loop and with FILTRAR and LONGITUD. 2. Qué comparar: how clear it is, how much changes state, how easy it is to test, how many steps. 3. Qué cambia y qué no: the result is the same. 4. Traducir de una forma a otra. 5. Ninguno gana siempre: it depends on the problem.
+10. **Elegir y combinar** (`para-elegir`)
+   1. Pistas para elegir: data to ask about → query; things with state → objects; calculations → functions; clicks → events; relations and rules → logic. 2. Combinar en un programa (`multiparadigma`), visual paradigm-mix. 3. Diseñar una tienda. 4. Errores al elegir: forcing one paradigm everywhere. 5. Repaso del mapa: goes over all of them and says what comes next in the path.
 
 ## Diagram scripts
 
