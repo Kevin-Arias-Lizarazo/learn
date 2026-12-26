@@ -460,12 +460,12 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
   "linear-search": {
     id: "linear-search",
     label:
-      "Diagrama: se busca el 16 en una lista desordenada revisando las posiciones 1, 2, 3 y 4 hasta encontrarlo",
+      "Diagrama: se busca el 16 en la lista desordenada 15, 4, 23, 16 y 8 revisando las posiciones 1, 2, 3 y 4 hasta encontrarlo",
     beats: [
       { caption: "Buscamos el 16 en una lista desordenada.", duration: 1400, sfx: "drop" },
-      { caption: "Se revisa la posición 1: hay 4, no es.", duration: 1400, sfx: "tick" },
-      { caption: "Se revisa la posición 2: hay 8, no es.", duration: 1400, sfx: "tick" },
-      { caption: "Se revisa la posición 3: hay 15, no es.", duration: 1400, sfx: "tick" },
+      { caption: "Se revisa la posición 1: hay 15, no es.", duration: 1400, sfx: "tick" },
+      { caption: "Se revisa la posición 2: hay 4, no es.", duration: 1400, sfx: "tick" },
+      { caption: "Se revisa la posición 3: hay 23, no es.", duration: 1400, sfx: "tick" },
       { caption: "En la posición 4 está el 16: encontrado.", duration: 1900, sfx: "arrive" }
     ]
   },
@@ -496,9 +496,9 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
   "bubble-sort": {
     id: "bubble-sort",
     label:
-      "Diagrama: en la lista 5, 2, 4, 1 los vecinos en el orden equivocado se cambian y el mayor queda al final hasta ordenar 1, 2, 4, 5",
+      "Diagrama: burbujeo: en la lista 5, 2, 4, 1 los vecinos en el orden equivocado se cambian y el mayor queda al final hasta ordenar 1, 2, 4, 5",
     beats: [
-      { caption: "Burbuja: se comparan vecinos y se cambian si están al revés.", duration: 1600, sfx: "drop" },
+      { caption: "Burbujeo: se comparan vecinos y se cambian si están al revés.", duration: 1600, sfx: "drop" },
       { caption: "5 y 2 están al revés: se cambian.", duration: 1400, sfx: "travel" },
       { caption: "El 5 sigue avanzando hasta quedar último.", duration: 1600, sfx: "tick" },
       { caption: "En la vuelta siguiente el 4 también queda al final.", duration: 1500, sfx: "tick" },
@@ -520,12 +520,12 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
   "growth-curves": {
     id: "growth-curves",
     label:
-      "Diagrama: cuatro curvas muestran el trabajo relativo al crecer n: constante, logarítmico, lineal y cuadrático",
+      "Diagrama: un solo gráfico con ejes de cantidad de datos y pasos compara las curvas constante, logarítmica, lineal y cuadrática con la misma escala",
     beats: [
-      { caption: "Cuatro programas crecen distinto cuando n aumenta.", duration: 1600, sfx: "process" },
-      { caption: "El constante hace siempre el mismo trabajo.", duration: 1700, sfx: "tick" },
-      { caption: "El logarítmico crece poco y el lineal sube parejo.", duration: 1800, sfx: "tick" },
-      { caption: "El cuadrático se dispara mucho más rápido que todos.", duration: 1900, sfx: "arrive" }
+      { caption: "Cuatro formas de crecer se comparan en un mismo gráfico.", duration: 1600, sfx: "process" },
+      { caption: "El constante hace siempre el mismo trabajo, bien abajo.", duration: 1700, sfx: "tick" },
+      { caption: "El logarítmico crece poco y el lineal sube más.", duration: 1800, sfx: "tick" },
+      { caption: "El cuadrático se escapa por arriba: crece muchísimo más.", duration: 1900, sfx: "arrive" }
     ]
   },
   "step-counter": {
@@ -543,32 +543,32 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
   "recursion-stack": {
     id: "recursion-stack",
     label:
-      "Diagrama: las llamadas fact(3), fact(2), fact(1) y fact(0) se apilan hasta el caso base y después vuelven una por una dando 6",
+      "Diagrama: las llamadas factorial(3), factorial(2), factorial(1) y factorial(0) se apilan hasta el caso base y después vuelven una por una dando 6",
     beats: [
       { caption: "Cada llamada se apila y espera a la siguiente.", duration: 1500, sfx: "process" },
-      { caption: "fact(3) llama a fact(2) y fact(2) a fact(1).", duration: 1500, sfx: "travel" },
-      { caption: "fact(1) llama a fact(0): es el caso base.", duration: 1600, sfx: "branch" },
+      { caption: "factorial(3) llama a factorial(2) y factorial(2) a factorial(1).", duration: 1500, sfx: "travel" },
+      { caption: "factorial(1) llama a factorial(0): es el caso base.", duration: 1600, sfx: "branch" },
       { caption: "El caso base devuelve 1 y la pila empieza a volver.", duration: 1800, sfx: "tick" },
-      { caption: "Vuelven fact(1), fact(2) y fact(3): el resultado es 6.", duration: 1900, sfx: "arrive" }
+      { caption: "Vuelven factorial(1), factorial(2) y factorial(3): el resultado es 6.", duration: 1900, sfx: "arrive" }
     ]
   },
   "divide-conquer": {
     id: "divide-conquer",
     label:
-      "Diagrama: un problema de tamaño 8 se parte en dos mitades, cada mitad se parte en partes de 2, se resuelven y se juntan en la solución 8",
+      "Diagrama: el mayor de [4, 9, 2, 7] se parte en [4, 9] y [2, 7], cada mitad se parte en valores sueltos, las mitades responden 9 y 7 y al juntar queda 9",
     beats: [
-      { caption: "Un problema grande se parte en dos mitades.", duration: 1700, sfx: "process" },
-      { caption: "Cada mitad se vuelve a partir hasta quedar chica.", duration: 1800, sfx: "branch" },
-      { caption: "Cada parte chica se resuelve por separado.", duration: 1800, sfx: "tick" },
-      { caption: "Las soluciones se juntan y reconstruyen el resultado.", duration: 2000, sfx: "arrive" }
+      { caption: "Se parte [4, 9, 2, 7] en [4, 9] y [2, 7].", duration: 1700, sfx: "process" },
+      { caption: "Cada mitad se parte en valores sueltos: 4, 9, 2 y 7.", duration: 1800, sfx: "branch" },
+      { caption: "Resolver las mitades da 9 y 7: cada parte tiene su máximo.", duration: 1800, sfx: "tick" },
+      { caption: "Juntar los resultados elige el mayor: el resultado es 9.", duration: 2000, sfx: "arrive" }
     ]
   },
   "test-cases": {
     id: "test-cases",
     label:
-      "Diagrama: el programa doble(n) se prueba con un caso normal, uno de borde y uno inválido, y cada resultado coincide con lo esperado",
+      "Diagrama: el programa ESCRIBIR n + n se prueba con un caso normal, uno de borde y uno inválido, y cada resultado coincide con lo esperado",
     beats: [
-      { caption: "Un programa se prueba con tres clases de casos.", duration: 1700, sfx: "drop" },
+      { caption: "ESCRIBIR n + n se prueba con tres clases de casos.", duration: 1700, sfx: "drop" },
       { caption: "Caso normal: 5 entra y sale 10, como se esperaba.", duration: 1800, sfx: "process" },
       { caption: "Caso borde: 0 entra y sale 0, también coincide.", duration: 1800, sfx: "tick" },
       { caption: 'Caso inválido: "hola" debe dar error y da error.', duration: 1900, sfx: "arrive" }
@@ -577,11 +577,11 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
   "algorithm-properties": {
     id: "algorithm-properties",
     label:
-      "Diagrama: tres controles de un buen algoritmo: es preciso, termina siempre y da la respuesta esperada",
+      "Diagrama: tres controles de un buen algoritmo: es preciso, finito y siempre llega al final; da la respuesta esperada",
     beats: [
       { caption: "Un buen algoritmo se prueba con tres preguntas.", duration: 1400, sfx: "process" },
       { caption: "¿Es preciso? Cada paso dice qué hacer sin dudas.", duration: 1600, sfx: "tick" },
-      { caption: "¿Termina? Toda ejecución llega al final.", duration: 1600, sfx: "tick" },
+      { caption: "¿Finito? Siempre llega al final.", duration: 1600, sfx: "tick" },
       { caption: "¿Da la respuesta esperada? Su resultado es correcto.", duration: 1700, sfx: "tick" },
       { caption: "Si cumple las tres, el algoritmo es bueno.", duration: 1700, sfx: "arrive" }
     ]

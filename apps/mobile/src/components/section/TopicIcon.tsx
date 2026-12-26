@@ -67,7 +67,7 @@ export function iconKindFor(topicId: string, title: string): IconKind {
     if (/binaria|binary/.test(key)) return "binarySearch";
     if (/lineal|uno-por-uno|buscar/.test(key)) return "linearSearch";
     if (/recorrer|recorrido|traverse/.test(key)) return "traverse";
-    if (/ordenar|orden|burbuja|seleccion|insercion|sort/.test(key)) return "sort";
+    if (/ordenar|orden|burbuja|burbujeo|seleccion|insercion|sort/.test(key)) return "sort";
     if (/pasos|crecimiento|growth|contar/.test(key)) return "growth";
     if (/caso|probar|prueba|test/.test(key)) return "testCases";
     if (/elegir|disen|design/.test(key)) return "design";

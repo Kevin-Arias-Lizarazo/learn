@@ -5,7 +5,7 @@
 
 export const LIST_VALUES = [4, 8, 15] as const;
 export const MAX_VALUES = [7, 3, 9, 4] as const;
-export const SEARCH_VALUES = [4, 8, 15, 16, 23] as const;
+export const SEARCH_VALUES = [15, 4, 23, 16, 8] as const;
 export const BINARY_VALUES = [2, 5, 8, 12, 16, 23, 38] as const;
 
 export interface ListBox {

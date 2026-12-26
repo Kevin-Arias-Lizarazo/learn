@@ -4,6 +4,7 @@ import {
   CANVAS,
   VISUAL_LAYOUTS,
   estimateTextBounds,
+  layoutBox,
   layoutText,
   type VisualLayout,
   type VisualText
@@ -34,11 +35,17 @@ import {
   insertionSortSteps,
   selectionSortSteps
 } from "../src/visuals/sortAlgorithms";
-import { divideConquerTrace, factorialTrace } from "../src/visuals/recursionRuns";
+import {
+  DIVIDE_VALUES,
+  divideConquerMaximum,
+  factorialTrace
+} from "../src/visuals/recursionRuns";
 import {
   GROWTH_LABELS,
   algorithmChecks,
+  growthChart,
   growthCurves,
+  growthWork,
   normalizeCurve,
   stepCounterRun,
   testCaseResults
@@ -204,7 +211,7 @@ describe("visual layout data", () => {
         );
         if (rowTexts.length !== 1) continue;
         const box = boxes.get(text.box);
-        if (!box) continue;
+        if (!box || box.id === "plot") continue;
         const boxCenter = box.x + box.w / 2;
         expect(
           Math.abs(text.x - boxCenter),
@@ -394,49 +401,37 @@ describe("recursion runs", () => {
   it("piles factorial calls up to the base case and returns in reverse order", () => {
     const trace = factorialTrace(3);
     expect(trace.calls.map((call) => call.label)).toEqual([
-      "fact(3)",
-      "fact(2)",
-      "fact(1)",
-      "fact(0)"
+      "factorial(3)",
+      "factorial(2)",
+      "factorial(1)",
+      "factorial(0)"
     ]);
     expect(trace.base.arg).toBe(0);
     expect(trace.base.base).toBe(true);
     expect(trace.returns.map((item) => item.label)).toEqual([
-      "fact(0) = 1",
-      "fact(1) = 1",
-      "fact(2) = 2",
-      "fact(3) = 6"
+      "factorial(0) = 1",
+      "factorial(1) = 1",
+      "factorial(2) = 2",
+      "factorial(3) = 6"
     ]);
     expect(trace.returns.map((item) => item.value)).toEqual([1, 1, 2, 6]);
     expect(trace.returns.map((item) => item.depth)).toEqual([4, 3, 2, 1]);
     expect(trace.result).toBe(6);
   });
 
-  it("divides a problem into halves, solves the small parts and joins them", () => {
-    const trace = divideConquerTrace(8, 2);
-    expect(trace.levels.map((level) => level.kind)).toEqual([
-      "split",
-      "split",
-      "solve",
-      "join",
-      "join"
+  it("finds the largest of [4, 9, 2, 7] by splitting, solving halves and joining", () => {
+    expect(DIVIDE_VALUES).toEqual([4, 9, 2, 7]);
+    const run = divideConquerMaximum(DIVIDE_VALUES);
+    expect(run.values).toEqual([4, 9, 2, 7]);
+    expect(run.split).toEqual({ left: [4, 9], right: [2, 7] });
+    expect(run.leaves).toEqual([[4], [9], [2], [7]]);
+    expect(run.halves).toEqual([
+      { values: [4, 9], result: 9 },
+      { values: [2, 7], result: 7 }
     ]);
-    expect(trace.levels.map((level) => level.sizes)).toEqual([
-      [4, 4],
-      [2, 2, 2, 2],
-      [2, 2, 2, 2],
-      [4, 4],
-      [8]
-    ]);
-    expect(trace.final).toBe(8);
-    for (const level of trace.levels) {
-      expect(level.sizes.reduce((sum, size) => sum + size, 0)).toBe(8);
-    }
-    const solve = trace.levels.find((level) => level.kind === "solve");
-    expect(solve?.sizes.every((size) => size <= trace.base)).toBe(true);
-    for (const join of trace.levels.filter((level) => level.kind === "join")) {
-      expect(join.from?.reduce((sum, size) => sum + size, 0)).toBe(8);
-    }
+    expect(run.results).toEqual([9, 7]);
+    expect(run.final).toBe(9);
+    expect(run.final).toBe(Math.max(...DIVIDE_VALUES));
   });
 });
 
@@ -467,6 +462,37 @@ describe("algorithm analysis and tests", () => {
     expect(normalizeCurve([1, 4, 8, 64])).toEqual([1 / 64, 4 / 64, 8 / 64, 1]);
   });
 
+  it("draws one growth chart with a shared scale and ordered right edge", () => {
+    const chart = growthChart(8, 9);
+    expect(chart.maxN).toBe(8);
+    expect(chart.yMax).toBe(9);
+    expect(chart.rightEdgeOrder).toEqual([
+      "constante",
+      "logaritmico",
+      "lineal",
+      "cuadratico"
+    ]);
+    expect(chart.rightEdge).toEqual({
+      constante: 1,
+      logaritmico: 4,
+      lineal: 8,
+      cuadratico: 64
+    });
+    const labels = [1, 2, 3, 4, 5, 6, 7, 8];
+    for (const series of chart.series) {
+      expect(series.points.map((point) => point.n)).toEqual(labels);
+      expect(series.rightEdge).toBe(chart.rightEdge[series.kind]);
+      expect(series.points.every((point) => point.value === growthCurves(8)[point.n - 1]![series.kind])).toBe(true);
+      expect(series.points.every((point) => Math.abs(point.ratio - point.value / chart.yMax) < 1e-9)).toBe(true);
+    }
+    const ratios = chart.rightEdgeOrder.map((kind) => chart.rightEdge[kind]! / chart.yMax);
+    expect(ratios).toEqual([1 / 9, 4 / 9, 8 / 9, 64 / 9]);
+    for (let index = 1; index < ratios.length; index += 1) {
+      expect(ratios[index]!).toBeGreaterThan(ratios[index - 1]!);
+    }
+    expect(ratios[3]).toBeGreaterThan(1);
+  });
+
   it("counts one step for each executed line", () => {
     const run = stepCounterRun();
     expect(run.program).toEqual(["x <- 1", "x <- x + 1", "x <- x + 1", "ESCRIBIR x"]);
@@ -485,18 +511,19 @@ describe("algorithm analysis and tests", () => {
     expect(cases.map((item) => item.expected)).toEqual(["10", "0", "error"]);
     expect(cases.map((item) => item.result)).toEqual(["10", "0", "error"]);
     expect(cases.every((item) => item.matches)).toBe(true);
+    expect(cases.every((item) => item.program === "programa: ESCRIBIR n + n")).toBe(true);
   });
 
-  it("checks that an algorithm is precise, ends and gives the right answer", () => {
+  it("checks that an algorithm is precise, finite and gives the right answer", () => {
     const checks = algorithmChecks();
     expect(checks.map((check) => check.id)).toEqual([
       "preciso",
-      "termina",
+      "finito",
       "correcto"
     ]);
     expect(checks.map((check) => check.title)).toEqual([
       "preciso",
-      "termina",
+      "finito",
       "correcto"
     ]);
     expect(checks.map((check) => check.lines.length)).toEqual([2, 2, 3]);
@@ -541,11 +568,18 @@ describe("algorithms section diagrams", () => {
       traverseSteps(LIST_VALUES).map((step) => String(step.value))
     );
     expect(layoutText(VISUAL_LAYOUTS["list-traverse"], "iValue").text).toContain("i = 3");
+    const traverseBoxes = ["pos1", "pos2", "pos3"].map((id) =>
+      layoutBox(VISUAL_LAYOUTS["list-traverse"], id)
+    );
+    const traverseLeft = Math.min(...traverseBoxes.map((box) => box.x));
+    const traverseRight = Math.max(...traverseBoxes.map((box) => box.x + box.w));
+    expect((traverseLeft + traverseRight) / 2).toBe(CANVAS.width / 2);
     expect(layoutText(VISUAL_LAYOUTS["list-maximum"], "best").text).toContain("9");
     expect(layoutText(VISUAL_LAYOUTS["list-maximum"], "note").text).toContain("posición 3");
+    expect(SEARCH_VALUES).toEqual([15, 4, 23, 16, 8]);
     expect(boxTexts("linear-search", "val")).toEqual(SEARCH_VALUES.map(String));
     expect(linearSearchSteps(SEARCH_VALUES, 16).steps.map((step) => step.value)).toEqual([
-      4, 8, 15, 16
+      15, 4, 23, 16
     ]);
     expect(layoutText(VISUAL_LAYOUTS["linear-search"], "result").text).toContain(
       "posición 4"
@@ -577,14 +611,26 @@ describe("algorithms section diagrams", () => {
         final.join(", ")
       );
     }
+    expect(layoutText(VISUAL_LAYOUTS["bubble-sort"], "header").text).toContain(
+      "burbujeo"
+    );
+    expect(VISUAL_SPECS["bubble-sort"].beats[0]?.caption.toLowerCase()).toContain(
+      "burbujeo"
+    );
   });
 
-  it("keeps growth labels in words and avoids big-O and seconds", () => {
+  it("keeps growth labels in words, one shared chart and avoids big-O and seconds", () => {
     const layout = VISUAL_LAYOUTS["growth-curves"];
+    expect(layout.boxes.map((box) => box.id)).toEqual(["plot"]);
     expect(layoutText(layout, "constante").text).toBe(GROWTH_LABELS.constante);
     expect(layoutText(layout, "logaritmico").text).toBe(GROWTH_LABELS.logaritmico);
     expect(layoutText(layout, "lineal").text).toBe(GROWTH_LABELS.lineal);
     expect(layoutText(layout, "cuadratico").text).toBe(GROWTH_LABELS.cuadratico);
+    expect(layoutText(layout, "xAxis").text).toBe("cantidad de datos");
+    expect(layoutText(layout, "yAxis").text).toBe("pasos");
+    expect(layoutText(layout, "bottom").text).toBe(
+      "el trabajo crece distinto según el algoritmo"
+    );
     const texts = [
       ...layout.texts.map((text) => text.text),
       ...(layout.extraTexts ?? []),
@@ -604,7 +650,7 @@ describe("algorithms section diagrams", () => {
 
     const recursion = factorialTrace(3);
     const recursionLayout = VISUAL_LAYOUTS["recursion-stack"];
-    expect(layoutText(recursionLayout, "header").text).toContain("FUNCION");
+    expect(layoutText(recursionLayout, "header").text).toBe("FUNCION factorial(n)");
     expect(layoutText(recursionLayout, "note1").text).toContain("RETORNAR");
     const finalLabels = ["call3", "call2", "call1", "call0"].map(
       (id) => layoutText(recursionLayout, id).text
@@ -615,25 +661,92 @@ describe("algorithms section diagrams", () => {
     expect(recursionLayout.extraTexts ?? []).toEqual(
       expect.arrayContaining(recursion.calls.map((call) => call.label))
     );
+    for (const id of ["call3", "call2", "call1", "call0"]) {
+      const label = layoutText(recursionLayout, id);
+      const bounds = estimateTextBounds(label);
+      const box = layoutBox(recursionLayout, id);
+      expect(bounds.left, `${id} left`).toBeGreaterThanOrEqual(box.x - EPS);
+      expect(bounds.right, `${id} right`).toBeLessThanOrEqual(box.x + box.w + EPS);
+    }
 
-    const divide = divideConquerTrace(8, 2);
-    const divideTexts = VISUAL_LAYOUTS["divide-conquer"].texts.map((text) => text.text);
-    expect(divideTexts).toContain(`problema ${divide.problem}`);
-    expect(divideTexts).toContain(`solución ${divide.final}`);
+    const divide = divideConquerMaximum(DIVIDE_VALUES);
+    const divideLayout = VISUAL_LAYOUTS["divide-conquer"];
+    const divideTexts = divideLayout.texts.map((text) => text.text);
+    expect(divideTexts).toContain("mayor de [4, 9, 2, 7]");
+    expect(divideTexts).toContain("[4, 9]");
+    expect(divideTexts).toContain("[2, 7]");
+    for (const value of DIVIDE_VALUES) {
+      expect(divideTexts).toContain(String(value));
+    }
+    expect(divideTexts).toContain(`resultado: ${divide.final}`);
+    const solutionBox = layoutBox(divideLayout, "solution");
+    expect(solutionBox.y + solutionBox.h).toBeLessThanOrEqual(CANVAS.height);
+    expect(divideTexts).toContain("mayor 9");
+    expect(divideTexts).toContain("mayor 7");
 
     const cases = testCaseResults();
-    const caseTexts = VISUAL_LAYOUTS["test-cases"].texts.map((text) => text.text);
+    const caseLayout = VISUAL_LAYOUTS["test-cases"];
+    expect(layoutText(caseLayout, "program").text).toBe(
+      "programa: ESCRIBIR n + n"
+    );
+    const caseTexts = caseLayout.texts.map((text) => text.text);
     for (const item of cases) {
       expect(caseTexts).toContain(item.label);
       expect(caseTexts.some((text) => text.startsWith(`${item.result} `))).toBe(true);
     }
+    const table = layoutBox(caseLayout, "table");
+    const inner = ["head", "row1", "row2", "row3"].map((id) =>
+      layoutBox(caseLayout, id)
+    );
+    for (const box of inner) {
+      expect(box.x - table.x).toBeGreaterThanOrEqual(6);
+      expect(table.x + table.w - (box.x + box.w)).toBeGreaterThanOrEqual(6);
+      expect(box.y - table.y).toBeGreaterThanOrEqual(6);
+      expect(table.y + table.h - (box.y + box.h)).toBeGreaterThanOrEqual(6);
+    }
+    for (let index = 1; index < inner.length; index += 1) {
+      const previous = inner[index - 1]!;
+      const current = inner[index]!;
+      expect(current.y - (previous.y + previous.h)).toBeGreaterThanOrEqual(4);
+    }
 
     const checks = algorithmChecks();
     const propertyLayout = VISUAL_LAYOUTS["algorithm-properties"];
+    expect(layoutText(propertyLayout, "titleT").text).toBe("finito");
     const propertyTexts = propertyLayout.texts.map((text) => text.text);
     for (const check of checks) {
       expect(propertyTexts).toContain(check.title);
       for (const line of check.lines) expect(propertyTexts).toContain(line);
+    }
+    const propertyStory = [
+      VISUAL_SPECS["algorithm-properties"].label,
+      ...VISUAL_SPECS["algorithm-properties"].beats.map((beat) => beat.caption),
+      ...propertyTexts
+    ].join("\n");
+    expect(propertyStory).toContain("finito");
+    expect(propertyStory.toLowerCase()).toContain("siempre llega al final");
+  });
+});
+
+describe("growth chart labels", () => {
+  it("keeps every curve label clear of every curve", () => {
+    const layout = VISUAL_LAYOUTS["growth-curves"];
+    const plot = layout.boxes.find((box) => box.id === "plot")!;
+    const left = plot.x + 14;
+    const right = plot.x + plot.w - 10;
+    const top = plot.y + 10;
+    const bottom = plot.y + plot.h - 8;
+    const kinds = ["constante", "logaritmico", "lineal", "cuadratico"] as const;
+    for (const labelKind of kinds) {
+      const label = layout.texts.find((text) => text.id === labelKind)!;
+      const half = (label.text.length * label.fontSize * 0.58) / 2;
+      for (const kind of kinds) {
+        for (let x = label.x - half; x <= label.x + half; x += 1) {
+          const y = bottom - (growthWork(kind, 1 + ((x - left) / (right - left)) * 7) / 9) * (bottom - top);
+          const inside = y > label.y - label.fontSize * 0.8 && y < label.y + 3;
+          expect(inside, `${labelKind} label over ${kind} curve`).toBe(false);
+        }
+      }
     }
   });
 });

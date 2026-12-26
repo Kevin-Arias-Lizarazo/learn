@@ -5,7 +5,8 @@ import { colors } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
 import { dashArray, lineLength } from "../../visuals/geometry";
 import {
-  divideConquerTrace,
+  DIVIDE_VALUES,
+  divideConquerMaximum,
   factorialTrace
 } from "../../visuals/recursionRuns";
 import {
@@ -151,48 +152,57 @@ export function RecursionStackVisual({ replayKey }: VisualProps) {
   );
 }
 
-/** Divide and conquer: split the problem, solve the small parts, join them. */
+/** Divide and conquer: split [4, 9, 2, 7], solve halves and join the answer. */
 export function DivideConquerVisual({ replayKey }: VisualProps) {
   const layout = VISUAL_LAYOUTS["divide-conquer"];
   const spec = VISUAL_SPECS["divide-conquer"];
   const story = useVisualStory(spec, replayKey);
   const { time, ambient } = story;
-  const trace = divideConquerTrace(8, 2);
+  const run = divideConquerMaximum(DIVIDE_VALUES);
   const problem = layoutText(layout, "problem");
-  const half1 = layoutText(layout, "half1");
-  const half2 = layoutText(layout, "half2");
+  const halfTexts = [layoutText(layout, "half1"), layoutText(layout, "half2")];
+  const answerTexts = [layoutText(layout, "answer1"), layoutText(layout, "answer2")];
   const solution = layoutText(layout, "solution");
   const partIds = ["part1", "part2", "part3", "part4"] as const;
   const partBoxes = partIds.map((id) => layoutBox(layout, id));
   const problemBox = layoutBox(layout, "problem");
-  const half1Box = layoutBox(layout, "half1");
-  const half2Box = layoutBox(layout, "half2");
+  const halfBoxes = [layoutBox(layout, "half1"), layoutBox(layout, "half2")];
+  const answerBoxes = [layoutBox(layout, "answer1"), layoutBox(layout, "answer2")];
   const solutionBox = layoutBox(layout, "solution");
-  const topCenter = { x: problemBox.x + problemBox.w / 2, y: problemBox.y + problemBox.h };
-  const solutionTop = {
-    x: solutionBox.x + solutionBox.w / 2,
-    y: solutionBox.y
-  };
-  const topArrows: Array<[number, number, number, number]> = [
-    [topCenter.x - 26, topCenter.y + 2, half1Box.x + half1Box.w / 2, half1Box.y - 2],
-    [topCenter.x + 26, topCenter.y + 2, half2Box.x + half2Box.w / 2, half2Box.y - 2]
+  const problemLabel = `mayor de [${run.values.join(", ")}]`;
+  const halfLabels = [
+    `[${run.split.left.join(", ")}]`,
+    `[${run.split.right.join(", ")}]`
   ];
+  const partLabels = run.values.map(String);
+  const answerLabels = run.halves.map((half) => `mayor ${half.result}`);
+  const solutionLabel = `resultado: ${run.final}`;
+  const topArrows: Array<[number, number, number, number]> = halfBoxes.map(
+    (box, index) => [
+      problemBox.x + (index === 0 ? 40 : problemBox.w - 40),
+      problemBox.y + problemBox.h + 2,
+      box.x + box.w / 2,
+      box.y - 2
+    ]
+  );
   const midArrows: Array<[number, number, number, number]> = [
-    [half1Box.x + 26, half1Box.y + half1Box.h, partBoxes[0]!.x + partBoxes[0]!.w / 2, partBoxes[0]!.y - 2],
-    [half1Box.x + half1Box.w - 26, half1Box.y + half1Box.h, partBoxes[1]!.x + partBoxes[1]!.w / 2, partBoxes[1]!.y - 2],
-    [half2Box.x + 26, half2Box.y + half2Box.h, partBoxes[2]!.x + partBoxes[2]!.w / 2, partBoxes[2]!.y - 2],
-    [half2Box.x + half2Box.w - 26, half2Box.y + half2Box.h, partBoxes[3]!.x + partBoxes[3]!.w / 2, partBoxes[3]!.y - 2]
+    [halfBoxes[0]!.x + 26, halfBoxes[0]!.y + halfBoxes[0]!.h, partBoxes[0]!.x + partBoxes[0]!.w / 2, partBoxes[0]!.y - 2],
+    [halfBoxes[0]!.x + halfBoxes[0]!.w - 26, halfBoxes[0]!.y + halfBoxes[0]!.h, partBoxes[1]!.x + partBoxes[1]!.w / 2, partBoxes[1]!.y - 2],
+    [halfBoxes[1]!.x + 26, halfBoxes[1]!.y + halfBoxes[1]!.h, partBoxes[2]!.x + partBoxes[2]!.w / 2, partBoxes[2]!.y - 2],
+    [halfBoxes[1]!.x + halfBoxes[1]!.w - 26, halfBoxes[1]!.y + halfBoxes[1]!.h, partBoxes[3]!.x + partBoxes[3]!.w / 2, partBoxes[3]!.y - 2]
+  ];
+  const solveArrows: Array<[number, number, number, number]> = [
+    [partBoxes[0]!.x + partBoxes[0]!.w / 2, partBoxes[0]!.y + partBoxes[0]!.h, answerBoxes[0]!.x + answerBoxes[0]!.w / 2 - 16, answerBoxes[0]!.y - 2],
+    [partBoxes[1]!.x + partBoxes[1]!.w / 2, partBoxes[1]!.y + partBoxes[1]!.h, answerBoxes[0]!.x + answerBoxes[0]!.w / 2 + 16, answerBoxes[0]!.y - 2],
+    [partBoxes[2]!.x + partBoxes[2]!.w / 2, partBoxes[2]!.y + partBoxes[2]!.h, answerBoxes[1]!.x + answerBoxes[1]!.w / 2 - 16, answerBoxes[1]!.y - 2],
+    [partBoxes[3]!.x + partBoxes[3]!.w / 2, partBoxes[3]!.y + partBoxes[3]!.h, answerBoxes[1]!.x + answerBoxes[1]!.w / 2 + 16, answerBoxes[1]!.y - 2]
   ];
   const joinArrows: Array<[number, number, number, number]> = [
-    [partBoxes[0]!.x + partBoxes[0]!.w / 2, partBoxes[0]!.y + partBoxes[0]!.h, solutionTop.x - 34, solutionTop.y + 2],
-    [partBoxes[1]!.x + partBoxes[1]!.w / 2, partBoxes[1]!.y + partBoxes[1]!.h, solutionTop.x - 12, solutionTop.y + 2],
-    [partBoxes[2]!.x + partBoxes[2]!.w / 2, partBoxes[2]!.y + partBoxes[2]!.h, solutionTop.x + 12, solutionTop.y + 2],
-    [partBoxes[3]!.x + partBoxes[3]!.w / 2, partBoxes[3]!.y + partBoxes[3]!.h, solutionTop.x + 34, solutionTop.y + 2]
+    [answerBoxes[0]!.x + answerBoxes[0]!.w / 2, answerBoxes[0]!.y + answerBoxes[0]!.h, solutionBox.x + 42, solutionBox.y - 2],
+    [answerBoxes[1]!.x + answerBoxes[1]!.w / 2, answerBoxes[1]!.y + answerBoxes[1]!.h, solutionBox.x + solutionBox.w - 42, solutionBox.y - 2]
   ];
-  const solvedParts =
-    trace.levels.find((level) => level.kind === "solve")?.sizes.length ?? 4;
-  const halfCount =
-    trace.levels.find((level) => level.kind === "split")?.sizes.length ?? 2;
+  const solvedParts = run.leaves.length;
+  const halfCount = run.halves.length;
 
   return (
     <VisualStoryFrame story={story} label={spec.label}>
@@ -205,7 +215,7 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
         ambient={ambient}
         start={100}
         end={750}
-        doneStart={6900}
+        doneStart={6800}
         doneEnd={7200}
       />
       <FadeText
@@ -218,7 +228,7 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
         time={time}
         start={250}
         end={750}>
-        {problem.text}
+        {problemLabel}
       </FadeText>
       {topArrows.map((points, index) => (
         <ArrowLine
@@ -230,10 +240,10 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
           color={colors.accent}
         />
       ))}
-      {[half1, half2].slice(0, halfCount).map((text, index) => {
-        const box = index === 0 ? half1Box : half2Box;
+      {halfTexts.slice(0, halfCount).map((text, index) => {
+        const box = halfBoxes[index]!;
         return (
-          <React.Fragment key={text.id}>
+          <React.Fragment key={text.id ?? index}>
             <RevealRect
               box={box}
               rx={12}
@@ -243,7 +253,7 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
               ambient={ambient}
               start={850 + index * 150}
               end={1450 + index * 150}
-              doneStart={6900}
+              doneStart={6800}
               doneEnd={7200}
             />
             <FadeText
@@ -256,7 +266,7 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
               time={time}
               start={1000 + index * 150}
               end={1500 + index * 150}>
-              {text.text}
+              {halfLabels[index] ?? text.text}
             </FadeText>
           </React.Fragment>
         );
@@ -286,7 +296,7 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
               ambient={ambient}
               start={2150 + index * 170}
               end={2750 + index * 170}
-              doneStart={6900}
+              doneStart={6800}
               doneEnd={7200}
             />
             <FadeText
@@ -299,7 +309,7 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
               time={time}
               start={2300 + index * 170}
               end={2800 + index * 170}>
-              {text.text}
+              {partLabels[index] ?? text.text}
             </FadeText>
             <HaloRect
               box={box}
@@ -321,13 +331,65 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
           </React.Fragment>
         );
       })}
+      {solveArrows.map((points, index) => (
+        <ArrowLine
+          key={`solve-${index}`}
+          points={points}
+          time={time}
+          start={3500 + index * 130}
+          end={4050 + index * 130}
+          color={colors.primaryBright}
+        />
+      ))}
+      {answerTexts.map((text, index) => {
+        const box = answerBoxes[index]!;
+        return (
+          <React.Fragment key={text.id ?? index}>
+            <RevealRect
+              box={box}
+              rx={10}
+              fill={colors.surfaceRaised}
+              stroke={colors.success}
+              time={time}
+              ambient={ambient}
+              start={3850 + index * 200}
+              end={4450 + index * 200}
+              doneStart={6800}
+              doneEnd={7200}
+            />
+            <FadeText
+              x={text.x}
+              y={text.y}
+              fontSize={text.fontSize}
+              textAnchor={text.anchor}
+              fill={colors.success}
+              fontWeight="800"
+              time={time}
+              start={4050 + index * 200}
+              end={4550 + index * 200}>
+              {answerLabels[index] ?? text.text}
+            </FadeText>
+            <HaloRect
+              box={box}
+              time={time}
+              start={4500 + index * 150}
+              end={4900 + index * 150}
+              color={colors.success}
+              keep
+              rx={12}
+              inset={2}
+              strokeWidth={2}
+            />
+          </React.Fragment>
+        );
+      })}
       {joinArrows.map((points, index) => (
         <ArrowLine
           key={`join-${index}`}
           points={points}
           time={time}
-          start={5350 + index * 130}
-          end={6100 + index * 130}
+          start={5350 + index * 150}
+          end={5950 + index * 150}
           color={colors.success}
         />
       ))}
@@ -353,7 +415,7 @@ export function DivideConquerVisual({ replayKey }: VisualProps) {
         time={time}
         start={6250}
         end={6800}>
-        {solution.text}
+        {solutionLabel}
       </FadeText>
     </VisualStoryFrame>
   );

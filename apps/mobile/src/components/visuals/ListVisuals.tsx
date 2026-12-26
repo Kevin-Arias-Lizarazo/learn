@@ -144,7 +144,7 @@ export function ListTraverseVisual({ replayKey }: VisualProps) {
   ];
   const markerStart = 1600;
   const markerProps = useAnimatedProps(() => {
-    const pos = framePosition(time.value, frames, centers[0]!, 50);
+    const pos = framePosition(time.value, frames, centers[0]!, 42);
     return {
       cx: pos.x,
       cy: pos.y,
@@ -212,7 +212,7 @@ export function ListTraverseVisual({ replayKey }: VisualProps) {
           </g>
         );
       })}
-      <AnimatedCircle cx={centers[0]!} cy={50} r={10} fill={colors.accent} animatedProps={markerProps} />
+      <AnimatedCircle cx={centers[0]!} cy={42} r={9} fill={colors.accent} animatedProps={markerProps} />
       {steps.map((step, index) => (
         <MarkerNumber
           key={`marker-${step.i}`}
@@ -220,7 +220,7 @@ export function ListTraverseVisual({ replayKey }: VisualProps) {
           time={time}
           frames={frames}
           initialX={centers[0]!}
-          baseY={54}
+          baseY={45}
           start={textWindows[index]!.start}
           end={textWindows[index]!.end}
           hideStart={textWindows[index]!.hideStart}

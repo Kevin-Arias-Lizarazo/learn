@@ -17,26 +17,98 @@ export const GROWTH_LABELS = {
 
 export type GrowthKey = keyof typeof GROWTH_LABELS;
 
+/** Relative work of one kind of growth for any n >= 1. */
+export function growthWork(kind: GrowthKey, n: number): number {
+  switch (kind) {
+    case "constante":
+      return 1;
+    case "logaritmico":
+      return Math.log2(n) + 1;
+    case "lineal":
+      return n;
+    case "cuadratico":
+      return n * n;
+  }
+}
+
 /** Relative work for n = 1..maxN: constant, logarithmic, linear and quadratic. */
 export function growthCurves(maxN = 8): GrowthPoint[] {
   const points: GrowthPoint[] = [];
   for (let n = 1; n <= maxN; n += 1) {
     points.push({
       n,
-      constante: 1,
-      logaritmico: Math.log2(n) + 1,
-      lineal: n,
-      cuadratico: n * n
+      constante: growthWork("constante", n),
+      logaritmico: growthWork("logaritmico", n),
+      lineal: growthWork("lineal", n),
+      cuadratico: growthWork("cuadratico", n)
     });
   }
   return points;
 }
 
-/** Normalize a series to 0..1 so each panel shows its own relative shape. */
+/** Normalize a series to 0..1 relative to its own maximum. */
 export function normalizeCurve(values: readonly number[]): number[] {
   const max = Math.max(...values);
   if (!Number.isFinite(max) || max <= 0) return values.map(() => 0);
   return values.map((value) => value / max);
+}
+
+const GROWTH_ORDER: readonly GrowthKey[] = [
+  "constante",
+  "logaritmico",
+  "lineal",
+  "cuadratico"
+];
+
+export interface GrowthChartPoint {
+  n: number;
+  value: number;
+  /** Height relative to the shared yMax: every series uses the same scale. */
+  ratio: number;
+}
+
+export interface GrowthChartSeries {
+  kind: GrowthKey;
+  points: GrowthChartPoint[];
+  rightEdge: number;
+}
+
+export interface GrowthChart {
+  maxN: number;
+  yMax: number;
+  series: GrowthChartSeries[];
+  rightEdge: Record<GrowthKey, number>;
+  rightEdgeOrder: GrowthKey[];
+}
+
+/**
+ * One shared-scale growth chart: all four series use the real work values
+ * over the same n and the same yMax, so quadratic can exceed the plot top.
+ */
+export function growthChart(maxN = 8, yMax = 9): GrowthChart {
+  if (maxN < 2 || yMax <= 0) {
+    throw new RangeError(`Gráfico de crecimiento inválido: ${maxN}, ${yMax}`);
+  }
+  const points = growthCurves(maxN);
+  const series = GROWTH_ORDER.map((kind) => {
+    const samples = points.map((point) => ({
+      n: point.n,
+      value: point[kind],
+      ratio: point[kind] / yMax
+    }));
+    return {
+      kind,
+      points: samples,
+      rightEdge: samples[samples.length - 1]!.value
+    };
+  });
+  const rightEdge = Object.fromEntries(
+    series.map((item) => [item.kind, item.rightEdge])
+  ) as Record<GrowthKey, number>;
+  const rightEdgeOrder = [...GROWTH_ORDER].sort(
+    (a, b) => rightEdge[a] - rightEdge[b]
+  );
+  return { maxN, yMax, series, rightEdge, rightEdgeOrder };
 }
 
 export const STEP_COUNTER_PROGRAM = [
@@ -121,7 +193,7 @@ export function testCaseResults(): TestCaseResult[] {
     return {
       kind: item.kind,
       label: item.label,
-      program: "doble(n)",
+      program: "programa: ESCRIBIR n + n",
       input: item.input,
       expected: item.expected,
       result,
@@ -131,7 +203,7 @@ export function testCaseResults(): TestCaseResult[] {
 }
 
 export interface AlgorithmCheck {
-  id: "preciso" | "termina" | "correcto";
+  id: "preciso" | "finito" | "correcto";
   title: string;
   question: string;
   lines: readonly string[];
@@ -146,9 +218,9 @@ export function algorithmChecks(): AlgorithmCheck[] {
       lines: ["cada paso", "no deja dudas"]
     },
     {
-      id: "termina",
-      title: "termina",
-      question: "¿termina?",
+      id: "finito",
+      title: "finito",
+      question: "¿finito?",
       lines: ["siempre llega", "al final"]
     },
     {

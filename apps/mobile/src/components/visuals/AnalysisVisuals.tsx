@@ -1,13 +1,13 @@
 import React from "react";
 import Animated, { interpolate, useAnimatedProps, type SharedValue } from "react-native-reanimated";
-import { Circle, Path, Rect } from "react-native-svg";
+import { Circle, ClipPath, Defs, G, Line, Path, Rect } from "react-native-svg";
 import { colors } from "../../theme";
 import { VISUAL_SPECS } from "../../visuals/specs";
 import { dashArray, lineLength } from "../../visuals/geometry";
 import {
   algorithmChecks,
-  growthCurves,
-  normalizeCurve,
+  growthChart,
+  growthWork,
   stepCounterRun,
   testCaseResults,
   type GrowthKey
@@ -36,36 +36,52 @@ interface CurveSeries {
   end: number;
 }
 
-const GROWTH_SERIES: CurveSeries[] = [
-  { kind: "constante", boxId: "constante", color: colors.textMuted, start: 1700, end: 2500 },
-  { kind: "logaritmico", boxId: "logaritmico", color: colors.accent, start: 3500, end: 4500 },
-  { kind: "lineal", boxId: "lineal", color: colors.primaryBright, start: 3500, end: 4500 },
-  { kind: "cuadratico", boxId: "cuadratico", color: colors.warning, start: 5200, end: 6400 }
-];
+const GROWTH_COLORS: Record<GrowthKey, string> = {
+  constante: colors.textMuted,
+  logaritmico: colors.accent,
+  lineal: colors.primaryBright,
+  cuadratico: colors.warning
+};
 
-/** Growth curves: constant, logarithmic, linear and quadratic work as n grows. */
+const GROWTH_WINDOWS: Record<GrowthKey, { start: number; end: number }> = {
+  constante: { start: 1700, end: 2500 },
+  logaritmico: { start: 3400, end: 4600 },
+  lineal: { start: 3400, end: 4600 },
+  cuadratico: { start: 5200, end: 6400 }
+};
+
+/** Growth curves: one shared-scale chart with the four real growth functions. */
 export function GrowthCurvesVisual({ replayKey }: VisualProps) {
   const layout = VISUAL_LAYOUTS["growth-curves"];
   const spec = VISUAL_SPECS["growth-curves"];
   const story = useVisualStory(spec, replayKey);
   const { time, ambient } = story;
+  const plotBox = layoutBox(layout, "plot");
+  const xAxis = layoutText(layout, "xAxis");
+  const yAxis = layoutText(layout, "yAxis");
   const bottom = layoutText(layout, "bottom");
-  const points = growthCurves(8);
-  const series = GROWTH_SERIES.map((item) => {
-    const box = layoutBox(layout, item.boxId);
+  const chart = growthChart(8, 9);
+  const plotLeft = plotBox.x + 14;
+  const plotRight = plotBox.x + plotBox.w - 10;
+  const plotTop = plotBox.y + 10;
+  const plotBottom = plotBox.y + plotBox.h - 8;
+  const series = chart.series.map((item) => {
     const label = layoutText(layout, item.kind);
-    const values = points.map((point) => point[item.kind]);
-    const normalized = normalizeCurve(values);
-    const plotLeft = box.x + 14;
-    const plotRight = box.x + box.w - 14;
-    const plotTop = box.y + 26;
-    const plotBottom = box.y + box.h - 8;
-    const curve = normalized.map((value, index) => ({
-      x: plotLeft + (index / (points.length - 1)) * (plotRight - plotLeft),
-      y: plotBottom - value * (plotBottom - plotTop)
-    }));
+    const window = GROWTH_WINDOWS[item.kind];
+    // Sampled finely so the curves look smooth; same scale for all four.
+    const curve = Array.from({ length: 43 }, (_, index) => {
+      const share = index / 42;
+      const work = growthWork(item.kind, 1 + share * (chart.maxN - 1));
+      return {
+        x: plotLeft + share * (plotRight - plotLeft),
+        y: plotBottom - (work / chart.yMax) * (plotBottom - plotTop)
+      };
+    });
     const path = curve
-      .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
+      .map(
+        (point, index) =>
+          `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`
+      )
       .join(" ");
     let length = 0;
     for (let index = 1; index < curve.length; index += 1) {
@@ -73,46 +89,100 @@ export function GrowthCurvesVisual({ replayKey }: VisualProps) {
       const current = curve[index]!;
       length += lineLength(previous.x, previous.y, current.x, current.y);
     }
-    return { ...item, box, label, path, length };
+    return {
+      kind: item.kind,
+      color: GROWTH_COLORS[item.kind],
+      window,
+      label,
+      path,
+      length
+    };
   });
 
   return (
     <VisualStoryFrame story={story} label={spec.label}>
-      {series.map((item, index) => (
-        <React.Fragment key={item.kind}>
-          <RevealRect
-            box={item.box}
-            rx={12}
-            fill={colors.surface}
-            stroke={colors.border}
-            time={time}
-            ambient={ambient}
-            start={150 + index * 170}
-            end={800 + index * 170}
-            doneStart={6600}
-            doneEnd={7000}
-          />
-          <FadeText
-            x={item.label.x}
-            y={item.label.y}
-            fontSize={item.label.fontSize}
-            textAnchor={item.label.anchor}
-            fill={item.color}
-            fontWeight="800"
-            time={time}
-            start={250 + index * 160}
-            end={800 + index * 160}>
-            {item.label.text}
-          </FadeText>
+      <Defs>
+        <ClipPath id="growth-plot-clip">
+          <Rect x={plotBox.x} y={plotBox.y} width={plotBox.w} height={plotBox.h} rx={12} />
+        </ClipPath>
+      </Defs>
+      <RevealRect
+        box={plotBox}
+        rx={12}
+        fill={colors.surface}
+        stroke={colors.border}
+        time={time}
+        ambient={ambient}
+        start={0}
+        end={850}
+        doneStart={6600}
+        doneEnd={7000}
+      />
+      <Line
+        x1={plotLeft}
+        y1={plotTop}
+        x2={plotLeft}
+        y2={plotBottom}
+        stroke={colors.border}
+        strokeWidth={1.4}
+      />
+      <Line
+        x1={plotLeft}
+        y1={plotBottom}
+        x2={plotRight}
+        y2={plotBottom}
+        stroke={colors.border}
+        strokeWidth={1.4}
+      />
+      <FadeText
+        x={yAxis.x}
+        y={yAxis.y}
+        fontSize={yAxis.fontSize}
+        textAnchor={yAxis.anchor}
+        fill={colors.textMuted}
+        time={time}
+        start={100}
+        end={650}>
+        {yAxis.text}
+      </FadeText>
+      <FadeText
+        x={xAxis.x}
+        y={xAxis.y}
+        fontSize={xAxis.fontSize}
+        textAnchor={xAxis.anchor}
+        fill={colors.textMuted}
+        time={time}
+        start={150}
+        end={700}>
+        {xAxis.text}
+      </FadeText>
+      <G clipPath="url(#growth-plot-clip)">
+        {series.map((item) => (
           <CurvePath
+            key={item.kind}
             path={item.path}
             length={item.length}
             color={item.color}
             time={time}
-            start={item.start}
-            end={item.end}
+            start={item.window.start}
+            end={item.window.end}
           />
-        </React.Fragment>
+        ))}
+      </G>
+      {series.map((item) => (
+        <FadeText
+          key={`label-${item.kind}`}
+          x={item.label.x}
+          y={item.label.y}
+          fontSize={item.label.fontSize}
+          textAnchor={item.label.anchor}
+          fill={item.color}
+          fontWeight="800"
+          time={time}
+          start={item.window.start}
+          end={item.window.start + 450}>
+          {item.label.text}
+        </FadeText>
       ))}
       <FadeText
         x={bottom.x}
@@ -482,7 +552,7 @@ export function TestCasesVisual({ replayKey }: VisualProps) {
 }
 
 interface PropertyCard {
-  id: "preciso" | "termina" | "correcto";
+  id: "preciso" | "finito" | "correcto";
   boxId: string;
   titleId: string;
   descIds: readonly string[];
@@ -504,7 +574,7 @@ const PROPERTY_CARDS: PropertyCard[] = [
     checkStart: 2350
   },
   {
-    id: "termina",
+    id: "finito",
     boxId: "finish",
     titleId: "titleT",
     descIds: ["descT1", "descT2"],

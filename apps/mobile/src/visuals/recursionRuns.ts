@@ -31,13 +31,13 @@ export function factorialTrace(n: number): RecursionTrace {
     calls.push({
       depth: n - arg + 1,
       arg,
-      label: `fact(${arg})`,
+      label: `factorial(${arg})`,
       base: arg === 0
     });
   }
   const base = calls[calls.length - 1]!;
   const returns: RecursionReturn[] = [
-    { depth: base.depth, arg: 0, value: 1, label: "fact(0) = 1" }
+    { depth: base.depth, arg: 0, value: 1, label: "factorial(0) = 1" }
   ];
   let value = 1;
   for (let arg = 1; arg <= n; arg += 1) {
@@ -46,60 +46,52 @@ export function factorialTrace(n: number): RecursionTrace {
       depth: n - arg + 1,
       arg,
       value,
-      label: `fact(${arg}) = ${value}`
+      label: `factorial(${arg}) = ${value}`
     });
   }
   return { calls, base, returns, result: value };
 }
 
-export interface DivideConquerLevel {
-  kind: "split" | "solve" | "join";
-  sizes: readonly number[];
-  from?: readonly number[];
+export const DIVIDE_VALUES = [4, 9, 2, 7] as const;
+
+export interface DivideHalfResult {
+  values: number[];
+  result: number;
 }
 
-export interface DivideConquerTrace {
-  problem: number;
-  base: number;
-  levels: DivideConquerLevel[];
+export interface DivideConquerMaxRun {
+  values: number[];
+  split: { left: number[]; right: number[] };
+  leaves: number[][];
+  halves: DivideHalfResult[];
+  results: [number, number];
   final: number;
 }
 
-/** Split until pieces are small, solve the pieces, join them back in pairs. */
-export function divideConquerTrace(size = 8, base = 2): DivideConquerTrace {
-  if (!Number.isInteger(size) || size < 1) {
-    throw new RangeError(`Tamaño inválido: ${size}`);
+/**
+ * Concrete divide and conquer for the largest value: split the list in halves,
+ * solve each half, and join the two half answers into the final maximum.
+ */
+export function divideConquerMaximum(
+  values: readonly number[]
+): DivideConquerMaxRun {
+  if (values.length < 2) {
+    throw new RangeError(`Se esperaban al menos dos valores: ${values.length}`);
   }
-  const levels: DivideConquerLevel[] = [];
-  let current: number[] = [size];
-  while (current.some((part) => part > base)) {
-    const next: number[] = [];
-    for (const part of current) {
-      if (part > base) {
-        const left = Math.floor(part / 2);
-        next.push(left, part - left);
-      } else {
-        next.push(part);
-      }
-    }
-    levels.push({ kind: "split", sizes: next, from: [...current] });
-    current = next;
-  }
-  levels.push({ kind: "solve", sizes: [...current] });
-  while (current.length > 1) {
-    const next: number[] = [];
-    for (let index = 0; index < current.length; index += 2) {
-      const left = current[index]!;
-      const right = current[index + 1];
-      next.push(right === undefined ? left : left + right);
-    }
-    levels.push({ kind: "join", sizes: next, from: [...current] });
-    current = next;
-  }
+  const middle = Math.floor(values.length / 2);
+  const left = values.slice(0, middle);
+  const right = values.slice(middle);
+  const leftResult = Math.max(...left);
+  const rightResult = Math.max(...right);
   return {
-    problem: size,
-    base,
-    levels,
-    final: current[0] ?? 0
+    values: [...values],
+    split: { left: [...left], right: [...right] },
+    leaves: values.map((value) => [value]),
+    halves: [
+      { values: [...left], result: leftResult },
+      { values: [...right], result: rightResult }
+    ],
+    results: [leftResult, rightResult],
+    final: Math.max(leftResult, rightResult)
   };
 }
