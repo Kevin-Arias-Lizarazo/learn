@@ -1,22 +1,24 @@
 import { Path, PlannedStage, validateStageGraph } from "@learn/shared";
 import { stageTGS } from "./systems/index.js";
 import { stagePseudocode } from "./pseudocode/index.js";
+import { stageAlgorithms } from "./algorithms/index.js";
 
-export const CONTENT_VERSION = "0.4.0";
+export const CONTENT_VERSION = "0.5.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
  * Stages are authored data validated against the shared Zod schema, so a
  * content mistake fails loudly at load time instead of in the app.
  *
- * Only TGS and pseudocode are playable for now. Each section lives in its
- * own folder with one file per topic and an index that orders the topics.
+ * TGS, pseudocode and the bases of algorithms are playable. Each section
+ * lives in its own folder with one file per topic and an index that orders
+ * the topics.
  */
 export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms]
 });
 
 /**
@@ -27,16 +29,10 @@ export const LEARN_PATH = Path.parse({
  */
 export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
   {
-    id: "planned-algorithms",
-    title: "Bases de algoritmos",
-    description: "Qué es un algoritmo, cómo se construye paso a paso y cómo evaluar su lógica.",
-    dependsOn: ["stage-pseudocode"]
-  },
-  {
     id: "planned-data-structures",
     title: "Estructuras de datos",
     description: "Vectores, listas, pilas, colas y mapas: cómo organizar la información para operar con ella.",
-    dependsOn: ["planned-algorithms"]
+    dependsOn: ["stage-algorithms"]
   },
   {
     id: "planned-paradigms",

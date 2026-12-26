@@ -31,6 +31,22 @@ const SYSTEM_VISUALS = [
   "process-map"
 ];
 /** Explicit list of code visuals the systems section must not use. */
+const ALGORITHM_VISUALS = [
+  "list-boxes",
+  "list-traverse",
+  "list-maximum",
+  "linear-search",
+  "binary-search",
+  "selection-sort",
+  "bubble-sort",
+  "insertion-sort",
+  "growth-curves",
+  "step-counter",
+  "recursion-stack",
+  "divide-conquer",
+  "test-cases",
+  "algorithm-properties"
+];
 const CODE_VISUALS = [
   "algorithm-steps",
   "screen-output",
@@ -59,16 +75,23 @@ const CODE_VISUALS = [
 
 describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
-    expect(LEARN_PATH.stages).toHaveLength(2);
+    expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
+    expect(CONTENT_VERSION).toBe("0.5.0");
   });
 
-  it("only TGS and pseudocode are playable, with pseudocode depending on TGS", () => {
-    expect(LEARN_PATH.stages.map((s) => s.id)).toEqual(["stage-tgs", "stage-pseudocode"]);
+  it("TGS, pseudocode and bases de algoritmos are playable in order", () => {
+    expect(LEARN_PATH.stages.map((s) => s.id)).toEqual([
+      "stage-tgs",
+      "stage-pseudocode",
+      "stage-algorithms"
+    ]);
     const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
     const pseudocode = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
+    const algorithms = LEARN_PATH.stages.find((s) => s.id === "stage-algorithms")!;
     expect(tgs.dependsOn).toEqual([]);
     expect(pseudocode.dependsOn).toEqual(["stage-tgs"]);
+    expect(algorithms.dependsOn).toEqual(["stage-pseudocode"]);
   });
 
   it("groups phases into topics with an id, title, description and at least one lesson each", () => {
@@ -112,8 +135,12 @@ describe("seed content", () => {
     );
   });
 
-  it("planned sections cover every S5 topic with id, title, description and dependsOn", () => {
-    expect(PLANNED_STAGES).toHaveLength(8);
+  it("planned sections cover the remaining S5 topics with id, title, description and dependsOn", () => {
+    expect(PLANNED_STAGES).toHaveLength(7);
+    expect(PLANNED_STAGES.some((s) => s.id === "planned-algorithms")).toBe(false);
+    expect(
+      PLANNED_STAGES.find((s) => s.id === "planned-data-structures")!.dependsOn
+    ).toEqual(["stage-algorithms"]);
     for (const stage of PLANNED_STAGES) {
       expect(stage.id.length).toBeGreaterThan(0);
       expect(stage.title.length).toBeGreaterThan(0);
@@ -122,7 +149,6 @@ describe("seed content", () => {
     }
     const titles = PLANNED_STAGES.map((s) => s.title.toLowerCase()).join(" | ");
     for (const keyword of [
-      "algoritmo",
       "paradigmas",
       "objetos",
       "funcional",
@@ -136,7 +162,9 @@ describe("seed content", () => {
   });
 
   it("every planned section ultimately depends on pseudocode", () => {
-    const byId = new Map(PLANNED_STAGES.map((s) => [s.id, s]));
+    const byId = new Map(
+      [...LEARN_PATH.stages, ...PLANNED_STAGES].map((s) => [s.id, s])
+    );
     for (const stage of PLANNED_STAGES) {
       const seen = new Set<string>();
       const stack = [...stage.dependsOn];
@@ -188,8 +216,8 @@ describe("seed content", () => {
     ).toThrow();
   });
 
-  it("classifies every card visual as either systems or code", () => {
-    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS].sort();
+  it("classifies every card visual as systems, pseudocode or algorithms", () => {
+    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS, ...ALGORITHM_VISUALS].sort();
     expect(new Set(classified).size).toBe(classified.length);
     expect(classified).toEqual([...LESSON_CARD_VISUALS].sort());
   });
@@ -254,6 +282,7 @@ describe("seed content", () => {
         expect(card.visual, `${lesson.id}: ${card.title}`).toBeDefined();
         expect(LESSON_CARD_VISUALS).toContain(card.visual);
         expect(CODE_VISUALS).not.toContain(card.visual);
+        expect(ALGORITHM_VISUALS).not.toContain(card.visual);
         usedVisuals.add(card.visual!);
       }
     }
@@ -277,11 +306,37 @@ describe("seed content", () => {
         expect(words.length, `${lesson.id}: ${card.title}`).toBeLessThanOrEqual(40);
         expect(card.visual, `${lesson.id}: ${card.title}`).toBeDefined();
         expect(LESSON_CARD_VISUALS).toContain(card.visual);
+        expect(CODE_VISUALS).toContain(card.visual);
         expect(SYSTEM_VISUALS).not.toContain(card.visual);
         usedVisuals.add(card.visual!);
       }
     }
     expect(usedVisuals.size, "pseudocode section uses varied visuals").toBeGreaterThanOrEqual(6);
+  });
+
+  it("algorithm lessons keep cards, fitting visuals, a soundscape and 3-4 exercises each", () => {
+    const stage = LEARN_PATH.stages.find((s) => s.id === "stage-algorithms")!;
+    const usedVisuals = new Set<string>();
+    for (const lesson of stageLessons(stage)) {
+      expect(lesson.cards, lesson.id).toBeDefined();
+      expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
+      expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
+      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(LESSON_SOUNDSCAPES).toContain(lesson.soundscape);
+      for (const card of lesson.cards!) {
+        expect(card.title.trim().length).toBeGreaterThan(0);
+        expect(card.text.trim().length).toBeGreaterThan(0);
+        const words = card.text.trim().split(/\s+/);
+        expect(words.length, `${lesson.id}: ${card.title}`).toBeLessThanOrEqual(40);
+        expect(card.visual, `${lesson.id}: ${card.title}`).toBeDefined();
+        expect(LESSON_CARD_VISUALS).toContain(card.visual);
+        expect(ALGORITHM_VISUALS).toContain(card.visual);
+        expect(SYSTEM_VISUALS).not.toContain(card.visual);
+        usedVisuals.add(card.visual!);
+      }
+    }
+    expect(usedVisuals.size, "algorithm section uses varied visuals").toBeGreaterThanOrEqual(6);
   });
 
   it("uses every soundscape across the playable lessons", () => {
@@ -324,8 +379,9 @@ describe("seed content", () => {
         expect(() => Exercise.parse(exercise)).not.toThrow();
       }
     }
-    // Program outputs in the pseudocode section keep the strict single-answer rule.
-    for (const lesson of stageLessons(pseudo)) {
+    // Program outputs in pseudocode and algorithms keep the strict single-answer rule.
+    const algorithms = LEARN_PATH.stages.find((s) => s.id === "stage-algorithms")!;
+    for (const lesson of [...stageLessons(pseudo), ...stageLessons(algorithms)]) {
       for (const exercise of lesson.exercises) {
         if (exercise.kind === "predict_output") {
           expect(exercise.acceptedOutputs.length, exercise.id).toBeGreaterThan(0);

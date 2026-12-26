@@ -20,7 +20,7 @@ const SYNTAX_RULES: ReadonlyArray<{ concept: string; pattern: RegExp }> = [
   { concept: "para-bucle", pattern: /\bPARA\b/ },
   { concept: "para-paso", pattern: /\bPASO\b/ },
   { concept: "operador-mod", pattern: /\bMOD\b/ },
-  { concept: "operadores-logicos", pattern: /\bY\b|\bO\b|(?<!SI )\bNO\b/ },
+  { concept: "operadores-logicos", pattern: /\bY\b|\bO\b(?!\s*\()|(?<!SI )\bNO\b/ },
   { concept: "funcion", pattern: /\bFUNCION\b/ },
   { concept: "fin-funcion", pattern: /\bFIN\s+FUNCION\b/ },
   { concept: "retornar", pattern: /\bRETORNAR\b/ },
@@ -28,7 +28,16 @@ const SYNTAX_RULES: ReadonlyArray<{ concept: string; pattern: RegExp }> = [
     concept: "parentesis-precedencia",
     pattern: /\([^()]*[+\-*/<>=!][^()]*\)/
   },
-  { concept: "arreglos", pattern: /\bARREGLO\b|\bARRAY\b|\[[^\]]+\]/ },
+  { concept: "arreglos", pattern: /\bARREGLO\b|\bARRAY\b/ },
+  { concept: "listas", pattern: /(?<![\p{L}\p{N}_\]])\[[^\]\n]*\]/u },
+  {
+    concept: "posicion-lista",
+    pattern: /\b[\p{L}_][\p{L}\p{N}_]*\[[^\]\n]+\]/u
+  },
+  { concept: "longitud-lista", pattern: /\bLONGITUD\b/ },
+  { concept: "division-entera", pattern: /\bDIV\b/ },
+  { concept: "notacion-o", pattern: /\bO\s*\(\s*[^()\n]+\s*\)/ }, 
+  { concept: "recursion", pattern: /\brecursi[oó]n\b|\brecursiv[oa]s?\b/i },
   { concept: "comparaciones", pattern: /==|!=|>=|<=|(?<![-])<(?!-)|(?<![-])>(?!-)/ },
   {
     concept: "expresiones-aritmeticas",
@@ -37,11 +46,30 @@ const SYNTAX_RULES: ReadonlyArray<{ concept: string; pattern: RegExp }> = [
   }
 ];
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function detectRecursiveFunction(text: string): boolean {
+  const header = /\bFUNCION\s+([\p{L}_][\p{L}\p{N}_]*)\s*\(/gu;
+  let match: RegExpExecArray | null;
+  while ((match = header.exec(text)) !== null) {
+    const name = match[1]!;
+    const bodyStart = header.lastIndex;
+    const endIndex = text.indexOf("FIN FUNCION", bodyStart);
+    const body = endIndex === -1 ? text.slice(bodyStart) : text.slice(bodyStart, endIndex);
+    const call = new RegExp(`\\b${escapeRegExp(name)}\\s*\\(`, "u");
+    if (call.test(body)) return true;
+  }
+  return false;
+}
+
 export function detectPseudocodeConcepts(text: string): Set<string> {
   const found = new Set<string>();
   for (const rule of SYNTAX_RULES) {
     if (rule.pattern.test(text)) found.add(rule.concept);
   }
+  if (detectRecursiveFunction(text)) found.add("recursion");
   return found;
 }
 
@@ -135,22 +163,18 @@ export function pseudocodeGuardViolations(stages: readonly GuardStage[]): string
       for (const lesson of topic.lessons) {
         for (const card of lesson.cards ?? []) {
           for (const concept of card.teaches) taught.add(concept);
-          for (const text of [card.title, card.text]) {
-            for (const concept of detectPseudocodeConcepts(text)) {
-              if (!taught.has(concept)) {
-                violations.push(
-                  `Card "${card.title}" in lesson "${lesson.id}" uses pseudocode concept "${concept}" before declaring and teaching it`
-                );
-              }
+          const cardText = `${card.title}\n${card.text}`;
+          for (const concept of detectPseudocodeConcepts(cardText)) {
+            if (!taught.has(concept)) {
+              violations.push(
+                `Card "${card.title}" in lesson "${lesson.id}" uses pseudocode concept "${concept}" before declaring and teaching it`
+              );
             }
           }
         }
         for (const exercise of lesson.exercises) {
           const declared = new Set([exercise.concept, ...exercise.requires]);
-          const detected = new Set<string>();
-          for (const text of exerciseTexts(exercise)) {
-            for (const concept of detectPseudocodeConcepts(text)) detected.add(concept);
-          }
+          const detected = detectPseudocodeConcepts(exerciseTexts(exercise).join("\n"));
           for (const concept of detected) {
             if (!declared.has(concept)) {
               violations.push(
@@ -335,6 +359,96 @@ describe("pseudocode syntax guard: funciones, lógica y precedencia", () => {
     expect(violations).toMatch(/estructura-algoritmo/);
     expect(violations).toMatch(/escribir-salida/);
     expect(violations).toMatch(/expresiones-aritmeticas/);
+  });
+});
+
+describe("pseudocode syntax guard: listas, división entera, recursión y notación O", () => {
+  it("detects lists, positions, LONGITUD, DIV, recursion and O(...)", () => {
+    expect([...detectPseudocodeConcepts("numeros <- [4, 8, 15]")]).toEqual(
+      expect.arrayContaining(["listas", "asignacion"])
+    );
+    expect([...detectPseudocodeConcepts("ESCRIBIR numeros[1]")]).toEqual(
+      expect.arrayContaining(["posicion-lista", "escribir-salida"])
+    );
+    expect([...detectPseudocodeConcepts("ESCRIBIR LONGITUD(numeros)")]).toEqual(
+      expect.arrayContaining(["longitud-lista", "escribir-salida"])
+    );
+    expect([...detectPseudocodeConcepts("ESCRIBIR 7 DIV 2")]).toEqual(
+      expect.arrayContaining(["division-entera", "escribir-salida"])
+    );
+    const notation = detectPseudocodeConcepts("crece como O(n) y a veces como O(1)");
+    expect(notation).toContain("notacion-o");
+    expect(notation).not.toContain("operadores-logicos");
+    const recursive = [
+      "FUNCION factorial(n)",
+      "  SI n == 0 ENTONCES",
+      "    RETORNAR 1",
+      "  FIN SI",
+      "  RETORNAR n * factorial(n - 1)",
+      "FIN FUNCION"
+    ].join("\n");
+    expect([...detectPseudocodeConcepts(recursive)]).toEqual(
+      expect.arrayContaining(["recursion", "funcion", "fin-funcion", "retornar"])
+    );
+    expect([...detectPseudocodeConcepts("Una función recursiva se llama a sí misma")]).toContain(
+      "recursion"
+    );
+  });
+
+  it("rejects new syntax used before a card teaches it", () => {
+    const fixtureStage: GuardStage = {
+      id: "stage-new-syntax",
+      dependsOn: [],
+      topics: [
+        {
+          id: "new-t1",
+          lessons: [
+            {
+              id: "new-l1",
+              cards: [
+                {
+                  title: "Sin enseñar",
+                  text: "numeros <- [4, 8]; ESCRIBIR numeros[1]; ESCRIBIR LONGITUD(numeros); ESCRIBIR 7 DIV 2; ESCRIBIR O(n).",
+                  teaches: ["definicion-sistema"]
+                }
+              ],
+              exercises: [
+                {
+                  id: "new-l1-e1",
+                  kind: "predict_output",
+                  prompt: "¿Qué muestra?",
+                  code: [
+                    "FUNCION f(n)",
+                    "  SI n == 0 ENTONCES",
+                    "    RETORNAR 1",
+                    "  FIN SI",
+                    "  RETORNAR n * f(n - 1)",
+                    "FIN FUNCION",
+                    "INICIO",
+                    "  ESCRIBIR f(3)",
+                    "FIN"
+                  ],
+                  concept: "definicion-sistema",
+                  requires: []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+    const message = pseudocodeGuardViolations([fixtureStage]).join("\n");
+    for (const concept of [
+      "listas",
+      "posicion-lista",
+      "longitud-lista",
+      "division-entera",
+      "notacion-o"
+    ]) {
+      expect(message, concept).toContain(`"${concept}"`);
+    }
+    expect(message).toContain("new-l1-e1");
+    expect(message).toContain('"recursion"');
   });
 });
 

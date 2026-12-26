@@ -1,0 +1,433 @@
+import type { Topic } from "@learn/shared";
+
+/** Listas */
+export const listas: Topic = {
+  id: "algo-listas",
+  title: "Listas",
+  description:
+    "Varios valores en fila bajo un nombre: posiciones desde 1, cambio de un valor y LONGITUD.",
+  lessons: [
+    {
+      id: "algo-listas-1",
+      title: "Qué es una lista",
+      summary:
+        "Una lista guarda varios valores en fila bajo un nombre. Se escribe entre corchetes y sus posiciones empiezan en 1.",
+      cards: [
+        {
+          title: "Varios valores en fila",
+          text: "Una lista guarda varios valores en fila bajo un nombre. Se escribe entre corchetes: numeros <- [4, 8, 15]. Las posiciones empiezan en 1, así que numeros[1] es 4.",
+          visual: "list-boxes",
+          teaches: ["listas", "posicion-lista"]
+        },
+        {
+          title: "Un nombre, varios valores",
+          text: "La lista se guarda en una variable y cada posición tiene un valor. En [6, 2, 9] hay tres valores: la posición 1 es 6, la 2 es 2 y la 3 es 9.",
+          visual: "list-boxes",
+          teaches: ["listas", "posicion-lista"]
+        },
+        {
+          title: "Ejemplo completo",
+          text: "Ejemplo completo: INICIO; edades <- [12, 15, 18]; ESCRIBIR edades[2]; FIN. La salida es 15 porque la posición 2 guarda ese valor.",
+          visual: "list-boxes",
+          teaches: ["listas", "posicion-lista"]
+        }
+      ],
+      soundscape: "orbit",
+      difficulty: 111,
+      exercises: [
+        {
+          kind: "mc",
+          id: "algo-listas-1-e1",
+          prompt: "¿Qué valor guarda la posición 2 de la lista notas <- [7, 9, 4]?",
+          options: ["7", "4", "2", "9"],
+          correctIndex: 3,
+          explanation:
+            "La posición 1 guarda 7, la posición 2 guarda 9 y la 3 guarda 4. El error típico es contar desde cero o responder el número de la posición.",
+          concept: "listas",
+          requires: ["posicion-lista", "asignacion"]
+        },
+        {
+          kind: "fill_blank",
+          id: "algo-listas-1-e2",
+          prompt: "Completá la lista para que la posición 2 guarde 20:",
+          codeTemplate: ["INICIO", "  precios <- [___]", "  ESCRIBIR precios[2]", "FIN"],
+          blanks: [{ options: ["10, 20, 30", "20, 10, 30", "10, 30, 20"], correctIndex: 0 }],
+          explanation:
+            "Con 10, 20, 30 el valor de la posición 2 es 20. El error típico es poner 20 primero y leer la posición 1 en lugar de la 2.",
+          concept: "listas",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "posicion-lista",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "predict_output",
+          id: "algo-listas-1-e3",
+          prompt: "¿Qué número muestra el algoritmo al leer la lista?",
+          code: ["INICIO", "  letras <- [5, 8]", "  ESCRIBIR letras[1]", "FIN"],
+          acceptedOutputs: ["5"],
+          explanation:
+            "La posición 1 es el primer valor de la lista, que es 5. El error típico es leer la posición 2 por creer que se empieza en cero.",
+          concept: "posicion-lista",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "listas",
+            "escribir-salida"
+          ]
+        }
+      ]
+    },
+    {
+      id: "algo-listas-2",
+      title: "Leer posiciones",
+      summary:
+        "Leer una posición es pedir el valor que está en ese lugar de la lista. Las posiciones empiezan en 1 y terminan en LONGITUD.",
+      cards: [
+        {
+          title: "Posiciones desde 1",
+          text: "Las posiciones de una lista empiezan en 1, no en 0. Si la lista tiene tres valores, sus posiciones son 1, 2 y 3; no existe la posición 0.",
+          visual: "list-boxes",
+          teaches: ["posicion-lista", "listas"]
+        },
+        {
+          title: "Leer una posición",
+          text: "Para leer una posición escribí el nombre de la lista y la posición entre corchetes: colores[3]. Eso entrega el valor que está en ese lugar, no la lista entera.",
+          visual: "list-boxes",
+          teaches: ["posicion-lista"]
+        },
+        {
+          title: "Ejemplo completo",
+          text: "Ejemplo completo: INICIO; dias <- [\"lunes\", \"martes\", \"miércoles\"]; ESCRIBIR dias[3]; FIN. Muestra miércoles, que ocupa la posición 3.",
+          visual: "list-boxes",
+          teaches: ["posicion-lista", "listas"]
+        }
+      ],
+      soundscape: "memory",
+      difficulty: 112,
+      exercises: [
+        {
+          kind: "mc",
+          id: "algo-listas-2-e1",
+          prompt: "Si valores <- [4, 7, 1], ¿qué pasa al leer valores[4]?",
+          options: ["No existe esa posición porque la lista tiene tres", "Da 0 porque la posición está fuera de rango", "Da la lista completa otra vez desde el inicio", "Da el último valor de la lista sin avisar"],
+          correctIndex: 0,
+          explanation:
+            "La lista tiene tres posiciones, así que la posición 4 no existe y leerla es un error. El error típico es contar una posición de más o creer que la lista da la vuelta.",
+          concept: "posicion-lista",
+          requires: ["listas", "asignacion"]
+        },
+        {
+          kind: "order_steps",
+          id: "algo-listas-2-e2",
+          prompt: "Ordená el algoritmo que muestra el valor de la posición 2:",
+          steps: [
+            "INICIO",
+            "numeros <- [2, 4, 6]",
+            "pos <- numeros[2]",
+            "ESCRIBIR pos",
+            "FIN"
+          ],
+          explanation:
+            "Primero se arma la lista, después se lee la posición 2 en pos y al final se muestra ese valor. El error típico es mostrar antes de guardar el valor leído.",
+          concept: "posicion-lista",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "listas",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "predict_output",
+          id: "algo-listas-2-e3",
+          prompt: "¿Qué nombre muestra el algoritmo al leer la lista?",
+          code: ["INICIO", "  nombres <- [\"Ana\", \"Sol\", \"Leo\"]", "  ESCRIBIR nombres[1]", "FIN"],
+          acceptedOutputs: ["Ana"],
+          explanation:
+            "La posición 1 guarda a Ana, el primer nombre de la lista. El error típico es elegir Sol por contar desde cero.",
+          concept: "posicion-lista",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "listas",
+            "escribir-salida"
+          ]
+        }
+      ]
+    },
+    {
+      id: "algo-listas-3",
+      title: "Cambiar y medir",
+      summary:
+        "Cambiar una posición reemplaza solo ese valor y LONGITUD devuelve cuántos valores tiene la lista.",
+      cards: [
+        {
+          title: "Cambiar una posición",
+          text: "Para cambiar un valor de la lista escribí la posición a la izquierda: numeros[2] <- 10. Solo se reemplaza esa posición; las demás quedan igual.",
+          visual: "list-boxes",
+          teaches: ["modificar-lista", "posicion-lista", "listas"]
+        },
+        {
+          title: "Cuántos valores hay",
+          text: "LONGITUD(numeros) devuelve cuántos valores tiene la lista. Si numeros <- [4, 8, 15], entonces LONGITUD(numeros) es 3.",
+          visual: "list-boxes",
+          teaches: ["longitud-lista", "listas"]
+        },
+        {
+          title: "Ejemplo completo",
+          text: "Ejemplo completo: INICIO; numeros <- [1, 2, 3]; numeros[2] <- 9; ESCRIBIR numeros[2]; ESCRIBIR LONGITUD(numeros); FIN. Muestra 9 y después 3.",
+          visual: "list-boxes",
+          teaches: ["modificar-lista", "longitud-lista"]
+        }
+      ],
+      soundscape: "terminal",
+      difficulty: 113,
+      exercises: [
+        {
+          kind: "fill_blank",
+          id: "algo-listas-3-e1",
+          prompt: "Completá la posición para que el algoritmo muestre 10:",
+          codeTemplate: [
+            "INICIO",
+            "  numeros <- [3, 6, 9]",
+            "  numeros[___] <- 10",
+            "  ESCRIBIR numeros[2]",
+            "FIN"
+          ],
+          blanks: [{ options: ["3", "2", "1"], correctIndex: 1 }],
+          explanation:
+            "Cambiar la posición 2 reemplaza el 6 por 10 y la salida muestra eso. El error típico es cambiar la posición 1 o la 3 y dejar el 6 en su lugar.",
+          concept: "modificar-lista",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "listas",
+            "posicion-lista",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "mc",
+          id: "algo-listas-3-e2",
+          prompt: "Si colores <- [\"rojo\", \"verde\", \"azul\"], ¿cuánto vale LONGITUD(colores)?",
+          options: ["Un solo valor", "Tres valores", "Dos valores", "Cuatro valores"],
+          correctIndex: 1,
+          explanation:
+            "La lista tiene tres valores, así que LONGITUD devuelve tres. El error típico es confundir la cantidad con la posición del último valor.",
+          concept: "longitud-lista",
+          requires: ["listas", "asignacion"]
+        },
+        {
+          kind: "predict_output",
+          id: "algo-listas-3-e3",
+          prompt: "¿Qué número muestra el algoritmo después de cambiar la lista?",
+          code: [
+            "INICIO",
+            "  datos <- [5, 7, 9, 11]",
+            "  datos[1] <- 20",
+            "  ESCRIBIR datos[1] + LONGITUD(datos)",
+            "FIN"
+          ],
+          acceptedOutputs: ["24"],
+          explanation:
+            "La posición 1 pasa a valer 20 y la lista tiene cuatro valores, así que la suma da 24. El error típico es sumar el valor viejo o contar tres posiciones por error.",
+          concept: "modificar-lista",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "listas",
+            "posicion-lista",
+            "longitud-lista",
+            "expresiones-aritmeticas",
+            "escribir-salida"
+          ]
+        }
+      ]
+    },
+    {
+      id: "algo-listas-4",
+      title: "Listas en un caso nuevo",
+      summary:
+        "En una lista de precios o de turnos se leen posiciones, se cambia un valor y se consulta el largo con LONGITUD.",
+      cards: [
+        {
+          title: "Lista de precios",
+          text: "En una lista de precios podés guardar lo que cuesta cada producto. La posición 1 es el primer producto y LONGITUD(precios) te dice cuántos hay.",
+          visual: "list-boxes",
+          teaches: ["uso-listas", "listas", "posicion-lista", "longitud-lista"]
+        },
+        {
+          title: "Actualizar un precio",
+          text: "Si cambia el precio de un producto reemplazá solo su posición: precios[2] <- 350. Ejemplo completo: INICIO; precios <- [100, 200]; precios[2] <- 350; ESCRIBIR precios[2]; FIN.",
+          visual: "list-boxes",
+          teaches: ["uso-listas", "modificar-lista"]
+        },
+        {
+          title: "Leer el último",
+          text: "Para leer el último valor usá la posición LONGITUD(lista). Ejemplo completo: INICIO; marcas <- [\"A\", \"B\", \"C\"]; ESCRIBIR marcas[LONGITUD(marcas)]; FIN. Muestra C.",
+          visual: "list-boxes",
+          teaches: ["uso-listas", "longitud-lista", "posicion-lista"]
+        }
+      ],
+      soundscape: "network",
+      difficulty: 114,
+      exercises: [
+        {
+          kind: "mc",
+          id: "algo-listas-4-e1",
+          prompt:
+            "Tenés turnos <- [\"Ana\", \"Beto\", \"Caro\"] y querés cambiar a Beto por Dani. ¿Qué escribís?",
+          options: ["turnos[3] <- \"Dani\"", "turnos <- \"Dani\"", "turnos[2] <- \"Dani\"", "turnos[1] <- \"Dani\""],
+          correctIndex: 2,
+          explanation:
+            "Beto ocupa la posición 2, así que se reemplaza esa posición por Dani. El error típico es usar la posición 1 porque se piensa en el segundo lugar desde cero.",
+          concept: "uso-listas",
+          requires: [
+            "listas",
+            "posicion-lista",
+            "modificar-lista",
+            "asignacion"
+          ]
+        },
+        {
+          kind: "predict_output",
+          id: "algo-listas-4-e2",
+          prompt: "¿Qué cantidad muestra el algoritmo después de actualizar el stock?",
+          code: [
+            "INICIO",
+            "  stock <- [4, 7, 2]",
+            "  stock[3] <- stock[3] + 5",
+            "  ESCRIBIR stock[3]",
+            "FIN"
+          ],
+          acceptedOutputs: ["7"],
+          explanation:
+            "La posición 3 valía 2, se le suman 5 y queda en 7 antes de mostrarla. El error típico es mostrar la posición 2 o no reemplazar el valor viejo.",
+          concept: "uso-listas",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "listas",
+            "posicion-lista",
+            "modificar-lista",
+            "expresiones-aritmeticas",
+            "escribir-salida"
+          ]
+        },
+        {
+          kind: "fill_blank",
+          id: "algo-listas-4-e3",
+          prompt: "Completá la posición para que el algoritmo muestre a Mía, la última de la fila:",
+          codeTemplate: [
+            "INICIO",
+            "  fila <- [\"Sol\", \"Leo\", \"Mía\"]",
+            "  ESCRIBIR fila[___]",
+            "FIN"
+          ],
+          blanks: [{ options: ["LONGITUD(1)", "LONGITUD(2)", "LONGITUD(fila)"], correctIndex: 2 }],
+          explanation:
+            "La última posición es la cantidad de valores de la lista, que se obtiene con LONGITUD. El error típico es escribir 2 porque se piensa que hay dos posiciones antes.",
+          concept: "uso-listas",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "listas",
+            "posicion-lista",
+            "longitud-lista",
+            "escribir-salida"
+          ]
+        }
+      ]
+    },
+    {
+      id: "algo-listas-5",
+      title: "Listas y casos juntos",
+      summary:
+        "Una lista vacía o de un solo valor son casos borde que conviene probar antes de leer posiciones.",
+      cards: [
+        {
+          title: "Lista y caso borde",
+          text: "Una lista vacía es un caso borde: LONGITUD([]) da 0 y no tiene posiciones para leer. Probar una lista con un solo valor también ayuda.",
+          visual: "list-boxes",
+          teaches: ["repaso-listas", "listas", "longitud-lista", "caso-borde"]
+        },
+        {
+          title: "Ejemplo completo",
+          text: "Ejemplo completo: INICIO; notas <- [8]; ESCRIBIR LONGITUD(notas); ESCRIBIR notas[1]; FIN. Muestra 1 y después 8; con una sola nota no hay posición 2.",
+          visual: "list-boxes",
+          teaches: ["repaso-listas", "caso-borde", "longitud-lista", "posicion-lista"]
+        },
+        {
+          title: "Revisar antes de leer",
+          text: "Antes de leer una posición verificá que exista: si pedís la posición 3 de una lista de dos valores, el algoritmo falla. Compará la posición con LONGITUD(lista).",
+          visual: "list-boxes",
+          teaches: ["repaso-listas", "posicion-lista", "longitud-lista"]
+        }
+      ],
+      soundscape: "crossroads",
+      difficulty: 115,
+      exercises: [
+        {
+          kind: "mc",
+          id: "algo-listas-5-e1",
+          prompt: "¿Cuáles posiciones podés leer con seguridad en datos <- [3, 6]?",
+          options: ["Solo la posición 0 del inicio", "La posición 3 sin ningún problema", "Cualquier posición que le pidas", "La posición 1 o la posición 2"],
+          correctIndex: 3,
+          explanation:
+            "La lista tiene dos valores, así que solo existen las posiciones 1 y 2. El error típico es pedir la posición 3 o creer que existe la posición 0.",
+          concept: "repaso-listas",
+          requires: ["listas", "posicion-lista", "longitud-lista", "asignacion"]
+        },
+        {
+          kind: "mc",
+          id: "algo-listas-5-e2",
+          prompt: "Si una lista tiene 5 valores, ¿cuál es su última posición?",
+          options: ["La posición 5 del final", "La posición 6 del final", "La posición 0 del final", "La posición 4 del final"],
+          correctIndex: 0,
+          explanation:
+            "Las posiciones van de 1 a 5, así que la última es la posición 5. El error típico es restar uno como si la lista empezara en cero.",
+          concept: "repaso-listas",
+          requires: ["listas", "posicion-lista", "longitud-lista"]
+        },
+        {
+          kind: "predict_output",
+          id: "algo-listas-5-e3",
+          prompt: "¿Qué número muestra el algoritmo al sumar los datos de la lista?",
+          code: [
+            "INICIO",
+            "  datos <- [2, 4]",
+            "  datos[2] <- 9",
+            "  ESCRIBIR datos[1] + datos[2] + LONGITUD(datos)",
+            "FIN"
+          ],
+          acceptedOutputs: ["13"],
+          explanation:
+            "Los valores quedan 2 y 9, y LONGITUD da 2, así que la suma es 13. El error típico es usar el 4 viejo o contar una sola posición.",
+          concept: "repaso-listas",
+          requires: [
+            "estructura-algoritmo",
+            "variables",
+            "asignacion",
+            "listas",
+            "posicion-lista",
+            "modificar-lista",
+            "longitud-lista",
+            "expresiones-aritmeticas",
+            "escribir-salida"
+          ]
+        }
+      ]
+    }
+  ]
+};

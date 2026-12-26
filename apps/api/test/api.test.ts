@@ -5,7 +5,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/server.js";
-import { LEARN_PATH } from "@learn/content";
+import { LEARN_PATH, PLANNED_STAGES } from "@learn/content";
 import {
   EXAM_PASS_XP,
   examMaxMistakes,
@@ -184,13 +184,12 @@ describe("health and path", () => {
     const res = await app.inject({ method: "GET", url: "/path" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.contentVersion).toBe("0.4.0");
+    expect(body.contentVersion).toBe("0.5.0");
     expect(body.xp).toBe(0);
-    expect(body.stages).toHaveLength(2);
-    expect(body.stages.map((s: { stageId: string }) => s.stageId)).toEqual([
-      "stage-tgs",
-      "stage-pseudocode"
-    ]);
+    expect(body.stages).toHaveLength(LEARN_PATH.stages.length);
+    expect(body.stages.map((s: { stageId: string }) => s.stageId)).toEqual(
+      LEARN_PATH.stages.map((s) => s.id)
+    );
 
     const tgsContent = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
     const stage1 = body.stages[0];
@@ -231,7 +230,10 @@ describe("health and path", () => {
     expect(stage2.lessons[0].unlocked).toBe(false);
     expect(stage2.topics[0].unlocked).toBe(false);
 
-    expect(body.planned).toHaveLength(8);
+    expect(body.planned).toHaveLength(PLANNED_STAGES.length);
+    expect(body.planned.map((s: { id: string }) => s.id)).toEqual(
+      PLANNED_STAGES.map((s) => s.id)
+    );
     for (const stage of body.planned) {
       expect(typeof stage.id).toBe("string");
       expect(typeof stage.title).toBe("string");
