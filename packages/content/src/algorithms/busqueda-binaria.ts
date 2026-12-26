@@ -14,10 +14,16 @@ export const busquedaBinaria: Topic = {
         "La búsqueda binaria necesita una lista ordenada y usa DIV para calcular la posición del medio.",
       cards: [
         {
-          title: "Partir en mitades ordenadas",
-          text: "La búsqueda binaria necesita una lista ordenada y usa DIV para el medio: 7 DIV 2 da 3. En cada paso descarta la mitad que ya no puede tener el valor.",
+          title: "Lista ordenada",
+          text: "Una lista ordenada tiene los valores de menor a mayor, como [2, 4, 6, 8]. La búsqueda binaria necesita una lista ordenada para poder descartar una mitad.",
+          visual: "list-boxes",
+          teaches: ["lista-ordenada", "busqueda-binaria"]
+        },
+        {
+          title: "DIV: división entera",
+          text: "DIV es la división entera: 7 DIV 2 da 3 porque se queda con la parte entera. La búsqueda binaria usa DIV para calcular el medio de la lista.",
           visual: "binary-search",
-          teaches: ["busqueda-binaria", "lista-ordenada", "division-entera"]
+          teaches: ["division-entera", "busqueda-binaria"]
         },
         {
           title: "Por qué ordenada",
@@ -27,7 +33,7 @@ export const busquedaBinaria: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [1,3,5,7]; inicio <- 1; fin <- 4; medio <- (inicio+fin) DIV 2; ESCRIBIR datos[medio]; FIN. Muestra 3.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [1, 3, 5, 7]\n  inicio <- 1\n  fin <- 4\n  medio <- (inicio + fin) DIV 2\n  ESCRIBIR datos[medio]\nFIN.\nMuestra 3.",
           visual: "binary-search",
           teaches: ["division-entera", "busqueda-binaria"]
         }
@@ -109,7 +115,7 @@ export const busquedaBinaria: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [2,4,6,8,10]; buscado <- 8; inicio <- 1; fin <- 5; medio <- (inicio+fin) DIV 2; SI datos[medio] < buscado ENTONCES; inicio <- medio + 1; FIN SI; ESCRIBIR inicio; FIN. Muestra 4.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 4, 6, 8, 10]\n  buscado <- 8\n  medio <- (1 + 5) DIV 2\n  SI datos[medio] < buscado ENTONCES\n    ESCRIBIR \"Derecha\"\n  SI NO\n    ESCRIBIR \"Izquierda\"\n  FIN SI\nFIN.\nMuestra Derecha.",
           visual: "binary-search",
           teaches: ["leer-busqueda-binaria"]
         }
@@ -206,7 +212,7 @@ export const busquedaBinaria: Topic = {
       cards: [
         {
           title: "El bucle completo",
-          text: "La búsqueda binaria repite mientras inicio no pase a fin y la posición siga en 0. En cada vuelta calcula el medio con DIV y compara con el buscado.",
+          text: "La búsqueda binaria repite mientras inicio <= fin y la posición siga en 0. En cada vuelta calcula el medio con DIV y compara con el buscado.",
           visual: "binary-search",
           teaches: ["escribir-busqueda-binaria", "busqueda-binaria"]
         },
@@ -218,9 +224,15 @@ export const busquedaBinaria: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [1,3,5,7]; medio <- 3; SI datos[medio] > 4 ENTONCES; fin <- medio - 1; FIN SI; ESCRIBIR fin; FIN. Muestra 2.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [3, 9]\n  buscado <- 2\n  inicio <- 1\n  fin <- 2\n  medio <- (inicio + fin) DIV 2\n  SI datos[medio] > buscado ENTONCES\n    fin <- medio - 1\n  FIN SI\n  ESCRIBIR fin\nFIN.\nMuestra 0.",
           visual: "binary-search",
           teaches: ["escribir-busqueda-binaria"]
+        },
+        {
+          title: "El esqueleto del bucle",
+          text: "El bucle repite mientras inicio <= fin Y pos == 0. Adentro: medio <- (inicio + fin) DIV 2; si coincide guarda pos; si el medio es menor sube inicio; si es mayor baja fin. Así una mitad queda descartada.",
+          visual: "binary-search",
+          teaches: ["escribir-busqueda-binaria", "busqueda-binaria"]
         }
       ],
       soundscape: "terminal",
@@ -330,7 +342,7 @@ export const busquedaBinaria: Topic = {
         {
           kind: "mc",
           id: "algo-binaria-3-e3",
-          prompt: "¿Qué significa que inicio pase a ser mayor que fin en la búsqueda binaria?",
+          prompt: "¿Qué significa que inicio supere a fin en la búsqueda binaria?",
           options: ["Que hay que reiniciar la búsqueda", "Que el valor no está en la lista", "Que el valor está justo en el medio", "Que la lista tiene un solo valor"],
           correctIndex: 1,
           explanation:
@@ -348,19 +360,19 @@ export const busquedaBinaria: Topic = {
       cards: [
         {
           title: "Agenda ordenada",
-          text: "En una agenda ordenada por nombre, la búsqueda binaria compara con el nombre del medio y descarta la mitad que queda fuera del orden.",
+          text: "En una agenda ordenada alfabéticamente, la búsqueda binaria compara el nombre del medio con el buscado y descarta la mitad que queda antes o después en el alfabeto.",
           visual: "binary-search",
           teaches: ["uso-busqueda-binaria", "lista-ordenada", "busqueda-binaria"]
         },
         {
           title: "El valor que falta",
-          text: "Si el valor no está, en algún momento inicio pasa a fin y la búsqueda termina con posición 0. No hace falta revisar todas las posiciones.",
+          text: "Si el valor no está, en algún momento inicio supera a fin y la búsqueda termina con posición 0. No hace falta revisar todas las posiciones.",
           visual: "binary-search",
           teaches: ["uso-busqueda-binaria", "valor-ausente"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; edades <- [12,15,18,21]; inicio <- 1; fin <- 4; medio <- (inicio+fin) DIV 2; SI edades[medio] < 18 ENTONCES; inicio <- medio + 1; FIN SI; ESCRIBIR inicio; FIN. Muestra 3.",
+          text: "Ejemplo completo:\nINICIO\n  edades <- [12, 15, 18, 21]\n  inicio <- 1\n  fin <- 4\n  medio <- (inicio + fin) DIV 2\n  SI edades[medio] < 18 ENTONCES\n    inicio <- medio + 1\n  FIN SI\n  ESCRIBIR inicio\nFIN.\nMuestra 3.",
           visual: "binary-search",
           teaches: ["uso-busqueda-binaria", "busqueda-binaria"]
         }
@@ -372,7 +384,7 @@ export const busquedaBinaria: Topic = {
           kind: "mc",
           id: "algo-binaria-4-e1",
           prompt:
-            "Buscás Sol en una agenda ordenada y el nombre del medio es Leo. ¿Qué hacés?",
+            "Buscás Sol en una agenda ordenada alfabéticamente y el nombre del medio es Leo. ¿Qué hacés?",
           options: ["Revisar todas las posiciones desde el final", "Detenerte porque Sol no puede estar", "Seguir por la mitad derecha, después de Leo", "Seguir por la mitad izquierda, antes de Leo"],
           correctIndex: 2,
           explanation:
@@ -433,7 +445,7 @@ export const busquedaBinaria: Topic = {
           id: "algo-binaria-4-e3",
           prompt:
             "Una búsqueda binaria termina con inicio en 4 y fin en 3. ¿Qué pasó con el valor buscado?",
-          options: ["Está en la posición 4 de la lista", "Está en la posición 3 de la lista", "La lista estaba vacía desde el principio", "No está en la lista revisada"],
+          options: ["Está en la posición 4 de la lista", "Está en la posición 3 de la lista", "La búsqueda encontró el valor en la posición 0", "No está en la lista revisada"],
           correctIndex: 3,
           explanation:
             "Que inicio supere a fin significa que los límites se cruzaron sin encontrar el valor. El error típico es leer esos números como si fueran la posición encontrada.",
@@ -450,7 +462,7 @@ export const busquedaBinaria: Topic = {
       cards: [
         {
           title: "Repaso de la binaria",
-          text: "La búsqueda binaria solo usa listas ordenadas, parte con DIV y descarta una mitad por vuelta. Si inicio pasa a fin, el valor no está y la posición queda en 0.",
+          text: "La búsqueda binaria solo usa listas ordenadas, parte con DIV y descarta una mitad por vuelta. Si inicio supera a fin, el valor no está y la posición queda en 0.",
           visual: "binary-search",
           teaches: [
             "repaso-busqueda-binaria",
@@ -468,7 +480,7 @@ export const busquedaBinaria: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [2,4,6,8,10]; inicio <- 1; fin <- 5; medio <- (inicio+fin) DIV 2; SI datos[medio] < 8 ENTONCES; inicio <- medio + 1; FIN SI; ESCRIBIR inicio; FIN. Muestra 4.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [1, 9]\n  buscado <- 9\n  inicio <- 1\n  fin <- 2\n  medio <- (inicio + fin) DIV 2\n  SI datos[medio] < buscado ENTONCES\n    inicio <- medio + 1\n  FIN SI\n  ESCRIBIR inicio\nFIN.\nMuestra 2.",
           visual: "binary-search",
           teaches: ["repaso-busqueda-binaria", "busqueda-binaria"]
         }
@@ -480,7 +492,7 @@ export const busquedaBinaria: Topic = {
           kind: "mc",
           id: "algo-binaria-5-e1",
           prompt: "¿Cuándo no se puede usar búsqueda binaria?",
-          options: ["Cuando la lista no está ordenada", "Cuando la lista tiene números pares", "Cuando la lista tiene más de diez valores", "Cuando el valor buscado está en el medio"],
+          options: ["Cuando la lista no está ordenada", "Cuando la lista tiene valores repetidos", "Cuando la búsqueda se hace una sola vez", "Cuando el valor buscado está en el medio"],
           correctIndex: 0,
           explanation:
             "Sin orden, comparar con el medio no permite saber de qué lado seguir y se descarta información útil. El error típico es usarla igual en cualquier lista porque el nombre suena parecido.",

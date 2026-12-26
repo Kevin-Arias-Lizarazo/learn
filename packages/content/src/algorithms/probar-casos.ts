@@ -33,7 +33,7 @@ export const probarCasos: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; edad <- 10; SI edad >= 18 ENTONCES; ESCRIBIR \"Mayor\"; SI NO; ESCRIBIR \"Menor\"; FIN SI; FIN. Con 10 esperás Menor; con 20, Mayor.",
+          text: "Ejemplo completo:\nINICIO\n  LEER edad\n  SI edad >= 18 ENTONCES\n    ESCRIBIR \"Mayor\"\n  SI NO\n    ESCRIBIR \"Menor\"\n  FIN SI\nFIN.\nCon 10 esperás Menor; con 20, Mayor.",
           visual: "test-cases",
           teaches: ["casos-prueba", "caso-normal", "caso-borde"]
         }
@@ -45,7 +45,7 @@ export const probarCasos: Topic = {
           kind: "mc",
           id: "algo-casos-1-e1",
           prompt: "¿Para qué sirve probar un algoritmo con casos normales, borde e inválidos?",
-          options: ["Para cambiar el algoritmo hasta que muestre otra cosa", "Para asegurar que el caso normal nunca falle solo", "Para saltar la revisión de las propiedades del algoritmo", "Para comparar lo que da con el resultado esperado"],
+          options: ["Para cambiar el algoritmo hasta que muestre otra cosa", "Para comprobar que el caso normal funciona una vez", "Para saltar la revisión de las propiedades del algoritmo", "Para comparar lo que da con el resultado esperado"],
           correctIndex: 3,
           explanation:
             "Cada caso tiene un resultado esperado y la prueba compara lo obtenido con ese valor. El error típico es creer que probar es solo ejecutar una vez sin comparar.",
@@ -67,7 +67,7 @@ export const probarCasos: Topic = {
         {
           kind: "predict_output",
           id: "algo-casos-1-e3",
-          prompt: "Para el caso borde n = 0, ¿qué texto muestra el algoritmo?",
+          prompt: "En un algoritmo que acepta n >= 0, para el borde n = 0, ¿qué texto muestra el algoritmo?",
           code: [
             "INICIO",
             "  n <- 0",
@@ -107,7 +107,7 @@ export const probarCasos: Topic = {
         },
         {
           title: "Anotar en tabla",
-          text: "Anotá cada caso en una fila: entrada, resultado esperado y resultado obtenido. Si coinciden el caso pasa; si no, encontraste un problema. Ejemplo completo: INICIO; a <- 4; ESCRIBIR a * 2; FIN. Con 4 esperás 8.",
+          text: "Anotá cada caso en una fila: entrada, resultado esperado y resultado obtenido. Si coinciden el caso pasa; si no, encontraste un problema. Ejemplo completo:\nINICIO\n  LEER a\n  ESCRIBIR a * 2\nFIN.\nCon 4 esperás 8.",
           visual: "test-cases",
           teaches: ["leer-caso", "resultado-esperado", "casos-prueba"]
         },
@@ -126,7 +126,7 @@ export const probarCasos: Topic = {
           id: "algo-casos-2-e1",
           prompt:
             "Un caso de prueba dice entrada 3 y resultado esperado 9. El algoritmo muestra 6. ¿Qué significa?",
-          options: ["El caso pasa porque el algoritmo mostró algo", "El caso falla porque 6 no coincide con 9", "El caso es inválido porque la entrada 3 no sirve", "El caso borde siempre da 6 cuando entra 3"],
+          options: ["El caso pasa porque el algoritmo mostró algo", "El caso falla porque 6 no coincide con 9", "El caso es inválido porque la entrada 3 no es un caso normal", "El caso pasa porque 6 está cerca de 9"],
           correctIndex: 1,
           explanation:
             "La prueba compara lo obtenido con lo esperado: 6 y 9 no coinciden, así que el caso falla. El error típico es conformarse con que el algoritmo muestre un número.",
@@ -140,7 +140,8 @@ export const probarCasos: Topic = {
           steps: [
             "INICIO",
             "LEER n",
-            "SI n MOD 3 == 0 ENTONCES",
+            "resto <- n MOD 3",
+            "SI resto == 0 ENTONCES",
             "ESCRIBIR \"Sí\"",
             "SI NO",
             "ESCRIBIR \"No\"",
@@ -148,11 +149,12 @@ export const probarCasos: Topic = {
             "FIN"
           ],
           explanation:
-            "Primero se guarda el número, después se calcula el resto con MOD y se muestra la rama que corresponde. El error típico es mostrar Sí antes de revisar la condición.",
+            "Primero se guarda el número y el resto con MOD, después se evalúa el resto y se muestra la rama que corresponde. El error típico es mostrar Sí antes de revisar la condición.",
           concept: "leer-caso",
           requires: [
             "estructura-algoritmo",
             "variables",
+            "asignacion",
             "leer-entrada",
             "comparaciones",
             "operador-mod",
@@ -210,7 +212,7 @@ export const probarCasos: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; nota <- 7; SI nota >= 6 ENTONCES; ESCRIBIR \"Aprobado\"; SI NO; ESCRIBIR \"Desaprobado\"; FIN SI; FIN. Un caso borde es la nota 6.",
+          text: "Ejemplo completo:\nINICIO\n  LEER nota\n  SI nota >= 6 ENTONCES\n    ESCRIBIR \"Aprobado\"\n  SI NO\n    ESCRIBIR \"Desaprobado\"\n  FIN SI\nFIN.\nUn caso borde es la nota 6.",
           visual: "test-cases",
           teaches: ["escribir-casos"]
         }
@@ -245,7 +247,7 @@ export const probarCasos: Topic = {
         {
           kind: "fill_blank",
           id: "algo-casos-3-e3",
-          prompt: "Completá el caso borde n = 0, que no es positivo:",
+          prompt: "Completá la salida para el caso borde n = 0:",
           codeTemplate: [
             "INICIO",
             "  n <- 0",
@@ -256,7 +258,7 @@ export const probarCasos: Topic = {
             "  FIN SI",
             "FIN"
           ],
-          blanks: [{ options: ["\"Positivo\"", "\"Cero positivo\"", "\"No positivo\""], correctIndex: 2 }],
+          blanks: [{ options: ["\"Positivo\"", "\"No positivo\"", "\"Negativo\""], correctIndex: 1 }],
           explanation:
             "Cero no cumple n > 0, así que corre el SI NO y debe mostrar No positivo. El error típico es mostrar Positivo también en la rama falsa.",
           concept: "escribir-casos",
@@ -290,7 +292,7 @@ export const probarCasos: Topic = {
         },
         {
           title: "Probar una receta",
-          text: "Si cambiás una receta probala con la porción normal, con el mínimo de ingredientes y con uno vencido. Anotá qué esperabas. Ejemplo completo: INICIO; porciones <- 4; ESCRIBIR porciones * 2; FIN.",
+          text: "Si cambiás una receta probala con la porción normal, con el mínimo de ingredientes y con uno vencido. Anotá qué esperabas. Ejemplo completo:\nINICIO\n  porciones <- 4\n  ESCRIBIR porciones * 2\nFIN.\nCon 4 esperás 8; anotalo antes de probar.",
           visual: "test-cases",
           teaches: ["uso-casos"]
         },
@@ -380,13 +382,13 @@ export const probarCasos: Topic = {
       cards: [
         {
           title: "Caso que revela una propiedad",
-          text: "Un caso puede mostrar que falla una propiedad: si no termina con un caso borde falla la finitud; si da otro resultado falla la corrección. Probá y revisá.",
+          text: "Un caso puede mostrar que falla una propiedad: si no termina con un caso borde falla la finitud; si da otro resultado falla la corrección. Probá cada caso y mirá qué propiedad falla.",
           visual: "test-cases",
           teaches: ["repaso-casos", "casos-prueba", "resultado-esperado"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; n <- 0; MIENTRAS n < 3 HACER; ESCRIBIR n; n <- n + 1; FIN MIENTRAS; FIN. Con n = 0 muestra 0, 1 y 2; esperabas tres líneas.",
+          text: "Ejemplo completo:\nINICIO\n  n <- 0\n  MIENTRAS n < 3 HACER\n    ESCRIBIR n\n    n <- n + 1\n  FIN MIENTRAS\nFIN.\nMuestra 0, 1 y 2; si esperabas 1, 2 y 3, el caso borde revela el error.",
           visual: "test-cases",
           teaches: ["repaso-casos"]
         },
@@ -404,7 +406,7 @@ export const probarCasos: Topic = {
           kind: "mc",
           id: "algo-casos-5-e1",
           prompt:
-            "Un algoritmo da lo mismo con un caso normal y con su caso borde. ¿Qué conviene hacer?",
+            "Un algoritmo da 0 tanto con el caso normal como con el borde. ¿Qué conviene revisar?",
           options: ["Agregar más casos normales iguales al primero", "Revisar si el límite cambia el resultado esperado", "Borrar el caso borde porque ya pasó el normal", "Cambiar el resultado esperado para que coincida"],
           correctIndex: 1,
           explanation:

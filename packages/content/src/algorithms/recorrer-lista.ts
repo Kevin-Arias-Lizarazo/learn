@@ -27,7 +27,7 @@ export const recorrerLista: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [4, 7, 2]; PARA i <- 1 HASTA LONGITUD(numeros) HACER; ESCRIBIR numeros[i]; FIN PARA; FIN. Muestra 4, 7 y 2.",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [4, 7, 2]\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    ESCRIBIR numeros[i]\n  FIN PARA\nFIN.\nMuestra 4, 7 y 2.",
           visual: "list-traverse",
           teaches: ["recorrido-lista", "mostrar-lista"]
         }
@@ -39,7 +39,7 @@ export const recorrerLista: Topic = {
           kind: "mc",
           id: "algo-recorrer-1-e1",
           prompt: "¿Qué hace el contador i en PARA i <- 1 HASTA LONGITUD(numeros) HACER?",
-          options: ["Guarda el valor más grande que aparece en la lista", "Cuenta cuántos valores distintos tiene la lista", "Cambia todos los valores de la lista por el número 1", "Toma cada posición de la lista, de 1 a su largo"],
+          options: ["Guarda el valor más grande que aparece en la lista", "Cuenta cuántos valores distintos tiene la lista", "Avanza de a dos posiciones en cada vuelta", "Toma cada posición de la lista, de 1 a su largo"],
           correctIndex: 3,
           explanation:
             "El contador i va marcando la posición que se visita en cada vuelta, desde la 1 hasta el largo. El error típico es creer que i guarda el valor que hay en la lista.",
@@ -60,12 +60,16 @@ export const recorrerLista: Topic = {
           ],
           blanks: [
             {
-              options: ["LONGITUD(2)", "LONGITUD(numeros)", "LONGITUD(i)"],
-              correctIndex: 1
+              options: [
+                "LONGITUD(numeros)",
+                "LONGITUD(numeros) - 1",
+                "LONGITUD(numeros) + 1"
+              ],
+              correctIndex: 0
             }
           ],
           explanation:
-            "El límite del PARA debe ser LONGITUD(numeros) para visitar todas las posiciones. El error típico es escribir LONGITUD(i) aunque i es un número y no una lista.",
+            "El límite del PARA debe ser LONGITUD(numeros) para visitar todas las posiciones. El error típico es restar una posición y saltear el último valor o sumar una y pasarse del largo.",
           concept: "recorrido-lista",
           requires: [
             "estructura-algoritmo",
@@ -75,6 +79,7 @@ export const recorrerLista: Topic = {
             "posicion-lista",
             "longitud-lista",
             "para-bucle",
+            "expresiones-aritmeticas",
             "escribir-salida"
           ]
         },
@@ -128,7 +133,7 @@ export const recorrerLista: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [2, 4, 6]; suma <- 0; PARA i <- 1 HASTA LONGITUD(numeros) HACER; suma <- suma + numeros[i]; FIN PARA; ESCRIBIR suma; FIN. Muestra 12.",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [2, 4, 6]\n  suma <- 0\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    suma <- suma + numeros[i]\n  FIN PARA\n  ESCRIBIR suma\nFIN.\nMuestra 12.",
           visual: "list-traverse",
           teaches: ["leer-recorrido", "sumar-lista"]
         }
@@ -187,12 +192,12 @@ export const recorrerLista: Topic = {
         {
           kind: "order_steps",
           id: "algo-recorrer-2-e3",
-          prompt: "Ordená el algoritmo que recorre y muestra la lista 7, 2 y 5:",
+          prompt: "Ordená el algoritmo que recorre la lista 7, 2 y 5 y muestra cada valor:",
           steps: [
             "INICIO",
             "numeros <- [7, 2, 5]",
             "PARA i <- 1 HASTA LONGITUD(numeros) HACER",
-            "ESCRIBIR numeros[i]",
+            "ESCRIBIR \"Valor: \", numeros[i]",
             "FIN PARA",
             "FIN"
           ],
@@ -233,7 +238,7 @@ export const recorrerLista: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; lista <- [3, 6]; cont <- 0; PARA i <- 1 HASTA LONGITUD(lista) HACER; cont <- cont + 1; FIN PARA; ESCRIBIR cont; FIN. Muestra 2.",
+          text: "Ejemplo completo:\nINICIO\n  lista <- [3, 6]\n  cont <- 0\n  PARA i <- 1 HASTA LONGITUD(lista) HACER\n    cont <- cont + 1\n  FIN PARA\n  ESCRIBIR cont\nFIN.\nMuestra 2.",
           visual: "list-traverse",
           teaches: ["escribir-recorrido", "contar-lista"]
         }
@@ -255,9 +260,9 @@ export const recorrerLista: Topic = {
             "  ESCRIBIR suma",
             "FIN"
           ],
-          blanks: [{ options: ["numeros[j]", "suma[i]", "numeros[i]"], correctIndex: 2 }],
+          blanks: [{ options: ["numeros[i]", "i + 1", "numeros[1]"], correctIndex: 0 }],
           explanation:
-            "En cada vuelta hay que sumar el valor de la lista en la posición i, no el contador ni la propia suma. El error típico es escribir i y acumular las posiciones.",
+            "En cada vuelta hay que sumar el valor de la lista en la posición i, no el contador ni la propia suma. El error típico es sumar el contador i en lugar de sus valores o repetir siempre la primera posición.",
           concept: "escribir-recorrido",
           requires: [
             "estructura-algoritmo",
@@ -347,7 +352,7 @@ export const recorrerLista: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [3, 9]; mayor <- numeros[1]; PARA i <- 2 HASTA LONGITUD(numeros) HACER; SI numeros[i] > mayor ENTONCES; mayor <- numeros[i]; FIN SI; FIN PARA; ESCRIBIR mayor; FIN. Muestra 9.",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [3, 9]\n  mayor <- numeros[1]\n  PARA i <- 2 HASTA LONGITUD(numeros) HACER\n    SI numeros[i] > mayor ENTONCES\n      mayor <- numeros[i]\n    FIN SI\n  FIN PARA\n  ESCRIBIR mayor\nFIN.\nMuestra 9.",
           visual: "list-maximum",
           teaches: ["maximo-lista", "recorrido-lista"]
         }
@@ -359,10 +364,10 @@ export const recorrerLista: Topic = {
           kind: "mc",
           id: "algo-recorrer-4-e1",
           prompt: "Al buscar el máximo de una lista, ¿con qué valor conviene arrancar?",
-          options: ["Con el número más grande que se te ocurra", "Con la cantidad de valores de la lista", "Con el primer valor de la lista", "Con cero aunque todos sean negativos"],
+          options: ["Con el último valor de la lista", "Con la cantidad de valores de la lista", "Con el primer valor de la lista", "Con la posición 1 en lugar de su valor"],
           correctIndex: 2,
           explanation:
-            "Arrancar con el primer valor funciona aunque los números sean negativos, porque siempre es un valor real de la lista. El error típico es arrancar en cero y creer que es el máximo cuando todos son negativos.",
+            "Arrancar con el primer valor funciona aunque los números sean negativos, porque siempre es un valor real de la lista. El error típico es arrancar con la posición 1 o con el último valor en lugar del primero.",
           concept: "maximo-lista",
           requires: ["recorrido-lista", "posicion-lista"]
         },
@@ -456,7 +461,7 @@ export const recorrerLista: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [2, 4, 6]; cont <- 0; PARA i <- 1 HASTA LONGITUD(datos) HACER; cont <- cont + 1; FIN PARA; ESCRIBIR cont; FIN. Muestra 3.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 4, 6]\n  cont <- 0\n  PARA i <- 1 HASTA LONGITUD(datos) HACER\n    cont <- cont + 1\n  FIN PARA\n  ESCRIBIR cont\nFIN.\nMuestra 3.",
           visual: "list-traverse",
           teaches: ["repaso-recorrido", "contar-lista"]
         }
@@ -479,7 +484,7 @@ export const recorrerLista: Topic = {
         {
           kind: "order_steps",
           id: "algo-recorrer-5-e2",
-          prompt: "Ordená el algoritmo que suma todos los valores de 2, 4 y 6 desde el primero:",
+          prompt: "Ordená el algoritmo que suma 2, 4 y 6 empezando la suma con el primer valor:",
           steps: [
             "INICIO",
             "datos <- [2, 4, 6]",

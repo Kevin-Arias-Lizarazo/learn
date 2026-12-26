@@ -16,19 +16,19 @@ export const elegirDisenar: Topic = {
         {
           title: "Entender antes de elegir",
           text: "Diseñar un algoritmo es entender qué entra y qué sale, elegir una estrategia y revisar sus supuestos. Antes de escribir código, decidí qué problema resolvés y con qué datos.",
-          visual: "algorithm-properties",
+          visual: "test-cases",
           teaches: ["disenar-algoritmo"]
         },
         {
           title: "Fuerza bruta",
           text: "La fuerza bruta prueba todas las posibilidades una por una, sin atajos. Es fácil de entender y suele servir de primera solución para comparar.",
-          visual: "algorithm-properties",
+          visual: "linear-search",
           teaches: ["fuerza-bruta"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; a <- 7; b <- 4; SI a > b ENTONCES; ESCRIBIR a; SI NO; ESCRIBIR b; FIN SI; FIN. Muestra 7; elige el mayor entre dos valores.",
-          visual: "algorithm-properties",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 9, 7]\n  buscado <- 7\n  PARA i <- 1 HASTA LONGITUD(datos) HACER\n    SI datos[i] == buscado ENTONCES\n      ESCRIBIR i\n    FIN SI\n  FIN PARA\nFIN.\nMuestra 3: probó todas las posiciones.",
+          visual: "linear-search",
           teaches: ["disenar-algoritmo", "fuerza-bruta"]
         }
       ],
@@ -39,10 +39,10 @@ export const elegirDisenar: Topic = {
           kind: "mc",
           id: "algo-elegir-1-e1",
           prompt: "¿Qué es una solución por fuerza bruta?",
-          options: ["Mirar solo el primer dato de la entrada", "Probar todas las posibilidades una por una", "Partir el problema en dos mitades iguales", "Usar siempre la fórmula más corta posible"],
+          options: ["Mirar solo el primer dato de la entrada", "Probar todas las posibilidades una por una", "Repetir el mismo paso hasta que aparezca la respuesta", "Usar siempre la fórmula más corta posible"],
           correctIndex: 1,
           explanation:
-            "La fuerza bruta recorre todas las posibilidades sin intentar atajos. El error típico es confundirla con dividir y conquistar, que sí parte el problema.",
+            "La fuerza bruta recorre todas las posibilidades sin intentar atajos. El error típico es creer que alcanza con mirar un solo dato.",
           concept: "fuerza-bruta",
           requires: ["disenar-algoritmo"]
         },
@@ -50,7 +50,7 @@ export const elegirDisenar: Topic = {
           kind: "mc",
           id: "algo-elegir-1-e2",
           prompt: "Antes de elegir una estrategia, ¿qué conviene hacer?",
-          options: ["Cambiar el problema por otro más fácil de resolver", "Elegir siempre el algoritmo más complicado de todos", "Entender qué datos entran y qué resultado se espera", "Escribir el código más largo que se pueda imaginar"],
+          options: ["Elegir la primera idea que se te ocurra", "Copiar la solución de otro problema parecido", "Entender qué datos entran y qué resultado se espera", "Empezar a escribir el código antes de mirar los datos"],
           correctIndex: 2,
           explanation:
             "Sin saber qué entra y qué resultado se pide es imposible elegir una estrategia con sentido. El error típico es empezar a escribir pasos antes de entender el problema.",
@@ -100,19 +100,19 @@ export const elegirDisenar: Topic = {
       cards: [
         {
           title: "Partir el problema",
-          text: "Dividir y conquistar parte un problema en dos o más casos más chicos, resuelve cada parte y junta las respuestas. En una búsqueda binaria, cada mitad que queda es un caso más chico.",
+          text: "Dividir y conquistar parte un problema en casos más chicos, resuelve cada parte y junta las respuestas. El mayor de [4, 9, 2, 7] sale de resolver [4, 9] y [2, 7] y juntar la mayor.",
           visual: "divide-conquer",
           teaches: ["dividir-conquistar", "unir-soluciones", "dividir-problema"]
         },
         {
           title: "Resolver cada mitad",
-          text: "La división sirve si las partes son más fáciles que el problema original. Después de resolverlas hay que unirlas para obtener la respuesta completa.",
+          text: "La división sirve si las partes son más fáciles que el problema original. Para [4, 9, 2, 7], cada mitad tiene dos valores y después se unen sus mayores para obtener 9.",
           visual: "divide-conquer",
           teaches: ["dividir-conquistar", "unir-soluciones"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; inicio <- 1; fin <- 8; medio <- (inicio+fin) DIV 2; ESCRIBIR inicio, \" \", medio, \" \", fin; FIN. Muestra 1 4 8.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [4, 9, 2, 7]\n  izquierda <- datos[2]\n  derecha <- datos[4]\n  SI izquierda > derecha ENTONCES\n    ESCRIBIR izquierda\n  SI NO\n    ESCRIBIR derecha\n  FIN SI\nFIN.\nMuestra 9: el mayor sale de juntar las mitades.",
           visual: "divide-conquer",
           teaches: ["dividir-conquistar", "unir-soluciones"]
         }
@@ -177,7 +177,7 @@ export const elegirDisenar: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: FUNCION mitad(n); SI n == 0 ENTONCES; RETORNAR 0; FIN SI; RETORNAR 1 + mitad(n DIV 2); FIN FUNCION; INICIO; ESCRIBIR mitad(8); FIN. Muestra 4; divide 8 en mitades hasta 0.",
+          text: "Ejemplo completo:\nFUNCION mitad(n)\n  SI n == 0 ENTONCES\n    RETORNAR 0\n  FIN SI\n  RETORNAR 1 + mitad(n DIV 2)\nFIN FUNCION\nINICIO\n  ESCRIBIR mitad(8)\nFIN.\nMuestra 4; divide 8 en mitades hasta 0.",
           visual: "growth-curves",
           teaches: ["comparar-soluciones", "crecimiento-logaritmico"]
         }
@@ -204,7 +204,7 @@ export const elegirDisenar: Topic = {
         {
           kind: "fill_blank",
           id: "algo-elegir-3-e2",
-          prompt: "Completá lo que devuelve la mitad derecha cuando no es menor que la izquierda:",
+          prompt: "Completá lo que devuelve el algoritmo cuando la mitad izquierda no es mayor que la derecha:",
           codeTemplate: [
             "FUNCION mayor(lista, inicio, fin)",
             "  SI inicio == fin ENTONCES",
@@ -289,8 +289,8 @@ export const elegirDisenar: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [2,5,4]; ordenada <- 1; PARA i <- 1 HASTA LONGITUD(numeros)-1 HACER; SI numeros[i]>numeros[i+1] ENTONCES; ordenada<-0; FIN SI; FIN PARA; ESCRIBIR ordenada; FIN. Muestra 0: la lista no está ordenada.",
-          visual: "algorithm-properties",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [2, 5, 4]\n  ordenada <- 1\n  PARA i <- 1 HASTA LONGITUD(numeros) - 1 HACER\n    SI numeros[i] > numeros[i + 1] ENTONCES\n      ordenada <- 0\n    FIN SI\n  FIN PARA\n  ESCRIBIR ordenada\nFIN.\nMuestra 0.",
+          visual: "list-traverse",
           teaches: ["uso-diseno", "lista-ordenada"]
         }
       ],
@@ -404,8 +404,8 @@ export const elegirDisenar: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: FUNCION mayor(a,b); SI a>b ENTONCES; RETORNAR a; FIN SI; RETORNAR b; FIN FUNCION; INICIO; ESCRIBIR mayor(4,9); FIN. Muestra 9; junta dos respuestas en la mayor.",
-          visual: "divide-conquer",
+          text: "Ejemplo completo:\nFUNCION mayor(a, b)\n  SI a > b ENTONCES\n    RETORNAR a\n  FIN SI\n  RETORNAR b\nFIN FUNCION\nINICIO\n  ESCRIBIR mayor(4, 9)\nFIN.\nMuestra 9; es el paso de unir dos casos en uno chico.",
+          visual: "algorithm-properties",
           teaches: ["repaso-diseno", "dividir-conquistar", "unir-soluciones"]
         }
       ],
@@ -417,7 +417,7 @@ export const elegirDisenar: Topic = {
           id: "algo-elegir-5-e1",
           prompt:
             "Para buscar un valor en una lista ordenada muchas veces, ¿qué solución conviene y por qué?",
-          options: ["Recursión sin caso base: repite hasta encontrarlo", "Búsqueda binaria: parte en mitades y respeta el orden", "Fuerza bruta: prueba todas las posiciones una por una", "Búsqueda lineal: recorre todo sin usar el orden"],
+          options: ["Búsqueda binaria: ordena la lista en cada búsqueda", "Búsqueda binaria: parte en mitades y respeta el orden", "Fuerza bruta: prueba todas las posiciones una por una", "Búsqueda lineal: recorre todo sin usar el orden"],
           correctIndex: 1,
           explanation:
             "Con una lista ordenada y muchas búsquedas, la binaria aprovecha el orden para descartar mitades. El error típico es elegir recorrer todo aunque el orden ya esté disponible.",
@@ -437,7 +437,7 @@ export const elegirDisenar: Topic = {
           id: "algo-elegir-5-e2",
           prompt:
             "Tenés dos soluciones correctas para el mismo problema. ¿Qué conviene comparar para elegir?",
-          options: ["Solo el nombre que le pusiste a la función", "Solo cuántas veces la ejecutaste en tu máquina", "Supuestos, crecimiento en el peor caso y claridad", "Solo cuál tiene más líneas de código escritas"],
+          options: ["Supuestos, crecimiento en el peor caso y claridad", "Solo qué tan largo es el código", "Solo cuántas veces la ejecutaste en tu máquina", "Solo qué tan difícil es de leer"],
           correctIndex: 2,
           explanation:
             "Comparar supuestos, crecimiento y claridad ayuda a elegir la solución que sirve para los datos reales. El error típico es mirar solo segundos de una prueba en tu máquina.",

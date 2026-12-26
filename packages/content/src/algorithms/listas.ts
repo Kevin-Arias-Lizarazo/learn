@@ -27,7 +27,7 @@ export const listas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; edades <- [12, 15, 18]; ESCRIBIR edades[2]; FIN. La salida es 15 porque la posición 2 guarda ese valor.",
+          text: "Ejemplo completo:\nINICIO\n  edades <- [12, 15, 18]\n  ESCRIBIR edades[2]\nFIN.\nLa salida es 15 porque la posición 2 guarda ese valor.",
           visual: "list-boxes",
           teaches: ["listas", "posicion-lista"]
         }
@@ -67,7 +67,7 @@ export const listas: Topic = {
           kind: "predict_output",
           id: "algo-listas-1-e3",
           prompt: "¿Qué número muestra el algoritmo al leer la lista?",
-          code: ["INICIO", "  letras <- [5, 8]", "  ESCRIBIR letras[1]", "FIN"],
+          code: ["INICIO", "  numeros <- [5, 8]", "  ESCRIBIR numeros[1]", "FIN"],
           acceptedOutputs: ["5"],
           explanation:
             "La posición 1 es el primer valor de la lista, que es 5. El error típico es leer la posición 2 por creer que se empieza en cero.",
@@ -102,9 +102,9 @@ export const listas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; dias <- [\"lunes\", \"martes\", \"miércoles\"]; ESCRIBIR dias[3]; FIN. Muestra miércoles, que ocupa la posición 3.",
+          text: "Ejemplo completo:\nINICIO\n  dias <- [\"lunes\", \"martes\", \"miércoles\"]\n  ESCRIBIR dias[3]\nFIN.\nMuestra miércoles, que ocupa la posición 3. Los textos también se pueden guardar en una lista y comparar con ==.",
           visual: "list-boxes",
-          teaches: ["posicion-lista", "listas"]
+          teaches: ["posicion-lista", "listas", "comparacion-textos"]
         }
       ],
       soundscape: "memory",
@@ -182,7 +182,7 @@ export const listas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [1, 2, 3]; numeros[2] <- 9; ESCRIBIR numeros[2]; ESCRIBIR LONGITUD(numeros); FIN. Muestra 9 y después 3.",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [1, 2, 3]\n  numeros[2] <- 9\n  ESCRIBIR numeros[2]\n  ESCRIBIR LONGITUD(numeros)\nFIN.\nMuestra 9 y después 3.",
           visual: "list-boxes",
           teaches: ["modificar-lista", "longitud-lista"]
         }
@@ -218,8 +218,8 @@ export const listas: Topic = {
           kind: "mc",
           id: "algo-listas-3-e2",
           prompt: "Si colores <- [\"rojo\", \"verde\", \"azul\"], ¿cuánto vale LONGITUD(colores)?",
-          options: ["Un solo valor", "Tres valores", "Dos valores", "Cuatro valores"],
-          correctIndex: 1,
+          options: ["Da 3", "Da 2", "Da 4", "Da 1"],
+          correctIndex: 0,
           explanation:
             "La lista tiene tres valores, así que LONGITUD devuelve tres. El error típico es confundir la cantidad con la posición del último valor.",
           concept: "longitud-lista",
@@ -267,13 +267,13 @@ export const listas: Topic = {
         },
         {
           title: "Actualizar un precio",
-          text: "Si cambia el precio de un producto reemplazá solo su posición: precios[2] <- 350. Ejemplo completo: INICIO; precios <- [100, 200]; precios[2] <- 350; ESCRIBIR precios[2]; FIN.",
+          text: "Si cambia el precio de un producto reemplazá solo su posición: precios[2] <- 350. Ejemplo completo:\nINICIO\n  precios <- [100, 200]\n  precios[2] <- 350\n  ESCRIBIR precios[2]\nFIN.",
           visual: "list-boxes",
           teaches: ["uso-listas", "modificar-lista"]
         },
         {
           title: "Leer el último",
-          text: "Para leer el último valor usá la posición LONGITUD(lista). Ejemplo completo: INICIO; marcas <- [\"A\", \"B\", \"C\"]; ESCRIBIR marcas[LONGITUD(marcas)]; FIN. Muestra C.",
+          text: "Para leer el último valor usá la posición LONGITUD(lista). Ejemplo completo:\nINICIO\n  marcas <- [\"A\", \"B\", \"C\"]\n  ESCRIBIR marcas[LONGITUD(marcas)]\nFIN.\nMuestra C.",
           visual: "list-boxes",
           teaches: ["uso-listas", "longitud-lista", "posicion-lista"]
         }
@@ -334,9 +334,18 @@ export const listas: Topic = {
             "  ESCRIBIR fila[___]",
             "FIN"
           ],
-          blanks: [{ options: ["LONGITUD(1)", "LONGITUD(2)", "LONGITUD(fila)"], correctIndex: 2 }],
+          blanks: [
+            {
+              options: [
+                "LONGITUD(fila)",
+                "LONGITUD(fila) - 1",
+                "LONGITUD(fila) - 2"
+              ],
+              correctIndex: 0
+            }
+          ],
           explanation:
-            "La última posición es la cantidad de valores de la lista, que se obtiene con LONGITUD. El error típico es escribir 2 porque se piensa que hay dos posiciones antes.",
+            "La última posición es la cantidad de valores de la lista, que se obtiene con LONGITUD. El error típico es restar uno o dos y quedar una posición antes de la última.",
           concept: "uso-listas",
           requires: [
             "estructura-algoritmo",
@@ -345,6 +354,7 @@ export const listas: Topic = {
             "listas",
             "posicion-lista",
             "longitud-lista",
+            "expresiones-aritmeticas",
             "escribir-salida"
           ]
         }
@@ -364,13 +374,13 @@ export const listas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; notas <- [8]; ESCRIBIR LONGITUD(notas); ESCRIBIR notas[1]; FIN. Muestra 1 y después 8; con una sola nota no hay posición 2.",
+          text: "Ejemplo completo:\nINICIO\n  notas <- [8]\n  ESCRIBIR LONGITUD(notas)\n  ESCRIBIR notas[1]\nFIN.\nMuestra 1 y después 8; con una sola nota no hay posición 2.",
           visual: "list-boxes",
           teaches: ["repaso-listas", "caso-borde", "longitud-lista", "posicion-lista"]
         },
         {
           title: "Revisar antes de leer",
-          text: "Antes de leer una posición verificá que exista: si pedís la posición 3 de una lista de dos valores, el algoritmo falla. Compará la posición con LONGITUD(lista).",
+          text: "Antes de leer una posición verificá que exista: si pedís la posición 3 de una lista de dos valores, el programa da error de posición fuera de rango. Compará la posición con LONGITUD(lista).",
           visual: "list-boxes",
           teaches: ["repaso-listas", "posicion-lista", "longitud-lista"]
         }
@@ -393,7 +403,7 @@ export const listas: Topic = {
           kind: "mc",
           id: "algo-listas-5-e2",
           prompt: "Si una lista tiene 5 valores, ¿cuál es su última posición?",
-          options: ["La posición 5 del final", "La posición 6 del final", "La posición 0 del final", "La posición 4 del final"],
+          options: ["5", "6", "0", "4"],
           correctIndex: 0,
           explanation:
             "Las posiciones van de 1 a 5, así que la última es la posición 5. El error típico es restar uno como si la lista empezara en cero.",

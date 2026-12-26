@@ -27,9 +27,15 @@ export const ordenar: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [5,2]; aux <- datos[1]; datos[1] <- datos[2]; datos[2] <- aux; ESCRIBIR datos[1], \" \", datos[2]; FIN. Muestra 2 5.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [5, 2]\n  menor <- 2\n  SI datos[menor] < datos[1] ENTONCES\n    aux <- datos[1]\n    datos[1] <- datos[menor]\n    datos[menor] <- aux\n  FIN SI\n  ESCRIBIR datos[1], \" \", datos[2]\nFIN.\nMuestra 2 5.",
           visual: "selection-sort",
           teaches: ["orden-seleccion", "variables-auxiliares"]
+        },
+        {
+          title: "Selección paso a paso",
+          text: "Selección con [3, 1, 2]: la vuelta 1 busca el menor, que es 1, y deja [1, 3, 2]; la vuelta 2 busca el menor de lo que queda, que es 2, y deja [1, 2, 3].",
+          visual: "selection-sort",
+          teaches: ["orden-seleccion"]
         }
       ],
       soundscape: "orbit",
@@ -39,10 +45,10 @@ export const ordenar: Topic = {
           kind: "mc",
           id: "algo-ordenar-1-e1",
           prompt: "¿Qué hace la ordenación por selección en cada vuelta?",
-          options: ["Divide la lista en dos mitades y ordena cada una", "Busca el menor de la parte sin ordenar y lo lleva al frente", "Cambia de lugar los vecinos que están al revés", "Toma cada valor y lo inserta entre los ya ordenados"],
+          options: ["Busca el menor de la parte sin ordenar y lo lleva al frente", "Cambia de lugar cualquier valor sin buscar el menor", "Mueve siempre el primer valor al final de la lista", "Recorre la lista una sola vez y la deja ordenada"],
           correctIndex: 1,
           explanation:
-            "La selección elige el menor de lo que falta ordenar y lo intercambia con la primera posición libre. El error típico es confundirla con burbujeo o con inserción.",
+            "La selección elige el menor de lo que falta ordenar y lo intercambia con la primera posición libre. El error típico es cambiar valores sin buscar primero el menor.",
           concept: "orden-seleccion",
           requires: ["ordenar-lista", "listas"]
         },
@@ -93,7 +99,7 @@ export const ordenar: Topic = {
           kind: "mc",
           id: "algo-ordenar-1-e3",
           prompt: "Si la lista ya está ordenada, ¿qué hace la selección?",
-          options: ["La ordena al revés y después la corrige", "Solo revisa el primer valor y termina", "Igual recorre y compara todas las posiciones", "No hace ninguna vuelta porque ya está ordenada"],
+          options: ["Se detiene apenas encuentra el menor de la lista", "Solo revisa el primer valor y termina", "Igual recorre y compara todas las posiciones", "No hace ninguna vuelta porque ya está ordenada"],
           correctIndex: 2,
           explanation:
             "La selección siempre recorre la parte sin ordenar buscando el menor, aunque ya esté todo en su lugar. El error típico es creer que el algoritmo revisa si está ordenada antes de empezar.",
@@ -122,9 +128,15 @@ export const ordenar: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [3,1]; aux <- datos[1]; datos[1] <- datos[2]; datos[2] <- aux; ESCRIBIR datos[1], \" \", datos[2]; FIN. Muestra 1 3.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [3, 1]\n  aux <- datos[1]\n  datos[1] <- datos[2]\n  datos[2] <- aux\n  ESCRIBIR datos[1], \" \", datos[2]\nFIN.\nMuestra 1 3.",
           visual: "bubble-sort",
           teaches: ["orden-burbuja", "variables-auxiliares"]
+        },
+        {
+          title: "Burbujeo paso a paso",
+          text: "Burbujeo con [3, 1, 2]: comparás 3 con 1 y quedan [1, 3, 2]; comparás 3 con 2 y queda [1, 2, 3]. La segunda pasada confirma el orden.",
+          visual: "bubble-sort",
+          teaches: ["orden-burbuja"]
         }
       ],
       soundscape: "memory",
@@ -243,9 +255,15 @@ export const ordenar: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [2,5,3]; clave <- datos[3]; datos[3] <- datos[2]; datos[2] <- clave; ESCRIBIR datos[1], \" \", datos[2], \" \", datos[3]; FIN. Muestra 2 3 5.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 5, 3]\n  clave <- datos[3]\n  datos[3] <- datos[2]\n  datos[2] <- clave\n  ESCRIBIR datos[1], \" \", datos[2], \" \", datos[3]\nFIN.\nMuestra 2 3 5.",
           visual: "insertion-sort",
           teaches: ["orden-insercion", "variables-auxiliares"]
+        },
+        {
+          title: "Inserción paso a paso",
+          text: "Inserción con [3, 1, 2]: tomás el 1, corrés el 3 a la derecha y queda [1, 3, 2]; tomás el 2, corrés el 3 y queda [1, 2, 3].",
+          visual: "insertion-sort",
+          teaches: ["orden-insercion"]
         }
       ],
       soundscape: "terminal",
@@ -369,16 +387,16 @@ export const ordenar: Topic = {
           ]
         },
         {
-          title: "Mirar cómo trabaja cada uno",
-          text: "Para compararlos mirá cómo trabaja cada uno: selección busca el menor en cada vuelta, burbujeo cambia vecinos e inserción acomoda lo que ya está ordenado.",
+          title: "Cuánto recorre cada uno",
+          text: "Las tres comparan de a dos valores por vuelta. Selección y burbujeo recorren casi toda la lista aunque ya esté ordenada; inserción aprovecha lo que ya está en orden.",
           visual: "bubble-sort",
           teaches: ["comparar-ordenamientos"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [1,3,2]; clave <- datos[3]; datos[3] <- datos[2]; datos[2] <- clave; ESCRIBIR datos[1], \" \", datos[2], \" \", datos[3]; FIN. Muestra 1 2 3.",
-          visual: "insertion-sort",
-          teaches: ["comparar-ordenamientos", "orden-insercion"]
+          text: "Ejemplo completo:\nINICIO\n  datos <- [3, 1]\n  SI datos[1] > datos[2] ENTONCES\n    aux <- datos[1]\n    datos[1] <- datos[2]\n    datos[2] <- aux\n  FIN SI\n  ESCRIBIR datos[1], \" \", datos[2]\nFIN.\nMuestra 1 3.",
+          visual: "bubble-sort",
+          teaches: ["comparar-ordenamientos", "orden-burbuja"]
         }
       ],
       soundscape: "network",
@@ -431,7 +449,7 @@ export const ordenar: Topic = {
           ],
           blanks: [{ options: [">", "==", "<"], correctIndex: 2 }],
           explanation:
-            "Selección cambia el menor cuando encuentra un valor menor que el guardado en numeros[menor]. El error típico es usar > y dejar la lista sin ordenar.",
+            "Selección cambia el menor cuando encuentra un valor menor que el guardado en numeros[menor]. El error típico es usar > y ordenar la lista de mayor a menor.",
           concept: "comparar-ordenamientos",
           requires: [
             "estructura-algoritmo",
@@ -465,14 +483,14 @@ export const ordenar: Topic = {
           teaches: ["uso-orden", "ordenar-lista", "busqueda-binaria", "lista-ordenada"]
         },
         {
-          title: "Ordenar y probar",
-          text: "Después de ordenar, probá un caso normal y uno con valores repetidos. Si queda algún par al revés, el ordenamiento tiene un error.",
+          title: "Cuánto cuesta cada uno",
+          text: "En nuestra versión, selección y burbujeo hacen siempre unas n por n comparaciones, aunque la lista ya esté ordenada; inserción hace menos comparaciones si está casi ordenada. Probá repetidos y un par al revés.",
           visual: "selection-sort",
           teaches: ["uso-orden", "comparar-ordenamientos"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [2,9]; SI datos[1] > datos[2] ENTONCES; ESCRIBIR \"Al revés\"; SI NO; ESCRIBIR \"En orden\"; FIN SI; FIN. Muestra En orden.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [2, 9]\n  SI datos[1] > datos[2] ENTONCES\n    ESCRIBIR \"Al revés\"\n  SI NO\n    ESCRIBIR \"En orden\"\n  FIN SI\nFIN.\nMuestra En orden.",
           visual: "selection-sort",
           teaches: ["uso-orden"]
         }
@@ -485,7 +503,7 @@ export const ordenar: Topic = {
           id: "algo-ordenar-5-e1",
           prompt:
             "Tenés precios <- [900, 250, 600] y querés usar búsqueda binaria. ¿Qué hacés primero?",
-          options: ["Sumar todos los precios de la lista", "Cambiar la búsqueda por uno por uno", "Agregar un cero al final de la lista", "Ordenar la lista de menor a mayor"],
+          options: ["Ordenar la lista de menor a mayor", "Recorrer la lista para encontrar el más caro", "Buscar cada precio con búsqueda lineal", "Cambiar la búsqueda por uno por uno"],
           correctIndex: 3,
           explanation:
             "La búsqueda binaria necesita una lista ordenada para saber de qué lado descartar. El error típico es usarla directamente en una lista desordenada y perder el valor.",
@@ -499,27 +517,23 @@ export const ordenar: Topic = {
           ]
         },
         {
-          kind: "predict_output",
+          kind: "fill_blank",
           id: "algo-ordenar-5-e2",
-          prompt: "¿Cómo queda la lista con valores repetidos después del burbujeo?",
-          code: [
+          prompt: "Completá la comparación que cambia los vecinos si están al revés en [5, 2]:",
+          codeTemplate: [
             "INICIO",
-            "  numeros <- [5, 2, 2]",
-            "  PARA i <- 1 HASTA LONGITUD(numeros) - 1 HACER",
-            "    PARA j <- 1 HASTA LONGITUD(numeros) - i HACER",
-            "      SI numeros[j] > numeros[j + 1] ENTONCES",
-            "        aux <- numeros[j]",
-            "        numeros[j] <- numeros[j + 1]",
-            "        numeros[j + 1] <- aux",
-            "      FIN SI",
-            "    FIN PARA",
-            "  FIN PARA",
-            "  ESCRIBIR numeros[1], \" \", numeros[2], \" \", numeros[3]",
+            "  numeros <- [5, 2]",
+            "  SI numeros[1] ___ numeros[2] ENTONCES",
+            "    aux <- numeros[1]",
+            "    numeros[1] <- numeros[2]",
+            "    numeros[2] <- aux",
+            "  FIN SI",
+            "  ESCRIBIR numeros[1], \" \", numeros[2]",
             "FIN"
           ],
-          acceptedOutputs: ["2 2 5"],
+          blanks: [{ options: [">", "<", "=="], correctIndex: 0 }],
           explanation:
-            "El burbujeo ordena también los valores repetidos y deja los dos 2 juntos al principio. El error típico es creer que los repetidos se pierden o se duplican durante el intercambio.",
+            "El burbujeo cambia los vecinos cuando el de la izquierda es mayor que el de la derecha. El error típico es usar < y dejar la lista al revés o == y no cambiar nada.",
           concept: "uso-orden",
           requires: [
             "estructura-algoritmo",
@@ -527,14 +541,9 @@ export const ordenar: Topic = {
             "asignacion",
             "listas",
             "posicion-lista",
-            "modificar-lista",
-            "longitud-lista",
-            "para-bucle",
-            "bucle-anidado",
-            "comparaciones",
             "condicion-si",
+            "comparaciones",
             "variables-auxiliares",
-            "expresiones-aritmeticas",
             "escribir-salida"
           ]
         },
@@ -543,7 +552,7 @@ export const ordenar: Topic = {
           id: "algo-ordenar-5-e3",
           prompt:
             "Después de ordenar [4, 1, 3] obtuviste [1, 3, 4]. ¿Qué caso conviene probar además?",
-          options: ["Uno con valores repetidos como [2,2,1]", "Solo el mismo caso otra vez para confirmar", "Uno con la lista vacía y otro con letras", "Ninguno, con un caso ya alcanza"],
+          options: ["Uno con valores repetidos como [2,2,1]", "Solo el mismo caso otra vez para confirmar", "Solo uno con [1, 3, 4] otra vez", "Ninguno, con un caso ya alcanza"],
           correctIndex: 0,
           explanation:
             "Un caso con repetidos explora otra situación normal del ordenamiento y suele revelar errores. El error típico es probar solo valores distintos y dar el algoritmo por bueno.",

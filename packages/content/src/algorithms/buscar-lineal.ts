@@ -15,19 +15,19 @@ export const buscarLineal: Topic = {
       cards: [
         {
           title: "Comparar posición por posición",
-          text: "Buscar uno por uno es recorrer la lista y comparar cada valor con el buscado. Cuando coinciden encontrás su posición; si terminás sin coincidir, el valor no está.",
+          text: "Buscar uno por uno es recorrer la lista y comparar cada valor con el buscado. Para encontrar 16 en [15, 4, 23, 16, 8] se comparan las posiciones en orden hasta la 4.",
           visual: "linear-search",
           teaches: ["busqueda-lineal", "recorrido-lista"]
         },
         {
           title: "Posición encontrada",
-          text: "La búsqueda devuelve la posición del valor buscado, que empieza en 1. Si el valor no aparece en ninguna posición, la búsqueda debe avisar que falta.",
+          text: "La búsqueda devuelve la posición del valor buscado, que empieza en 1. Si el valor no aparece en ninguna posición, devuelve 0 como aviso: el 0 no es una posición real.",
           visual: "linear-search",
           teaches: ["busqueda-lineal", "valor-ausente"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [3, 7, 5]; buscado <- 7; pos <- 0; PARA i <- 1 HASTA LONGITUD(numeros) HACER; SI numeros[i]==buscado ENTONCES; pos<-i; FIN SI; FIN PARA; ESCRIBIR pos; FIN. Muestra 2.",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [15, 4, 23, 16, 8]\n  buscado <- 16\n  pos <- 0\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    SI numeros[i] == buscado ENTONCES\n      pos <- i\n    FIN SI\n  FIN PARA\n  ESCRIBIR pos\nFIN.\nMuestra 4.",
           visual: "linear-search",
           teaches: ["busqueda-lineal", "valor-ausente"]
         }
@@ -39,10 +39,10 @@ export const buscarLineal: Topic = {
           kind: "mc",
           id: "algo-lineal-1-e1",
           prompt: "¿Cómo trabaja una búsqueda lineal sobre una lista?",
-          options: ["Compara cada valor con el buscado, uno por uno", "Parte la lista en dos mitades iguales cada vez", "Ordena la lista primero y después busca el valor", "Suma todos los valores y divide por el largo"],
+          options: ["Compara cada valor con el buscado, uno por uno", "Compara solo el último valor con el buscado", "Cuenta cuántos valores tiene la lista entera", "Suma todos los valores y divide por el largo"],
           correctIndex: 0,
           explanation:
-            "La búsqueda lineal mira las posiciones en orden y compara cada valor con el buscado. El error típico es confundirla con la búsqueda binaria que parte la lista en mitades.",
+            "La búsqueda lineal mira las posiciones en orden y compara cada valor con el buscado. El error típico es creer que se puede saltear posiciones.",
           concept: "busqueda-lineal",
           requires: ["recorrido-lista", "listas", "posicion-lista"]
         },
@@ -78,7 +78,8 @@ export const buscarLineal: Topic = {
             "condicion-si",
             "comparaciones",
             "escribir-salida",
-            "recorrido-lista"
+            "recorrido-lista",
+            "comparacion-textos"
           ]
         },
         {
@@ -98,9 +99,9 @@ export const buscarLineal: Topic = {
             "  ESCRIBIR ___",
             "FIN"
           ],
-          blanks: [{ options: ["pos", "buscado", "numero"], correctIndex: 0 }],
+          blanks: [{ options: ["pos", "pos + 1", "buscado"], correctIndex: 0 }],
           explanation:
-            "Como 9 no coincide con ningún valor, pos queda en 0 y esa es la señal de ausencia. El error típico es mostrar el contador i o el valor buscado en lugar de la posición.",
+            "Como 9 no coincide con ningún valor, pos queda en 0 y esa es la señal de ausencia. El error típico es sumar uno a la posición o mostrar el valor buscado en lugar de la posición.",
           concept: "busqueda-lineal",
           requires: [
             "estructura-algoritmo",
@@ -114,7 +115,8 @@ export const buscarLineal: Topic = {
             "comparaciones",
             "escribir-salida",
             "recorrido-lista",
-            "valor-ausente"
+            "valor-ausente",
+            "expresiones-aritmeticas"
           ]
         }
       ]
@@ -139,7 +141,7 @@ export const buscarLineal: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [6, 2, 8, 2]; buscado <- 2; pos <- 0; PARA i <- 1 HASTA LONGITUD(datos) HACER; SI datos[i]==buscado ENTONCES; pos<-i; FIN SI; FIN PARA; ESCRIBIR pos; FIN. Muestra 4.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [6, 2, 8, 2]\n  buscado <- 2\n  pos <- 0\n  PARA i <- 1 HASTA LONGITUD(datos) HACER\n    SI datos[i] == buscado ENTONCES\n      pos <- i\n    FIN SI\n  FIN PARA\n  ESCRIBIR pos\nFIN.\nMuestra 4.",
           visual: "linear-search",
           teaches: ["leer-busqueda-lineal", "busqueda-sin-corte"]
         }
@@ -167,11 +169,13 @@ export const buscarLineal: Topic = {
             "  datos <- [5, 9, 5, 1]",
             "  buscado <- 5",
             "  pos <- 0",
-            "  PARA i <- 1 HASTA LONGITUD(datos) HACER",
+            "  i <- 1",
+            "  MIENTRAS i <= LONGITUD(datos) HACER",
             "    SI datos[i] == buscado ENTONCES",
             "      pos <- i",
             "    FIN SI",
-            "  FIN PARA",
+            "    i <- i + 1",
+            "  FIN MIENTRAS",
             "  ESCRIBIR pos",
             "FIN"
           ],
@@ -186,9 +190,10 @@ export const buscarLineal: Topic = {
             "listas",
             "posicion-lista",
             "longitud-lista",
-            "para-bucle",
+            "mientras-bucle",
             "condicion-si",
             "comparaciones",
+            "expresiones-aritmeticas",
             "escribir-salida",
             "busqueda-lineal",
             "recorrido-lista"
@@ -227,7 +232,7 @@ export const buscarLineal: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [4,9,7]; buscado <- 9; pos <- 0; i <- 1; MIENTRAS i<=LONGITUD(datos) Y pos==0 HACER; SI datos[i]==buscado ENTONCES; pos<-i; FIN SI; i<-i+1; FIN MIENTRAS; ESCRIBIR pos; FIN. Muestra 2.",
+          text: "Ejemplo:\nINICIO\n  datos <- [4,9]\n  pos <- 0\n  i <- 1\n  MIENTRAS i <= LONGITUD(datos) Y pos == 0 HACER\n    SI datos[i] == 9 ENTONCES\n      pos <- i\n    FIN SI\n    i <- i + 1\n  FIN MIENTRAS\n  ESCRIBIR pos\nFIN.",
           visual: "linear-search",
           teaches: ["busqueda-con-corte", "mientras-bucle"]
         }
@@ -239,7 +244,7 @@ export const buscarLineal: Topic = {
           kind: "mc",
           id: "algo-lineal-3-e1",
           prompt: "¿Cuándo termina una búsqueda con corte?",
-          options: ["Siempre recorre la lista completa hasta el final", "Cuando la lista queda ordenada de menor a mayor", "Después de mirar solo la primera posición", "Cuando encuentra el valor o revisa toda la lista"],
+          options: ["Siempre recorre la lista completa hasta el final", "Cuando el valor aparece dos veces en la lista", "Después de mirar solo la primera posición", "Cuando encuentra el valor o revisa toda la lista"],
           correctIndex: 3,
           explanation:
             "La búsqueda con corte termina por dos motivos: encontró el valor o se acabaron las posiciones. El error típico es pensar que siempre revisa toda la lista o que termina en la primera posición.",
@@ -267,7 +272,7 @@ export const buscarLineal: Topic = {
           ],
           blanks: [{ options: ["i == 0", "pos == 0", "pos == 1"], correctIndex: 1 }],
           explanation:
-            "Mientras la posición siga en 0 todavía no se encontró el valor y conviene seguir. El error típico es pedir pos == 1 y cortar antes de empezar o i == 0 y no entrar nunca.",
+            "Mientras la posición siga en 0 todavía no se encontró el valor y conviene seguir. El error típico es pedir pos == 1 y cortar solo cuando el valor está en la primera posición, o i == 0 y no entrar nunca.",
           concept: "busqueda-con-corte",
           requires: [
             "estructura-algoritmo",
@@ -321,7 +326,8 @@ export const buscarLineal: Topic = {
             "comparaciones",
             "expresiones-aritmeticas",
             "escribir-salida",
-            "busqueda-lineal"
+            "busqueda-lineal",
+            "comparacion-textos"
           ]
         }
       ]
@@ -330,11 +336,11 @@ export const buscarLineal: Topic = {
       id: "algo-lineal-4",
       title: "Buscar en tu día",
       summary:
-        "Una agenda o una lista de precios se puede buscar uno por uno, esté ordenada o no, y el cero avisa cuando falta.",
+        "Una agenda o una lista de precios se puede buscar uno por uno, esté mezclada o no, y el cero avisa cuando falta.",
       cards: [
         {
           title: "Buscar en una agenda",
-          text: "Si tenés una lista de nombres, la búsqueda lineal compara cada nombre con el buscado hasta encontrarlo o llegar al final. Sirve aunque la lista no esté ordenada.",
+          text: "Si tenés una lista de nombres, la búsqueda lineal compara cada nombre con el buscado hasta encontrarlo o llegar al final. Sirve aunque los valores estén mezclados.",
           visual: "linear-search",
           teaches: ["uso-busqueda-lineal", "busqueda-lineal"]
         },
@@ -346,7 +352,7 @@ export const buscarLineal: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; nombres <- [\"Ana\", \"Leo\", \"Sol\"]; buscado <- \"Leo\"; pos <- 0; i <- 1; MIENTRAS i<=LONGITUD(nombres) Y pos==0 HACER; SI nombres[i]==buscado ENTONCES; pos<-i; FIN SI; i<-i+1; FIN MIENTRAS; ESCRIBIR pos; FIN. Muestra 2.",
+          text: "Ejemplo:\nINICIO\n  nombres <- [\"Ana\", \"Leo\"]\n  buscado <- \"Leo\"\n  pos <- 0\n  i <- 1\n  MIENTRAS i <= LONGITUD(nombres) HACER\n    SI nombres[i] == buscado ENTONCES\n      pos <- i\n    FIN SI\n    i <- i + 1\n  FIN MIENTRAS\n  ESCRIBIR pos\nFIN.",
           visual: "linear-search",
           teaches: ["uso-busqueda-lineal", "busqueda-con-corte"]
         }
@@ -358,7 +364,7 @@ export const buscarLineal: Topic = {
           kind: "mc",
           id: "algo-lineal-4-e1",
           prompt: "Buscás To en [Sol, Leo, Ana] con búsqueda lineal. ¿Qué resultado corresponde?",
-          options: ["La posición 0 porque no aparece", "La posición 3 porque es el último", "La posición 1 porque es el primero", "La posición 2 porque tiene dos letras"],
+          options: ["La posición 0 porque no aparece", "La posición 3 porque revisó todos los nombres", "La posición 1 porque el primer nombre es parecido", "La posición 2 porque comparó dos nombres"],
           correctIndex: 0,
           explanation:
             "To no está en la lista, así que la búsqueda devuelve 0 como aviso de ausencia. El error típico es devolver la última posición revisada o confiar en el parecido del nombre.",
@@ -458,9 +464,9 @@ export const buscarLineal: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; datos <- [5,8,3]; buscado <- 8; pos <- 0; i <- 1; MIENTRAS i<=LONGITUD(datos) Y pos==0 HACER; SI datos[i]==buscado ENTONCES; pos<-i; FIN SI; i<-i+1; FIN MIENTRAS; ESCRIBIR pos; FIN. Muestra 2.",
+          text: "Ejemplo completo:\nINICIO\n  datos <- [5, 8, 3]\n  buscado <- 8\n  pos <- 0\n  PARA i <- 1 HASTA LONGITUD(datos) HACER\n    SI datos[i] == buscado ENTONCES\n      pos <- i\n    FIN SI\n  FIN PARA\n  ESCRIBIR pos\nFIN.\nMuestra 2.",
           visual: "linear-search",
-          teaches: ["repaso-busqueda-lineal", "busqueda-con-corte"]
+          teaches: ["repaso-busqueda-lineal", "busqueda-sin-corte"]
         }
       ],
       soundscape: "crossroads",

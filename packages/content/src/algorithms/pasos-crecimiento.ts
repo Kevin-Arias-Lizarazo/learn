@@ -21,13 +21,13 @@ export const pasosCrecimiento: Topic = {
         },
         {
           title: "Contar comparaciones",
-          text: "Contar comparaciones suma uno cada vez que se evalúa una condición como numeros[i] > mayor. Así medís el trabajo del algoritmo sin usar segundos.",
+          text: "Contar comparaciones suma uno cada vez que se compara un valor de la lista, como numeros[i] > mayor; la condición del PARA no se cuenta. Así medís el trabajo sin usar segundos.",
           visual: "step-counter",
           teaches: ["contar-comparaciones", "contar-pasos"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [3,8]; comparaciones <- 0; PARA i <- 1 HASTA LONGITUD(numeros) HACER; comparaciones <- comparaciones + 1; FIN PARA; ESCRIBIR comparaciones; FIN. Muestra 2.",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [3, 8]\n  comparaciones <- 0\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    comparaciones <- comparaciones + 1\n  FIN PARA\n  ESCRIBIR comparaciones\nFIN.\nMuestra 2.",
           visual: "step-counter",
           teaches: ["contar-pasos"]
         }
@@ -91,7 +91,7 @@ export const pasosCrecimiento: Topic = {
             "  ESCRIBIR ___",
             "FIN"
           ],
-          blanks: [{ options: ["pares", "total", "conteo"], correctIndex: 0 }],
+          blanks: [{ options: ["pares", "i + 1", "numeros"], correctIndex: 0 }],
           explanation:
             "El contador pares junta cuántos valores cumplen la condición de ser pares. El error típico es mostrar la lista entera o el contador del bucle en lugar del total.",
           concept: "contar-pasos",
@@ -125,16 +125,22 @@ export const pasosCrecimiento: Topic = {
           teaches: ["caso-mejor", "caso-peor", "contar-pasos"]
         },
         {
-          title: "Comparar supuestos",
-          text: "El mejor caso es la entrada más favorable y el peor la más desfavorable. Para decir cuál es peor hay que aclarar la entrada y qué se cuenta.",
+          title: "Cómo encontrar cada caso",
+          text: "Para contar el peor caso, mirá la entrada que obliga a recorrer todo, como buscar un valor que no está. Para el mejor, la que lo encuentra enseguida, en la posición 1.",
           visual: "step-counter",
           teaches: ["caso-mejor", "caso-peor"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [4,9]; mayor <- numeros[1]; PARA i <- 2 HASTA LONGITUD(numeros) HACER; SI numeros[i] > mayor ENTONCES; mayor<-numeros[i]; FIN SI; FIN PARA; ESCRIBIR mayor; FIN. Hace 1 comparación y muestra 9.",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [4, 9]\n  mayor <- numeros[1]\n  i <- 2\n  MIENTRAS i <= LONGITUD(numeros) HACER\n    SI numeros[i] > mayor ENTONCES\n      mayor <- numeros[i]\n    FIN SI\n    i <- i + 1\n  FIN MIENTRAS\n  ESCRIBIR mayor\nFIN.\nMuestra 9.",
           visual: "step-counter",
           teaches: ["caso-mejor", "caso-peor", "contar-comparaciones"]
+        },
+        {
+          title: "Cuánto crece el peor caso",
+          text: "Con 2 valores el máximo hace 1 comparación; con 5 valores hace 4 comparaciones. Siempre compara un valor menos que la cantidad de elementos: el peor caso crece con la lista.",
+          visual: "step-counter",
+          teaches: ["caso-peor", "contar-comparaciones"]
         }
       ],
       soundscape: "memory",
@@ -155,7 +161,7 @@ export const pasosCrecimiento: Topic = {
           kind: "mc",
           id: "algo-pasos-2-e2",
           prompt: "¿Por qué no alcanza decir que un algoritmo tarda mucho sin aclarar el caso?",
-          options: ["Porque todos los algoritmos hacen exactamente lo mismo", "Porque el reloj de la computadora siempre está mal", "Porque la cantidad de pasos no depende del programa", "Porque el trabajo cambia según la entrada que recibe"],
+          options: ["Porque el tiempo se mide en segundos y no en pasos", "Porque los algoritmos más cortos siempre tardan menos", "Porque la máquina donde corre cambia el número de pasos", "Porque el trabajo cambia según la entrada que recibe"],
           correctIndex: 3,
           explanation:
             "La misma búsqueda hace poco trabajo si encuentra el valor al principio y mucho si debe revisar todo. El error típico es hablar de tiempo sin decir qué entrada se prueba.",
@@ -208,7 +214,7 @@ export const pasosCrecimiento: Topic = {
       cards: [
         {
           title: "Cuatro formas de crecer",
-          text: "Según crece n, los pasos pueden quedar igual (constante), subir muy despacio (logarítmico), crecer proporcional (lineal) o multiplicarse (cuadrático). Mirá las cuatro curvas.",
+          text: "En los mismos ejes, las curvas muestran cómo crecen los pasos al crecer n: constante (igual), logarítmico (muy despacio), lineal (proporcional) y cuadrático (como n por n).",
           visual: "growth-curves",
           teaches: [
             "crecimiento-constante",
@@ -230,7 +236,7 @@ export const pasosCrecimiento: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; n <- 4; pasos <- 0; PARA i <- 1 HASTA n HACER; pasos <- pasos + 1; FIN PARA; ESCRIBIR pasos; FIN. Para n = 4 el contador muestra 4 y crece de forma lineal.",
+          text: "Ejemplo completo:\nINICIO\n  n <- 4\n  pasos <- 0\n  PARA i <- 1 HASTA n HACER\n    pasos <- pasos + 1\n  FIN PARA\n  ESCRIBIR pasos\nFIN.\nPara n = 4 el contador muestra 4 y crece de forma lineal.",
           visual: "growth-curves",
           teaches: ["crecimiento-lineal", "contar-pasos"]
         }
@@ -284,7 +290,13 @@ export const pasosCrecimiento: Topic = {
       cards: [
         {
           title: "O describe el crecimiento",
-          text: "La notación O(...) nombra cómo crecen los pasos cuando n se hace grande: O(1) constante, O(log n) logarítmico, O(n) lineal y O(n^2) cuadrático. No mide segundos.",
+          text: "La notación O(...) describe cómo crecen los pasos cuando n se hace grande. Se lee como una curva de crecimiento, no como una cantidad de segundos.",
+          visual: "growth-curves",
+          teaches: ["notacion-o"]
+        },
+        {
+          title: "Las cuatro O",
+          text: "O(1) es constante, O(log n) logarítmico, O(n) lineal y O(n²) cuadrático, que se lee n por n. Cada una corresponde a una curva distinta de los mismos ejes.",
           visual: "growth-curves",
           teaches: [
             "notacion-o",
@@ -302,7 +314,7 @@ export const pasosCrecimiento: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; n <- 3; cont <- 0; PARA i <- 1 HASTA n HACER; cont <- cont + 1; FIN PARA; ESCRIBIR cont; FIN. El bucle hace n vueltas, así que crece como O(n).",
+          text: "Ejemplo completo:\nINICIO\n  n <- 3\n  cont <- 0\n  PARA i <- 1 HASTA n HACER\n    cont <- cont + 1\n  FIN PARA\n  ESCRIBIR cont\nFIN.\nEl bucle hace n vueltas, así que crece como O(n).",
           visual: "growth-curves",
           teaches: ["notacion-o"]
         }
@@ -315,7 +327,7 @@ export const pasosCrecimiento: Topic = {
           id: "algo-pasos-4-e1",
           prompt:
             "¿Cuál es el crecimiento de una búsqueda binaria sobre una lista ordenada de n valores?",
-          options: ["O(n), porque recorre toda la lista", "O(n^2), porque compara todos los pares", "O(1), porque siempre mira un solo valor", "O(log n), porque parte la lista en mitades"],
+          options: ["O(n), porque recorre toda la lista", "O(n²), porque compara todos los pares", "O(1), porque siempre mira un solo valor", "O(log n), porque parte la lista en mitades"],
           correctIndex: 3,
           explanation:
             "Cada paso de la búsqueda binaria descarta una mitad, así que el trabajo crece de forma logarítmica. El error típico es confundirla con recorrer la lista entera.",
@@ -334,7 +346,7 @@ export const pasosCrecimiento: Topic = {
           id: "algo-pasos-4-e2",
           prompt:
             "Un algoritmo hace siempre la misma cantidad de comparaciones sin importar el tamaño de la lista. ¿Cómo se escribe su crecimiento?",
-          options: ["O(1)", "O(n)", "O(n^2)", "O(log n)"],
+          options: ["O(1)", "O(n)", "O(n²)", "O(log n)"],
           correctIndex: 0,
           explanation:
             "Hacer siempre la misma cantidad de trabajo no crece con n, así que se escribe O(1). El error típico es responder O(n) solo porque la cantidad de comparaciones suena a tamaño de lista.",
@@ -394,13 +406,13 @@ export const pasosCrecimiento: Topic = {
         },
         {
           title: "Mejor y peor caso",
-          text: "El mismo algoritmo puede tener mejor y peor caso: la búsqueda binaria siempre parte a la mitad, mientras que recorrer una lista depende de cuántos valores haya.",
+          text: "El mismo algoritmo tiene mejor y peor caso: la búsqueda binaria hace una comparación si el valor está en el medio y O(log n) comparaciones en el peor; recorrer una lista compara según dónde esté el valor.",
           visual: "growth-curves",
           teaches: ["repaso-pasos", "caso-mejor", "caso-peor"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; numeros <- [2,4]; cont <- 0; PARA i <- 1 HASTA LONGITUD(numeros) HACER; SI numeros[i] > 3 ENTONCES; cont <- cont + 1; FIN SI; FIN PARA; ESCRIBIR cont; FIN. Muestra 1; hace 2 comparaciones.",
+          text: "Ejemplo completo:\nINICIO\n  numeros <- [2, 4]\n  cont <- 0\n  PARA i <- 1 HASTA LONGITUD(numeros) HACER\n    SI numeros[i] > 3 ENTONCES\n      cont <- cont + 1\n    FIN SI\n  FIN PARA\n  ESCRIBIR cont\nFIN.\nMuestra 1; hace 2 comparaciones.",
           visual: "step-counter",
           teaches: ["repaso-pasos", "contar-comparaciones"]
         }
@@ -413,7 +425,7 @@ export const pasosCrecimiento: Topic = {
           id: "algo-pasos-5-e1",
           prompt:
             "Una búsqueda binaria en una lista ordenada de n valores, ¿cómo crece en el peor caso?",
-          options: ["O(1), porque no depende de n", "O(log n), porque cada paso parte en mitades", "O(n), porque revisa todas las posiciones", "O(n^2), porque compara todos los pares"],
+          options: ["O(1), porque no depende de n", "O(log n), porque cada paso parte en mitades", "O(n), porque revisa todas las posiciones", "O(n²), porque compara todos los pares"],
           correctIndex: 1,
           explanation:
             "En cada vuelta se descarta una mitad, así que el número de pasos crece de forma logarítmica. El error típico es confundirla con la búsqueda lineal que recorre toda la lista.",
@@ -440,16 +452,15 @@ export const pasosCrecimiento: Topic = {
           kind: "predict_output",
           id: "algo-pasos-5-e3",
           prompt:
-            "¿Cuántas comparaciones guarda el contador al buscar el mayor en la lista de cuatro valores?",
+            "¿Cuántas comparaciones guarda el contador al comparar cada par vecino?",
           code: [
             "INICIO",
-            "  numeros <- [4, 8, 12, 16]",
-            "  mayor <- numeros[1]",
+            "  numeros <- [4, 1, 6, 2]",
             "  comparaciones <- 0",
-            "  PARA i <- 2 HASTA LONGITUD(numeros) HACER",
+            "  PARA i <- 1 HASTA LONGITUD(numeros) - 1 HACER",
             "    comparaciones <- comparaciones + 1",
-            "    SI numeros[i] > mayor ENTONCES",
-            "      mayor <- numeros[i]",
+            "    SI numeros[i] > numeros[i + 1] ENTONCES",
+            "      ultimo <- numeros[i]",
             "    FIN SI",
             "  FIN PARA",
             "  ESCRIBIR comparaciones",
@@ -457,7 +468,7 @@ export const pasosCrecimiento: Topic = {
           ],
           acceptedOutputs: ["3"],
           explanation:
-            "Se compara cada uno de los tres valores que siguen al primero con el mayor guardado. El error típico es contar las cuatro posiciones de la lista entera.",
+            "El recorrido revisa los tres pares vecinos y cuenta una comparación por cada uno. El error típico es contar los cuatro valores de la lista entera.",
           concept: "repaso-pasos",
           requires: [
             "estructura-algoritmo",

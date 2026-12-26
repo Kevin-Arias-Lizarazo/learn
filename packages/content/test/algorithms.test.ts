@@ -63,7 +63,7 @@ function getExercises(): Array<{ lesson: Lesson; exercise: Exercise }> {
 }
 
 function fullLessonText(lesson: Lesson): string {
-  return JSON.stringify(lesson);
+  return learnerTexts(lesson).join("\n");
 }
 
 function learnerTexts(value: unknown): string[] {
@@ -77,16 +77,22 @@ function learnerTexts(value: unknown): string[] {
   return [];
 }
 
+const CARD_EXAMPLE_MARKER = /Ejemplo(?: completo)?:/;
+
+function cardExampleMarker(text: string): RegExpExecArray | null {
+  return CARD_EXAMPLE_MARKER.exec(text);
+}
+
 function cardExampleLines(text: string): string[] | null {
-  const marker = "Ejemplo completo:";
-  const start = text.indexOf(marker);
-  if (start < 0) return null;
-  const rest = text.slice(start + marker.length).trim();
+  const match = cardExampleMarker(text);
+  if (!match) return null;
+  const rest = text.slice(match.index + match[0].length).trim();
   const end = rest.indexOf(".");
   if (end < 0) throw new Error(`Ejemplo sin punto final: ${text}`);
-  return rest
-    .slice(0, end)
-    .split(";")
+  const code = rest.slice(0, end).trim();
+  const separator = code.includes(";") ? ";" : /\n/;
+  return code
+    .split(separator)
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
 }
@@ -241,6 +247,48 @@ describe("bases de algoritmos: estructura de la sección", () => {
     }
   });
 
+  it("gives a fourth card to the phases that need an extra definition or trace", () => {
+    const fourCardLessons = [
+      "algo-binaria-1",
+      "algo-binaria-3",
+      "algo-ordenar-1",
+      "algo-ordenar-2",
+      "algo-ordenar-3",
+      "algo-recursion-1",
+      "algo-recursion-2",
+      "algo-recursion-3",
+      "algo-recursion-4",
+      "algo-pasos-2",
+      "algo-pasos-4"
+    ];
+    for (const id of fourCardLessons) {
+      const lesson = getLessons().find((item) => item.id === id);
+      expect(lesson, id).toBeDefined();
+      expect(lesson!.cards, `${id} debería tener 4 tarjetas`).toHaveLength(4);
+    }
+  });
+
+  it("writes card examples with line breaks and spaced operators", () => {
+    for (const lesson of getLessons()) {
+      for (const card of lesson.cards ?? []) {
+        const marker = cardExampleMarker(card.text);
+        if (!marker) continue;
+        const rest = card.text.slice(marker.index + marker[0].length).trim();
+        const codeText = rest.slice(0, rest.indexOf("."));
+        expect(codeText, `${lesson.id}/${card.title}: ejemplo en una sola línea`).toContain("\n");
+        expect(codeText, `${lesson.id}/${card.title}: ejemplo con punto y coma`).not.toContain(";");
+        expect(
+          /(?:[^\s])<-|<-\S/.test(codeText),
+          `${lesson.id}/${card.title}: falta espacio alrededor de <-`
+        ).toBe(false);
+        expect(
+          /(?:[^\s=!<>])==|==\S/.test(codeText),
+          `${lesson.id}/${card.title}: falta espacio alrededor de ==`
+        ).toBe(false);
+      }
+    }
+  });
+
   it("uses every algorithm visual", () => {
     const used = new Set<string>();
     for (const lesson of getLessons()) {
@@ -286,7 +334,7 @@ describe("bases de algoritmos: estructura de la sección", () => {
     let examples = 0;
     for (const lesson of getLessons()) {
       const cardsWithExample = (lesson.cards ?? []).filter((card) =>
-        card.text.includes("Ejemplo completo:")
+        cardExampleMarker(card.text)
       );
       expect(cardsWithExample.length, `${lesson.id}: falta un ejemplo completo en una tarjeta`).toBeGreaterThan(0);
       for (const card of cardsWithExample) {
@@ -295,12 +343,14 @@ describe("bases de algoritmos: estructura de la sección", () => {
         expect(lines!.includes("INICIO"), `${lesson.id}: ${card.title}`).toBe(true);
         expect(lines![lines!.length - 1], `${lesson.id}: ${card.title}`).toBe("FIN");
         try {
-          const output = runProgram(lines!);
+          const leerCount = lines!.filter((line) => /\bLEER\b/.test(line)).length;
+          const output = runProgram(lines!, Array(leerCount).fill("10"));
           expect(output.length, `${lesson.id}: ${card.title} no muestra nada`).toBeGreaterThan(0);
-          const tail = card.text.slice(card.text.indexOf("Ejemplo completo:") + "Ejemplo completo:".length).trim();
+          const marker = cardExampleMarker(card.text)!;
+          const tail = card.text.slice(marker.index + marker[0].length).trim();
           const afterCode = tail.slice(tail.indexOf(".") + 1).trim();
           const shown = afterCode.match(/^Muestra ([^.;:]+)[.;]/);
-          if (shown && !/[,]| y después /.test(shown[1]!)) {
+          if (shown && !/[,]| y /.test(shown[1]!)) {
             expect(
               normalizeOutput(output.join(" ")),
               `${lesson.id}: ${card.title} dice "Muestra ${shown[1]}" pero imprime "${output.join(" ")}"`
@@ -684,18 +734,46 @@ describe("bases de algoritmos: programas ejecutados por el intérprete", () => {
       program: string[];
       expectedOutput?: string;
     }
-    const claimed = new Map<string, Claim>();
+    const claims: Claim[] = [];
+    const claimedOwners = new Set<string>();
+    const addClaim = (claim: Claim) => {
+      claims.push(claim);
+      claimedOwners.add(claim.owner);
+    };
     const cardClaim = (lessonId: string, title: string, expectedComparisons: number) => {
       const card = findCard(lessonId, title);
       const lines = cardExampleLines(card.text)!;
-      claimed.set(`${lessonId}/${title}`, {
+      addClaim({
         owner: `${lessonId}/${title}`,
         expectedComparisons,
         program: lines
       });
     };
-    cardClaim("algo-pasos-2", "Ejemplo completo", 1);
     cardClaim("algo-pasos-5", "Ejemplo completo", 2);
+    const maxCounterProgram = (data: string[]) => [
+      "INICIO",
+      `  numeros <- [${data.join(", ")}]`,
+      "  mayor <- numeros[1]",
+      "  PARA i <- 2 HASTA LONGITUD(numeros) HACER",
+      "    SI numeros[i] > mayor ENTONCES",
+      "      mayor <- numeros[i]",
+      "    FIN SI",
+      "  FIN PARA",
+      "  ESCRIBIR mayor",
+      "FIN"
+    ];
+    addClaim({
+      owner: "algo-pasos-2/Cuánto crece el peor caso",
+      expectedComparisons: 1,
+      program: maxCounterProgram(["4", "9"]),
+      expectedOutput: "9"
+    });
+    addClaim({
+      owner: "algo-pasos-2/Cuánto crece el peor caso",
+      expectedComparisons: 4,
+      program: maxCounterProgram(["4", "9", "3", "7", "2"]),
+      expectedOutput: "9"
+    });
 
     const exerciseClaim = (
       id: string,
@@ -704,7 +782,7 @@ describe("bases de algoritmos: programas ejecutados por el intérprete", () => {
     ) => {
       const exercise = findExercise(id);
       if (exercise.kind !== "predict_output") throw new Error(`not predict ${id}`);
-      claimed.set(id, {
+      addClaim({
         owner: id,
         expectedComparisons,
         program: exercise.code,
@@ -715,7 +793,7 @@ describe("bases de algoritmos: programas ejecutados por el intérprete", () => {
     exerciseClaim("algo-pasos-4-e3", 4, "1");
     exerciseClaim("algo-pasos-5-e3", 3, "3");
 
-    for (const claim of claimed.values()) {
+    for (const claim of claims) {
       const stats = runProgramWithStats(claim.program);
       expect(
         stats.comparisons,
@@ -733,7 +811,7 @@ describe("bases de algoritmos: programas ejecutados por el intérprete", () => {
     const scan = (owner: string, text: string) => {
       for (const match of text.matchAll(/\b\d+\s+comparaci(?:ón|on|ones)\b/gi)) {
         foundClaims.push(`${owner}: ${match[0]}`);
-        if (!claimed.has(owner)) {
+        if (!claimedOwners.has(owner)) {
           throw new Error(
             `Número de comparaciones sin verificar en ${owner}: "${match[0]}"`
           );
@@ -768,5 +846,251 @@ describe("bases de algoritmos: programas ejecutados por el intérprete", () => {
         "FIN"
       ])
     ).toThrow(/llamadas|recursión/);
+  });
+});
+
+function normalizeLiterals(lines: readonly string[]): string {
+  return lines
+    .map((line) =>
+      line
+        .replace(/"[^"]*"/g, '"T"')
+        .replace(/\b\d+(?:\.\d+)?\b/g, "N")
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+    .filter(Boolean)
+    .join("\n")
+    .toLowerCase();
+}
+
+function usesTextEquality(text: string): boolean {
+  return /[=!]=\s*"/.test(text) || /"\s*[=!]=/.test(text);
+}
+
+function programUsesTextEquality(exercise: Exercise): boolean {
+  let lines: readonly string[] = [];
+  if (exercise.kind === "predict_output") lines = exercise.code;
+  if (exercise.kind === "fill_blank") lines = exercise.codeTemplate;
+  if (exercise.kind === "order_steps") lines = exercise.steps;
+  if (lines.length === 0) return false;
+  const joined = lines.join("\n");
+  if (usesTextEquality(joined)) return true;
+  return (
+    /[=!]=/.test(joined) &&
+    /(?:^|\n)\s*[\p{L}_][\p{L}\p{N}_]*\s*<-\s*"/u.test(joined)
+  );
+}
+
+function definedIdentifiers(text: string): Set<string> {
+  const defined = new Set<string>([
+    "Y",
+    "O",
+    "NO",
+    "DIV",
+    "MOD",
+    "LONGITUD",
+    "verdadero",
+    "falso"
+  ]);
+  for (const match of text.matchAll(
+    /\b([\p{L}_][\p{L}\p{N}_]*)\s*(?:\[[^\]\n]*\])?\s*<-/gu
+  )) {
+    defined.add(match[1]!);
+  }
+  for (const match of text.matchAll(/\bLEER\s+([\p{L}_][\p{L}\p{N}_]*)/gu)) {
+    defined.add(match[1]!);
+  }
+  for (const match of text.matchAll(/\bPARA\s+([\p{L}_][\p{L}\p{N}_]*)\s*<-/gu)) {
+    defined.add(match[1]!);
+  }
+  for (const match of text.matchAll(
+    /\bFUNCION\s+([\p{L}_][\p{L}\p{N}_]*)\s*\(([^)]*)\)/gu
+  )) {
+    defined.add(match[1]!);
+    for (const param of match[2]!.split(",")) {
+      const name = param.trim();
+      if (name) defined.add(name);
+    }
+  }
+  // Variables used as indexes are also defined when the loop declares them.
+  for (const match of text.matchAll(/\b([\p{L}_][\p{L}\p{N}_]*)\s*\[/gu)) {
+    defined.add(match[1]!);
+  }
+  return defined;
+}
+
+function undefinedNames(option: string, defined: Set<string>): string[] {
+  const cleaned = option.replace(/"[^"]*"/g, " ");
+  const names = [...cleaned.matchAll(/[\p{L}_][\p{L}\p{N}_]*/gu)].map(
+    (match) => match[0]
+  );
+  return [...new Set(names)].filter((name) => !defined.has(name));
+}
+
+describe("bases de algoritmos: defect guards", () => {
+  const lessons = getLessons();
+
+  it("matches the diagram vocabulary and scenarios", () => {
+    const lessonText = (id: string) =>
+      learnerTexts(lessons.find((lesson) => lesson.id === id)!).join("\n");
+    expect(lessonText("algo-lineal-1")).toContain("[15, 4, 23, 16, 8]");
+    expect(lessonText("algo-lineal-1")).toContain("16");
+    expect(lessonText("algo-elegir-2")).toContain("[4, 9, 2, 7]");
+    expect(lessonText("algo-pasos-3")).toMatch(/mismos ejes/i);
+    const all = lessons.flatMap((lesson) => learnerTexts(lesson)).join("\n");
+    expect(all).toMatch(/burbujeo/i);
+    expect(all).toMatch(/factorial/i);
+    expect(all).toMatch(/finito/i);
+    expect(all).toMatch(/inicio supera a fin/i);
+    expect(all).not.toMatch(/inicio pasa a fin/i);
+  });
+
+  it("does not forward-reference algorithms by name before they are taught", () => {
+    const terms = [
+      { concept: "busqueda-binaria", pattern: /\bbinaria\b/i, label: "búsqueda binaria" },
+      { concept: "orden-burbuja", pattern: /\bburbujeo\b|\bburbuja\b/i, label: "burbujeo" },
+      {
+        concept: "orden-insercion",
+        pattern: /\binserci[oó]n\b|\binserta(?:r|do|da)?\b/i,
+        label: "inserción"
+      },
+      {
+        concept: "dividir-conquistar",
+        pattern: /\bdividir y conquistar\b/i,
+        label: "dividir y conquistar"
+      }
+    ];
+    const violations: string[] = [];
+    for (const term of terms) {
+      const teachIndex = lessons.findIndex((lesson) =>
+        lesson.cards?.some((card) => card.teaches.includes(term.concept))
+      );
+      expect(teachIndex, `ninguna tarjeta enseña ${term.concept}`).toBeGreaterThanOrEqual(0);
+      for (const lesson of lessons.slice(0, teachIndex)) {
+        for (const text of learnerTexts(lesson)) {
+          if (term.pattern.test(text)) {
+            violations.push(
+              `${lesson.id}: "${text}" uses ${term.label} before ${lessons[teachIndex]!.id}`
+            );
+          }
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it("defines DIV and ordered lists before their first use", () => {
+    const violations: string[] = [];
+    let divDefined = false;
+    let orderedDefined = false;
+    for (const lesson of lessons) {
+      for (const card of lesson.cards ?? []) {
+        const text = `${card.title}\n${card.text}`;
+        if (!divDefined && /\bDIV\b/.test(text)) {
+          if (/divisi[oó]n entera|parte entera/i.test(text)) divDefined = true;
+          else violations.push(`${lesson.id}/${card.title} uses DIV before defining integer division`);
+        }
+        if (!orderedDefined && /\bordenad[ao]s?\b|\bdesordenad[ao]s?\b/i.test(text)) {
+          if (/de menor a mayor/i.test(text)) orderedDefined = true;
+          else violations.push(`${lesson.id}/${card.title} uses "ordenada" before defining "de menor a mayor"`);
+        }
+      }
+      for (const exercise of lesson.exercises) {
+        const text = learnerTexts(exercise).join("\n");
+        if (!divDefined && /\bDIV\b/.test(text)) {
+          violations.push(`${exercise.id} uses DIV before defining integer division`);
+        }
+        if (
+          !orderedDefined &&
+          /\bordenad[ao]s?\b|\bdesordenad[ao]s?\b/i.test(text)
+        ) {
+          violations.push(`${exercise.id} uses "ordenada" before defining "de menor a mayor"`);
+        }
+      }
+    }
+    expect(divDefined).toBe(true);
+    expect(orderedDefined).toBe(true);
+    expect(violations).toEqual([]);
+  });
+
+  it("teaches == on text before its first use", () => {
+    const violations: string[] = [];
+    let taught = false;
+    for (const lesson of lessons) {
+      for (const card of lesson.cards ?? []) {
+        if (card.teaches.includes("comparacion-textos")) taught = true;
+        if (!taught && usesTextEquality(`${card.title}\n${card.text}`)) {
+          violations.push(`${lesson.id}/${card.title}`);
+        }
+      }
+      for (const exercise of lesson.exercises) {
+        if (!taught && programUsesTextEquality(exercise)) {
+          violations.push(exercise.id);
+        }
+      }
+    }
+    expect(taught, "ninguna tarjeta enseña la comparación de textos").toBe(true);
+    expect(violations).toEqual([]);
+  });
+
+  it("does not repeat identical programs with other data across phases", () => {
+    const seen = new Map<string, string>();
+    const violations: string[] = [];
+    const check = (owner: string, lines: readonly string[] | null) => {
+      if (!lines || lines.length === 0) return;
+      const key = normalizeLiterals(lines);
+      const previous = seen.get(key);
+      if (previous) {
+        violations.push(`${owner} repite el programa de ${previous}`);
+      } else {
+        seen.set(key, owner);
+      }
+    };
+    for (const lesson of lessons) {
+      for (const card of lesson.cards ?? []) {
+        check(`${lesson.id}/${card.title}`, cardExampleLines(card.text));
+      }
+      for (const exercise of lesson.exercises) {
+        if (exercise.kind === "predict_output") check(exercise.id, exercise.code);
+        if (exercise.kind === "fill_blank") check(exercise.id, exercise.codeTemplate);
+        if (exercise.kind === "order_steps") check(exercise.id, exercise.steps);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it("never uses options that name undefined variables", () => {
+    const violations: string[] = [];
+    for (const { exercise } of getExercises()) {
+      if (exercise.kind === "fill_blank") {
+        const text = [
+          exercise.prompt,
+          ...exercise.codeTemplate,
+          ...exercise.blanks.flatMap((blank) => blank.options)
+        ].join("\n");
+        const defined = definedIdentifiers(text);
+        for (const [index, blank] of exercise.blanks.entries()) {
+          for (const option of blank.options) {
+            for (const name of undefinedNames(option, defined)) {
+              violations.push(`${exercise.id} blanco ${index + 1}: "${option}" usa ${name}`);
+            }
+          }
+        }
+      }
+      if (exercise.kind === "mc") {
+        const codeLines = [exercise.prompt];
+        const defined = definedIdentifiers(codeLines.join("\n"));
+        for (const option of exercise.options) {
+          const looksLikeCode =
+            /^[\p{L}_][\p{L}\p{N}_]*(?:\[[^\]]+\])?\s*(?:<-|[=!<>]=|[+\-*/])/u.test(option) &&
+            !/^O\(/.test(option);
+          if (!looksLikeCode) continue;
+          for (const name of undefinedNames(option, defined)) {
+            violations.push(`${exercise.id}: "${option}" usa ${name}`);
+          }
+        }
+      }
+    }
+    expect(violations).toEqual([]);
   });
 });

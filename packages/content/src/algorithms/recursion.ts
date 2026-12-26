@@ -20,14 +20,20 @@ export const recursion: Topic = {
           teaches: ["recursion", "caso-base", "caso-recursivo", "pila-llamadas"]
         },
         {
-          title: "Un ejemplo: factorial",
-          text: "El factorial de n multiplica n por el factorial de n - 1, y el factorial de 0 es 1. Ese caso base evita que la función siga llamándose.",
+          title: "Qué es el factorial",
+          text: "El factorial de n multiplica todos los números de 1 a n. Por ejemplo, el factorial de 3 es 1 * 2 * 3 = 6. El factorial de 0 es 1.",
+          visual: "recursion-stack",
+          teaches: ["factorial", "caso-base"]
+        },
+        {
+          title: "El caso recursivo",
+          text: "El factorial de n se define como n por el factorial de n - 1, y el factorial de 0 es 1. Ese caso base evita que la función siga llamándose.",
           visual: "recursion-stack",
           teaches: ["recursion", "caso-base", "caso-recursivo"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: FUNCION factorial(n); SI n == 0 ENTONCES; RETORNAR 1; FIN SI; RETORNAR n * factorial(n - 1); FIN FUNCION; INICIO; ESCRIBIR factorial(3); FIN. Muestra 6.",
+          text: "Ejemplo completo:\nFUNCION factorial(n)\n  SI n == 0 ENTONCES\n    RETORNAR 1\n  FIN SI\n  RETORNAR n * factorial(n - 1)\nFIN FUNCION\nINICIO\n  ESCRIBIR factorial(3)\nFIN.\nMuestra 6.",
           visual: "recursion-stack",
           teaches: ["recursion", "caso-base", "caso-recursivo"]
         }
@@ -143,7 +149,13 @@ export const recursion: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: FUNCION suma(n); SI n == 0 ENTONCES; RETORNAR 0; FIN SI; RETORNAR n + suma(n - 1); FIN FUNCION; INICIO; ESCRIBIR suma(3); FIN. Muestra 6.",
+          text: "Ejemplo completo:\nFUNCION suma(n)\n  SI n == 0 ENTONCES\n    RETORNAR 0\n  FIN SI\n  RETORNAR n + suma(n - 1)\nFIN FUNCION\nINICIO\n  ESCRIBIR suma(3)\nFIN.\nMuestra 6.",
+          visual: "recursion-stack",
+          teaches: ["leer-recursion", "pila-llamadas"]
+        },
+        {
+          title: "Traza de suma(3)",
+          text: "suma(3) llama a suma(2), que llama a suma(1) y a suma(0). suma(0) devuelve 0; suma(1) devuelve 1; suma(2) devuelve 3; suma(3) devuelve 6.",
           visual: "recursion-stack",
           teaches: ["leer-recursion", "pila-llamadas"]
         }
@@ -165,7 +177,7 @@ export const recursion: Topic = {
         {
           kind: "predict_output",
           id: "algo-recursion-2-e2",
-          prompt: "¿Qué valor devuelve fib(4) al seguir la pila de llamadas?",
+          prompt: "La función fib es la sucesión de Fibonacci: cada valor es la suma de los dos anteriores. ¿Qué valor devuelve fib(4) al seguir la pila de llamadas?",
           code: [
             "FUNCION fib(n)",
             "  SI n <= 1 ENTONCES",
@@ -265,9 +277,15 @@ export const recursion: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: FUNCION sumaDigitos(n); SI n == 0 ENTONCES; RETORNAR 0; FIN SI; RETORNAR n MOD 10 + sumaDigitos(n DIV 10); FIN FUNCION; INICIO; ESCRIBIR sumaDigitos(23); FIN. Muestra 5.",
+          text: "Ejemplo completo:\nFUNCION sumaDigitos(n)\n  SI n == 0 ENTONCES\n    RETORNAR 0\n  FIN SI\n  RETORNAR n MOD 10 + sumaDigitos(n DIV 10)\nFIN FUNCION\nINICIO\n  ESCRIBIR sumaDigitos(23)\nFIN.\nMuestra 5.",
           visual: "recursion-stack",
           teaches: ["escribir-recursion", "recursion", "caso-base", "caso-recursivo"]
+        },
+        {
+          title: "Traza de sumaDigitos(23)",
+          text: "sumaDigitos(23) toma 23 MOD 10 = 3 y llama a sumaDigitos(2). Esa devuelve 2; al volver, 3 + 2 = 5. La división entera achica la entrada.",
+          visual: "recursion-stack",
+          teaches: ["escribir-recursion", "recursion"]
         }
       ],
       soundscape: "terminal",
@@ -330,7 +348,7 @@ export const recursion: Topic = {
           kind: "mc",
           id: "algo-recursion-3-e3",
           prompt: "¿Cuál es el orden correcto para escribir una función recursiva?",
-          options: ["Primero el caso recursivo y nunca el caso base", "Solo el caso recursivo sin una condición de corte", "Un bucle PARA que reemplace la llamada recursiva", "Primero el caso base y después el caso recursivo que achica"],
+          options: ["Primero el caso recursivo y después el caso base", "Solo el caso recursivo sin una condición de corte", "Un bucle PARA que reemplace la llamada recursiva", "Primero el caso base y después el caso recursivo que achica"],
           correctIndex: 3,
           explanation:
             "Escribir primero el caso base asegura una salida directa antes de armar el paso recursivo. El error típico es escribir la llamada sin pensar cuándo se corta la cadena.",
@@ -359,9 +377,15 @@ export const recursion: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: FUNCION duplicar(n); SI n == 0 ENTONCES; RETORNAR 0; FIN SI; RETORNAR 2 + duplicar(n - 1); FIN FUNCION; INICIO; ESCRIBIR duplicar(3); FIN. Muestra 6.",
+          text: "Ejemplo completo:\nFUNCION duplicar(n)\n  SI n == 0 ENTONCES\n    RETORNAR 0\n  FIN SI\n  RETORNAR 2 + duplicar(n - 1)\nFIN FUNCION\nINICIO\n  ESCRIBIR duplicar(3)\nFIN.\nMuestra 6 y sin el SI que corta en 0 no terminaría.",
           visual: "recursion-stack",
           teaches: ["uso-recursion", "recursion"]
+        },
+        {
+          title: "Sin achicar la entrada",
+          text: "Si una función recursiva llama con la misma entrada, por ejemplo cuenta(n) que vuelve a llamar a cuenta(n), nunca llega al caso base y la pila crece sin fin.",
+          visual: "recursion-stack",
+          teaches: ["recursion-sin-base", "pila-llamadas"]
         }
       ],
       soundscape: "network",
@@ -371,7 +395,7 @@ export const recursion: Topic = {
           kind: "mc",
           id: "algo-recursion-4-e1",
           prompt: "¿Qué pasa si una función recursiva no tiene caso base?",
-          options: ["Sigue llamándose hasta agotar la pila de llamadas", "Devuelve cero automáticamente al final", "El programa ignora la llamada y termina bien", "Se ejecuta una sola vez y se detiene sola"],
+          options: ["Sigue llamándose hasta agotar la pila de llamadas", "Devuelve cero automáticamente al final", "Se detiene después de dos llamadas", "Se ejecuta una sola vez y se detiene sola"],
           correctIndex: 0,
           explanation:
             "Sin una condición que corte, cada llamada crea otra y la pila de llamadas no deja de crecer. El error típico es creer que el lenguaje detiene la recursión en algún momento.",
@@ -395,7 +419,7 @@ export const recursion: Topic = {
           ],
           blanks: [{ options: ["2", "0", "1"], correctIndex: 1 }],
           explanation:
-            "Con n en 0 la suma ya no tiene pares que agregar y la función se detiene. El error típico es cortar en 1 o en 2 y perder los primeros términos.",
+            "Con n en 0 la suma ya no tiene pares que agregar y la función se detiene. El error típico es cortar en 1 o en 2 y perder los términos menores (2, o 4 y 2).",
           concept: "uso-recursion",
           requires: [
             "estructura-algoritmo",
@@ -448,8 +472,8 @@ export const recursion: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO; suma <- 0; PARA i <- 1 HASTA 4 HACER; suma <- suma + i; FIN PARA; ESCRIBIR suma; FIN. Muestra 10; un bucle lo resuelve sin apilar llamadas.",
-          visual: "recursion-stack",
+          text: "Ejemplo completo:\nINICIO\n  suma <- 0\n  i <- 1\n  MIENTRAS i <= 4 HACER\n    suma <- suma + i\n    i <- i + 1\n  FIN MIENTRAS\n  ESCRIBIR suma\nFIN.\nMuestra 10; un bucle lo resuelve sin apilar llamadas.",
+          visual: "step-counter",
           teaches: ["recursion-vs-bucle"]
         }
       ],
@@ -471,20 +495,18 @@ export const recursion: Topic = {
           kind: "order_steps",
           id: "algo-recursion-5-e2",
           prompt:
-            "Ordená el bucle que suma del 1 al 4; hace lo mismo que una recursión sin apilar llamadas:",
+            "Ordená el bucle que muestra del 1 al 4 sin apilar llamadas:",
           steps: [
             "INICIO",
-            "suma <- 0",
-            "i <- suma + 1",
+            "i <- 1",
             "MIENTRAS i <= 4 HACER",
-            "suma <- suma + i",
+            "ESCRIBIR i",
             "i <- i + 1",
             "FIN MIENTRAS",
-            "ESCRIBIR suma",
             "FIN"
           ],
           explanation:
-            "Primero se inicializan suma e i, después el bucle suma cada valor y al final se muestra el total. El error típico es mostrar antes de cerrar el bucle o no avanzar i.",
+            "Primero se inicializa i en 1, después el bucle muestra cada valor y lo avanza hasta pasar 4. El error típico es mostrarlo antes de actualizar i o no avanzar el contador.",
           concept: "recursion-vs-bucle",
           requires: [
             "estructura-algoritmo",
@@ -509,7 +531,8 @@ export const recursion: Topic = {
             "  RETORNAR lista[i] + sumaLista(lista, i + 1)",
             "FIN FUNCION",
             "INICIO",
-            "  ESCRIBIR sumaLista([2, 5, 3], 1)",
+            "  datos <- [2, 5, 3]",
+            "  ESCRIBIR sumaLista(datos, 1)",
             "FIN"
           ],
           acceptedOutputs: ["10"],
@@ -524,6 +547,7 @@ export const recursion: Topic = {
             "parametros",
             "llamada-funcion",
             "variables",
+            "asignacion",
             "listas",
             "posicion-lista",
             "longitud-lista",
