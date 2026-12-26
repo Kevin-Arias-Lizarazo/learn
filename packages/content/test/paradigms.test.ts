@@ -454,8 +454,10 @@ describe("paradigmas: estructura de la sección", () => {
       expect(kinds.size, `${lesson.id} mezcla pocos tipos de ejercicio`).toBeGreaterThanOrEqual(2);
       for (const card of lesson.cards!) {
         expect(card.teaches.length, `${lesson.id}: ${card.title}`).toBeGreaterThan(0);
-        expect(card.visual, `${lesson.id}: ${card.title}`).toBeDefined();
-        expect(LESSON_CARD_VISUALS, `${lesson.id}: ${card.title}`).toContain(card.visual);
+        // A card may show only its program: a diagram with other data confuses.
+        if (card.visual) {
+          expect(LESSON_CARD_VISUALS, `${lesson.id}: ${card.title}`).toContain(card.visual);
+        }
         expect(
           card.text.trim().split(/\s+/).length,
           `${lesson.id}: ${card.title}: ${card.text}`
@@ -488,10 +490,16 @@ describe("paradigmas: estructura de la sección", () => {
     }
   });
 
+  it("keeps at least one diagram in every phase", () => {
+    for (const lesson of getLessons()) {
+      expect(lesson.cards!.some((card) => card.visual), lesson.id).toBe(true);
+    }
+  });
+
   it("uses every paradigm visual", () => {
     const used = new Set<string>();
     for (const lesson of getLessons()) {
-      for (const card of lesson.cards ?? []) used.add(card.visual!);
+      for (const card of lesson.cards ?? []) if (card.visual) used.add(card.visual);
     }
     expect([...used]).toEqual(expect.arrayContaining([...PARADIGM_VISUALS]));
   });
@@ -514,7 +522,8 @@ describe("paradigmas: estructura de la sección", () => {
     for (const lesson of getLessons()) {
       for (const card of lesson.cards ?? []) {
         for (const concept of card.teaches) taught.add(concept);
-        const visual = card.visual!;
+        const visual = card.visual;
+        if (!visual) continue;
         // Diagrams of earlier sections were already introduced there.
         if (!VISUAL_CONCEPTS[visual]) continue;
         for (const concept of VISUAL_CONCEPTS[visual]!) {

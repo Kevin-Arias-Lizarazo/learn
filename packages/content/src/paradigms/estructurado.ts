@@ -258,7 +258,7 @@ export const estructurado: Topic = {
           prompt: "El mismo cálculo de envío está copiado en cinco lugares y cambió la tarifa. ¿Qué problema traen las copias?",
           options: [
             "Hay que corregir las cinco y es fácil saltear una",
-            "El programa calcula cinco veces más rápido",
+            "La tarifa nueva solo vale en la primera copia",
             "La tarifa nueva se copia sola en las cinco",
             "Las copias se borran cuando cambia un valor"
           ],

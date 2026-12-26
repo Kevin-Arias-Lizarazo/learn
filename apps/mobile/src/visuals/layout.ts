@@ -1133,7 +1133,7 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
       { id: "amountValue", text: "3", x: 70, y: 140, fontSize: 18, anchor: "middle", box: "amount" },
       { id: "totalName", text: "total", x: 252, y: 74, fontSize: 11, anchor: "middle", box: "total" },
       { id: "totalValue", text: "30", x: 252, y: 104, fontSize: 22, anchor: "middle", box: "total" },
-      { id: "note", text: "total = precio * cantidad", x: 160, y: 176, fontSize: 10, anchor: "middle" }
+      { id: "note", text: "total sigue a precio y cantidad", x: 160, y: 176, fontSize: 10, anchor: "middle" }
     ],
     extraTexts: ["2", "20"]
   },

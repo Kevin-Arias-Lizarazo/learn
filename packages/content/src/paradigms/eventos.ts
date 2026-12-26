@@ -14,7 +14,6 @@ export const eventos: Topic = {
         {
           title: "Esperar que pase algo",
           text: "Una app no avanza de arriba abajo: espera. Cuando tocás un botón o llega un mensaje, reacciona. Eso que pasa es un evento.",
-          visual: "event-flow",
           teaches: ["evento"]
         },
         {
@@ -209,7 +208,7 @@ export const eventos: Topic = {
       cards: [
         {
           title: "Una reacción para cada uno",
-          text: "Un programa puede tener muchas reacciones. Cada una espera su evento y no molesta a las demás.",
+          text: "Un programa puede tener muchas reacciones. Cada una espera su evento, aunque pueden compartir datos.",
           visual: "event-flow",
           teaches: ["varios-eventos"]
         },

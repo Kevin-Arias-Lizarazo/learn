@@ -122,7 +122,6 @@ export const declarativo: Topic = {
             "  \"Leo\", 6",
             "FIN TABLA"
           ],
-          visual: "trace-table",
           teaches: ["tabla-datos"]
         },
         {
@@ -234,7 +233,6 @@ export const declarativo: Topic = {
             "MOSTRAR hora DE cine DONDE minutos > 120"
           ],
           output: ["20", "22"],
-          visual: "trace-table",
           teaches: ["escribir-consultas"]
         },
         {

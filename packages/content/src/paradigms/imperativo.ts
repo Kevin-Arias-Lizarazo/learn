@@ -361,9 +361,9 @@ export const imperativo: Topic = {
           id: "para-imperativo-4-e1",
           prompt: "¿Por qué el orden importa en un programa imperativo?",
           options: [
-            "Porque el programa ejecuta primero las cuentas largas",
-            "Porque las variables se ordenan solas por su nombre",
-            "Porque la pantalla solo acepta un texto por vez",
+            "Porque cada orden vuelve a empezar del valor inicial",
+            "Porque el programa acomoda las órdenes antes de empezar",
+            "Porque la última orden anula a todas las anteriores",
             "Porque cada orden usa los valores que dejó la anterior"
           ],
           correctIndex: 3,
@@ -432,20 +432,21 @@ export const imperativo: Topic = {
           teaches: ["limites-imperativo"]
         },
         {
-          title: "Un cambio escondido",
-          text: "La función cambia descuento, que está afuera. Quien lee solo el programa principal no se lo espera.",
+          title: "Cambios en dos lugares",
+          text: "El stock cambia en dos líneas distintas, y una depende del día. Para saber por qué termina en 9 hay que seguir cada vuelta.",
           code: [
-            "FUNCION aplicarPromo(precio)",
-            "  descuento <- 50",
-            "  RETORNAR precio - descuento",
-            "FIN FUNCION",
             "INICIO",
-            "  ESCRIBIR aplicarPromo(300)",
-            "  ESCRIBIR aplicarPromo(100)",
+            "  stock <- 10",
+            "  PARA dia <- 1 HASTA 3 HACER",
+            "    stock <- stock - dia",
+            "    SI dia == 2 ENTONCES",
+            "      stock <- stock + 5",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR stock",
             "FIN"
           ],
-          output: ["250", "50"],
-          visual: "function-machine",
+          output: ["9"],
           teaches: ["limites-imperativo"]
         }
       ],

@@ -14,12 +14,11 @@ export const logico: Topic = {
         {
           title: "Contar lo que se sabe",
           text: "En el paradigma lógico no das órdenes: escribís lo que se sabe. Cada cosa cierta es un hecho, y las reglas permiten deducir otras a partir de los hechos.",
-          visual: "facts-rules",
           teaches: ["hecho-logico", "regla-logica"]
         },
         {
           title: "Cómo se escribe",
-          text: "Este hecho dice que Ana es madre de Luz. El orden importa: primero la madre y después la hija.",
+          text: "madre(Ana, Luz) dice que Ana es madre de Luz: el orden importa. En el dibujo, el recuadro de la derecha es una regla; la vas a ver en el próximo nivel.",
           code: ["madre(Ana, Luz)", "madre(Luz, Leo)"],
           visual: "facts-rules",
           teaches: ["hecho-logico"]
@@ -29,7 +28,6 @@ export const logico: Topic = {
           text: "Un hecho no se ejecuta ni muestra nada: queda guardado, como una ficha. Si preguntás por él, entre signos, la respuesta es verdadero.",
           code: ["capital(Lima, Peru)", "¿capital(Lima, Peru)?"],
           output: ["verdadero"],
-          visual: "trace-table",
           teaches: ["hecho-logico", "pregunta-logica"]
         }
       ],
@@ -95,15 +93,15 @@ export const logico: Topic = {
           teaches: ["regla-logica"]
         },
         {
-          title: "La regla de la abuela",
-          text: "X es abuela de Z si X es madre de alguien, Y, y ese alguien es madre de Z.",
-          code: ["abuela(X, Z) SI madre(X, Y) Y madre(Y, Z)"],
+          title: "Letras que valen por cualquiera",
+          text: "Una letra mayúscula sola, como X, puede ser cualquier persona. Si la misma letra aparece dos veces, es la misma persona.",
           visual: "facts-rules",
           teaches: ["regla-logica"]
         },
         {
-          title: "Letras que valen por cualquiera",
-          text: "Una letra mayúscula sola, como X, puede ser cualquier persona. Si la misma letra aparece dos veces, es la misma persona.",
+          title: "La regla de la abuela",
+          text: "X es abuela de Z si X es madre de alguien, Y, y ese alguien es madre de Z.",
+          code: ["abuela(X, Z) SI madre(X, Y) Y madre(Y, Z)"],
           visual: "facts-rules",
           teaches: ["regla-logica"]
         }
@@ -273,7 +271,6 @@ export const logico: Topic = {
             "¿manda(Tomas, X)?"
           ],
           output: ["X = Ivan"],
-          visual: "problem-breakdown",
           teaches: ["deduccion"]
         }
       ],
@@ -283,12 +280,12 @@ export const logico: Topic = {
         {
           kind: "mc",
           id: "para-logico-4-e1",
-          prompt: "Con padre(Raúl, Inés) y padre(Inés, Omar), ¿qué valor de Y permite deducir que Raúl es abuelo de Omar?",
-          options: ["Raúl", "Omar", "Ninguno", "Inés"],
+          prompt: "La regla es abuelo(X, Z) SI padre(X, Y) Y padre(Y, Z). Con padre(Raul, Juan) y padre(Juan, Omar), ¿quién es Y para deducir abuelo(Raul, Omar)?",
+          options: ["Raul", "Omar", "Ninguno", "Juan"],
           correctIndex: 3,
-          explanation: "Inés une los dos hechos: es hija de Raúl y a la vez Omar viene de ella. El error típico es buscar un hecho que nombre a Raúl y Omar juntos.",
+          explanation: "Juan une los dos hechos: es hijo de Raul y padre de Omar. El error típico es buscar un hecho que nombre a Raul y Omar juntos.",
           concept: "deduccion",
-          requires: ["operadores-logicos"]
+          requires: ["regla-logica", "operadores-logicos", "condicion-si"]
         },
         {
           kind: "predict_output",
@@ -369,8 +366,8 @@ export const logico: Topic = {
           prompt: "Preguntás si Marte es un planeta y responde falso. ¿Qué es lo más probable?",
           options: [
             "Que nadie escribió ese hecho",
-            "Que Marte dejó de ser un planeta",
-            "Que la pregunta tiene muchas letras",
+            "Que hay un hecho que dice lo contrario",
+            "Que a la pregunta le falta una X",
             "Que el programa eligió al azar"
           ],
           correctIndex: 0,
@@ -403,7 +400,7 @@ export const logico: Topic = {
               correctIndex: 2
             }
           ],
-          explanation: "Hasta que alguien no escribe que el pato nada, el programa responde falso. El error típico es confiar en que ya lo sabe.",
+          explanation: "Mientras nadie escriba que el pato nada, el programa responde falso. El error típico es confiar en que ya lo sabe.",
           concept: "mundo-cerrado",
           requires: ["hecho-logico", "pregunta-logica"]
         }

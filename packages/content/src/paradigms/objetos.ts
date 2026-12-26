@@ -46,7 +46,6 @@ export const objetos: Topic = {
             "FIN"
           ],
           output: ["100"],
-          visual: "object-message",
           teaches: ["objeto"]
         }
       ],
@@ -93,7 +92,7 @@ export const objetos: Topic = {
           id: "para-objetos-1-e3",
           prompt: "¿Qué gana un programa al juntar el saldo y la acción depositar en un objeto?",
           options: [
-            "Que el saldo ya no puede cambiar nunca",
+            "Que cualquier parte puede cambiar el saldo directo",
             "Que la cuenta no necesita guardar datos",
             "Que todo lo de la cuenta está en un solo lugar",
             "Que depositar se ejecuta sin que la llamen"
@@ -269,7 +268,7 @@ export const objetos: Topic = {
         },
         {
           title: "La regla en un solo lugar",
-          text: "La regla \"no se puede quedar en negativo\" está escrita una sola vez, adentro del objeto. Ninguna parte del programa puede olvidársela.",
+          text: "La regla \"no se puede quedar en negativo\" está escrita una sola vez, adentro del objeto. Mientras los cambios pasen por las acciones, nadie se la puede olvidar.",
           visual: "object-message",
           teaches: ["objeto-protege"]
         }

@@ -195,10 +195,11 @@ paradigm-lenses: `paradigma`; state-changes: `estado-programa`, `paradigma-imper
 - **T2** [S3] Group A: 6 diagrams — done, looked at frame by frame
 - **T3** [S3] Group B: 7 diagrams — done, looked at frame by frame
 - **T4** [S1 S2] Content: 50 phases — written by the parent after the first version proved repetitive
-- **T5** [S2] Independent readings, fixes, browser walk — commit pending
+- **T5** [S2] Independent readings, fixes, browser walk — done: one independent reading, browser walk and exam
 
 ## Log
 
 - **L1** (user): "continua, un corte de luz pero ya volvimos especifica muy bien el tema animaciones porque el modelo de sub agente no es ni opus ni fable".
 - **L2** (review of the frame sheets): three scripts sent a pill over the name of its target box and one circle showed before its moment; fixed, and added to the guide.
 - **L3** (parent reading): the first version of the 50 phases was correct and green but taught little: every card of topic 1 added 2, 4 and 6, most answers were 12, and some orderings only existed to satisfy a test. Causes: the rule "use the data of the diagram" and tests that forced code and paradigm diagrams in every phase. The phases were rewritten with varied situations; those tests were removed and the ones about truth, order and answers kept.
+- **L4** (independent reading): no wrong answer key; about 30 defects fixed. A card with its own program no longer carries a diagram with other data.

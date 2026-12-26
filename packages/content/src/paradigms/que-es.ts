@@ -24,7 +24,7 @@ export const queEs: Topic = {
           teaches: ["paradigma"]
         },
         {
-          title: "Mirada uno: paso a paso",
+          title: "Primera mirada: paso a paso",
           text: "Acá el programa cuenta cada paso: empieza en 0, recorre la lista y va sumando.",
           code: [
             "INICIO",
@@ -41,7 +41,7 @@ export const queEs: Topic = {
           teaches: ["paradigma"]
         },
         {
-          title: "Mirada dos: una función",
+          title: "Segunda mirada: una función",
           text: "SUMAR recibe una lista y da su total. El programa ya no cuenta los pasos: se los deja a la función.",
           code: ["INICIO", "  numeros <- [2, 4, 6]", "  ESCRIBIR SUMAR(numeros)", "FIN"],
           output: ["12"],
@@ -119,7 +119,6 @@ export const queEs: Topic = {
             "FIN"
           ],
           output: ["Gastaste 250"],
-          visual: "paradigm-lenses",
           teaches: ["paradigma"]
         },
         {
@@ -134,12 +133,11 @@ export const queEs: Topic = {
             "FIN"
           ],
           output: ["Gastaste 250"],
-          visual: "paradigm-lenses",
           teaches: ["paradigma"]
         },
         {
-          title: "Qué cambia y qué no",
-          text: "El resultado es el mismo: 250. Cambia qué tan largo es el programa, cuántas variables se modifican y qué tan fácil es leerlo.",
+          title: "Diciendo qué querés",
+          text: "También podés pedir solo el resultado: \"el total de los gastos\". Las tres formas dan 250; cambia cuántos pasos escribís y cuántas variables se modifican.",
           visual: "paradigm-lenses",
           teaches: ["paradigma"]
         }
@@ -254,7 +252,6 @@ export const queEs: Topic = {
             "FIN"
           ],
           output: ["Paso a paso: 7", "Con función: 7"],
-          visual: "paradigm-lenses",
           teaches: ["paradigma-y-lenguaje"]
         },
         {

@@ -13,7 +13,7 @@ export const comparar: Topic = {
       cards: [
         {
           title: "El problema",
-          text: "¿Cuántas personas aprobaron? Las notas están en una lista y se aprueba con 6. Vamos a resolverlo de dos maneras.",
+          text: "Como en el dibujo, un problema admite varios caminos. El nuestro: ¿cuántas personas aprobaron, si se aprueba con 6?",
           visual: "paradigm-lenses",
           teaches: ["comparar-soluciones"]
         },
@@ -33,7 +33,6 @@ export const comparar: Topic = {
             "FIN"
           ],
           output: ["3"],
-          visual: "counter",
           teaches: ["comparar-soluciones"]
         },
         {
@@ -48,7 +47,6 @@ export const comparar: Topic = {
             "FIN"
           ],
           output: ["3"],
-          visual: "function-pipeline",
           teaches: ["comparar-soluciones"]
         }
       ],
@@ -355,7 +353,6 @@ export const comparar: Topic = {
             "FIN"
           ],
           output: ["1600"],
-          visual: "accumulator",
           teaches: ["traducir"]
         },
         {
@@ -371,7 +368,6 @@ export const comparar: Topic = {
             "FIN"
           ],
           output: ["1600"],
-          visual: "function-pipeline",
           teaches: ["traducir"]
         }
       ],
@@ -496,7 +492,7 @@ export const comparar: Topic = {
           id: "para-comparar-5-e2",
           prompt: "Tu solución es brillante, pero nadie más la entiende. ¿Qué problema trae?",
           options: [
-            "Que va a dar resultados distintos cada vez",
+            "Que va a hacer más pasos que las demás",
             "Que cuando haya que cambiarla nadie va a poder",
             "Que el programa no se puede ejecutar",
             "Que deja de pertenecer a un paradigma"

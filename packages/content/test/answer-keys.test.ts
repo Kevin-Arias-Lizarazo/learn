@@ -345,7 +345,7 @@ const EXPECTED_CORRECT_OPTION: Record<string, string> = {
   "para-logico-2-e1": "La hermana de la madre de Z",
   "para-logico-2-e2": "Para deducir cosas que nadie escribió",
   "para-logico-3-e2": "¿madre(X, Leo)?",
-  "para-logico-4-e1": "Inés",
+  "para-logico-4-e1": "Juan",
   "para-logico-5-e1": "Que nadie escribió ese hecho",
   "para-eventos-1-e1": "Que llegue un mensaje nuevo",
   "para-eventos-1-e3": "No se ejecuta, y está bien que así sea",

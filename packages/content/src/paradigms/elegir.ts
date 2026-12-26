@@ -233,7 +233,6 @@ export const elegir: Topic = {
             "MOSTRAR producto DE tienda DONDE descuento > 0"
           ],
           output: ["Mochila", "Campera"],
-          visual: "query-filter",
           teaches: ["disenar-con-paradigmas"]
         }
       ],

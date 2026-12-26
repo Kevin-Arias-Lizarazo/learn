@@ -19,7 +19,7 @@ export const funcional: Topic = {
         },
         {
           title: "doble es pura",
-          text: "La llamás dos veces con 4 y las dos da 8. No importa qué pasó antes ni cuántas veces la usaste.",
+          text: "La llamás dos veces con 4 y las dos veces da 8. No importa qué pasó antes ni cuántas veces la usaste.",
           code: [
             "FUNCION doble(n)",
             "  RETORNAR n * 2",
@@ -172,7 +172,7 @@ export const funcional: Topic = {
           prompt: "¿Por qué cuesta más probar una función impura?",
           options: [
             "Porque también depende de lo que pasa afuera",
-            "Porque no puede recibir parámetros",
+            "Porque nunca devuelve un resultado",
             "Porque siempre tarda más en ejecutarse",
             "Porque da un resultado sin usar cuentas"
           ],
@@ -225,7 +225,6 @@ export const funcional: Topic = {
             "FIN"
           ],
           output: ["[2, 4]"],
-          visual: "query-filter",
           teaches: ["filtrar-lista"]
         },
         {
@@ -469,7 +468,7 @@ export const funcional: Topic = {
         },
         {
           title: "Se ve en el programa",
-          text: "Después de duplicar los precios, la lista de precios sigue igual. Son dos listas distintas.",
+          text: "Después de aumentar 10 a cada precio, la lista original sigue igual. Son dos listas distintas.",
           code: [
             "FUNCION aumentar(precio)",
             "  RETORNAR precio + 10",
@@ -482,7 +481,6 @@ export const funcional: Topic = {
             "FIN"
           ],
           output: ["[30, 45]", "[40, 55]"],
-          visual: "function-pipeline",
           teaches: ["lista-intacta"]
         },
         {
