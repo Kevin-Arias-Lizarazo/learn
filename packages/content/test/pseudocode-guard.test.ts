@@ -76,6 +76,7 @@ export function detectPseudocodeConcepts(text: string): Set<string> {
 interface GuardCard {
   title: string;
   text: string;
+  code?: readonly string[];
   teaches: readonly string[];
 }
 interface GuardExercise {
@@ -163,7 +164,7 @@ export function pseudocodeGuardViolations(stages: readonly GuardStage[]): string
       for (const lesson of topic.lessons) {
         for (const card of lesson.cards ?? []) {
           for (const concept of card.teaches) taught.add(concept);
-          const cardText = `${card.title}\n${card.text}`;
+          const cardText = [card.title, card.text, ...(card.code ?? [])].join("\n");
           for (const concept of detectPseudocodeConcepts(cardText)) {
             if (!taught.has(concept)) {
               violations.push(
@@ -203,6 +204,45 @@ export function assertPseudocodeGuard(stages: readonly GuardStage[]): void {
 describe("pseudocode syntax guard", () => {
   it("accepts the authored content", () => {
     expect(() => assertPseudocodeGuard(LEARN_PATH.stages)).not.toThrow();
+  });
+
+  it("reads card code and rejects syntax used before a card teaches it", () => {
+    const fixtureStage: GuardStage = {
+      id: "stage-code",
+      dependsOn: [],
+      topics: [
+        {
+          id: "code-t1",
+          lessons: [
+            {
+              id: "code-l1",
+              cards: [
+                {
+                  title: "Ejemplo",
+                  text: "Un algoritmo con salida.",
+                  code: ["INICIO", "  ESCRIBIR 1", "FIN"],
+                  teaches: ["definicion-algoritmo"]
+                }
+              ],
+              exercises: [
+                {
+                  id: "code-l1-e1",
+                  kind: "mc",
+                  prompt: "¿Qué es un algoritmo?",
+                  options: ["Pasos ordenados", "Una foto"],
+                  concept: "definicion-algoritmo",
+                  requires: []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+    const violations = pseudocodeGuardViolations([fixtureStage]).join("\n");
+    expect(violations).toContain("code-l1");
+    expect(violations).toContain('"estructura-algoritmo"');
+    expect(violations).toContain('"escribir-salida"');
   });
 
   it("does not trigger on natural Spanish prose words like si, para, y, leer", () => {

@@ -71,6 +71,34 @@ function getPseudoExercises(): Array<{ lesson: Lesson; exercise: Exercise }> {
   );
 }
 
+function cardInputs(card: { text: string; code?: readonly string[] }): string[] {
+  if (!card.code?.some((line) => /\bLEER\b/.test(line))) return [];
+  const inputs = inputsFromPrompt(card.text);
+  if (inputs.length === 0) {
+    throw new Error(`Card with LEER lacks quoted input in text: ${card.text}`);
+  }
+  return inputs;
+}
+
+function cardTextHasProgram(text: string): boolean {
+  if (/\bINICIO\s*,/.test(text)) return true;
+  if (/\bFUNCION\s+[\p{L}_][\p{L}\p{N}_]*\s*\(/u.test(text)) return true;
+  if ((text.match(/<-/g) ?? []).length >= 2) return true;
+  if (
+    /\b(?:ESCRIBIR|LEER|RETORNAR)\b[^.]*?(?:,\s*|\s+y\s+)\s*(?:ESCRIBIR|LEER|RETORNAR|SI|MIENTRAS|PARA|FIN)\b/.test(
+      text
+    )
+  ) {
+    return true;
+  }
+  if (/\bSI\b[^.]*?\bENTONCES\b[^.]*?\b(?:ESCRIBIR|LEER|RETORNAR)\b/.test(text)) {
+    return true;
+  }
+  if (/\bMIENTRAS\b[^.]*?\bHACER\b[^.]*?\bFIN MIENTRAS\b/.test(text)) return true;
+  if (/\bPARA\b[^.]*?\bHACER\b[^.]*?\bFIN PARA\b/.test(text)) return true;
+  return false;
+}
+
 describe("pseudocódigo: estructura de la sección", () => {
   it("tiene los 10 temas del spec en orden, con 5 fases cada uno (50 fases)", () => {
     const stage = getPseudoStage();
@@ -308,6 +336,43 @@ describe("pseudocódigo: estructura de la sección", () => {
     ).toBe(true);
   });
 
+  it("escribe los programas en code con sangría de dos espacios y sin programas en text", () => {
+    for (const lesson of getPseudoLessons()) {
+      expect(
+        (lesson.cards ?? []).some((card) => card.code),
+        `${lesson.id}: debería tener al menos una tarjeta con código`
+      ).toBe(true);
+      for (const card of lesson.cards ?? []) {
+        expect(card.text, `${lesson.id}/${card.title}: ejemplo completo en texto`).not.toMatch(
+          /Ejemplo completo:/i
+        );
+        expect(card.text, `${lesson.id}/${card.title}: ejemplo en texto`).not.toMatch(
+          /^\s*Ejemplo\s*:/i
+        );
+        expect(
+          cardTextHasProgram(card.text),
+          `${lesson.id}/${card.title}: programa en texto: ${card.text}`
+        ).toBe(false);
+        if (!card.code) continue;
+        const sentences = card.text
+          .split(/[.!?]+(?=\s|$)/)
+          .map((part) => part.trim())
+          .filter(Boolean);
+        expect(
+          sentences.length,
+          `${lesson.id}/${card.title}: más de dos oraciones en text`
+        ).toBeLessThanOrEqual(2);
+        expect(card.code.length, `${lesson.id}/${card.title}`).toBeGreaterThanOrEqual(1);
+        expect(card.code.length, `${lesson.id}/${card.title}`).toBeLessThanOrEqual(20);
+        for (const line of card.code) {
+          expect(line, `${lesson.id}/${card.title}: tabulación`).not.toContain("\t");
+          const indent = line.match(/^ */)![0].length;
+          expect(indent % 2, `${lesson.id}/${card.title}: sangría impar en "${line}"`).toBe(0);
+        }
+      }
+    }
+  });
+
   it("reparte las respuestas correctas entre las posiciones", () => {
     const positions = [0, 0, 0, 0];
     let total = 0;
@@ -491,5 +556,66 @@ describe("pseudocódigo: programas ejecutados por el intérprete", () => {
     console.log(
       `intérprete: order_steps completos ejecutados = ${executed}, intercambios adyacentes verificados = ${adjacentChecks}`
     );
+  });
+});
+
+
+describe("pseudocódigo: programas de tarjetas ejecutados por el intérprete", () => {
+  it("executes every card program and compares its output exactly", () => {
+    let executed = 0;
+    for (const lesson of getPseudoLessons()) {
+      for (const card of lesson.cards ?? []) {
+        if (!card.code) continue;
+        const hasPrint = card.code.some((line) => /\bESCRIBIR\b/.test(line));
+        if (hasPrint) {
+          expect(
+            card.output,
+            `${lesson.id}/${card.title}: falta output para un programa con ESCRIBIR`
+          ).toBeDefined();
+        }
+        let output: string[];
+        try {
+          output = runProgram([...card.code], cardInputs(card));
+        } catch (error) {
+          throw new Error(
+            `No se pudo ejecutar el código de ${lesson.id} / ${card.title}: ${
+              error instanceof Error ? error.message : String(error)
+            }\n${card.code.join("\n")}`
+          );
+        }
+        expect(output, `${lesson.id}/${card.title}: salida del programa`).toEqual(
+          card.output ?? []
+        );
+        executed++;
+      }
+    }
+    expect(executed).toBeGreaterThanOrEqual(50);
+    console.log(`intérprete: programas de tarjetas de pseudocódigo ejecutados = ${executed}`);
+  });
+
+  it("no repite un programa de tarjeta con el mismo dato en un ejercicio", () => {
+    const cardPrograms = new Map<string, string>();
+    for (const lesson of getPseudoLessons()) {
+      for (const card of lesson.cards ?? []) {
+        if (!card.code) continue;
+        const key = normalizeProgram(card.code);
+        expect(
+          cardPrograms.get(key),
+          `Programa de tarjeta repetido en ${lesson.id}/${card.title} y ${cardPrograms.get(key)}`
+        ).toBeUndefined();
+        cardPrograms.set(key, `${lesson.id}/${card.title}`);
+      }
+    }
+    const violations: string[] = [];
+    for (const { exercise } of getPseudoExercises()) {
+      let lines: readonly string[] | null = null;
+      if (exercise.kind === "predict_output") lines = exercise.code;
+      if (exercise.kind === "fill_blank") lines = completeTemplate(exercise);
+      if (exercise.kind === "order_steps") lines = exercise.steps;
+      if (!lines) continue;
+      const owner = cardPrograms.get(normalizeProgram(lines));
+      if (owner) violations.push(`${exercise.id} repite ${owner}`);
+    }
+    expect(violations).toEqual([]);
   });
 });

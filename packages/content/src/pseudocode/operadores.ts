@@ -26,7 +26,14 @@ export const operadores: Topic = {
         },
         {
           title: "El lado derecho primero",
-          text: "En una asignación, primero se calcula lo que está a la derecha de <- y después se guarda en la variable de la izquierda. Ejemplo: INICIO, doble <- 4 * 2, ESCRIBIR doble, FIN muestra 8.",
+          text: "En una asignación, primero se calcula lo que está a la derecha de <- y después se guarda en la variable de la izquierda.",
+          code: [
+            "INICIO",
+            "  doble <- 4 * 2",
+            "  ESCRIBIR doble",
+            "FIN"
+          ],
+          output: ["8"],
           visual: "variable-box",
           teaches: ["expresiones-aritmeticas", "asignacion", "asignacion-sobrescribe"]
         }
@@ -96,7 +103,14 @@ export const operadores: Topic = {
       cards: [
         {
           title: "Primero multiplicar y dividir",
-          text: "En una expresión, la multiplicación y la división se resuelven antes que la suma y la resta. Ejemplo completo: INICIO, x <- 3 + 2 * 5, ESCRIBIR x, FIN muestra 13.",
+          text: "En una expresión, la multiplicación y la división se resuelven antes que la suma y la resta.",
+          code: [
+            "INICIO",
+            "  x <- 3 + 2 * 5",
+            "  ESCRIBIR x",
+            "FIN"
+          ],
+          output: ["13"],
           visual: "operator-precedence",
           teaches: [
             "precedencia-operatoria",
@@ -108,7 +122,7 @@ export const operadores: Topic = {
         },
         {
           title: "Mismo nivel, de izquierda a derecha",
-          text: "Las operaciones del mismo nivel se resuelven de izquierda a derecha. Primero 10 - 3 + 2 da 9, no 5.",
+          text: "Las operaciones del mismo nivel se resuelven de izquierda a derecha. Por eso 10 - 3 + 2 da 9, no 5.",
           visual: "operator-precedence",
           teaches: ["precedencia-operatoria"]
         },
@@ -194,7 +208,14 @@ export const operadores: Topic = {
       cards: [
         {
           title: "Qué es MOD",
-          text: "MOD devuelve el resto de una división entera: 7 MOD 2 da 1 porque 7 dividido 2 es 3 y sobra 1. Ejemplo completo: INICIO, r <- 7 MOD 2, ESCRIBIR r, FIN muestra 1.",
+          text: "MOD devuelve el resto de una división entera: 7 MOD 2 da 1 porque 7 dividido 2 es 3 y sobra 1.",
+          code: [
+            "INICIO",
+            "  r <- 7 MOD 2",
+            "  ESCRIBIR r",
+            "FIN"
+          ],
+          output: ["1"],
           visual: "remainder",
           teaches: [
             "operador-mod",
@@ -303,7 +324,15 @@ export const operadores: Topic = {
         },
         {
           title: "Comparar variables",
-          text: "Las comparaciones pueden usar variables. Ejemplo completo: INICIO, a <- 4, b <- 9, ESCRIBIR a < b, FIN muestra verdadero.",
+          text: "Las comparaciones pueden usar variables.",
+          code: [
+            "INICIO",
+            "  a <- 4",
+            "  b <- 9",
+            "  ESCRIBIR a < b",
+            "FIN"
+          ],
+          output: ["verdadero"],
           visual: "true-false",
           teaches: ["comparaciones", "variables"]
         },
@@ -381,7 +410,14 @@ export const operadores: Topic = {
       cards: [
         {
           title: "Una expresión completa",
-          text: "Podés mezclar cuentas, paréntesis y comparaciones en una misma línea. Ejemplo completo: INICIO, a <- (9 - 1) / 2, ESCRIBIR a == 4, FIN muestra verdadero.",
+          text: "Podés mezclar cuentas, paréntesis y comparaciones en una misma línea.",
+          code: [
+            "INICIO",
+            "  a <- (9 - 1) / 2",
+            "  ESCRIBIR a == 4",
+            "FIN"
+          ],
+          output: ["verdadero"],
           visual: "arithmetic-operators",
           teaches: [
             "operadores-combinados",
@@ -401,7 +437,14 @@ export const operadores: Topic = {
         },
         {
           title: "Leer y comparar",
-          text: "Un dato leído se puede operar y comparar como cualquier otro valor. Ejemplo: LEER n y después ESCRIBIR n MOD 2 == 0 muestra verdadero o falso.",
+          text: "Un dato leído se puede operar y comparar como cualquier otro valor. Si la persona escribe \"8\", mirá qué muestra el programa.",
+          code: [
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR n MOD 2 == 0",
+            "FIN"
+          ],
+          output: ["verdadero"],
           visual: "true-false",
           teaches: ["operadores-combinados"]
         }

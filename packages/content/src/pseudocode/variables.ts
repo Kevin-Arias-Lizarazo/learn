@@ -20,13 +20,21 @@ export const variables: Topic = {
         },
         {
           title: "Guardar con <-",
-          text: "La asignación se escribe con <-: a la izquierda va el nombre de la variable y a la derecha el valor que se guarda. edad <- 15 guarda 15 dentro de edad.",
+          text: "La asignación se escribe con <-: a la izquierda va el nombre de la variable y a la derecha el valor que se guarda. Por ejemplo, edad <- 15 guarda 15 en edad.",
           visual: "variable-box",
           teaches: ["asignacion", "asignacion-sobrescribe"]
         },
         {
           title: "Se sobrescribe",
-          text: "Cada asignación reemplaza el valor anterior. Ejemplo completo: INICIO, edad <- 15, edad <- 20, ESCRIBIR edad, FIN muestra 20.",
+          text: "Cada asignación reemplaza el valor anterior.",
+          code: [
+            "INICIO",
+            "  edad <- 15",
+            "  edad <- 20",
+            "  ESCRIBIR edad",
+            "FIN"
+          ],
+          output: ["20"],
           visual: "variable-box",
           teaches: ["asignacion", "asignacion-sobrescribe"]
         }
@@ -76,7 +84,15 @@ export const variables: Topic = {
       cards: [
         {
           title: "Seguir el valor",
-          text: "Para leer asignaciones, anotá el valor de cada variable línea por línea. Ejemplo completo: INICIO, a <- 4, b <- a, ESCRIBIR b, FIN muestra 4.",
+          text: "Para leer asignaciones, anotá el valor de cada variable línea por línea.",
+          code: [
+            "INICIO",
+            "  a <- 4",
+            "  b <- a",
+            "  ESCRIBIR b",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "variable-box",
           teaches: ["seguimiento-variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
         },
@@ -173,7 +189,14 @@ export const variables: Topic = {
       cards: [
         {
           title: "Izquierda y derecha",
-          text: "En una asignación, el nombre de la variable va a la izquierda de <- y el valor a la derecha. Ejemplo completo: INICIO, total <- 10, ESCRIBIR total, FIN.",
+          text: "En una asignación, el nombre de la variable va a la izquierda de <- y el valor a la derecha.",
+          code: [
+            "INICIO",
+            "  total <- 10",
+            "  ESCRIBIR total",
+            "FIN"
+          ],
+          output: ["10"],
           visual: "variable-box",
           teaches: ["escritura-asignacion", "asignacion", "estructura-algoritmo", "escribir-salida"]
         },
@@ -185,7 +208,7 @@ export const variables: Topic = {
         },
         {
           title: "Errores al escribir",
-          text: "Para asignar no uses =: va <-. Tampoco pongas el valor a la izquierda ni dejes el nombre con espacios. Ejemplo correcto: INICIO, total <- 10, ESCRIBIR total, FIN.",
+          text: "Para asignar no uses =: va <-. Tampoco pongas el valor a la izquierda ni dejes el nombre con espacios.",
           visual: "variable-box",
           teaches: ["escritura-asignacion", "asignacion"]
         }
@@ -262,13 +285,35 @@ export const variables: Topic = {
         },
         {
           title: "Tres pasos con temp",
-          text: "Usá temp como apoyo: primero temp <- a guarda el valor de a, después a <- b copia b en a y por último b <- temp devuelve el valor guardado.",
+          text: "Usá temp como apoyo: primero guardá el valor de a, después copiá b en a y por último devolvé el valor guardado. Mirá el intercambio con a = 5 y b = 2.",
+          code: [
+            "INICIO",
+            "  a <- 5",
+            "  b <- 2",
+            "  temp <- a",
+            "  a <- b",
+            "  b <- temp",
+            "  ESCRIBIR \"a = \", a, \", b = \", b",
+            "FIN"
+          ],
+          output: ["a = 2, b = 5"],
           visual: "swap-values",
           teaches: ["variables-auxiliares", "asignacion"]
         },
         {
           title: "Por qué funciona",
-          text: "Al terminar, a tiene lo que tenía b y b lo que tenía a. Ejemplo: INICIO, a <- 3, b <- 8, temp <- a, a <- b, b <- temp, FIN.",
+          text: "Al terminar, a tiene lo que tenía b y b lo que tenía a.",
+          code: [
+            "INICIO",
+            "  a <- 7",
+            "  b <- 4",
+            "  temp <- a",
+            "  a <- b",
+            "  b <- temp",
+            "  ESCRIBIR \"a = \", a, \", b = \", b",
+            "FIN"
+          ],
+          output: ["a = 4, b = 7"],
           visual: "variable-box",
           teaches: ["variables-auxiliares", "asignacion"]
         }
@@ -337,7 +382,15 @@ export const variables: Topic = {
       cards: [
         {
           title: "Guardar, copiar y mostrar",
-          text: "Ejemplo completo: INICIO, precio <- 50, etiqueta <- precio, ESCRIBIR etiqueta, FIN muestra 50. Cada asignación deja listo el valor para la siguiente línea.",
+          text: "Cada asignación deja listo el valor para la siguiente línea. Mirá cómo etiqueta copia el valor de precio y ESCRIBIR muestra ese valor.",
+          code: [
+            "INICIO",
+            "  precio <- 50",
+            "  etiqueta <- precio",
+            "  ESCRIBIR etiqueta",
+            "FIN"
+          ],
+          output: ["50"],
           visual: "variable-box",
           teaches: ["repaso-variables", "variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
         },

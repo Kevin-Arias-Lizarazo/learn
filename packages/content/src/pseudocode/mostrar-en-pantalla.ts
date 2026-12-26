@@ -14,7 +14,9 @@ export const mostrarEnPantalla: Topic = {
       cards: [
         {
           title: "La pantalla es la salida",
-          text: "ESCRIBIR es la salida del algoritmo: muestra en pantalla lo que le pedís. Ejemplo completo: INICIO, ESCRIBIR \"Hola\", FIN.",
+          text: "ESCRIBIR es la salida del algoritmo: muestra en pantalla lo que le pedís.",
+          code: ["INICIO", "  ESCRIBIR \"Hola mundo\"", "FIN"],
+          output: ["Hola mundo"],
           visual: "screen-output",
           teaches: ["salida-pantalla", "escribir-salida", "estructura-algoritmo"]
         },
@@ -80,7 +82,9 @@ export const mostrarEnPantalla: Topic = {
       cards: [
         {
           title: "Comillas fuera",
-          text: "Al leer la salida, las comillas no aparecen: ESCRIBIR \"Hola\" muestra Hola. Ejemplo: INICIO, ESCRIBIR \"Ana\", FIN muestra Ana.",
+          text: "Al leer la salida, las comillas no aparecen: ESCRIBIR \"Hola\" muestra Hola.",
+          code: ["INICIO", "  ESCRIBIR \"Ana\"", "FIN"],
+          output: ["Ana"],
           visual: "screen-output",
           teaches: ["lectura-salida", "estructura-algoritmo", "escribir-salida"]
         },
@@ -92,7 +96,9 @@ export const mostrarEnPantalla: Topic = {
         },
         {
           title: "Una línea por ESCRIBIR",
-          text: "Cada ESCRIBIR nuevo empieza una línea nueva en la pantalla. Ejemplo: INICIO, ESCRIBIR \"A\", ESCRIBIR \"B\", FIN muestra dos líneas.",
+          text: "Cada ESCRIBIR nuevo empieza una línea nueva en la pantalla.",
+          code: ["INICIO", "  ESCRIBIR \"Arriba\"", "  ESCRIBIR \"Abajo\"", "FIN"],
+          output: ["Arriba", "Abajo"],
           visual: "screen-output",
           teaches: ["lectura-salida"]
         }
@@ -159,7 +165,9 @@ export const mostrarEnPantalla: Topic = {
       cards: [
         {
           title: "Texto o número",
-          text: "Escribí los textos entre comillas y los números sin comillas. Ejemplo completo: INICIO, ESCRIBIR \"Edad: \", 20, FIN muestra Edad: 20.",
+          text: "Escribí los textos entre comillas y los números sin comillas.",
+          code: ["INICIO", "  ESCRIBIR \"Edad: \", 20", "FIN"],
+          output: ["Edad: 20"],
           visual: "screen-output",
           teaches: ["escritura-mensaje", "estructura-algoritmo", "escribir-salida"]
         },
@@ -247,7 +255,9 @@ export const mostrarEnPantalla: Topic = {
       cards: [
         {
           title: "Un mensaje claro",
-          text: "ESCRIBIR se usa para comunicar el resultado, no para adivinar. Pensá primero qué necesita leer la persona. Ejemplo completo: INICIO, ESCRIBIR \"Pago aceptado\", FIN.",
+          text: "ESCRIBIR se usa para comunicar el resultado, no para adivinar. Pensá primero qué necesita leer la persona.",
+          code: ["INICIO", "  ESCRIBIR \"Pago aceptado\"", "FIN"],
+          output: ["Pago aceptado"],
           visual: "screen-output",
           teaches: ["uso-salida", "estructura-algoritmo", "escribir-salida"]
         },
@@ -315,7 +325,9 @@ export const mostrarEnPantalla: Topic = {
       cards: [
         {
           title: "Salida y pasos juntos",
-          text: "Un algoritmo completo no solo muestra algo: también tiene que abrir, mostrar en orden y cerrar. Ejemplo: INICIO, ESCRIBIR \"Uno\", ESCRIBIR \"Dos\", FIN.",
+          text: "Un algoritmo completo no solo muestra algo: también tiene que abrir, mostrar en orden y cerrar.",
+          code: ["INICIO", "  ESCRIBIR \"Uno\"", "  ESCRIBIR \"Dos\"", "FIN"],
+          output: ["Uno", "Dos"],
           visual: "screen-output",
           teaches: ["repaso-pantalla", "estructura-algoritmo", "escribir-salida"]
         },

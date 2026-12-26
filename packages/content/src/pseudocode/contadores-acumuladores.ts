@@ -14,7 +14,15 @@ export const contadoresYAcumuladores: Topic = {
       cards: [
         {
           title: "Contar con una variable",
-          text: "Un contador es una variable que empieza en 0 y aumenta de a uno cuando pasa algo. Por ejemplo, cont <- 0 y dentro de un SI cont <- cont + 1.",
+          text: "Un contador es una variable que empieza en 0 y aumenta de a uno cuando pasa algo. Mirá cómo parte de 0 y suma 1 en un paso.",
+          code: [
+            "INICIO",
+            "  cont <- 0",
+            "  cont <- cont + 1",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["1"],
           visual: "counter",
           teaches: ["contador-bucle", "variables", "asignacion", "expresiones-aritmeticas"]
         },
@@ -26,7 +34,17 @@ export const contadoresYAcumuladores: Topic = {
         },
         {
           title: "Inicializar y actualizar",
-          text: "Inicializá antes del bucle y actualizá adentro. Ejemplo completo: INICIO, cont <- 0, PARA i <- 1 HASTA 3 HACER cont <- cont + 1 FIN PARA, ESCRIBIR cont, FIN muestra 3.",
+          text: "Inicializá antes del bucle y actualizá adentro. Mirá cómo el contador crece una vez por vuelta.",
+          code: [
+            "INICIO",
+            "  cont <- 0",
+            "  PARA i <- 1 HASTA 4 HACER",
+            "    cont <- cont + 1",
+            "  FIN PARA",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["4"],
           visual: "assignment-update",
           teaches: [
             "contador-bucle",
@@ -143,7 +161,17 @@ export const contadoresYAcumuladores: Topic = {
       cards: [
         {
           title: "Seguir el acumulador",
-          text: "Anotá el valor del acumulador antes del bucle y en cada vuelta. Ejemplo: INICIO, suma <- 0, PARA i <- 1 HASTA 4 HACER suma <- suma + i FIN PARA, ESCRIBIR suma, FIN da 1, 3, 6 y 10.",
+          text: "Anotá el valor del acumulador antes del bucle y en cada vuelta. Mirá cómo suma crece hasta el total.",
+          code: [
+            "INICIO",
+            "  suma <- 0",
+            "  PARA i <- 1 HASTA 5 HACER",
+            "    suma <- suma + i",
+            "  FIN PARA",
+            "  ESCRIBIR suma",
+            "FIN"
+          ],
+          output: ["15"],
           visual: "accumulator",
           teaches: [
             "acumulador-bucle",
@@ -285,7 +313,17 @@ export const contadoresYAcumuladores: Topic = {
         },
         {
           title: "Actualizar adentro",
-          text: "El aumento va dentro del bucle, en el lugar donde corresponde. Ejemplo completo: INICIO, cont <- 0, MIENTRAS cont < 2 HACER cont <- cont + 1 FIN MIENTRAS, ESCRIBIR cont, FIN.",
+          text: "El aumento va dentro del bucle, en el lugar donde corresponde. Mirá cómo el contador llega a 2 y el bucle se detiene.",
+          code: [
+            "INICIO",
+            "  cont <- 0",
+            "  MIENTRAS cont < 2 HACER",
+            "    cont <- cont + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["2"],
           visual: "assignment-update",
           teaches: [
             "escritura-contador",
@@ -425,7 +463,19 @@ export const contadoresYAcumuladores: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO, cont <- 0, PARA i <- 1 HASTA 4 HACER SI i MOD 2 == 0 ENTONCES cont <- cont + 1 FIN SI FIN PARA, ESCRIBIR cont, FIN.",
+          text: "Un contador también puede subir solo en algunos casos. Mirá cómo este programa cuenta los pares del 1 al 4.",
+          code: [
+            "INICIO",
+            "  cont <- 0",
+            "  PARA i <- 1 HASTA 4 HACER",
+            "    SI i MOD 2 == 0 ENTONCES",
+            "      cont <- cont + 1",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR cont",
+            "FIN"
+          ],
+          output: ["2"],
           visual: "assignment-update",
           teaches: [
             "uso-contador",
@@ -564,7 +614,19 @@ export const contadoresYAcumuladores: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo: INICIO, cont <- 0, suma <- 0, PARA i <- 1 HASTA 3 HACER cont <- cont + 1 suma <- suma + i FIN PARA, ESCRIBIR \"Cuenta: \", cont, \" y suma: \", suma, FIN.",
+          text: "Un mismo bucle puede llevar un contador y un acumulador a la vez. Mirá qué muestra cada uno al terminar.",
+          code: [
+            "INICIO",
+            "  cont <- 0",
+            "  suma <- 0",
+            "  PARA i <- 1 HASTA 3 HACER",
+            "    cont <- cont + 1",
+            "    suma <- suma + i",
+            "  FIN PARA",
+            "  ESCRIBIR \"Cuenta: \", cont, \" y suma: \", suma",
+            "FIN"
+          ],
+          output: ["Cuenta: 3 y suma: 6"],
           visual: "counter",
           teaches: [
             "contar-acumular",

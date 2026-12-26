@@ -32,7 +32,16 @@ export const funciones: Topic = {
         },
         {
           title: "Sin valor de vuelta",
-          text: "Una función que no devuelve valor solo hace pasos, como mostrar un saludo. Se llama en una línea propia. Ejemplo: FUNCION bienvenida() ESCRIBIR \"Bienvenido\" FIN FUNCION, INICIO, bienvenida(), FIN.",
+          text: "Una función que no devuelve valor solo hace pasos, como mostrar un saludo. Se llama en una línea propia, mirá cómo se define y se llama.",
+          code: [
+            "FUNCION bienvenida()",
+            "  ESCRIBIR \"Bienvenido\"",
+            "FIN FUNCION",
+            "INICIO",
+            "  bienvenida()",
+            "FIN"
+          ],
+          output: ["Bienvenido"],
           visual: "function-machine",
           teaches: [
             "funcion",
@@ -135,7 +144,17 @@ export const funciones: Topic = {
       cards: [
         {
           title: "El salto de la llamada",
-          text: "Cuando el programa llega a una llamada, salta al cuerpo de la función, lo ejecuta y vuelve a la línea siguiente. Ejemplo: FUNCION anunciar() ESCRIBIR \"Uno\" FIN FUNCION, INICIO, anunciar(), ESCRIBIR \"Dos\", FIN.",
+          text: "Cuando el programa llega a una llamada, salta al cuerpo de la función, lo ejecuta y vuelve a la línea siguiente.",
+          code: [
+            "FUNCION anunciar()",
+            "  ESCRIBIR \"Uno\"",
+            "FIN FUNCION",
+            "INICIO",
+            "  anunciar()",
+            "  ESCRIBIR \"Dos\"",
+            "FIN"
+          ],
+          output: ["Uno", "Dos"],
           visual: "function-machine",
           teaches: [
             "lectura-funcion",
@@ -267,7 +286,7 @@ export const funciones: Topic = {
       cards: [
         {
           title: "Casilleros con nombre",
-          text: "Los parámetros son los nombres de los datos que recibe una función, entre paréntesis en su encabezado. Ejemplo: FUNCION saludar(nombre) usa nombre adentro.",
+          text: "Los parámetros son los nombres de los datos que recibe una función, entre paréntesis en su encabezado. Por ejemplo, una función de saludo puede recibir el parámetro nombre.",
           visual: "function-parameters",
           teaches: ["parametros", "funcion"]
         },
@@ -279,7 +298,16 @@ export const funciones: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: FUNCION mostrarDoble(n) ESCRIBIR n * 2 FIN FUNCION, INICIO, mostrarDoble(4), FIN. La llamada muestra 8.",
+          text: "Los parámetros reciben los valores en orden y la función trabaja con ellos. La llamada con 4 muestra 8.",
+          code: [
+            "FUNCION mostrarDoble(n)",
+            "  ESCRIBIR n * 2",
+            "FIN FUNCION",
+            "INICIO",
+            "  mostrarDoble(4)",
+            "FIN"
+          ],
+          output: ["8"],
           visual: "function-parameters",
           teaches: [
             "parametros",
@@ -395,7 +423,17 @@ export const funciones: Topic = {
       cards: [
         {
           title: "Devolver con RETORNAR",
-          text: "RETORNAR entrega un valor y termina la función en ese punto. Ejemplo completo: FUNCION sumar(a, b) RETORNAR a + b FIN FUNCION, INICIO, total <- sumar(2, 3), ESCRIBIR total, FIN.",
+          text: "RETORNAR entrega un valor y termina la función en ese punto.",
+          code: [
+            "FUNCION sumar(a, b)",
+            "  RETORNAR a + b",
+            "FIN FUNCION",
+            "INICIO",
+            "  total <- sumar(2, 3)",
+            "  ESCRIBIR total",
+            "FIN"
+          ],
+          output: ["5"],
           visual: "function-return",
           teaches: [
             "retornar",
@@ -536,7 +574,19 @@ export const funciones: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: FUNCION doble(n) RETORNAR n * 2 FIN FUNCION, FUNCION cuatro(n) RETORNAR doble(n) * 2 FIN FUNCION, INICIO, ESCRIBIR cuatro(3), FIN muestra 12.",
+          text: "Una función puede llamar a otra y usar su resultado. Mirá cómo cuatro usa a doble para mostrar 12.",
+          code: [
+            "FUNCION doble(n)",
+            "  RETORNAR n * 2",
+            "FIN FUNCION",
+            "FUNCION cuatro(n)",
+            "  RETORNAR doble(n) * 2",
+            "FIN FUNCION",
+            "INICIO",
+            "  ESCRIBIR cuatro(3)",
+            "FIN"
+          ],
+          output: ["12"],
           visual: "function-return",
           teaches: [
             "combinar-funciones",

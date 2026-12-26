@@ -26,7 +26,9 @@ export const algoritmos: Topic = {
         },
         {
           title: "ESCRIBIR muestra",
-          text: "ESCRIBIR muestra en la pantalla lo que le pedís. Ejemplo completo: INICIO, ESCRIBIR \"Hola\", FIN. Las comillas marcan que es un texto y no se muestran.",
+          text: "ESCRIBIR muestra en la pantalla lo que le pedís. Las comillas marcan que es un texto y no se muestran.",
+          code: ["INICIO", "  ESCRIBIR \"Buen día\"", "FIN"],
+          output: ["Buen día"],
           visual: "screen-output",
           teaches: ["escribir-salida"]
         }
@@ -103,7 +105,9 @@ export const algoritmos: Topic = {
         },
         {
           title: "Seguir cada paso",
-          text: "Para saber qué hace un algoritmo, recorré las líneas en orden y anotá qué mensaje sale en cada ESCRIBIR. Ejemplo: INICIO, ESCRIBIR \"A\", ESCRIBIR \"B\", FIN muestra dos líneas.",
+          text: "Para saber qué hace un algoritmo, recorré las líneas en orden y anotá qué mensaje sale en cada ESCRIBIR.",
+          code: ["INICIO", "  ESCRIBIR \"A\"", "  ESCRIBIR \"B\"", "FIN"],
+          output: ["A", "B"],
           visual: "screen-output",
           teaches: ["lectura-algoritmo"]
         },
@@ -185,7 +189,9 @@ export const algoritmos: Topic = {
       cards: [
         {
           title: "Empezar y cerrar",
-          text: "Todo algoritmo se escribe entre INICIO y FIN. Ejemplo completo: INICIO, ESCRIBIR \"Hola\", FIN. Las dos palabras marcan dónde arranca y dónde termina.",
+          text: "Todo algoritmo se escribe entre INICIO y FIN. Las dos palabras marcan dónde arranca y dónde termina.",
+          code: ["INICIO", "  ESCRIBIR \"Terminado\"", "FIN"],
+          output: ["Terminado"],
           visual: "algorithm-steps",
           teaches: ["escritura-algoritmo", "estructura-algoritmo", "escribir-salida"]
         },
@@ -268,7 +274,14 @@ export const algoritmos: Topic = {
       cards: [
         {
           title: "Un algoritmo cotidiano",
-          text: "Preparar café es un algoritmo: pasos ordenados, finitos y con un final claro. Ejemplo: INICIO, ESCRIBIR \"Calentar agua\", ESCRIBIR \"Servir\", FIN.",
+          text: "Preparar café es un algoritmo: pasos ordenados, finitos y con un final claro.",
+          code: [
+            "INICIO",
+            "  ESCRIBIR \"Calentar agua\"",
+            "  ESCRIBIR \"Servir\"",
+            "FIN"
+          ],
+          output: ["Calentar agua", "Servir"],
           visual: "algorithm-steps",
           teaches: ["uso-algoritmo", "estructura-algoritmo", "escribir-salida"]
         },
@@ -350,7 +363,9 @@ export const algoritmos: Topic = {
       cards: [
         {
           title: "Detectar un error",
-          text: "Para revisar un algoritmo, comparalo con lo que debería hacer: mirá si abre con INICIO, si los pasos están en orden y si cierra con FIN. Ejemplo: INICIO, ESCRIBIR \"Uno\", FIN.",
+          text: "Para revisar un algoritmo, comparalo con lo que debería hacer: mirá si los pasos están en orden y si abre con INICIO y cierra con FIN.",
+          code: ["INICIO", "  ESCRIBIR \"Uno\"", "FIN"],
+          output: ["Uno"],
           visual: "algorithm-steps",
           teaches: ["repaso-algoritmos", "estructura-algoritmo", "escribir-salida"]
         },

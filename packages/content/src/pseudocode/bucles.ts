@@ -26,7 +26,17 @@ export const bucles: Topic = {
         },
         {
           title: "Leer antes y dentro",
-          text: "Antes del bucle se lee el primer dato y dentro se vuelve a leer. Ejemplo completo: INICIO, LEER n, MIENTRAS n != 0 HACER LEER n FIN MIENTRAS, FIN.",
+          text: "Antes del bucle se lee el primer dato y dentro se vuelve a leer. Si la persona escribe \"3\" y \"0\", mirá qué se muestra en cada vuelta.",
+          code: [
+            "INICIO",
+            "  LEER n",
+            "  MIENTRAS n != 0 HACER",
+            "    ESCRIBIR n",
+            "    LEER n",
+            "  FIN MIENTRAS",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "keyboard-input",
           teaches: ["mientras-bucle", "lectura-previa", "leer-entrada"]
         }
@@ -137,7 +147,15 @@ export const bucles: Topic = {
         },
         {
           title: "Cuándo usarlo",
-          text: "Usá PARA cuando sabés cuántas vueltas querés dar. Ejemplo: INICIO, PARA i <- 1 HASTA 3 HACER ESCRIBIR i FIN PARA, FIN. Usá MIENTRAS cuando no sabés cuántas vueltas harán falta.",
+          text: "Usá PARA cuando sabés cuántas vueltas querés dar y MIENTRAS cuando no sabés cuántas harán falta. Mirá cómo el contador recorre del 1 al 2.",
+          code: [
+            "INICIO",
+            "  PARA i <- 1 HASTA 2 HACER",
+            "    ESCRIBIR i",
+            "  FIN PARA",
+            "FIN"
+          ],
+          output: ["1", "2"],
           visual: "loop-while",
           teaches: ["para-bucle", "mientras-bucle"]
         }
@@ -204,7 +222,17 @@ export const bucles: Topic = {
       cards: [
         {
           title: "Escribir un MIENTRAS",
-          text: "Un MIENTRAS lleva su condición, HACER, el cuerpo indentado y al final FIN MIENTRAS. Ejemplo completo: INICIO, n <- 2, MIENTRAS n > 0 HACER n <- n - 1 FIN MIENTRAS, FIN.",
+          text: "Un MIENTRAS evalúa su condición antes de cada vuelta y cierra con FIN MIENTRAS. Adentro van los pasos indentados después de HACER; mirá cómo n baja hasta cero.",
+          code: [
+            "INICIO",
+            "  n <- 2",
+            "  MIENTRAS n > 0 HACER",
+            "    ESCRIBIR n",
+            "    n <- n - 1",
+            "  FIN MIENTRAS",
+            "FIN"
+          ],
+          output: ["2", "1"],
           visual: "loop-while",
           teaches: [
             "escritura-bucle",
@@ -217,7 +245,15 @@ export const bucles: Topic = {
         },
         {
           title: "Escribir un PARA",
-          text: "Un PARA lleva su variable, el valor inicial con <-, HASTA, el valor final y HACER. Ejemplo: INICIO, PARA i <- 1 HASTA 4 HACER ESCRIBIR i FIN PARA, FIN.",
+          text: "Un PARA lleva su variable, el valor inicial con <-, HASTA, el valor final y HACER. Mirá cómo el contador recorre del 1 al 5.",
+          code: [
+            "INICIO",
+            "  PARA i <- 1 HASTA 5 HACER",
+            "    ESCRIBIR i",
+            "  FIN PARA",
+            "FIN"
+          ],
+          output: ["1", "2", "3", "4", "5"],
           visual: "loop-count",
           teaches: ["escritura-bucle", "para-bucle"]
         },
@@ -353,7 +389,17 @@ export const bucles: Topic = {
         },
         {
           title: "Cuidado con el infinito",
-          text: "Un bucle infinito aparece si la condición del MIENTRAS nunca se vuelve falsa. Revisá que algo adentro la cambie. Ejemplo: INICIO, n <- 1, MIENTRAS n > 0 HACER n <- n - 1 FIN MIENTRAS, FIN.",
+          text: "Un bucle infinito aparece si la condición del MIENTRAS nunca se vuelve falsa. Revisá que algo adentro la cambie, como en este ejemplo que sí termina.",
+          code: [
+            "INICIO",
+            "  n <- 1",
+            "  MIENTRAS n > 0 HACER",
+            "    ESCRIBIR n",
+            "    n <- n - 1",
+            "  FIN MIENTRAS",
+            "FIN"
+          ],
+          output: ["1"],
           visual: "loop-while",
           teaches: ["eleccion-bucle", "mientras-bucle"]
         }
@@ -454,7 +500,17 @@ export const bucles: Topic = {
       cards: [
         {
           title: "Un bucle dentro de otro",
-          text: "Un bucle puede ir dentro de otro. Por cada vuelta exterior, el interior se ejecuta completo. Ejemplo: INICIO, PARA i <- 1 HASTA 2 HACER PARA j <- 1 HASTA 2 HACER ESCRIBIR j FIN PARA FIN PARA, FIN.",
+          text: "Un bucle puede ir dentro de otro. Por cada vuelta exterior, el interior se ejecuta completo.",
+          code: [
+            "INICIO",
+            "  PARA i <- 1 HASTA 2 HACER",
+            "    PARA j <- 1 HASTA 2 HACER",
+            "      ESCRIBIR j",
+            "    FIN PARA",
+            "  FIN PARA",
+            "FIN"
+          ],
+          output: ["1", "2", "1", "2"],
           visual: "nested-loops",
           teaches: [
             "bucle-anidado",

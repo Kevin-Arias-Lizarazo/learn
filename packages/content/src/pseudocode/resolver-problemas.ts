@@ -26,7 +26,18 @@ export const resolverProblemas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: el enunciado pide mostrar si un número es positivo. El dato es el número y el resultado es el mensaje. INICIO, LEER n, SI n > 0 ENTONCES ESCRIBIR \"Positivo\" SI NO ESCRIBIR \"No positivo\" FIN SI, FIN.",
+          text: "El enunciado pide mostrar si un número es positivo: el dato es el número y el resultado es el mensaje. Si la persona escribe \"5\", mirá qué camino sigue el programa.",
+          code: [
+            "INICIO",
+            "  LEER n",
+            "  SI n > 0 ENTONCES",
+            "    ESCRIBIR \"Es positivo\"",
+            "  SI NO",
+            "    ESCRIBIR \"No es positivo\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Es positivo"],
           visual: "screen-output",
           teaches: [
             "entender-enunciado",
@@ -131,19 +142,26 @@ export const resolverProblemas: Topic = {
       cards: [
         {
           title: "Qué entra y qué sale",
-          text: "Las entradas son los datos que el programa recibe; las salidas son los resultados que muestra. Antes de escribir LEER y ESCRIBIR, decí qué dato entra y qué resultado sale.",
+          text: "Las entradas son los datos que el programa recibe; las salidas son los resultados que muestra. Antes de escribir la entrada y la salida, decí qué dato entra y qué resultado sale.",
           visual: "keyboard-input",
           teaches: ["entradas-salidas"]
         },
         {
           title: "Un dato, una variable",
-          text: "Cada entrada se guarda en una variable con LEER, y cada salida se muestra con ESCRIBIR. Si el enunciado pide dos datos, vas a necesitar dos variables o dos LEER.",
+          text: "Cada entrada se guarda en una variable con LEER, y cada salida se muestra con ESCRIBIR. Si el enunciado pide dos datos, vas a necesitar dos variables y dos LEER.",
           visual: "variable-box",
           teaches: ["entradas-salidas"]
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: el enunciado pide ingresar un precio y mostrar un mensaje. Entrada: LEER precio. Salida: ESCRIBIR \"Pagás \", precio. Programa: INICIO, LEER precio, ESCRIBIR \"Pagás \", precio, FIN.",
+          text: "El enunciado pide ingresar un precio y mostrar un mensaje con ese valor. Si la persona escribe \"250\", mirá qué sale en pantalla.",
+          code: [
+            "INICIO",
+            "  LEER precio",
+            "  ESCRIBIR \"Pagás \", precio",
+            "FIN"
+          ],
+          output: ["Pagás 250"],
           visual: "screen-output",
           teaches: ["entradas-salidas", "leer-entrada", "escribir-salida", "estructura-algoritmo"]
         }
@@ -252,7 +270,19 @@ export const resolverProblemas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: si piden mostrar si un número es positivo y su doble, dividí en dos partes. Programa: INICIO, LEER n, SI n > 0 ENTONCES ESCRIBIR \"Positivo\" SI NO ESCRIBIR \"No positivo\" FIN SI, ESCRIBIR n * 2, FIN.",
+          text: "Si piden mostrar si un número es positivo y su doble, dividí el problema en dos partes. Si la persona escribe \"4\", mirá qué muestra cada parte.",
+          code: [
+            "INICIO",
+            "  LEER n",
+            "  SI n > 0 ENTONCES",
+            "    ESCRIBIR \"Positivo\"",
+            "  SI NO",
+            "    ESCRIBIR \"No positivo\"",
+            "  FIN SI",
+            "  ESCRIBIR n * 2",
+            "FIN"
+          ],
+          output: ["Positivo", "8"],
           visual: "problem-breakdown",
           teaches: [
             "dividir-problema",
@@ -366,7 +396,17 @@ export const resolverProblemas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Ejemplo completo: INICIO, x <- 1, MIENTRAS x < 3 HACER x <- x + 1 FIN MIENTRAS, ESCRIBIR x, FIN. La tabla muestra x: 1, 2, 3 y la salida es 3.",
+          text: "La tabla anota el valor de x antes y después de cada vuelta. Mirá cómo x llega a 3 y el bucle termina.",
+          code: [
+            "INICIO",
+            "  x <- 1",
+            "  MIENTRAS x < 3 HACER",
+            "    x <- x + 1",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR x",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "trace-table",
           teaches: [
             "rastreo-tabla",
@@ -486,7 +526,17 @@ export const resolverProblemas: Topic = {
         },
         {
           title: "Ejemplo completo",
-          text: "Si el programa debe contar cuántos números hay del 1 al 3, mirá límites y dónde mostrás. Ejemplo correcto: INICIO, cont <- 0, PARA i <- 1 HASTA 3 HACER cont <- cont + 1 FIN PARA, ESCRIBIR cont, FIN.",
+          text: "Si el programa debe contar cuántos números hay del 1 al 3, mirá los límites y dónde mostrás. Así queda el programa cuando está correcto.",
+          code: [
+            "INICIO",
+            "  cont <- 0",
+            "  PARA i <- 1 HASTA 3 HACER",
+            "    cont <- cont + 1",
+            "  FIN PARA",
+            "  ESCRIBIR \"Total: \", cont",
+            "FIN"
+          ],
+          output: ["Total: 3"],
           visual: "counter",
           teaches: [
             "encontrar-error",

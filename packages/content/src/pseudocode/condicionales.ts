@@ -26,7 +26,18 @@ export const condicionales: Topic = {
         },
         {
           title: "Condición primero",
-          text: "La condición se evalúa una sola vez. Ejemplo completo: INICIO, LEER edad, SI edad >= 18 ENTONCES ESCRIBIR \"Sí\", SI NO ESCRIBIR \"No\", FIN SI, FIN.",
+          text: "La condición se evalúa una sola vez. Si la persona escribe \"20\", mirá qué camino sigue el programa.",
+          code: [
+            "INICIO",
+            "  LEER edad",
+            "  SI edad >= 18 ENTONCES",
+            "    ESCRIBIR \"Sí\"",
+            "  SI NO",
+            "    ESCRIBIR \"No\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Sí"],
           visual: "true-false",
           teaches: ["condicion-si", "comparaciones"]
         }
@@ -130,7 +141,18 @@ export const condicionales: Topic = {
       cards: [
         {
           title: "Evaluar y elegir",
-          text: "Para leer un SI, calculá la condición con los valores actuales y seguí solo el camino que corresponde. Ejemplo completo: INICIO, n <- 4, SI n > 0 ENTONCES ESCRIBIR \"positivo\" SI NO ESCRIBIR \"negativo\" FIN SI, FIN.",
+          text: "Para leer un SI, calculá la condición con los valores actuales y seguí solo el camino que corresponde.",
+          code: [
+            "INICIO",
+            "  n <- 4",
+            "  SI n > 0 ENTONCES",
+            "    ESCRIBIR \"positivo\"",
+            "  SI NO",
+            "    ESCRIBIR \"negativo\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["positivo"],
           visual: "condition-branch",
           teaches: [
             "lectura-condicional",
@@ -149,7 +171,16 @@ export const condicionales: Topic = {
         },
         {
           title: "Condición falsa",
-          text: "Si la condición es falsa y no hay SI NO, el bloque del SI se saltea y el programa continúa después de FIN SI. Ejemplo: SI 3 > 8 ENTONCES ESCRIBIR \"no\" FIN SI no muestra nada.",
+          text: "Si la condición es falsa y no hay SI NO, el bloque del SI se saltea y el programa continúa después de FIN SI. Mirá cómo el programa sigue de largo sin entrar al bloque.",
+          code: [
+            "INICIO",
+            "  SI 3 > 8 ENTONCES",
+            "    ESCRIBIR \"no\"",
+            "  FIN SI",
+            "  ESCRIBIR \"sigue\"",
+            "FIN"
+          ],
+          output: ["sigue"],
           visual: "true-false",
           teaches: ["lectura-condicional", "condicion-si", "estructura-algoritmo"]
         },
@@ -279,7 +310,15 @@ export const condicionales: Topic = {
       cards: [
         {
           title: "La forma del SI",
-          text: "Un SI se escribe con la condición, ENTONCES, los pasos indentados y al final FIN SI. Ejemplo completo: INICIO, SI 2 > 1 ENTONCES ESCRIBIR \"Sí\" FIN SI, FIN.",
+          text: "Un SI se escribe con la condición, ENTONCES, los pasos indentados y al final FIN SI.",
+          code: [
+            "INICIO",
+            "  SI 2 > 1 ENTONCES",
+            "    ESCRIBIR \"Sí\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Sí"],
           visual: "condition-branch",
           teaches: [
             "escritura-condicional",
@@ -417,7 +456,18 @@ export const condicionales: Topic = {
         },
         {
           title: "Usar MOD en una decisión",
-          text: "Ejemplo completo: INICIO, n <- 12, SI n MOD 3 == 0 ENTONCES ESCRIBIR \"Múltiplo de 3\" SI NO ESCRIBIR \"No es múltiplo\" FIN SI, FIN.",
+          text: "Con MOD podés comparar el resto y elegir entre dos mensajes. Mirá qué camino sigue el programa con 12.",
+          code: [
+            "INICIO",
+            "  n <- 12",
+            "  SI n MOD 3 == 0 ENTONCES",
+            "    ESCRIBIR \"Múltiplo de 3\"",
+            "  SI NO",
+            "    ESCRIBIR \"No es múltiplo\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Múltiplo de 3"],
           visual: "condition-branch",
           teaches: ["operador-mod", "comparaciones", "condicion-si", "escribir-salida"]
         }
@@ -514,7 +564,18 @@ export const condicionales: Topic = {
       cards: [
         {
           title: "Un SI dentro de otro",
-          text: "Un SI puede ir dentro de otro SI. Ejemplo completo: INICIO, LEER edad, SI edad >= 18 ENTONCES SI edad >= 65 ENTONCES ESCRIBIR \"Jubilado\" FIN SI FIN SI, FIN.",
+          text: "Un SI puede ir dentro de otro SI. Si la persona escribe \"70\", mirá qué camino recorre el programa.",
+          code: [
+            "INICIO",
+            "  LEER edad",
+            "  SI edad >= 18 ENTONCES",
+            "    SI edad >= 65 ENTONCES",
+            "      ESCRIBIR \"Jubilado\"",
+            "    FIN SI",
+            "  FIN SI",
+            "FIN"
+          ],
+          output: ["Jubilado"],
           visual: "nested-condition",
           teaches: [
             "condicional-anidada",

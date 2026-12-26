@@ -47,6 +47,22 @@ const ALGORITHM_VISUALS = [
   "test-cases",
   "algorithm-properties"
 ];
+const PARADIGM_VISUALS = [
+  "paradigm-lenses",
+  "state-changes",
+  "structured-blocks",
+  "procedure-reuse",
+  "how-vs-what",
+  "query-filter",
+  "object-message",
+  "objects-collaborate",
+  "pure-function",
+  "function-pipeline",
+  "facts-rules",
+  "event-flow",
+  "reactive-cells",
+  "paradigm-mix"
+];
 const CODE_VISUALS = [
   "algorithm-steps",
   "screen-output",
@@ -216,8 +232,8 @@ describe("seed content", () => {
     ).toThrow();
   });
 
-  it("classifies every card visual as systems, pseudocode or algorithms", () => {
-    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS, ...ALGORITHM_VISUALS].sort();
+  it("classifies every card visual for exactly one section", () => {
+    const classified = [...SYSTEM_VISUALS, ...CODE_VISUALS, ...ALGORITHM_VISUALS, ...PARADIGM_VISUALS].sort();
     expect(new Set(classified).size).toBe(classified.length);
     expect(classified).toEqual([...LESSON_CARD_VISUALS].sort());
   });

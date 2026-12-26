@@ -26,7 +26,14 @@ export const leerDatos: Topic = {
         },
         {
           title: "Leer y mostrar",
-          text: "Podés combinar LEER y ESCRIBIR: primero LEER nombre guarda lo que la persona escribe y después ESCRIBIR \"Hola, \", nombre muestra el saludo. Ejemplo completo: INICIO, LEER nombre, ESCRIBIR \"Hola, \", nombre, FIN.",
+          text: "Se puede combinar la entrada con la salida: el programa lee un nombre y lo muestra en un saludo. Si la persona escribe \"Beto\", mirá qué aparece.",
+          code: [
+            "INICIO",
+            "  LEER usuario",
+            "  ESCRIBIR \"Buen día, \", usuario",
+            "FIN"
+          ],
+          output: ["Buen día, Beto"],
           visual: "screen-output",
           teaches: ["leer-entrada", "escribir-salida"]
         }
@@ -100,7 +107,14 @@ export const leerDatos: Topic = {
       cards: [
         {
           title: "El dato llega en LEER",
-          text: "Cuando el algoritmo llega a LEER, toma el dato que escribe la persona y lo guarda en la variable. Ejemplo completo: INICIO, LEER nombre, ESCRIBIR nombre, FIN con entrada Ana muestra Ana.",
+          text: "Cuando el algoritmo llega a LEER, toma el dato que escribe la persona y lo guarda en la variable. Si la persona escribe \"Ana\", mirá qué muestra el programa.",
+          code: [
+            "INICIO",
+            "  LEER nombre",
+            "  ESCRIBIR nombre",
+            "FIN"
+          ],
+          output: ["Ana"],
           visual: "keyboard-input",
           teaches: ["seguimiento-entrada", "leer-entrada", "estructura-algoritmo", "escribir-salida"]
         },
@@ -196,7 +210,14 @@ export const leerDatos: Topic = {
       cards: [
         {
           title: "Pedir y guardar",
-          text: "Para escribir un LEER, decidí el nombre de la variable y después poné LEER delante: LEER edad. Ejemplo completo: INICIO, LEER edad, ESCRIBIR \"Tenés \", edad, FIN.",
+          text: "Para escribir un LEER, decidí el nombre de la variable y después poné LEER delante. Si la persona escribe \"18\", mirá qué muestra el programa.",
+          code: [
+            "INICIO",
+            "  LEER edad",
+            "  ESCRIBIR \"Tenés \", edad",
+            "FIN"
+          ],
+          output: ["Tenés 18"],
           visual: "keyboard-input",
           teaches: ["escritura-leer", "leer-entrada", "estructura-algoritmo", "escribir-salida"]
         },
@@ -298,7 +319,14 @@ export const leerDatos: Topic = {
       cards: [
         {
           title: "Leer para usar",
-          text: "Un dato leído sirve para mostrarlo o guardarlo en otra variable. Ejemplo completo: INICIO, LEER ciudad, ESCRIBIR ciudad, FIN.",
+          text: "Un dato leído sirve para mostrarlo o guardarlo en otra variable. Si la persona escribe \"Salta\", mirá qué muestra el programa.",
+          code: [
+            "INICIO",
+            "  LEER ciudad",
+            "  ESCRIBIR ciudad",
+            "FIN"
+          ],
+          output: ["Salta"],
           visual: "keyboard-input",
           teaches: ["uso-entrada", "leer-entrada", "estructura-algoritmo", "escribir-salida"]
         },
@@ -310,7 +338,18 @@ export const leerDatos: Topic = {
         },
         {
           title: "Leer para intercambiar",
-          text: "Con dos LEER podés cargar dos variables y después intercambiarlas con una variable auxiliar. Ejemplo: INICIO, LEER a, LEER b, temp <- a, a <- b, b <- temp, FIN.",
+          text: "Con dos LEER podés cargar dos variables y después intercambiarlas con una variable auxiliar. Si la persona escribe \"3\" y \"7\", mirá qué valor queda en b.",
+          code: [
+            "INICIO",
+            "  LEER a",
+            "  LEER b",
+            "  temp <- a",
+            "  a <- b",
+            "  b <- temp",
+            "  ESCRIBIR b",
+            "FIN"
+          ],
+          output: ["3"],
           visual: "swap-values",
           teaches: ["uso-entrada", "variables-auxiliares"]
         }
@@ -397,7 +436,14 @@ export const leerDatos: Topic = {
       cards: [
         {
           title: "Leer, guardar, mostrar",
-          text: "Un programa con entrada suele pedir un dato, guardarlo en una variable y mostrarlo. Ejemplo completo: INICIO, LEER edad, ESCRIBIR \"Edad: \", edad, FIN.",
+          text: "Un programa con entrada suele pedir un dato, guardarlo en una variable y mostrarlo. Si la persona escribe \"20\", mirá qué aparece.",
+          code: [
+            "INICIO",
+            "  LEER edad",
+            "  ESCRIBIR \"Edad: \", edad",
+            "FIN"
+          ],
+          output: ["Edad: 20"],
           visual: "screen-output",
           teaches: ["repaso-entrada", "leer-entrada", "variables", "estructura-algoritmo", "escribir-salida"]
         },
@@ -409,7 +455,18 @@ export const leerDatos: Topic = {
         },
         {
           title: "Dos datos y un cambio",
-          text: "Con dos LEER podés cargar dos variables y después cambiarlas o intercambiarlas usando una variable auxiliar. Ejemplo: INICIO, LEER a, LEER b, temp <- a, a <- b, b <- temp, FIN.",
+          text: "Con dos LEER podés cargar dos variables y después cambiarlas o intercambiarlas usando una variable auxiliar. Si la persona escribe \"4\" y \"9\", mirá cómo quedan.",
+          code: [
+            "INICIO",
+            "  LEER a",
+            "  LEER b",
+            "  temp <- a",
+            "  a <- b",
+            "  b <- temp",
+            "  ESCRIBIR \"Quedó \", a, \" y \", b",
+            "FIN"
+          ],
+          output: ["Quedó 9 y 4"],
           visual: "swap-values",
           teaches: ["repaso-entrada", "variables-auxiliares", "leer-entrada", "asignacion"]
         }
