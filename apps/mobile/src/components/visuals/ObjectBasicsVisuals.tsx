@@ -201,7 +201,7 @@ export function MethodCallVisual({ replayKey }: VisualProps) {
         stops={[
           { at: at(1, 300), x: 44, y: 107 },
           { at: at(1, 700), x: 44, y: 107 },
-          { at: at(1, 1500), ...borders(action).left }
+          { at: at(1, 1500), x: action.x - 16, y: 107 }
         ]}
       />
       <MovingToken
@@ -211,7 +211,7 @@ export function MethodCallVisual({ replayKey }: VisualProps) {
         time={time}
         showAt={at(3, 100)}
         stops={[
-          { at: at(3, 200), ...borders(action).right },
+          { at: at(3, 200), x: action.x + action.w + 12, y: 107 },
           { at: at(3, 1000), x: 272, y: 107 }
         ]}
       />
@@ -230,7 +230,7 @@ export function ConstructorBuildVisual({ replayKey }: VisualProps) {
   const slot1 = layoutBox(layout, "slot1");
   const slot2 = layoutBox(layout, "slot2");
   const sent = [
-    { beat: 2, text: "Ana", color: colors.accent, fromX: 170, target: borders(slot1).top },
+    { beat: 2, text: "Ana", color: colors.accent, fromX: 214, target: { x: slot1.x + slot1.w - 16, y: slot1.y } },
     { beat: 3, text: "100", color: colors.warning, fromX: 236, target: borders(slot2).right }
   ];
 
@@ -416,7 +416,7 @@ export function HasAVisual({ replayKey }: VisualProps) {
         hideAt={at(1, 1050)}
         stops={[
           { at: at(1, 300), x: 44, y: 63 },
-          { at: at(1, 1100), ...borders(action).left }
+          { at: at(1, 1100), x: action.x - 20, y: 63 }
         ]}
       />
       <HaloRect box={car} time={time} start={at(4, 200)} end={at(4, 700)} color={colors.success} keep />

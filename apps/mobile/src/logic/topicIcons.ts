@@ -35,7 +35,15 @@ export type IconKind =
   | "logic"
   | "event"
   | "scale"
-  | "compass";
+  | "compass"
+  | "mold"
+  | "tag"
+  | "crane"
+  | "lock"
+  | "nested"
+  | "tree"
+  | "masks"
+  | "contract";
 
 /** Topic ids of the algorithms section, keyed before keyword matching. */
 const ALGO_TOPIC_ICONS: Record<string, IconKind> = {
@@ -69,10 +77,24 @@ const PARADIGM_TOPIC_ICONS: Record<string, IconKind> = {
   "para-elegir": "compass"
 };
 
+/** Topic ids of the objects section. */
+const OBJECT_TOPIC_ICONS: Record<string, IconKind> = {
+  "obj-clases": "mold",
+  "obj-atributos": "tag",
+  "obj-acciones": "event",
+  "obj-construir": "crane",
+  "obj-encapsular": "lock",
+  "obj-componer": "nested",
+  "obj-herencia": "tree",
+  "obj-polimorfismo": "masks",
+  "obj-contratos": "contract",
+  "obj-diseno": "design"
+};
+
 /** Deterministic icon choice from the topic name, falling back to its position. */
 export function iconKindFor(topicId: string, title: string): IconKind {
-  const paradigm = PARADIGM_TOPIC_ICONS[topicId];
-  if (paradigm) return paradigm;
+  const own = PARADIGM_TOPIC_ICONS[topicId] ?? OBJECT_TOPIC_ICONS[topicId];
+  if (own) return own;
   const key = `${topicId} ${title}`.toLowerCase();
   if (topicId.startsWith("algo-")) {
     const mapped = ALGO_TOPIC_ICONS[topicId];

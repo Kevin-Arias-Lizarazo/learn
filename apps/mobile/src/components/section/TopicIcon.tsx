@@ -364,6 +364,68 @@ function renderIcon(kind: IconKind, color: string): React.ReactNode {
           <Path d="M4 26a5 4 0 0 0 10 0M34 26a5 4 0 0 0 10 0" {...stroke} />
         </>
       );
+    case "mold":
+      return (
+        <>
+          <Rect x={7} y={9} width={16} height={16} rx={3} {...stroke} strokeDasharray="3 4" />
+          <Rect x={26} y={23} width={15} height={15} rx={3} {...stroke} />
+          <Path d="M27 13h8v6M32 16l3 3.500 3-3.500" {...stroke} />
+        </>
+      );
+    case "tag":
+      return (
+        <>
+          <Path d="M8 9h15l17 17-14 14L9 23Z" {...stroke} />
+          <Circle cx={17} cy={17} r={2.500} {...stroke} />
+        </>
+      );
+    case "crane":
+      return (
+        <>
+          <Path d="M13 41V8h25M13 16l8-8M7 41h12M34 8v10" {...stroke} />
+          <Rect x={28} y={18} width={12} height={10} rx={2} {...stroke} />
+        </>
+      );
+    case "lock":
+      return (
+        <>
+          <Rect x={10} y={21} width={28} height={19} rx={4} {...stroke} />
+          <Path d="M16 21v-5a8 8 0 0 1 16 0v5M24 29v4" {...stroke} />
+        </>
+      );
+    case "nested":
+      return (
+        <>
+          <Rect x={7} y={8} width={34} height={32} rx={5} {...stroke} />
+          <Rect x={13} y={20} width={9} height={13} rx={2} {...stroke} />
+          <Rect x={27} y={20} width={8} height={13} rx={2} {...stroke} />
+        </>
+      );
+    case "tree":
+      return (
+        <>
+          <Rect x={17} y={7} width={14} height={10} rx={2.500} {...stroke} />
+          <Rect x={6} y={31} width={14} height={10} rx={2.500} {...stroke} />
+          <Rect x={28} y={31} width={14} height={10} rx={2.500} {...stroke} />
+          <Path d="M24 17v7M13 31v-7h22v7" {...stroke} />
+        </>
+      );
+    case "masks":
+      return (
+        <>
+          <Circle cx={12} cy={24} r={6} {...stroke} />
+          <Rect x={30} y={7} width={11} height={11} rx={2} {...stroke} />
+          <Path d="M35.500 30l6.500 11H29Z" {...stroke} />
+          <Path d="M19 21l8-6M19 28l9 6" {...stroke} />
+        </>
+      );
+    case "contract":
+      return (
+        <>
+          <Path d="M12 6h17l8 8v28H12Z" {...stroke} />
+          <Path d="M18 18h12M18 25h12M18 34l3.500 3.500 6-7" {...stroke} />
+        </>
+      );
     case "compass":
       return (
         <>
