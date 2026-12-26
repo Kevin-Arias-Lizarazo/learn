@@ -166,7 +166,19 @@ export const LESSON_CARD_VISUALS = [
   "facts-rules",
   "event-flow",
   "reactive-cells",
-  "paradigm-mix"
+  "paradigm-mix",
+  "class-mold",
+  "own-state",
+  "method-call",
+  "constructor-build",
+  "capsule-guard",
+  "has-a",
+  "inherit-tree",
+  "override-action",
+  "same-message",
+  "contract-check",
+  "responsibility-split",
+  "composition-swap"
 ] as const;
 export type LessonCardVisual = (typeof LESSON_CARD_VISUALS)[number];
 

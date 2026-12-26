@@ -86,6 +86,22 @@ import {
   SwapValuesVisual,
   VariableBoxVisual
 } from "./VariableVisuals";
+import {
+  CapsuleGuardVisual,
+  ClassMoldVisual,
+  ConstructorBuildVisual,
+  HasAVisual,
+  MethodCallVisual,
+  OwnStateVisual
+} from "./ObjectBasicsVisuals";
+import {
+  CompositionSwapVisual,
+  ContractCheckVisual,
+  InheritTreeVisual,
+  OverrideActionVisual,
+  ResponsibilitySplitVisual,
+  SameMessageVisual
+} from "./ObjectRelationsVisuals";
 
 type VisualComponent = React.ComponentType<{ replayKey: number }>;
 
@@ -148,6 +164,18 @@ const VISUALS: Record<LessonCardVisual, VisualComponent> = {
   "how-vs-what": HowVsWhatVisual,
   "query-filter": QueryFilterVisual,
   "paradigm-mix": ParadigmMixVisual,
+  "class-mold": ClassMoldVisual,
+  "own-state": OwnStateVisual,
+  "method-call": MethodCallVisual,
+  "constructor-build": ConstructorBuildVisual,
+  "capsule-guard": CapsuleGuardVisual,
+  "has-a": HasAVisual,
+  "inherit-tree": InheritTreeVisual,
+  "override-action": OverrideActionVisual,
+  "same-message": SameMessageVisual,
+  "contract-check": ContractCheckVisual,
+  "responsibility-split": ResponsibilitySplitVisual,
+  "composition-swap": CompositionSwapVisual,
   "object-message": ObjectMessageVisual,
   "objects-collaborate": ObjectsCollaborateVisual,
   "pure-function": PureFunctionVisual,

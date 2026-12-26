@@ -433,7 +433,19 @@ describe("content schema", () => {
       "facts-rules",
       "event-flow",
       "reactive-cells",
-      "paradigm-mix"
+      "paradigm-mix",
+      "class-mold",
+      "own-state",
+      "method-call",
+      "constructor-build",
+      "capsule-guard",
+      "has-a",
+      "inherit-tree",
+      "override-action",
+      "same-message",
+      "contract-check",
+      "responsibility-split",
+      "composition-swap"
     ]);
     expect(LESSON_SOUNDSCAPES).toEqual([
       "orbit",

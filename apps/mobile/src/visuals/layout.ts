@@ -1157,5 +1157,210 @@ export const VISUAL_LAYOUTS: Record<LessonCardVisual, VisualLayout> = {
       { id: "data2", text: "consulta", x: 231, y: 137, fontSize: 10, anchor: "middle", box: "data" },
       { id: "note", text: "cada parte usa lo que le conviene", x: 160, y: 177, fontSize: 10, anchor: "middle" }
     ]
+  },
+  "class-mold": {
+    boxes: [
+      { id: "mold", x: 10, y: 42, w: 108, h: 88 },
+      { id: "first", x: 194, y: 12, w: 116, h: 66 },
+      { id: "second", x: 194, y: 92, w: 116, h: 66 }
+    ],
+    texts: [
+      { id: "moldTitle", text: "CLASE Perro", x: 64, y: 62, fontSize: 11, anchor: "middle", box: "mold" },
+      { id: "mold1", text: "nombre", x: 64, y: 88, fontSize: 10, anchor: "middle", box: "mold" },
+      { id: "mold2", text: "edad", x: 64, y: 110, fontSize: 10, anchor: "middle", box: "mold" },
+      { id: "firstTitle", text: "rocco", x: 252, y: 30, fontSize: 11, anchor: "middle", box: "first" },
+      { id: "first1", text: "nombre: Rocco", x: 252, y: 50, fontSize: 9, anchor: "middle", box: "first" },
+      { id: "first2", text: "edad: 3", x: 252, y: 67, fontSize: 9, anchor: "middle", box: "first" },
+      { id: "secondTitle", text: "nina", x: 252, y: 110, fontSize: 11, anchor: "middle", box: "second" },
+      { id: "second1", text: "nombre: Nina", x: 252, y: 130, fontSize: 9, anchor: "middle", box: "second" },
+      { id: "second2", text: "edad: 5", x: 252, y: 147, fontSize: 9, anchor: "middle", box: "second" },
+      { id: "note", text: "misma forma, datos distintos", x: 160, y: 180, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "own-state": {
+    boxes: [
+      { id: "home", x: 14, y: 58, w: 120, h: 76 },
+      { id: "away", x: 186, y: 58, w: 120, h: 76 }
+    ],
+    texts: [
+      { id: "homeName", text: "locales", x: 74, y: 78, fontSize: 12, anchor: "middle", box: "home" },
+      { id: "homeLabel", text: "goles", x: 74, y: 96, fontSize: 9, anchor: "middle", box: "home" },
+      { id: "homeValue", text: "1", x: 74, y: 122, fontSize: 20, anchor: "middle", box: "home" },
+      { id: "awayName", text: "visitas", x: 246, y: 78, fontSize: 12, anchor: "middle", box: "away" },
+      { id: "awayLabel", text: "goles", x: 246, y: 96, fontSize: 9, anchor: "middle", box: "away" },
+      { id: "awayValue", text: "0", x: 246, y: 122, fontSize: 20, anchor: "middle", box: "away" },
+      { id: "note", text: "cada objeto guarda lo suyo", x: 160, y: 166, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["gol()"]
+  },
+  "method-call": {
+    boxes: [
+      { id: "object", x: 104, y: 24, w: 112, h: 110 },
+      { id: "data", x: 114, y: 52, w: 92, h: 30 },
+      { id: "action", x: 114, y: 92, w: 92, h: 30 }
+    ],
+    texts: [
+      { id: "title", text: "entrada", x: 160, y: 42, fontSize: 12, anchor: "middle", box: "object" },
+      { id: "data", text: "precio: 100", x: 160, y: 71, fontSize: 10, anchor: "middle", box: "data" },
+      { id: "action", text: "total(cuantas)", x: 160, y: 111, fontSize: 9, anchor: "middle", box: "action" },
+      { id: "note", text: "la acción usa datos propios y ajenos", x: 160, y: 164, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["total(3)", "300"]
+  },
+  "constructor-build": {
+    boxes: [
+      { id: "order", x: 50, y: 10, w: 220, h: 32 },
+      { id: "object", x: 80, y: 70, w: 160, h: 86 },
+      { id: "slot1", x: 150, y: 92, w: 80, h: 24 },
+      { id: "slot2", x: 150, y: 124, w: 80, h: 24 }
+    ],
+    texts: [
+      { id: "order", text: "NUEVO Cuenta(\"Ana\", 100)", x: 160, y: 30, fontSize: 11, anchor: "middle", box: "order" },
+      { id: "objectTitle", text: "cuenta", x: 160, y: 86, fontSize: 10, anchor: "middle", box: "object" },
+      { id: "label1", text: "titular", x: 116, y: 108, fontSize: 10, anchor: "middle" },
+      { id: "label2", text: "saldo", x: 116, y: 140, fontSize: 10, anchor: "middle" },
+      { id: "value1", text: "Ana", x: 190, y: 108, fontSize: 11, anchor: "middle", box: "slot1" },
+      { id: "value2", text: "100", x: 190, y: 140, fontSize: 11, anchor: "middle", box: "slot2" },
+      { id: "note", text: "nace con todos sus datos", x: 160, y: 178, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "capsule-guard": {
+    boxes: [
+      { id: "wall", x: 156, y: 22, w: 152, h: 118 },
+      { id: "data", x: 176, y: 48, w: 112, h: 34 },
+      { id: "door", x: 156, y: 96, w: 152, h: 30 }
+    ],
+    texts: [
+      { id: "title", text: "cuenta", x: 232, y: 40, fontSize: 11, anchor: "middle", box: "wall" },
+      { id: "dataName", text: "saldo:", x: 208, y: 70, fontSize: 11, anchor: "middle", box: "data" },
+      { id: "value", text: "70", x: 260, y: 70, fontSize: 13, anchor: "middle", box: "data" },
+      { id: "door", text: "retirar(monto)", x: 232, y: 115, fontSize: 10, anchor: "middle", box: "door" },
+      { id: "blocked", text: "directo: no", x: 62, y: 48, fontSize: 10, anchor: "middle" },
+      { id: "allowed", text: "por la acción: sí", x: 66, y: 140, fontSize: 10, anchor: "middle" },
+      { id: "note", text: "los datos se cambian desde adentro", x: 160, y: 172, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["100", "saldo <- -50", "retirar(30)"]
+  },
+  "has-a": {
+    boxes: [
+      { id: "car", x: 90, y: 14, w: 216, h: 132 },
+      { id: "action", x: 104, y: 46, w: 86, h: 34 },
+      { id: "engine", x: 206, y: 46, w: 88, h: 82 }
+    ],
+    texts: [
+      { id: "carTitle", text: "auto", x: 198, y: 34, fontSize: 13, anchor: "middle", box: "car" },
+      { id: "action", text: "arrancar()", x: 147, y: 67, fontSize: 10, anchor: "middle", box: "action" },
+      { id: "engineTitle", text: "motor", x: 250, y: 66, fontSize: 11, anchor: "middle", box: "engine" },
+      { id: "engineLabel", text: "estado:", x: 250, y: 86, fontSize: 9, anchor: "middle", box: "engine" },
+      { id: "engineValue", text: "prendido", x: 250, y: 110, fontSize: 11, anchor: "middle", box: "engine" },
+      { id: "note", text: "un auto tiene un motor", x: 160, y: 174, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["apagado", "arrancar()"]
+  },
+  "inherit-tree": {
+    boxes: [
+      { id: "parent", x: 104, y: 8, w: 112, h: 58 },
+      { id: "left", x: 14, y: 98, w: 130, h: 64 },
+      { id: "right", x: 176, y: 98, w: 130, h: 64 }
+    ],
+    texts: [
+      { id: "parentTitle", text: "Animal", x: 160, y: 26, fontSize: 12, anchor: "middle", box: "parent" },
+      { id: "parent1", text: "nombre", x: 160, y: 42, fontSize: 9, anchor: "middle", box: "parent" },
+      { id: "parent2", text: "comer()", x: 160, y: 56, fontSize: 9, anchor: "middle", box: "parent" },
+      { id: "leftTitle", text: "Perro", x: 79, y: 116, fontSize: 12, anchor: "middle", box: "left" },
+      { id: "left1", text: "nombre, comer()", x: 79, y: 134, fontSize: 9, anchor: "middle", box: "left" },
+      { id: "left2", text: "+ ladrar()", x: 79, y: 152, fontSize: 10, anchor: "middle", box: "left" },
+      { id: "rightTitle", text: "Gato", x: 241, y: 116, fontSize: 12, anchor: "middle", box: "right" },
+      { id: "right1", text: "nombre, comer()", x: 241, y: 134, fontSize: 9, anchor: "middle", box: "right" },
+      { id: "right2", text: "+ maullar()", x: 241, y: 152, fontSize: 10, anchor: "middle", box: "right" },
+      { id: "note", text: "lo común va arriba", x: 160, y: 182, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "override-action": {
+    boxes: [
+      { id: "parent", x: 14, y: 48, w: 124, h: 72 },
+      { id: "child", x: 182, y: 48, w: 124, h: 72 }
+    ],
+    texts: [
+      { id: "parentTitle", text: "Ave", x: 76, y: 70, fontSize: 13, anchor: "middle", box: "parent" },
+      { id: "parentAction", text: "mover()", x: 76, y: 88, fontSize: 10, anchor: "middle", box: "parent" },
+      { id: "parentValue", text: "volando", x: 76, y: 108, fontSize: 12, anchor: "middle", box: "parent" },
+      { id: "childTitle", text: "Pinguino", x: 244, y: 70, fontSize: 13, anchor: "middle", box: "child" },
+      { id: "childAction", text: "mover()", x: 244, y: 88, fontSize: 10, anchor: "middle", box: "child" },
+      { id: "childValue", text: "nadando", x: 244, y: 108, fontSize: 12, anchor: "middle", box: "child" },
+      { id: "note", text: "el hijo puede cambiar lo que hereda", x: 160, y: 156, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["volando"]
+  },
+  "same-message": {
+    boxes: [
+      { id: "sender", x: 118, y: 8, w: 84, h: 30 },
+      { id: "one", x: 10, y: 84, w: 92, h: 62 },
+      { id: "two", x: 114, y: 84, w: 92, h: 62 },
+      { id: "three", x: 218, y: 84, w: 92, h: 62 }
+    ],
+    texts: [
+      { id: "sender", text: "sonar()", x: 160, y: 28, fontSize: 12, anchor: "middle", box: "sender" },
+      { id: "oneTitle", text: "timbre", x: 56, y: 104, fontSize: 11, anchor: "middle", box: "one" },
+      { id: "twoTitle", text: "alarma", x: 160, y: 104, fontSize: 11, anchor: "middle", box: "two" },
+      { id: "threeTitle", text: "celular", x: 264, y: 104, fontSize: 11, anchor: "middle", box: "three" },
+      { id: "oneValue", text: "ding", x: 56, y: 131, fontSize: 14, anchor: "middle", box: "one" },
+      { id: "twoValue", text: "uiuu", x: 160, y: 131, fontSize: 14, anchor: "middle", box: "two" },
+      { id: "threeValue", text: "trin", x: 264, y: 131, fontSize: 14, anchor: "middle", box: "three" },
+      { id: "note", text: "mismo mensaje, distinta respuesta", x: 160, y: 174, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "contract-check": {
+    boxes: [
+      { id: "contract", x: 84, y: 8, w: 152, h: 48 },
+      { id: "one", x: 10, y: 86, w: 92, h: 60 },
+      { id: "two", x: 114, y: 86, w: 92, h: 60 },
+      { id: "three", x: 218, y: 86, w: 92, h: 60 }
+    ],
+    texts: [
+      { id: "contractTitle", text: "CONTRATO Pagable", x: 160, y: 27, fontSize: 11, anchor: "middle", box: "contract" },
+      { id: "contract1", text: "pagar(monto)", x: 160, y: 46, fontSize: 10, anchor: "middle", box: "contract" },
+      { id: "oneTitle", text: "Tarjeta", x: 56, y: 106, fontSize: 11, anchor: "middle", box: "one" },
+      { id: "oneValue", text: "pagar()", x: 56, y: 130, fontSize: 10, anchor: "middle", box: "one" },
+      { id: "twoTitle", text: "Efectivo", x: 160, y: 106, fontSize: 11, anchor: "middle", box: "two" },
+      { id: "twoValue", text: "pagar()", x: 160, y: 130, fontSize: 10, anchor: "middle", box: "two" },
+      { id: "threeTitle", text: "Cupon", x: 264, y: 106, fontSize: 11, anchor: "middle", box: "three" },
+      { id: "threeValue", text: "descontar()", x: 264, y: 130, fontSize: 10, anchor: "middle", box: "three" },
+      { id: "note", text: "el contrato dice qué, no cómo", x: 160, y: 176, fontSize: 10, anchor: "middle" }
+    ]
+  },
+  "responsibility-split": {
+    boxes: [
+      { id: "big", x: 14, y: 34, w: 104, h: 108 },
+      { id: "one", x: 194, y: 10, w: 112, h: 42 },
+      { id: "two", x: 194, y: 68, w: 112, h: 42 },
+      { id: "three", x: 194, y: 126, w: 112, h: 42 }
+    ],
+    texts: [
+      { id: "bigTitle", text: "Tienda", x: 66, y: 54, fontSize: 12, anchor: "middle", box: "big" },
+      { id: "task1", text: "cobrar()", x: 66, y: 80, fontSize: 10, anchor: "middle", box: "big" },
+      { id: "task2", text: "imprimir()", x: 66, y: 102, fontSize: 10, anchor: "middle", box: "big" },
+      { id: "task3", text: "guardar()", x: 66, y: 124, fontSize: 10, anchor: "middle", box: "big" },
+      { id: "oneTitle", text: "Caja", x: 250, y: 27, fontSize: 11, anchor: "middle", box: "one" },
+      { id: "oneValue", text: "cobrar()", x: 250, y: 44, fontSize: 9, anchor: "middle", box: "one" },
+      { id: "twoTitle", text: "Ticket", x: 250, y: 85, fontSize: 11, anchor: "middle", box: "two" },
+      { id: "twoValue", text: "imprimir()", x: 250, y: 102, fontSize: 9, anchor: "middle", box: "two" },
+      { id: "threeTitle", text: "Archivo", x: 250, y: 143, fontSize: 11, anchor: "middle", box: "three" },
+      { id: "threeValue", text: "guardar()", x: 250, y: 160, fontSize: 9, anchor: "middle", box: "three" }
+    ]
+  },
+  "composition-swap": {
+    boxes: [
+      { id: "robot", x: 96, y: 18, w: 128, h: 116 },
+      { id: "slot", x: 112, y: 56, w: 96, h: 30 }
+    ],
+    texts: [
+      { id: "title", text: "robot", x: 160, y: 42, fontSize: 13, anchor: "middle", box: "robot" },
+      { id: "slot", text: "patas", x: 160, y: 76, fontSize: 12, anchor: "middle", box: "slot" },
+      { id: "action", text: "mover()", x: 160, y: 104, fontSize: 10, anchor: "middle", box: "robot" },
+      { id: "result", text: "camina", x: 160, y: 124, fontSize: 11, anchor: "middle", box: "robot" },
+      { id: "note", text: "cambia la pieza y cambia lo que hace", x: 160, y: 166, fontSize: 10, anchor: "middle" }
+    ],
+    extraTexts: ["ruedas", "rueda", "patas"]
   }
 };

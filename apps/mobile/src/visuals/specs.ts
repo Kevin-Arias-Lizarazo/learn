@@ -750,5 +750,144 @@ export const VISUAL_SPECS: Record<LessonCardVisual, VisualSpec> = {
       { caption: "El total, función; los productos, una consulta.", duration: 2300, sfx: "tick" },
       { caption: "Cada parte usa la forma que le conviene.", duration: 1700, sfx: "arrive" }
     ]
+  },
+  "class-mold": {
+    id: "class-mold",
+    label:
+      "Diagrama: de la clase Perro, que pide nombre y edad, salen dos objetos: rocco, con Rocco y 3, y nina, con Nina y 5",
+    beats: [
+      { caption: "Una clase es un molde: dice qué datos hay.", duration: 1700, sfx: "drop" },
+      { caption: "Con el molde se crea un objeto: rocco.", duration: 1900, sfx: "travel" },
+      { caption: "Con el mismo molde se crea otro: nina.", duration: 1900, sfx: "travel" },
+      { caption: "Misma forma, datos distintos.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "own-state": {
+    id: "own-state",
+    label:
+      "Diagrama: dos objetos de la misma clase, locales y visitas, guardan sus goles; el mensaje gol llega solo a locales y su cuenta pasa de 0 a 1",
+    beats: [
+      { caption: "Dos objetos del mismo molde, cada uno en 0.", duration: 1600, sfx: "drop" },
+      { caption: "El mensaje gol() va solo para locales.", duration: 1900, sfx: "travel" },
+      { caption: "locales suma uno: ahora tiene 1.", duration: 1500, sfx: "process" },
+      { caption: "visitas no se enteró: sigue en 0.", duration: 2000, sfx: "arrive" }
+    ]
+  },
+  "method-call": {
+    id: "method-call",
+    label:
+      "Diagrama: el objeto entrada tiene precio 100; recibe el mensaje total con 3, multiplica por su precio y devuelve 300",
+    beats: [
+      { caption: "El objeto entrada guarda su precio: 100.", duration: 1600, sfx: "drop" },
+      { caption: "Le preguntan el total de 3 entradas.", duration: 1900, sfx: "travel" },
+      { caption: "La acción usa el 3 y su propio precio.", duration: 1700, sfx: "process" },
+      { caption: "Y devuelve el resultado: 300.", duration: 2000, sfx: "arrive" }
+    ]
+  },
+  "constructor-build": {
+    id: "constructor-build",
+    label:
+      "Diagrama: NUEVO Cuenta con Ana y 100 crea un objeto vacío y llena titular con Ana y saldo con 100",
+    beats: [
+      { caption: "NUEVO pide un objeto y le pasa datos.", duration: 1600, sfx: "drop" },
+      { caption: "Primero aparece el objeto, sin datos.", duration: 1500, sfx: "process" },
+      { caption: "El primer dato va a titular: Ana.", duration: 1700, sfx: "travel" },
+      { caption: "El segundo va a saldo: 100.", duration: 1700, sfx: "travel" },
+      { caption: "El objeto nace listo para usarse.", duration: 1600, sfx: "arrive" }
+    ]
+  },
+  "capsule-guard": {
+    id: "capsule-guard",
+    label:
+      "Diagrama: el saldo es privado; un cambio directo a menos 50 rebota en la pared, y el mensaje retirar 30 entra por la acción y deja 70",
+    beats: [
+      { caption: "El saldo está adentro y es privado.", duration: 1600, sfx: "drop" },
+      { caption: "Alguien intenta cambiarlo de afuera: rebota.", duration: 2000, sfx: "branch" },
+      { caption: "El mensaje retirar(30) entra por su puerta.", duration: 1900, sfx: "travel" },
+      { caption: "La acción revisa y resta: quedan 70.", duration: 2000, sfx: "arrive" }
+    ]
+  },
+  "has-a": {
+    id: "has-a",
+    label:
+      "Diagrama: el objeto auto tiene un motor; recibe arrancar, le pide a su motor que encienda y el motor pasa de apagado a prendido",
+    beats: [
+      { caption: "Un auto tiene un motor: otro objeto.", duration: 1700, sfx: "drop" },
+      { caption: "Al auto le piden arrancar().", duration: 1700, sfx: "travel" },
+      { caption: "El auto le pide a su motor encender().", duration: 1700, sfx: "process" },
+      { caption: "El motor cambia su propio estado.", duration: 1500, sfx: "tick" },
+      { caption: "El auto anda gracias a una parte.", duration: 1600, sfx: "arrive" }
+    ]
+  },
+  "inherit-tree": {
+    id: "inherit-tree",
+    label:
+      "Diagrama: Animal tiene nombre y la acción comer; Perro y Gato heredan las dos cosas y cada uno agrega la suya: ladrar y maullar",
+    beats: [
+      { caption: "Animal tiene un nombre y sabe comer.", duration: 1700, sfx: "drop" },
+      { caption: "Perro es un Animal: recibe todo eso.", duration: 1800, sfx: "travel" },
+      { caption: "Y agrega lo suyo: ladrar().", duration: 1400, sfx: "tick" },
+      { caption: "Gato también hereda, y agrega maullar().", duration: 2000, sfx: "travel" },
+      { caption: "Lo común se escribió una sola vez.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "override-action": {
+    id: "override-action",
+    label:
+      "Diagrama: Ave dice que se mueve volando; Pinguino es un Ave, pero reemplaza esa acción y se mueve nadando",
+    beats: [
+      { caption: "Un Ave se mueve volando.", duration: 1500, sfx: "drop" },
+      { caption: "Pinguino hereda esa acción.", duration: 1700, sfx: "travel" },
+      { caption: "Pero no le sirve: la reemplaza.", duration: 1700, sfx: "branch" },
+      { caption: "Ahora un pingüino se mueve nadando.", duration: 1700, sfx: "process" },
+      { caption: "Ave sigue igual: cambió solo Pinguino.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "same-message": {
+    id: "same-message",
+    label:
+      "Diagrama: el mismo mensaje sonar llega a un timbre, una alarma y un celular, y cada uno responde distinto: ding, uiuu y trin",
+    beats: [
+      { caption: "Tres objetos distintos saben sonar().", duration: 1600, sfx: "drop" },
+      { caption: "Se manda el mismo mensaje a los tres.", duration: 1900, sfx: "travel" },
+      { caption: "Cada uno responde a su manera.", duration: 2000, sfx: "process" },
+      { caption: "Un mensaje, muchas respuestas.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "contract-check": {
+    id: "contract-check",
+    label:
+      "Diagrama: el contrato Pagable pide la acción pagar; Tarjeta y Efectivo la tienen y cumplen; Cupon no la tiene y no cumple",
+    beats: [
+      { caption: "Un contrato dice qué hay que saber hacer.", duration: 1700, sfx: "drop" },
+      { caption: "Tarjeta tiene pagar(): cumple.", duration: 1700, sfx: "tick" },
+      { caption: "Efectivo también: cumple.", duration: 1600, sfx: "tick" },
+      { caption: "Cupon no tiene pagar(): no cumple.", duration: 1800, sfx: "branch" },
+      { caption: "Quien cumple, se puede usar para pagar.", duration: 1700, sfx: "arrive" }
+    ]
+  },
+  "responsibility-split": {
+    id: "responsibility-split",
+    label:
+      "Diagrama: una clase Tienda que cobra, imprime y guarda se reparte en tres clases: Caja, Ticket y Archivo, con una tarea cada una",
+    beats: [
+      { caption: "Tienda hace demasiado: tres tareas.", duration: 1700, sfx: "drop" },
+      { caption: "Cobrar pasa a Caja.", duration: 1500, sfx: "travel" },
+      { caption: "Imprimir pasa a Ticket.", duration: 1500, sfx: "travel" },
+      { caption: "Guardar pasa a Archivo.", duration: 1500, sfx: "travel" },
+      { caption: "Ahora cada clase tiene un solo motivo para cambiar.", duration: 1900, sfx: "arrive" }
+    ]
+  },
+  "composition-swap": {
+    id: "composition-swap",
+    label:
+      "Diagrama: un robot tiene una pieza para moverse; se cambia la pieza ruedas por la pieza patas y el robot sigue siendo el mismo",
+    beats: [
+      { caption: "El robot tiene una pieza para moverse.", duration: 1700, sfx: "drop" },
+      { caption: "Hoy es ruedas: el robot rueda.", duration: 1500, sfx: "process" },
+      { caption: "Sale una pieza y entra otra: patas.", duration: 2000, sfx: "travel" },
+      { caption: "El mismo robot ahora camina.", duration: 1600, sfx: "process" },
+      { caption: "Se cambió una parte, no el robot.", duration: 1600, sfx: "arrive" }
+    ]
   }
 };
