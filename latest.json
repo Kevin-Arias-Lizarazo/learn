@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "version": "0.12.0",
+  "version": "0.13.0",
   "minApp": "0.2.0",
-  "file": "material-0.12.0.json",
-  "sha256": "fb55fb207c4736b0c7602ae11421242033416ab6971c47682f83ba0970287030",
-  "size": 1540152,
+  "file": "material-0.13.0.json",
+  "sha256": "9043cdefde890141dd3c6757af10bdb2b191d99c9857016c1c50c115c6af5cfd",
+  "size": 1543673,
   "images": [],
-  "notes": "Las 10 secciones completas: 500 fases, de sistemas y pseudocódigo a arquitecturas y patrones de diseño."
+  "notes": "Nuevo orden de las secciones: Estructuras de datos pasa a la 4, Patrones de diseño a la 8 y Arquitecturas cierra el camino. Tu progreso no cambia."
 }

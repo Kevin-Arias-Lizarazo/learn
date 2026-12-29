@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.13.0",
+    "date": "2026-12-29",
+    "notes": "Nuevo orden de las secciones: Estructuras de datos pasa a la 4, Patrones de diseño a la 8 y Arquitecturas cierra el camino. Tu progreso no cambia.",
+    "phases": 500
+  },
+  {
     "version": "0.12.0",
     "date": "2026-12-29",
     "notes": "Las 10 secciones completas: 500 fases, de sistemas y pseudocódigo a arquitecturas y patrones de diseño.",
