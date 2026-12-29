@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "version": "0.12.0",
+  "minApp": "0.2.0",
+  "file": "material-0.12.0.json",
+  "sha256": "fb55fb207c4736b0c7602ae11421242033416ab6971c47682f83ba0970287030",
+  "size": 1540152,
+  "images": [],
+  "notes": "Las 10 secciones completas: 500 fases, de sistemas y pseudocódigo a arquitecturas y patrones de diseño."
+}
