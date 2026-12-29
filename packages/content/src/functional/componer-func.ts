@@ -188,7 +188,7 @@ export const componerFunc: Topic = {
         {
           kind: "mc",
           id: "func-componer-2-e2",
-          prompt: "¿Qué devuelve componer(limpiar, contar)?",
+          prompt: "componer(f, g) devuelve (x) -> g(f(x)). ¿Qué devuelve componer(limpiar, contar)?",
           options: [
             "La cantidad de palabras limpias",
             "Una lista con las dos funciones",
@@ -251,11 +251,11 @@ export const componerFunc: Topic = {
           teaches: ["funciones-chicas"]
         },
         {
-          title: "Se reusan",
+          title: "Se reúsan",
           text: "sinIva sirve para el ticket y también para el informe. Si estuviera metida adentro del ticket, habría que copiarla.",
           code: [
             "FUNCION sinIva(p)",
-            "  RETORNAR p / 2",
+            "  RETORNAR p * 100 / 121",
             "FIN FUNCION",
             "FUNCION ticket(p)",
             "  RETORNAR sinIva(p) + 10",
@@ -264,11 +264,11 @@ export const componerFunc: Topic = {
             "  RETORNAR sinIva(a) + sinIva(b)",
             "FIN FUNCION",
             "INICIO",
-            "  ESCRIBIR ticket(100)",
-            "  ESCRIBIR informe(100, 60)",
+            "  ESCRIBIR ticket(121)",
+            "  ESCRIBIR informe(121, 242)",
             "FIN"
           ],
-          output: ["60", "80"],
+          output: ["110", "300"],
           teaches: ["funciones-chicas"]
         }
       ],
@@ -286,7 +286,7 @@ export const componerFunc: Topic = {
             "Agregarle un parámetro para elegir"
           ],
           correctIndex: 0,
-          explanation: "Cada parte se prueba y se reusa sola. El error típico es arreglar el nombre y dejar el problema adentro.",
+          explanation: "Cada parte se prueba y se reúsa sola. El error típico es arreglar el nombre y dejar el problema adentro.",
           concept: "funciones-chicas",
           requires: []
         },
@@ -432,7 +432,7 @@ export const componerFunc: Topic = {
         {
           title: "Buscar las tareas",
           text: "Un bucle suele elegir, cambiar y acumular, todo mezclado. Subrayá cada tarea con un color: cada color será un paso.",
-          visual: "structured-blocks",
+          visual: "function-pipeline",
           teaches: ["bucle-a-tuberia"]
         },
         {

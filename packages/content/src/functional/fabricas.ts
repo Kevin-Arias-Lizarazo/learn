@@ -45,7 +45,7 @@ export const fabricas: Topic = {
         {
           kind: "mc",
           id: "func-fabricas-1-e1",
-          prompt: "¿Qué devuelve sumador(3)?",
+          prompt: "sumador(cuanto) devuelve (n) -> n + cuanto. ¿Qué devuelve sumador(3)?",
           options: [
             "El número 3",
             "Una función que suma 3",
@@ -55,7 +55,7 @@ export const fabricas: Topic = {
           correctIndex: 1,
           explanation: "Todavía no llegó el valor al que hay que sumarle. El error típico es esperar un número: ese aparece en el segundo paso.",
           concept: "devolver-funcion",
-          requires: []
+          requires: ["expresiones-aritmeticas"]
         },
         {
           kind: "predict_output",
@@ -88,7 +88,7 @@ export const fabricas: Topic = {
         {
           kind: "fill_blank",
           id: "func-fabricas-1-e3",
-          prompt: "restador tiene que devolver una función. Completá:",
+          prompt: "restador(2) tiene que devolver una función que le reste 2 a lo que reciba. Completá:",
           codeTemplate: [
             "FUNCION restador(cuanto)",
             "  RETORNAR ___",
@@ -149,7 +149,7 @@ export const fabricas: Topic = {
         },
         {
           title: "No es una variable de afuera",
-          text: "Nadie puede cambiar lo que guarda desde afuera. Si el dato no cambia, la función sigue siendo pura.",
+          text: "Acá el dato llegó como parámetro de la fábrica y nadie más lo toca. Mientras ese dato no cambie, la función sigue siendo pura.",
           visual: "pure-function",
           teaches: ["clausura"]
         }
@@ -160,7 +160,7 @@ export const fabricas: Topic = {
         {
           kind: "mc",
           id: "func-fabricas-2-e1",
-          prompt: "masCinco <- sumador(5) y la fábrica ya terminó. ¿De dónde saca el 5 masCinco(1)?",
+          prompt: "sumador(5) devolvió masCinco, una función que suma 5, y ya terminó. ¿De dónde saca el 5 masCinco(1)?",
           options: [
             "Lo pide otra vez a la fábrica",
             "Lo busca en una variable de afuera",

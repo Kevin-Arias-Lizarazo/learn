@@ -207,7 +207,7 @@ export const recursionFunc: Topic = {
         {
           kind: "mc",
           id: "func-recursion-2-e3",
-          prompt: "¿Qué pasa si falta el caso de la lista vacía?",
+          prompt: "Una función recursiva suma una lista: el primero más la suma del resto. ¿Qué pasa si falta el caso de la lista vacía?",
           options: [
             "La suma da siempre 0",
             "Se pide el primero de una lista sin valores",
@@ -217,7 +217,7 @@ export const recursionFunc: Topic = {
           correctIndex: 1,
           explanation: "Sin freno, tarde o temprano llega a una lista sin valores y falla. El error típico es creer que la recursión se detiene sola.",
           concept: "recursion-lista",
-          requires: []
+          requires: ["recursion"]
         }
       ]
     },
@@ -294,7 +294,7 @@ export const recursionFunc: Topic = {
         {
           kind: "mc",
           id: "func-recursion-3-e2",
-          prompt: "En sumaCon, ¿qué se devuelve al llegar a la lista vacía?",
+          prompt: "sumaCon(l, total) suma una lista y pasa el total en cada llamada. ¿Qué devuelve al llegar a la lista vacía?",
           options: [
             "Siempre 0",
             "El último valor",
@@ -359,7 +359,7 @@ export const recursionFunc: Topic = {
         },
         {
           title: "La versión con posta",
-          text: "Si no queda nada por hacer después de llamar, algunos lenguajes reutilizan el lugar y no apilan. Se llama llamada de cola.",
+          text: "Si después de llamar no queda nada por hacer, es una llamada de cola. Algunos lenguajes lo aprovechan: reutilizan el lugar y no apilan.",
           teaches: ["recursion-limite"]
         },
         {
@@ -508,7 +508,7 @@ export const recursionFunc: Topic = {
             "FIN FUNCION",
             "INICIO",
             "  l <- [6, 14, 9]",
-            "  ESCRIBIR REDUCIR(l, max2, 0) - REDUCIR(RESTO(l), max2, 0)",
+            "  ESCRIBIR REDUCIR(l, max2, l[1]) - REDUCIR(RESTO(l), max2, l[2])",
             "FIN"
           ],
           acceptedOutputs: ["0"],
@@ -525,7 +525,8 @@ export const recursionFunc: Topic = {
             "fin-funcion",
             "retornar",
             "listas",
-            "comparaciones"
+            "comparaciones",
+            "posicion-lista"
           ]
         }
       ]

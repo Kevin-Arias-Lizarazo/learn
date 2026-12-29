@@ -146,7 +146,7 @@ export const FUNCTIONAL_SCENES = {
   "maybe-value": {
     label: "Diagrama: una búsqueda responde un valor si encuentra, y si no encuentra responde NADA, que se cambia por un valor de reserva",
     draws: ["posible-valor", "valor-defecto"],
-    boxes: { q: [14, 70, 80, 46, "buscar"], y: [142, 20, 76, 42, "4211"], n: [142, 124, 76, 42, "NADA"], d: [250, 124, 60, 42, "0"] },
+    boxes: { q: [14, 70, 80, 46, "buscar"], y: [142, 20, 76, 42, "foto"], n: [142, 124, 76, 42, "NADA"], d: [246, 124, 68, 42, "silueta"] },
     free: { ty: ["está", 106, 40], tn: ["no está", 92, 168] },
     beats: [
       beat("Una búsqueda puede terminar de dos maneras.", show("q", "primaryBright")),

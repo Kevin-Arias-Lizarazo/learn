@@ -117,16 +117,16 @@ export const pensar: Topic = {
         },
         {
           title: "Guardar la receta",
-          text: "Una función sin llamar es una cuenta pendiente. Se hace solo si llega a usarse.",
+          text: "Una función sin llamar es una cuenta pendiente: se hace solo si llega a usarse. Los paréntesis vacíos dicen que no recibe nada.",
           code: [
             "FUNCION caro(n)",
             "  ESCRIBIR \"calculando \", n",
             "  RETORNAR n * n",
             "FIN FUNCION",
             "INICIO",
-            "  pendientes <- [(x) -> caro(3), (x) -> caro(4)]",
+            "  pendientes <- [() -> caro(3), () -> caro(4)]",
             "  uno <- pendientes[1]",
-            "  ESCRIBIR uno(0)",
+            "  ESCRIBIR uno()",
             "FIN"
           ],
           output: ["calculando 3", "9"],
@@ -275,8 +275,10 @@ export const pensar: Topic = {
             "  RETORNAR b",
             "FIN FUNCION",
             "INICIO",
-            "  x <- REDUCIR([7, 40], mayor, 0)",
-            "  y <- REDUCIR([25, 31], mayor, 0)",
+            "  a <- [7, 40]",
+            "  b <- [25, 31]",
+            "  x <- REDUCIR(a, mayor, a[1])",
+            "  y <- REDUCIR(b, mayor, b[1])",
             "  ESCRIBIR mayor(x, y)",
             "FIN"
           ],
@@ -293,7 +295,8 @@ export const pensar: Topic = {
             "fin-funcion",
             "retornar",
             "listas",
-            "comparaciones"
+            "comparaciones",
+            "posicion-lista"
           ]
         }
       ]
@@ -357,7 +360,7 @@ export const pensar: Topic = {
         {
           kind: "fill_blank",
           id: "func-pensar-4-e3",
-          prompt: "El cálculo va en una función pura. Completá el borde, que muestra:",
+          prompt: "El cálculo va en una función pura. Completá el borde para mostrar el total de las ventas 70 y 30:",
           codeTemplate: [
             "FUNCION total(ventas)",
             "  RETORNAR REDUCIR(ventas, (t, v) -> t + v, 0)",
@@ -439,7 +442,7 @@ export const pensar: Topic = {
         {
           kind: "mc",
           id: "func-pensar-5-e1",
-          prompt: "Ahora piden que la comisión sea 15% para algunos vendedores. ¿Qué tocás?",
+          prompt: "Un informe filtra ventas, calcula la comisión de cada una y las suma. La comisión pasa de 10% a 15%. ¿Qué tocás?",
           options: [
             "La función que filtra",
             "El borde que muestra",
@@ -481,7 +484,7 @@ export const pensar: Topic = {
         {
           kind: "predict_output",
           id: "func-pensar-5-e3",
-          prompt: "Se cuentan las habitaciones libres y se calcula cuánto entraría. ¿Qué muestra?",
+          prompt: "La lista dice cuántas camas libres tiene cada habitación. Se cobran 50 por cada habitación con lugar. ¿Qué muestra?",
           code: [
             "FUNCION ingreso(libres, precio)",
             "  RETORNAR LONGITUD(libres) * precio",
@@ -512,7 +515,7 @@ export const pensar: Topic = {
         {
           kind: "fill_blank",
           id: "func-pensar-5-e4",
-          prompt: "Falta la pieza que junta todo en un número. Completá:",
+          prompt: "Cada hora se paga 20. Completá para mostrar el total a pagar:",
           codeTemplate: [
             "INICIO",
             "  horas <- [3, 5]",

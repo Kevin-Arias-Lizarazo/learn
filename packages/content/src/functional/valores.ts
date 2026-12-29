@@ -161,7 +161,7 @@ export const valores: Topic = {
         {
           kind: "predict_output",
           id: "func-valores-2-e1",
-          prompt: "La misma función de arriba, con otra instrucción. ¿Qué muestra?",
+          prompt: "dosVeces recibe la función doble y un 5. ¿Qué muestra?",
           code: [
             "FUNCION dosVeces(f, x)",
             "  RETORNAR f(f(x))",
@@ -188,7 +188,7 @@ export const valores: Topic = {
         {
           kind: "mc",
           id: "func-valores-2-e2",
-          prompt: "En dosVeces(masTres, 10), ¿por qué masTres va sin paréntesis?",
+          prompt: "dosVeces recibe una función y un valor. En dosVeces(masTres, 10), ¿por qué masTres va sin paréntesis?",
           options: [
             "Porque masTres no recibe datos",
             "Porque los paréntesis son opcionales",
@@ -386,11 +386,12 @@ export const valores: Topic = {
             "  RETORNAR x",
             "FIN FUNCION",
             "INICIO",
-            "  p <- [40, 200]",
-            "  ESCRIBIR TRANSFORMAR(p, (n) -> siCumple((v) -> v < 100, (v) -> v + 10, n))",
+            "  a <- siCumple((v) -> v < 100, (v) -> v + 10, 40)",
+            "  b <- siCumple((v) -> v < 100, (v) -> v + 10, 200)",
+            "  ESCRIBIR a, \" \", b",
             "FIN"
           ],
-          acceptedOutputs: ["[50, 200]"],
+          acceptedOutputs: ["50 200"],
           explanation: "Solo 40 cumple y pasa a 50. El error típico es aplicar el recargo a los dos.",
           concept: "orden-superior",
           requires: [
@@ -448,7 +449,7 @@ export const valores: Topic = {
         {
           title: "Un menú de acciones",
           text: "Una app de fotos tiene filtros: claro, oscuro, sepia. Cada uno es una función. El menú es una lista de funciones.",
-          visual: "how-vs-what",
+          visual: "function-value",
           teaches: ["lista-funciones"]
         },
         {

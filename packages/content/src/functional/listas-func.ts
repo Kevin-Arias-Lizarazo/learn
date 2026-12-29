@@ -9,11 +9,11 @@ export const listasFunc: Topic = {
     {
       id: "func-listas-1",
       title: "¿Elegir o cambiar?",
-      summary: "FILTRAR cambia cuántos hay; TRANSFORMAR cambia cómo son.",
+      summary: "FILTRAR elige cuáles quedan; TRANSFORMAR cambia cómo son.",
       cards: [
         {
           title: "Elegir",
-          text: "FILTRAR deja pasar algunos. Los que pasan salen iguales a como entraron. Pueden salir menos, o ninguno.",
+          text: "FILTRAR elige. Los que pasan salen iguales a como entraron. Pueden salir todos, algunos o ninguno.",
           visual: "filter-gate",
           teaches: ["filtrar-o-transformar"]
         },
@@ -106,13 +106,13 @@ export const listasFunc: Topic = {
         },
         {
           title: "Escrito así",
-          text: "Un nombre para cada paso y una función corta en cada uno. Se entiende sin seguir ningún contador.",
+          text: "Cada 100 pesos pagados dan un punto. Un nombre por paso y una función corta en cada uno: se entiende sin seguir ningún contador.",
           code: [
             "INICIO",
             "  pedidos <- [500, 0, 300]",
             "  pagados <- FILTRAR(pedidos, (p) -> p > 0)",
-            "  conPunto <- TRANSFORMAR(pagados, (p) -> p / 100)",
-            "  ESCRIBIR SUMAR(conPunto)",
+            "  puntos <- TRANSFORMAR(pagados, (p) -> p / 100)",
+            "  ESCRIBIR SUMAR(puntos)",
             "FIN"
           ],
           output: ["8"],
@@ -185,11 +185,11 @@ export const listasFunc: Topic = {
         {
           kind: "fill_blank",
           id: "func-listas-2-e3",
-          prompt: "Se quieren los nombres cortos, de hasta 4 letras. Completá la lista de largos:",
+          prompt: "La lista dice cuántas letras tiene cada nombre. Completá para quedarte con los de hasta 4:",
           codeTemplate: [
             "INICIO",
-            "  largos <- [3, 9, 4]",
-            "  cortos <- FILTRAR(largos, ___)",
+            "  letras <- [3, 9, 4]",
+            "  cortos <- FILTRAR(letras, ___)",
             "  ESCRIBIR LONGITUD(cortos)",
             "FIN"
           ],
@@ -296,7 +296,7 @@ export const listasFunc: Topic = {
           id: "func-listas-3-e3",
           prompt: "¿Cuándo da igual cuál va primero, mirando solo el resultado?",
           options: [
-            "Cuando el cambio no altera la respuesta",
+            "Cuando el filtro responde igual en los dos",
             "Cuando la lista tiene pocos valores",
             "Cuando los valores son positivos",
             "Cuando la lista ya está ordenada"
@@ -325,9 +325,9 @@ export const listasFunc: Topic = {
           code: [
             "INICIO",
             "  pagos <- [100, 0, 50]",
-            "  si <- FILTRAR(pagos, (p) -> p > 0)",
-            "  ESCRIBIR LONGITUD(si) > 0",
-            "  ESCRIBIR LONGITUD(si) == LONGITUD(pagos)",
+            "  pagaron <- FILTRAR(pagos, (p) -> p > 0)",
+            "  ESCRIBIR LONGITUD(pagaron) > 0",
+            "  ESCRIBIR LONGITUD(pagaron) == LONGITUD(pagos)",
             "FIN"
           ],
           output: ["verdadero", "falso"],
@@ -481,7 +481,7 @@ export const listasFunc: Topic = {
         {
           kind: "fill_blank",
           id: "func-listas-5-e2",
-          prompt: "Completá para que la lista filtrada no se pierda:",
+          prompt: "Completá para guardar los valores mayores que 10 y después contarlos:",
           codeTemplate: [
             "INICIO",
             "  l <- [2, 30, 41]",

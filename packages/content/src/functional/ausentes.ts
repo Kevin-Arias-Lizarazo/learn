@@ -14,8 +14,7 @@ export const ausentes: Topic = {
         {
           title: "Dos finales posibles",
           text: "Buscás un contacto: está o no está. Las dos cosas son normales. Una buena función avisa cuál de las dos pasó.",
-          visual: "maybe-value",
-          teaches: ["posible-valor", "valor-defecto"]
+          teaches: ["posible-valor"]
         },
         {
           title: "NADA",
@@ -38,6 +37,7 @@ export const ausentes: Topic = {
         {
           title: "No inventes un número",
           text: "Devolver 0 cuando no se encuentra parece cómodo, pero después alguien vende algo gratis. NADA no se confunde con un precio.",
+          visual: "black-box",
           teaches: ["posible-valor"]
         }
       ],
@@ -279,16 +279,16 @@ export const ausentes: Topic = {
         {
           kind: "predict_output",
           id: "func-ausentes-3-e2",
-          prompt: "Se pide el total de una lista vacía y el de una con un valor. ¿Qué muestra?",
+          prompt: "Se pide el primer valor de una lista vacía y el de una con un valor. ¿Qué muestra?",
           code: [
-            "FUNCION total(l)",
+            "FUNCION primera(l)",
             "  SI LONGITUD(l) == 0 ENTONCES",
             "    RETORNAR NADA",
             "  FIN SI",
-            "  RETORNAR REDUCIR(l, (a, n) -> a + n, 0)",
+            "  RETORNAR PRIMERO(l)",
             "FIN FUNCION",
             "INICIO",
-            "  ESCRIBIR total([]) == NADA, \" \", total([5]) == NADA",
+            "  ESCRIBIR primera([]) == NADA, \" \", primera([5]) == NADA",
             "FIN"
           ],
           acceptedOutputs: ["verdadero falso"],
@@ -307,7 +307,8 @@ export const ausentes: Topic = {
             "listas",
             "longitud-lista",
             "comparaciones",
-            "expresiones-aritmeticas"
+            "expresiones-aritmeticas",
+            "primero-resto"
           ]
         },
         {
@@ -335,8 +336,8 @@ export const ausentes: Topic = {
         {
           title: "No alcanza con \"no\"",
           text: "\"No se pudo pagar\" no ayuda. \"Saldo insuficiente\" o \"tarjeta vencida\", sí. El error también es información.",
-          visual: "two-tracks",
-          teaches: ["resultado-o-error", "encadenar-fallos"]
+          visual: "test-cases",
+          teaches: ["resultado-o-error"]
         },
         {
           title: "Un par: cómo salió y qué hay",
@@ -500,8 +501,8 @@ export const ausentes: Topic = {
         {
           kind: "mc",
           id: "func-ausentes-5-e1",
-          prompt: "En la cadena leer, validar, cobrar, avisar, falla validar. ¿Qué pasos se hacen después?",
-          options: ["Cobrar y avisar", "Solo avisar", "Validar otra vez", "Ninguno"],
+          prompt: "En la cadena leer, validar, cobrar, facturar, falla validar. ¿Qué pasos se hacen después?",
+          options: ["Cobrar y facturar", "Solo facturar", "Validar otra vez", "Ninguno"],
           correctIndex: 3,
           explanation: "El error pasa de largo hasta el final. El error típico es cobrar igual, con datos que no eran válidos.",
           concept: "encadenar-fallos",
@@ -551,7 +552,7 @@ export const ausentes: Topic = {
         {
           kind: "mc",
           id: "func-ausentes-5-e3",
-          prompt: "¿Qué gana quien lee el código con esta forma?",
+          prompt: "En una cadena, la función seguir revisa si hubo un error antes de cada paso. ¿Qué gana quien lee el código?",
           options: [
             "Sabe que ningún paso puede fallar",
             "Ve los pasos sin un SI después de cada uno",

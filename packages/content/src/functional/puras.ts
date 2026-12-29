@@ -18,8 +18,8 @@ export const puras: Topic = {
           teaches: ["entrada-salida-explicita"]
         },
         {
-          title: "El dato escondido",
-          text: "conIva usa el 21 escrito adentro. ¿Y si cambia? Mejor que el porcentaje entre como un parámetro más.",
+          title: "El dato fijo",
+          text: "Una función con el 21 escrito adentro es pura, pero solo sirve para ese impuesto. Si el porcentaje entra como parámetro, sirve para todos.",
           code: [
             "FUNCION conImpuesto(precio, porcentaje)",
             "  RETORNAR precio + precio * porcentaje / 100",
@@ -34,7 +34,7 @@ export const puras: Topic = {
         },
         {
           title: "La primera línea cuenta todo",
-          text: "Con leer el nombre y los parámetros ya sabés de qué depende el resultado. No hay que revisar el resto del programa.",
+          text: "Si la función es pura, con leer los parámetros ya sabés de qué depende el resultado. No hay que revisar el resto del programa.",
           visual: "function-parameters",
           teaches: ["entrada-salida-explicita"]
         }
@@ -45,7 +45,7 @@ export const puras: Topic = {
         {
           kind: "mc",
           id: "func-puras-1-e1",
-          prompt: "Una función calcula cuánto falta para tu cumpleaños y mira por su cuenta la fecha de hoy. ¿Qué dato está escondido?",
+          prompt: "Una función recibe la fecha de tu cumpleaños y dice cuántos días faltan. Hoy da 10 y mañana, con el mismo dato, da 9. ¿Qué dato está escondido?",
           options: [
             "La fecha del cumpleaños",
             "La fecha de hoy",
@@ -150,8 +150,8 @@ export const puras: Topic = {
         {
           kind: "mc",
           id: "func-puras-2-e1",
-          prompt: "area(2, 5) es pura y da 10. ¿Por qué se puede reemplazar area(2, 5) + 1 en un programa?",
-          options: ["Por area(10) + 1", "Por 2 + 5 + 1", "Por area(3, 6)", "Por 10 + 1"],
+          prompt: "area(2, 5) es pura y da 10. ¿Cuál de estas cuentas puede reemplazar a area(2, 5) + 1?",
+          options: ["area(10) + 1", "2 + 5 + 1", "area(3, 6)", "10 + 1"],
           correctIndex: 3,
           explanation: "La llamada se cambia por su resultado, y lo demás queda igual. El error típico es tocar también los datos de entrada.",
           concept: "transparencia",
@@ -265,7 +265,7 @@ export const puras: Topic = {
         {
           kind: "order_steps",
           id: "func-puras-3-e3",
-          prompt: "Ordená: primero la función que calcula y después el borde que lee, calcula y muestra:",
+          prompt: "Ordená: primero la función que calcula y después el programa que la usa y muestra el resultado:",
           steps: [
             "FUNCION enMinutos(horas)",
             "RETORNAR horas * 60",
@@ -317,7 +317,7 @@ export const puras: Topic = {
         },
         {
           title: "Los bordes primero",
-          text: "Elegí los casos de borde que ya conocés: el 18 justo, el cero, la lista vacía. Ahí se esconden casi todos los errores.",
+          text: "Elegí los casos de borde que ya conocés: el 18 justo, el cero, la lista vacía. Ahí se esconden muchos errores.",
           visual: "test-cases",
           teaches: ["probar-pura"]
         }

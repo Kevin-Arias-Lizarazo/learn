@@ -101,7 +101,7 @@ export const reducir: Topic = {
     {
       id: "func-reducir-2",
       title: "Con qué se empieza",
-      summary: "El valor inicial tiene que no molestar a la cuenta.",
+      summary: "Lo común es empezar con el valor que no cambia la cuenta: 0 al sumar, 1 al multiplicar.",
       cards: [
         {
           title: "Una alcancía vacía",
@@ -124,7 +124,7 @@ export const reducir: Topic = {
         },
         {
           title: "La lista vacía",
-          text: "Si no hay valores, el resultado es el inicial. Por eso REDUCIR con una lista vacía no falla: devuelve con lo que empezaste.",
+          text: "Si no hay valores, el resultado es el inicial. Por eso REDUCIR con una lista vacía no falla: devuelve el valor con el que empezaste.",
           teaches: ["valor-inicial"]
         }
       ],
@@ -390,18 +390,18 @@ export const reducir: Topic = {
     {
       id: "func-reducir-5",
       title: "Cuando importa el orden",
-      summary: "Con la suma da igual el orden; con la resta, no.",
+      summary: "Con la suma dan igual el orden y los grupos; con otras cuentas, no.",
       cards: [
         {
-          title: "Restar no es igual que sumar",
-          text: "REDUCIR va de izquierda a derecha. 100 menos 30 menos 20 no es lo mismo que empezar por el 20.",
+          title: "El orden puede importar",
+          text: "REDUCIR va de izquierda a derecha. Al armar un número con cifras, 4 y 7 dan 47, pero 7 y 4 dan 74. Con la suma daría igual.",
           code: [
             "INICIO",
-            "  ESCRIBIR REDUCIR([30, 20], (a, n) -> a - n, 100)",
-            "  ESCRIBIR REDUCIR([100, 30], (a, n) -> a - n, 20)",
+            "  ESCRIBIR REDUCIR([4, 7], (a, d) -> a * 10 + d, 0)",
+            "  ESCRIBIR REDUCIR([7, 4], (a, d) -> a * 10 + d, 0)",
             "FIN"
           ],
-          output: ["50", "-110"],
+          output: ["47", "74"],
           teaches: ["reducir-orden"]
         },
         {
@@ -412,7 +412,7 @@ export const reducir: Topic = {
         },
         {
           title: "Cómo saberlo",
-          text: "Probá con tres números: agrupá los dos primeros y después los dos últimos. Si los resultados difieren, el orden manda.",
+          text: "Para el orden, invertí la lista y compará. Para repartir, agrupá distinto: (10 - 5) - 2 da 3, pero 10 - (5 - 2) da 7. Por eso la resta no se reparte así.",
           teaches: ["reducir-orden"]
         }
       ],
@@ -425,9 +425,9 @@ export const reducir: Topic = {
           prompt: "¿Con cuál de estas cuentas podés cambiar el orden de la lista sin que cambie el resultado?",
           options: [
             "Quedarse con el mayor",
-            "Restar cada valor",
-            "Dividir por cada valor",
-            "Quedarse con el último"
+            "Quedarse con el último",
+            "Quedarse con el primero",
+            "Armar un número con las cifras"
           ],
           correctIndex: 0,
           explanation: "El mayor es el mismo en cualquier orden. El error típico es suponer que solo la suma tiene esa propiedad.",

@@ -33,7 +33,7 @@ export const inmutable: Topic = {
         },
         {
           title: "Menos que recordar",
-          text: "Si un valor no cambia, no importa en qué línea estés: vale siempre lo mismo. Hay menos estado que seguir con la cabeza.",
+          text: "En el dibujo, saldo cambia y hay que recordar cuánto vale en cada línea. Un valor que no cambia vale siempre lo mismo: hay menos que seguir.",
           visual: "state-changes",
           teaches: ["inmutable"]
         }
@@ -140,11 +140,11 @@ export const inmutable: Topic = {
           id: "func-inmutable-2-e1",
           prompt: "Se limita la velocidad a 100. ¿Qué muestra?",
           code: [
-            "FUNCION tope(v)",
-            "  SI v > 100 ENTONCES",
+            "FUNCION tope(n)",
+            "  SI n > 100 ENTONCES",
             "    RETORNAR 100",
             "  FIN SI",
-            "  RETORNAR v",
+            "  RETORNAR n",
             "FIN FUNCION",
             "INICIO",
             "  v <- [80, 130]",
@@ -230,7 +230,7 @@ export const inmutable: Topic = {
       cards: [
         {
           title: "Una sola lista",
-          text: "Con b <- a no hay dos listas: hay dos nombres para la misma. Si alguien cambia un valor, se ve por los dos lados.",
+          text: "Con números, b <- a copia el valor. Con listas no: a y b quedan como dos nombres de la misma lista. Si alguien cambia un valor, se ve por los dos lados.",
           code: [
             "INICIO",
             "  a <- [1, 2]",
@@ -283,7 +283,7 @@ export const inmutable: Topic = {
         {
           kind: "predict_output",
           id: "func-inmutable-3-e2",
-          prompt: "Ahora se arma una lista nueva. ¿Qué muestra?",
+          prompt: "TRANSFORMAR arma b a partir de a. ¿Qué muestra?",
           code: [
             "FUNCION masUno(n)",
             "  RETORNAR n + 1",
@@ -291,11 +291,11 @@ export const inmutable: Topic = {
             "INICIO",
             "  a <- [5, 6]",
             "  b <- TRANSFORMAR(a, masUno)",
-            "  ESCRIBIR a[1], b[1]",
+            "  ESCRIBIR a[1], \" \", b[1]",
             "FIN"
           ],
-          acceptedOutputs: ["56"],
-          explanation: "TRANSFORMAR crea otra lista: a conserva el 5 y b tiene 6. El error típico es aplicar acá lo que pasaba con b <- a.",
+          acceptedOutputs: ["5 6"],
+          explanation: "TRANSFORMAR crea otra lista: a conserva el 5 y b tiene un 6. El error típico es creer que a y b son la misma lista.",
           concept: "compartir-sin-miedo",
           requires: [
             "transformar-lista",
@@ -330,7 +330,7 @@ export const inmutable: Topic = {
     {
       id: "func-inmutable-4",
       title: "Guardar cada versión",
-      summary: "Si las versiones viejas no se pisan, volver atrás es gratis.",
+      summary: "Si las versiones viejas no se pisan, volver atrás es inmediato.",
       cards: [
         {
           title: "Una línea de versiones",
@@ -431,13 +431,12 @@ export const inmutable: Topic = {
         },
         {
           title: "Compartir partes",
-          text: "Los lenguajes funcionales no copian todo: la versión nueva guarda lo que cambió y comparte el resto con la vieja. Es seguro porque nadie lo toca.",
-          visual: "version-history",
+          text: "Muchos lenguajes funcionales no copian todo: la versión nueva guarda lo que cambió y comparte el resto con la vieja. Es seguro porque nadie lo toca.",
           teaches: ["costo-copia"]
         },
         {
           title: "Decidir con números",
-          text: "Copiar 1.000 valores una vez no es problema. Copiarlos en cada vuelta de un bucle de 1.000 son un millón de copias.",
+          text: "Copiar 1.000 valores una vez no es problema. Copiarlos en cada vuelta de un bucle de 1.000 da un millón de valores copiados.",
           code: [
             "INICIO",
             "  datos <- 1000",
