@@ -28,7 +28,7 @@ Etapas jugables (por ahora las diez). Cada etapa es una sección con un camino d
 9. **Arquitecturas** (`stage-architecture`) — depende de Estructuras de datos, Programación orientada a objetos y Requerimientos y procesos (`dependsOn: ["stage-structures", "stage-objects", "stage-requirements"]`)
 10. **Patrones de diseño** (`stage-patterns`) — depende de Arquitecturas (`dependsOn: ["stage-architecture"]`)
 
-Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`), con su propio `dependsOn` en grafo: arquitecturas y patrones de diseño. Estructuras de datos depende de `stage-algorithms`; orientada a objetos y funcional dependen de `stage-paradigms`; el resto de las planificadas depende eventualmente de pseudocódigo.
+Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. Las diez secciones de la hoja de ruta ya se pueden jugar (500 fases). `planned` en `GET /path` queda vacío y sirve para anunciar secciones futuras. Los `dependsOn` forman un grafo, no una línea: Estructuras de datos sale de Algoritmos, Requerimientos de Pseudocódigo, y las dos se juntan con Objetos en Arquitecturas.
 
 Las lecciones usan 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida. La etapa de Sistemas no usa pseudocódigo (opción múltiple, completar y ordenar); las de Pseudocódigo, Bases de algoritmos y Paradigmas cubren los cuatro.
 
