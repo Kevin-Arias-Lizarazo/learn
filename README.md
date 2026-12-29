@@ -38,6 +38,8 @@ En la app, todas las lecciones arrancan con tarjetas cortas de teoría (3-4 por 
 
 Bajá el `.zip` de [Releases](https://github.com/Kevin-Arias-Lizarazo/learn/releases), descomprimilo y hacé doble clic en `learn.cmd`: se abre en `http://localhost:4321`. Trae todo adentro y funciona sin internet. El progreso queda en `%LOCALAPPDATA%\learn\progress.db`, así que no se pierde al cambiar de versión.
 
+Con internet, al abrirse busca material nuevo (secciones, fases, ejercicios, dibujos e imágenes) sin descargar la app otra vez: ver [Material sin rehacer la app](#material-sin-rehacer-la-app).
+
 Para armar ese paquete desde el código (en Windows): `pnpm install` y `pnpm package:desktop`; queda en `release/`. Es la misma API, que con `webDir` también sirve la app web exportada, solo para esa computadora.
 
 ## Cómo corre
@@ -76,7 +78,7 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 | --- | --- |
 | `GET /path` | Camino completo con XP, racha, temas y fases con desbloqueo, totales, estado del examen por sección, `dependsOn` por etapa, secciones planificadas y el arreglo plano `lessons` mientras la app lo siga usando |
 | `GET /stages/:id` | Una etapa con su progreso (temas, fases y examen) |
-| `GET /lessons/:id` | Teoría + ejercicios sin respuestas |
+| `GET /lessons/:id` | Teoría + ejercicios sin respuestas; `scenes` trae los dibujos de sus tarjetas que llegaron con el material |
 | `POST /lessons/:id/attempts` | Corrige una respuesta; devuelve veredicto, explicación, XP ganado (403 si la fase está bloqueada) |
 | `POST /lessons/:id/complete` | Cierra la fase; umbral 70% la marca completada, desbloquea la siguiente y reporta el XP ganado en la corrida |
 | `POST /stages/:id/exam` | Crea o retoma el intento abierto de examen: `{ examId, stageId, status, answered, total, mistakes, maxMistakes, question }`; acepta `{ throughTopicId }` opcional para un examen parcial y, si hay otro intento abierto, responde 409 con ese intento; solo manda la pregunta actual y sin pistas |
@@ -84,6 +86,9 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 | `POST /exams/:examId/answers` | Responde solo la pregunta actual, una vez y sin volver atrás; devuelve `{ correct, status, answered, total, mistakes, maxMistakes, question, result }` (sin respuesta correcta ni explicación) |
 | `GET /review` | Conceptos vencidos de la cola SRS (con ejercicio sin respuestas) |
 | `POST /review/attempts` | Corrige un repaso server-side y avanza/resetea su nivel SRS |
+| `GET /material` | `{ version, status, next? }`: material en uso y estado de la búsqueda (`current`, `checking`, `ready`, `offline`, `app-too-old`, `failed`) |
+| `POST /material/apply` | Empieza a usar el material descargado, sin reiniciar; responde lo mismo |
+| `GET /material/images/:name` | Imagen del material en uso |
 
 ### Reglas de progresión (`packages/shared/src/progression.ts`)
 
@@ -94,6 +99,23 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 - Examen parcial (`{ throughTopicId }`): cubre los temas incompletos desde el primero hasta ese tema, con 10 preguntas por tema (máximo 40) repartidas parejo y las mismas reglas del examen completo. Aprobar completa solo las fases de esos temas (marcadas como salteadas por examen, conservando las ya jugadas con su mejor resultado), abre el tema siguiente y da 20 XP por tema salteado una sola vez. El estado y el resultado de un intento parcial incluyen `scope: "topics"` y `coveredTopics`. Con un intento abierto de otro rango responde 409 con ese intento para ofrecer continuarlo.
 - Racha: días consecutivos con al menos un intento; un día de gap la resetea.
 - SRS (SM-2 simplificado): fallo → concepto a repaso (disponible ya); acierto → 3, 7, 14, 30 días; mastery lo saca de la cola.
+
+## Material sin rehacer la app
+
+La app descargada lee secciones, fases, ejercicios, dibujos (escenas como datos) e imágenes de un paquete publicado. El perfil y el progreso quedan siempre en la computadora.
+
+- **Buscar**: al abrirse, la API pide `latest.json` en segundo plano a `https://kevin-arias-lizarazo.github.io/learn/`. Si hay una versión más nueva que esta app entiende (`minApp`), la descarga, revisa tamaño, sha256, schema, grafo de secciones y orden de enseñanza, y la guarda en `%LOCALAPPDATA%\learn\material\`. La app ofrece "Usar ahora"; si no, se usa en el próximo inicio. Si algo falla, sigue el material anterior.
+- **Otra dirección**: `MATERIAL_URL` la reemplaza (solo `https:`, o `http:` en localhost, sin redirecciones) y `MATERIAL_URL=off` la apaga. El servidor de desarrollo no busca nada salvo que definas `MATERIAL_URL`.
+- **Progreso**: se guarda por id. Lo que ya estaba abierto no se vuelve a cerrar aunque lleguen fases antes o en una sección completa, y lo hecho en una fase que ya no está se conserva. Un examen abierto con preguntas que cambiaron o ya no existen se descarta para empezar otro.
+- **Imágenes**: una tarjeta puede llevar `image: { name, alt }` (png, jpg o webp). El archivo va en `packages/content/images/`. Solo se ven con material descargado: la app no trae imágenes adentro.
+
+Para publicar: subí `CONTENT_VERSION` en `packages/content/src/index.ts` y ejecutá
+
+```bash
+pnpm material:pack --min-app 0.2.0 --notes "Qué trae"
+```
+
+Deja en `release/material/` el paquete, `latest.json`, `versions.json`, las imágenes y una página con las versiones; ese contenido reemplaza al de la rama `gh-pages`. Compara con lo publicado y falla si la versión no es más nueva o si falta una fase o un ejercicio que ya estaba. `--min-app` es la app más vieja que entiende el material: subila solo si usa algo que las anteriores no conocen (un tipo de ejercicio o una operación de dibujo); un dibujo nuevo hecho con las operaciones de siempre no lo necesita.
 
 ## Contenido
 

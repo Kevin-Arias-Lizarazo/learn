@@ -35,6 +35,8 @@ await build({
   format: "esm",
   target: "node22",
   external: ["better-sqlite3"],
+  // New material says which app it needs.
+  define: { "process.env.LEARN_APP_VERSION": JSON.stringify(version) },
   banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' }
 });
 
@@ -74,6 +76,7 @@ writeFileSync(
 3. Dejá abierta la ventana negra mientras jugás. Para salir, cerrala.
 
 No hace falta instalar nada ni tener internet.
+Con internet, la app busca sola secciones y fases nuevas, y te avisa cuando están listas.
 Tu progreso queda en %LOCALAPPDATA%\\learn\\progress.db y no se borra al cambiar de versión.
 
 Si Windows muestra un aviso, es porque el programa no está firmado:
