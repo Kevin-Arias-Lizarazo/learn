@@ -127,7 +127,7 @@ export const reqDatos: Topic = {
           kind: "mc",
           id: "req-datos-2-e1",
           prompt: "En una clínica veterinaria, ¿cuál es una entidad?",
-          options: ["Atender", "Rápido", "Azul", "La mascota"],
+          options: ["Vacunar", "Urgente", "Atender", "Mascota"],
           correctIndex: 3,
           explanation: "Es algo de lo que hay que recordar datos. El error típico es elegir una acción o una cualidad.",
           concept: "entidad",
@@ -208,7 +208,7 @@ export const reqDatos: Topic = {
         {
           kind: "mc",
           id: "req-datos-3-e1",
-          prompt: "Un país tiene una capital, y esa capital es de un solo país. ¿Qué relación es?",
+          prompt: "Cada socio tiene un solo carnet, y cada carnet es de un solo socio. ¿Qué relación es?",
           options: [
             "Uno con muchos",
             "Muchos con muchos",
@@ -269,7 +269,7 @@ export const reqDatos: Topic = {
         },
         {
           title: "Dos condiciones, cuatro casos",
-          text: "Cada condición tiene dos respuestas. Con dos hay 2 por 2: cuatro filas. Con tres condiciones, ocho.",
+          text: "Cada condición de sí o no tiene dos respuestas. Con dos hay 2 por 2: cuatro filas. Con tres condiciones, ocho.",
           code: [
             "socio  feriado  descuento",
             "sí     sí       10",
@@ -386,7 +386,7 @@ export const reqDatos: Topic = {
         {
           kind: "mc",
           id: "req-datos-5-e3",
-          prompt: "¿Cuál es un estado y no una acción?",
+          prompt: "En una biblioteca, ¿cuál es el estado de un libro y no una acción?",
           options: ["Prestar", "Devolver", "Avisar", "Prestado"],
           correctIndex: 3,
           explanation: "Dice cómo está el libro. El error típico es confundir lo que se hace con cómo queda.",

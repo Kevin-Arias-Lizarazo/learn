@@ -49,7 +49,7 @@ export const reqProcesos: Topic = {
         {
           kind: "mc",
           id: "req-procesos-1-e2",
-          prompt: "¿Qué se acuerda antes de dibujar?",
+          prompt: "¿Qué conviene acordar antes de dibujar un proceso?",
           options: [
             "De qué color van las flechas",
             "Qué programa se va a construir",
@@ -86,7 +86,7 @@ export const reqProcesos: Topic = {
         {
           title: "Las formas",
           text: "Círculo u óvalo: empieza o termina. Rectángulo: un paso. Rombo: una pregunta. Flecha: qué sigue.",
-          visual: "process-map",
+          visual: "process-shapes",
           teaches: ["simbolos-mapa"]
         },
         {
@@ -253,7 +253,7 @@ export const reqProcesos: Topic = {
         },
         {
           title: "Los cruces importan",
-          text: "Cada vez que el trabajo cambia de carril, alguien espera, algo se puede perder o hay que volver a cargar datos. Mirá primero esos cruces.",
+          text: "Cuando el trabajo cambia de carril, muchas veces alguien espera, algo se pierde o hay que volver a cargar datos. Mirá primero esos cruces.",
           teaches: ["carriles"]
         },
         {
@@ -338,13 +338,13 @@ export const reqProcesos: Topic = {
       cards: [
         {
           title: "Tres colores",
-          text: "En lo que te contaron, marcá los verbos: son pasos. Los \"si...\": son rombos. Las personas: son carriles.",
+          text: "En lo que te contaron, marcá los verbos: son pasos. Los \"si...\": son rombos. Las personas que hacen algún paso: son carriles.",
           visual: "problem-breakdown",
           teaches: ["dibujar-proceso"]
         },
         {
           title: "Un relato",
-          text: "Acá hay dos personas, tres verbos y una pregunta.",
+          text: "Acá hay tres acciones, una pregunta y un solo carril: la recepcionista. El técnico recibe la llamada, pero en este relato no hace ningún paso.",
           code: [
             "\"La recepcionista anota el pedido.",
             "Si es urgente, llama al técnico.",
@@ -354,7 +354,7 @@ export const reqProcesos: Topic = {
         },
         {
           title: "Mostrarlo enseguida",
-          text: "Llevalo a mano, aunque sea feo, a quien te lo contó. Una hoja con tachones invita a corregir; un dibujo perfecto da pena tocarlo.",
+          text: "Llevalo a mano, aunque sea feo, a quien te lo contó. Una hoja con tachones invita a corregir; da pena tocar un dibujo perfecto.",
           teaches: ["dibujar-proceso"]
         }
       ],

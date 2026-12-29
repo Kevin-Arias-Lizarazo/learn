@@ -1,7 +1,9 @@
 import React from "react";
 import Animated, { useAnimatedProps, type SharedValue } from "react-native-reanimated";
-import { G } from "react-native-svg";
+import { G, Path } from "react-native-svg";
 import { colors } from "../../theme";
+import { dashArray, lineLength } from "../../visuals/geometry";
+import type { VisualBox } from "../../visuals/layout";
 import { SCENES, type SceneVisualId } from "../../visuals/scenes";
 import type { Tone } from "../../visuals/scenes/scene";
 import { ChangingValue, FlowLine, MovingToken } from "./MotionParts";
@@ -9,6 +11,7 @@ import { useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 import { FadeText, HaloRect, RevealRect } from "./VisualParts";
 
 const AnimatedG = Animated.createAnimatedComponent(G);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 const toneColor = (tone: Tone | undefined, normal: string) => (tone ? colors[tone] : normal);
 
 /** Opacity steps of one box and its texts. */
@@ -29,6 +32,39 @@ function Fading({
     return { opacity };
   });
   return <AnimatedG animatedProps={props}>{children}</AnimatedG>;
+}
+
+/** Question of a process map: a rhombus whose outline draws itself. */
+function RevealDiamond({
+  box,
+  color,
+  time,
+  start,
+  end
+}: {
+  box: VisualBox;
+  color: string;
+  time: SharedValue<number>;
+  start: number;
+  end: number;
+}) {
+  const [cx, cy] = [box.x + box.w / 2, box.y + box.h / 2];
+  const length = 4 * lineLength(cx, box.y, box.x + box.w, cy);
+  const props = useAnimatedProps(() => {
+    const p = windowProgress(time.value, start, end);
+    return { opacity: p > 0 ? 1 : 0, strokeDashoffset: length * (1 - p) };
+  });
+  return (
+    <AnimatedPath
+      d={`M ${cx} ${box.y} L ${box.x + box.w} ${cy} L ${cx} ${box.y + box.h} L ${box.x} ${cy} Z`}
+      fill={colors.surface}
+      stroke={color}
+      strokeWidth={2}
+      strokeLinejoin="round"
+      strokeDasharray={dashArray(length)}
+      animatedProps={props}
+    />
+  );
 }
 
 /** Draws any scene written as data. Order: boxes, lights, lines, texts, tokens. */
@@ -67,15 +103,19 @@ function SceneVisual({ id, replayKey }: { id: SceneVisualId; replayKey: number }
         fading(
           item.box.id,
           `box-${item.box.id}`,
+          item.shape === "diamond" ? (
+            <RevealDiamond box={item.box} color={toneColor(item.tone, colors.border)} time={time} start={item.start} end={item.end} />
+          ) : (
           <RevealRect
             box={item.box}
-            rx={Math.min(12, item.box.h / 3)}
+            rx={item.shape === "oval" ? item.box.h / 2 : Math.min(12, item.box.h / 3)}
             stroke={toneColor(item.tone, colors.border)}
             time={time}
             ambient={ambient}
             start={item.start}
             end={item.end}
           />
+          )
         )
       )}
       {lights(false)}

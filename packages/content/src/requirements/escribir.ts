@@ -326,12 +326,12 @@ export const reqEscribir: Topic = {
     {
       id: "req-escribir-5",
       title: "Revisar antes de entregar",
-      summary: "Una lista corta de preguntas encuentra casi todos los problemas.",
+      summary: "Una lista corta de preguntas encuentra muchos problemas a tiempo.",
       cards: [
         {
           title: "Cinco preguntas",
           text: "¿Se entiende de una sola forma? ¿Se puede comprobar? ¿Dice una sola cosa? ¿Dice qué y no cómo? ¿Alguien lo necesita?",
-          visual: "test-cases",
+          visual: "vague-to-clear",
           teaches: ["revisar-requerimiento"]
         },
         {
@@ -351,12 +351,12 @@ export const reqEscribir: Topic = {
         {
           kind: "mc",
           id: "req-escribir-5-e1",
-          prompt: "\"El sistema será seguro, rápido y con botones azules.\" ¿Cuántas de las cinco preguntas falla?",
+          prompt: "\"El sistema será seguro, rápido y con botones azules.\" ¿Qué hay que corregir?",
           options: [
-            "Ninguna, está bien escrito",
-            "Solo una: el color",
-            "Solo una: la rapidez",
-            "Varias a la vez"
+            "Nada, está bien escrito",
+            "Solo el color de los botones",
+            "Solo la palabra \"rápido\"",
+            "Varias cosas a la vez"
           ],
           correctIndex: 3,
           explanation: "Es ambiguo, no se mide, junta tres cosas y decide el color. El error típico es corregir lo primero que se ve y seguir.",
@@ -371,7 +371,7 @@ export const reqEscribir: Topic = {
             "Un requerimiento repetido dos veces",
             "Una contradicción que hay que resolver",
             "Dos ideas que no se relacionan",
-            "Un error de ortografía en R5"
+            "Dos pedidos juntos en una sola frase"
           ],
           correctIndex: 1,
           explanation: "No se pueden cumplir los dos como están. El error típico es leerlos por separado y no ver el choque.",
@@ -381,7 +381,7 @@ export const reqEscribir: Topic = {
         {
           kind: "mc",
           id: "req-escribir-5-e3",
-          prompt: "¿Con quién conviene leer la lista en voz alta?",
+          prompt: "¿Con quién conviene leer en voz alta la lista de requerimientos?",
           options: [
             "Con quien la escribió, a solas",
             "Con alguien que no conoce el tema",

@@ -64,7 +64,7 @@ export const reqCasosUso: Topic = {
         {
           kind: "mc",
           id: "req-casos-1-e3",
-          prompt: "Un banco le avisa solo a tu sistema que entró un pago. ¿Quién es el actor?",
+          prompt: "El sistema de un banco le avisa automáticamente al tuyo que entró un pago. ¿Quién es el actor?",
           options: [
             "Nadie, porque no hay una persona",
             "La persona que programó el aviso",
@@ -104,7 +104,7 @@ export const reqCasosUso: Topic = {
       cards: [
         {
           title: "Primero lo normal",
-          text: "Se empieza por el camino en que nadie se equivoca y nada falla. Se numeran los pasos, y cada uno dice quién lo hace.",
+          text: "Se empieza por el camino en que nada falla. Los pasos se numeran y dicen quién los hace. Los desvíos, como una tarjeta que falla, van aparte: son caminos alternativos.",
           visual: "happy-and-other",
           teaches: ["camino-principal", "camino-alternativo"]
         },
@@ -201,7 +201,7 @@ export const reqCasosUso: Topic = {
         },
         {
           title: "Paso por paso",
-          text: "Para encontrarlos, mirá cada paso y preguntá: ¿qué más podría pasar acá? Con el paso 5: ¿y si no hay saldo?",
+          text: "Para encontrarlos, mirá cada paso y preguntá: ¿qué más podría pasar acá? En \"el cliente elige el monto\": ¿y si no hay saldo?",
           teaches: ["camino-alternativo"]
         }
       ],
@@ -269,12 +269,12 @@ export const reqCasosUso: Topic = {
         {
           title: "Para empezar",
           text: "Para despegar, el avión tiene que tener combustible. Eso es una precondición: si no se cumple, el caso ni arranca.",
-          visual: "homeostasis",
           teaches: ["antes-despues"]
         },
         {
           title: "Al terminar",
           text: "La postcondición es lo que quedó hecho: \"la plata salió y el saldo bajó\". Sirve para saber si el caso cumplió su objetivo.",
+          visual: "given-when-then",
           teaches: ["antes-despues"]
         },
         {
@@ -307,7 +307,7 @@ export const reqCasosUso: Topic = {
           prompt: "Caso: \"transferir plata\". ¿Qué debería garantizarse si se corta la luz a la mitad?",
           options: [
             "Que la transferencia se repita sola tres veces",
-            "Que la persona reciba un premio",
+            "Que la persona pueda elegir otro monto",
             "Que el sistema vuelva en un segundo",
             "Que no salga de una cuenta sin entrar en la otra"
           ],

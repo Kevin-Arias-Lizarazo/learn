@@ -67,7 +67,7 @@ export const reqPriorizar: Topic = {
           prompt: "¿Qué es el alcance de una entrega?",
           options: [
             "Cuánta gente la va a usar",
-            "A qué distancia llega la señal",
+            "Cuántos días faltan para entregarla",
             "Cuántas líneas de código tiene",
             "Qué incluye y qué queda afuera"
           ],
@@ -124,7 +124,7 @@ export const reqPriorizar: Topic = {
         {
           kind: "mc",
           id: "req-priorizar-2-e1",
-          prompt: "Un cartel con el horario evita la mitad de las llamadas y lleva una hora. ¿Dónde va?",
+          prompt: "Un cartel con el horario evita la mitad de las llamadas y lleva una hora. ¿En qué grupo va, según su valor y su esfuerzo?",
           options: ["Planificar", "Hacer ya", "Si sobra tiempo", "No hacer"],
           correctIndex: 1,
           explanation: "Sirve mucho y cuesta poco. El error típico es descartarlo porque es demasiado simple.",
@@ -149,7 +149,7 @@ export const reqPriorizar: Topic = {
         {
           kind: "mc",
           id: "req-priorizar-2-e3",
-          prompt: "Un juego adentro de la app de turnos lleva dos meses y nadie lo pidió. ¿Dónde va?",
+          prompt: "Un juego adentro de la app de turnos lleva dos meses y nadie lo pidió. ¿En qué grupo va, según su valor y su esfuerzo?",
           options: ["No hacer", "Hacer ya", "Planificar", "Si sobra tiempo"],
           correctIndex: 0,
           explanation: "Cuesta mucho y no resuelve ninguna necesidad. El error típico es hacerlo porque es divertido de programar.",
@@ -180,7 +180,7 @@ export const reqPriorizar: Topic = {
         {
           title: "Cuatro cajones",
           text: "Imprescindible: sin eso no sirve. Importante: duele, pero se puede salir. Deseable: suma. Esta vez no: queda anotado.",
-          visual: "nested-subsystems",
+          visual: "priority-groups",
           teaches: ["moscow"]
         },
         {

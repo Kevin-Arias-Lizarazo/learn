@@ -51,7 +51,7 @@ export const reqMejorar: Topic = {
           id: "req-mejorar-1-e2",
           prompt: "El mapa de hoy tiene una firma que parece inútil. ¿Qué hacés?",
           options: [
-            "Preguntar qué pasó cuando no estaba",
+            "Preguntar para qué se agregó",
             "Sacarla directamente del nuevo",
             "Dejarla sin preguntar nada",
             "Agregar otra firma por las dudas"
@@ -64,7 +64,7 @@ export const reqMejorar: Topic = {
         {
           kind: "mc",
           id: "req-mejorar-1-e3",
-          prompt: "¿Qué es la diferencia entre los dos mapas?",
+          prompt: "Tenés el mapa de hoy y el de mañana. ¿Qué es la diferencia entre los dos?",
           options: [
             "Un error de quien los dibujó",
             "El tiempo que lleva dibujarlos",
@@ -82,8 +82,8 @@ export const reqMejorar: Topic = {
           prompt: "Ordená el trabajo de mejora:",
           steps: [
             "Dibujar cómo es hoy",
-            "Marcar en ese dibujo las esperas",
-            "Dibujar cómo debería ser",
+            "Marcar las esperas del dibujo de hoy",
+            "Dibujar cómo sería sin esas esperas",
             "Comparar los dos y listar los cambios"
           ],
           explanation: "La lista sale de comparar los dos dibujos. El error típico es escribir los cambios sin haber mirado cómo es hoy.",
@@ -130,7 +130,7 @@ export const reqMejorar: Topic = {
         {
           kind: "mc",
           id: "req-mejorar-2-e2",
-          prompt: "Con esos mismos pasos (lavar 20, secar 8, planchar 15), ¿dónde conviene invertir?",
+          prompt: "Lavar hace 20 por hora, secar 8 y planchar 15. ¿Dónde conviene invertir?",
           options: ["En lavar", "En secar", "En planchar", "En los tres por igual"],
           correctIndex: 1,
           explanation: "Es el que limita a todos. El error típico es mejorar el paso más fácil de mejorar.",
@@ -187,7 +187,7 @@ export const reqMejorar: Topic = {
         },
         {
           title: "Primero sacar, después apurar",
-          text: "Eliminar una espera suele rendir más que trabajar más rápido. Y sale más barato.",
+          text: "Eliminar una espera suele rendir más que trabajar más rápido. Y muchas veces sale más barato.",
           teaches: ["esperas"]
         }
       ],
@@ -201,8 +201,8 @@ export const reqMejorar: Topic = {
           options: [
             "En los días que pasa esperando",
             "En hacer los 15 minutos más rápido",
-            "En usar hojas de mejor calidad",
-            "En cambiar el nombre del permiso"
+            "En sumar a alguien a esos 15 minutos",
+            "En hacer más corto el formulario"
           ],
           correctIndex: 0,
           explanation: "Casi todo el tiempo es espera. El error típico es apurar a la persona que trabaja 15 minutos.",
@@ -217,7 +217,7 @@ export const reqMejorar: Topic = {
             "Quién firma más rápido",
             "Si hace falta pedirlo",
             "Cómo pedirlo dos veces",
-            "Por qué no lo rechazan nunca más"
+            "Cómo conseguir más firmas"
           ],
           correctIndex: 1,
           explanation: "Si nunca cambia nada, quizá solo agrega espera. El error típico es buscar cómo hacerlo más rápido sin cuestionarlo.",
@@ -252,7 +252,7 @@ export const reqMejorar: Topic = {
         {
           title: "Un lío más rápido",
           text: "Si un proceso está desordenado y lo automatizás, tenés un desorden que ahora va más rápido. Primero se ordena.",
-          visual: "equifinality",
+          visual: "as-is-to-be",
           teaches: ["automatizar"]
         },
         {
@@ -287,7 +287,7 @@ export const reqMejorar: Topic = {
         {
           kind: "mc",
           id: "req-mejorar-4-e2",
-          prompt: "Cada empleado hace el trámite a su manera. Piden automatizarlo. ¿Qué va primero?",
+          prompt: "Cinco empleados hacen el mismo trámite, cada uno a su manera. Piden automatizarlo. ¿Qué va primero?",
           options: [
             "Acordar una sola forma de hacerlo",
             "Programar las cinco maneras",

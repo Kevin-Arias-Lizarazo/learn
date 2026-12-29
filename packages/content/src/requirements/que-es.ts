@@ -14,12 +14,12 @@ export const reqQueEs: Topic = {
         {
           title: "Construir lo equivocado",
           text: "Un programa puede andar perfecto y no servirle a nadie. Pasa cuando se empieza por el código sin preguntar qué hacía falta.",
-          visual: "equifinality",
           teaches: ["requerimiento"]
         },
         {
           title: "Qué es",
           text: "Un requerimiento es algo que el sistema tiene que hacer o cumplir. \"Avisar un día antes del turno\" es uno.",
+          visual: "input-process-output",
           teaches: ["requerimiento"]
         },
         {
@@ -85,7 +85,7 @@ export const reqQueEs: Topic = {
       cards: [
         {
           title: "\"Necesito un botón\"",
-          text: "Un botón es una solución. ¿Qué problema resuelve? Quizá alcance con un aviso, o el botón no ayude en nada.",
+          text: "Un botón es una solución. ¿Qué problema resuelve? Quizá alcance con un aviso. En el dibujo, \"feature\" es una palabra en inglés: una parte del programa que la persona usa.",
           visual: "need-to-feature",
           teaches: ["problema-solucion", "feature"]
         },
@@ -106,9 +106,9 @@ export const reqQueEs: Topic = {
         {
           kind: "mc",
           id: "req-que-es-2-e1",
-          prompt: "\"Quiero una planilla compartida para los turnos.\" ¿Cuál es el problema de fondo?",
+          prompt: "\"Quiero una planilla compartida: ayer llegaron dos pacientes a la misma hora.\" ¿Cuál es el problema de fondo?",
           options: [
-            "Dos personas anotan el mismo turno",
+            "Se da el mismo turno dos veces",
             "Falta una planilla compartida",
             "La planilla actual es muy fea",
             "No hay suficientes computadoras"
@@ -182,7 +182,7 @@ export const reqQueEs: Topic = {
         },
         {
           title: "Cuando no coinciden",
-          text: "El médico quiere turnos largos; la clínica, más turnos por día. No los resolvés vos solo: los ponés sobre la mesa y se decide.",
+          text: "El médico quiere turnos largos; la clínica, más turnos por día. No lo resolvés vos solo: lo ponés sobre la mesa y se decide.",
           teaches: ["interesados"]
         }
       ],
@@ -256,7 +256,7 @@ export const reqQueEs: Topic = {
     },
     {
       id: "req-que-es-4",
-      title: "Qué hace y cómo lo hace",
+      title: "Qué hace y con qué calidad",
       summary: "Unos dicen qué hace el sistema; otros, con qué calidad.",
       cards: [
         {
@@ -287,7 +287,7 @@ export const reqQueEs: Topic = {
             "La página abre en 2 segundos",
             "El alumno puede ver sus notas",
             "Lo pueden usar 500 personas a la vez",
-            "Los datos se guardan con clave"
+            "Funciona en teléfonos viejos"
           ],
           correctIndex: 1,
           explanation: "Es algo que se hace con el sistema. El error típico es confundirlo con qué tan rápido o seguro tiene que ser.",

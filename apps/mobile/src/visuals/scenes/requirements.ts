@@ -22,7 +22,7 @@ export const REQUIREMENT_SCENES = {
     label: "Diagrama: el pedido es una impresora más rápida; preguntando por qué cuatro veces se llega a la causa: el formulario pide datos que ya están cargados",
     draws: ["cinco-porques"],
     boxes: {
-      a: [56, 4, 194, 30, "quiero otra impresora"],
+      a: [56, 4, 194, 30, "impresora más rápida"],
       b: [56, 40, 194, 30, "se junta mucha gente"],
       c: [56, 76, 194, 30, "cada trámite tarda"],
       d: [56, 112, 194, 30, "llenan tres hojas"],
@@ -71,6 +71,33 @@ export const REQUIREMENT_SCENES = {
       beat("Cuando: lo que pasa.", show("w", "warning"), link("g.right", "w.left")),
       beat("Entonces: lo que se espera ver.", show("t", "success"), link("w.right", "t.left", "success"), set("r", "saldo 70", "success")),
       beat("Cualquiera puede comprobarlo.", keep("t"))
+    ]
+  },
+  "process-shapes": {
+    label: "Diagrama: un óvalo dice llega el pedido, un rectángulo dice preparar, un rombo pregunta si está completo y otro óvalo dice entregado; si no está completo se vuelve a preparar",
+    draws: ["simbolos-mapa"],
+    boxes: { a: [8, 64, 70, 40, "llega"], b: [98, 64, 70, 40, "preparar"], c: [186, 44, 80, 80, "¿completo?"], d: [216, 146, 96, 32, "entregado"] },
+    shapes: { a: "oval", c: "diamond", d: "oval" },
+    free: { y: ["sí", 244, 139], n: ["no", 160, 22] },
+    beats: [
+      beat("Óvalo: acá empieza.", show("a", "accent")),
+      beat("Rectángulo: un paso, con su verbo.", link("a.right", "b.left"), show("b")),
+      beat("Rombo: una pregunta que abre caminos.", link("b.right", "c.left"), show("c", "warning")),
+      beat("Si no, se vuelve al paso anterior.", write("n", "danger"), link([226, 40], [226, 28], "danger", false), link([226, 28], [133, 28], "danger", false), link([133, 28], "b.top", "danger")),
+      beat("Si sí, se llega al final: otro óvalo.", write("y", "success"), link("c.bottom", [226, 143], "success"), show("d", "success"))
+    ]
+  },
+  "priority-groups": {
+    label: "Diagrama: pedidos de una app de taxis se reparten en cuatro grupos: imprescindible, importante, deseable y esta vez no",
+    draws: ["moscow"],
+    boxes: { p: [104, 6, 112, 32, "x:="], a: [4, 98, 84, 64, "imprescindible", "v1:="], b: [92, 98, 72, 64, "importante", "v2:="], c: [168, 98, 70, 64, "deseable", "v3:="], d: [242, 98, 74, 64, "esta vez no", "v4:="] },
+    note: "la pregunta: si falta esto, ¿salimos igual?",
+    beats: [
+      beat("Cuatro grupos para repartir pedidos.", show("a b c d"), show("p", "primaryBright")),
+      beat("Decir dónde te buscan: sin eso no hay taxi.", set("x", "origen", "success"), link("p.left", "a.top", "success"), set("v1", "origen", "success")),
+      beat("Pagar en la app: duele no tenerlo, pero se sale.", set("x", "pago", "accent"), link([140, 42], "b.top"), set("v2", "pago", "accent")),
+      beat("Elegir la música suma. Compartir, otra vez será.", set("x", "música", "warning"), link([180, 42], "c.top", "warning"), set("v3", "música", "warning"), set("x", "compartir", "textMuted"), link("p.right", "d.top", "textMuted"), set("v4", "compartir", "textMuted")),
+      beat("Se empieza por el primer grupo.", keep("a"))
     ]
   },
   "happy-and-other": {

@@ -69,7 +69,7 @@ export const reqAcompanar: Topic = {
             "Que ese paso no se entiende",
             "Que esa persona no sirve para probar",
             "Que hay que escribir un manual más largo",
-            "Que el papel era de mala calidad"
+            "Que hay que decirle antes dónde tocar"
           ],
           correctIndex: 0,
           explanation: "Se trabó el diseño, no ella. El error típico es ayudarla enseguida y perder la información.",
@@ -110,11 +110,11 @@ export const reqAcompanar: Topic = {
         },
         {
           title: "Una tabla alcanza",
-          text: "No hace falta una herramienta cara: tres columnas y mantenerla al día.",
+          text: "No hace falta una herramienta cara: una tabla con requerimiento, parte y prueba, siempre al día.",
           code: [
-            "R1  reservar   prueba 1",
-            "R2  cancelar   prueba 2",
-            "R3  avisar     ---"
+            "R1 reservar  pantalla 1  prueba 1",
+            "R2 cancelar  pantalla 2  prueba 2",
+            "R3 avisar    mensajes    ---"
           ],
           teaches: ["trazabilidad"]
         }
@@ -125,7 +125,7 @@ export const reqAcompanar: Topic = {
         {
           kind: "mc",
           id: "req-acompanar-2-e1",
-          prompt: "Cambió la regla de las cancelaciones. ¿Qué te dice la tabla?",
+          prompt: "Una tabla une cada requerimiento con su parte y su prueba. Cambió la regla de cancelar. ¿Qué te dice la tabla?",
           options: [
             "Quién pidió el cambio y por qué",
             "Cuánto va a costar el cambio",
@@ -205,7 +205,7 @@ export const reqAcompanar: Topic = {
           options: [
             "La verificación",
             "La validación",
-            "La ortografía",
+            "La programación",
             "La cantidad de pruebas"
           ],
           correctIndex: 1,
@@ -281,7 +281,7 @@ export const reqAcompanar: Topic = {
         },
         {
           title: "Creer que ya terminó",
-          text: "Los requerimientos no se levantan una vez. Se vuelven a mirar cada vez que se aprende algo.",
+          text: "Los requerimientos no se averiguan una sola vez. Se vuelven a mirar cada vez que se aprende algo.",
           teaches: ["errores-requerimientos"]
         }
       ],
@@ -324,8 +324,8 @@ export const reqAcompanar: Topic = {
           prompt: "\"Los requerimientos ya se cerraron en marzo.\" ¿Qué riesgo hay en julio?",
           options: [
             "Seguir un plan que ya no sirve",
-            "Que en marzo hiciera más calor",
-            "Que sobren requerimientos en agosto",
+            "Que falte ponerles un número",
+            "Que el documento quede muy corto",
             "Que el equipo sea más grande"
           ],
           correctIndex: 0,
@@ -381,7 +381,6 @@ export const reqAcompanar: Topic = {
         {
           title: "La primera versión",
           text: "Anotar, ver los de hoy y marcar entregado. Sin pagos ni fotos. Se mide lo mismo que dolía: pedidos perdidos por semana.",
-          visual: "minimum-slice",
           teaches: ["caso-completo"]
         }
       ],
@@ -391,7 +390,7 @@ export const reqAcompanar: Topic = {
         {
           kind: "order_steps",
           id: "req-acompanar-5-e1",
-          prompt: "Ordená el camino de la panadería:",
+          prompt: "Una panadera que pierde pedidos te pide una app. Ordená el camino:",
           steps: [
             "Preguntar por qué quiere una app",
             "Descubrir que se pierden papelitos",
@@ -421,11 +420,11 @@ export const reqAcompanar: Topic = {
         {
           kind: "mc",
           id: "req-acompanar-5-e3",
-          prompt: "Un mes después se pierden cero pedidos. ¿Qué confirmaste?",
+          prompt: "Una panadera perdía dos pedidos por semana. Un mes después de usar el sistema pierde cero. ¿Qué confirmaste?",
           options: [
             "Que el código no tiene errores",
             "Que hay que agregar más pantallas",
-            "Que la panadera sabe programar",
+            "Que hacía falta vender con pagos",
             "Que se resolvió la necesidad"
           ],
           correctIndex: 3,
@@ -436,7 +435,7 @@ export const reqAcompanar: Topic = {
         {
           kind: "fill_blank",
           id: "req-acompanar-5-e4",
-          prompt: "Pasá la regla a un ejemplo:",
+          prompt: "Regla: \"los pedidos cierran a las 18\". Completá el ejemplo:",
           codeTemplate: [
             "Dado que son las 18:30",
             "Cuando alguien intenta hacer un pedido",

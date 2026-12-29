@@ -93,12 +93,12 @@ export const reqHistorias: Topic = {
         {
           title: "El final escrito antes",
           text: "\"Está casi listo\" no dice nada. Un criterio de aceptación es una condición que se cumple o no se cumple.",
-          visual: "test-cases",
+          visual: "vague-to-clear",
           teaches: ["criterio-aceptacion"]
         },
         {
           title: "Para la historia del turno",
-          text: "Son pocos, concretos y los entiende cualquiera. Si aparecen quince, la historia es demasiado grande.",
+          text: "Son pocos, concretos y los entiende cualquiera. Si aparecen quince, la historia probablemente es demasiado grande.",
           code: [
             "- Se puede cancelar hasta 2 horas antes",
             "- El turno queda libre para otra persona",
@@ -313,8 +313,8 @@ export const reqHistorias: Topic = {
           prompt: "Ordená estas partes de \"pedir comida\", de la primera que sirve sola a la que menos urge:",
           steps: [
             "Pedir un plato y pagar al recibir",
-            "Pagar con tarjeta",
-            "Repetir el último pedido con un toque"
+            "Pagar con tarjeta, que piden casi todos",
+            "Repetir el último pedido, que piden pocos"
           ],
           explanation: "Primero lo que permite pedir, después otra forma de pago y al final una comodidad. El error típico es empezar por lo más vistoso.",
           concept: "partir-historia",
@@ -350,7 +350,7 @@ export const reqHistorias: Topic = {
         {
           kind: "mc",
           id: "req-historias-5-e1",
-          prompt: "Historia: \"subir una foto de perfil\". ¿Cuál es un caso de borde?",
+          prompt: "Historia: \"subir una foto de perfil\". ¿Cuál es un caso raro que hay que decidir?",
           options: [
             "La persona sube una foto suya",
             "La foto se ve en el perfil",
@@ -395,7 +395,7 @@ export const reqHistorias: Topic = {
         {
           kind: "fill_blank",
           id: "req-historias-5-e4",
-          prompt: "Historia: \"subir una planilla con alumnos\". Completá un caso de borde:",
+          prompt: "Historia: \"subir una planilla con alumnos\". Completá un caso raro:",
           codeTemplate: ["¿Y si la planilla", "___?"],
           blanks: [
             {

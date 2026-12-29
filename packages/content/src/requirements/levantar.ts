@@ -180,7 +180,7 @@ export const reqLevantar: Topic = {
         },
         {
           title: "Los papelitos hablan",
-          text: "Un cartel que dice \"ojo, primero apretar F5\" señala algo que el sistema actual no resuelve. Es un requerimiento escondido.",
+          text: "Un cartel que dice \"ojo, guardar dos veces\" señala algo que el sistema actual no resuelve. Ahí puede haber un requerimiento escondido.",
           teaches: ["observacion"]
         },
         {
@@ -195,15 +195,15 @@ export const reqLevantar: Topic = {
         {
           kind: "mc",
           id: "req-levantar-3-e1",
-          prompt: "La cajera anota cada venta en un cuaderno además del sistema. ¿Qué te dice eso?",
+          prompt: "La cajera anota cada venta en un cuaderno además del sistema. ¿Qué conviene averiguar primero?",
           options: [
-            "Al sistema le falta algo que ella necesita",
-            "La cajera no sabe usar el sistema",
-            "El cuaderno es más moderno",
-            "Las ventas están mal cargadas"
+            "Qué le da el cuaderno que el sistema no",
+            "Cómo lograr que deje de usar el cuaderno",
+            "Cuántas hojas lleva usadas este mes",
+            "Quién le dio permiso para anotar aparte"
           ],
           correctIndex: 0,
-          explanation: "Nadie hace el trabajo dos veces porque sí. El error típico es corregir a la persona en vez de preguntar para qué lo usa.",
+          explanation: "Si alguien hace el trabajo dos veces, suele ser porque algo le falta. El error típico es corregir a la persona en vez de preguntar para qué lo usa.",
           concept: "observacion",
           requires: []
         },
@@ -227,9 +227,9 @@ export const reqLevantar: Topic = {
           id: "req-levantar-3-e3",
           prompt: "¿Qué conviene decir antes de ponerte a mirar?",
           options: [
-            "Que vas a informar cada error que cometa",
-            "Que haga de cuenta que sos su jefe",
-            "Que trabaje más rápido que de costumbre",
+            "Que después le vas a contar todo a su jefe",
+            "Que haga el trabajo como dice el manual",
+            "Que le vas a marcar lo que haga mal",
             "Que mirás cómo es el trabajo, no a la persona"
           ],
           correctIndex: 3,
@@ -382,7 +382,7 @@ export const reqLevantar: Topic = {
         {
           kind: "mc",
           id: "req-levantar-5-e3",
-          prompt: "¿Qué NO debería faltar en el resumen?",
+          prompt: "¿Qué tiene que estar sí o sí en el resumen de una entrevista?",
           options: [
             "La historia completa de la empresa",
             "Los nombres de las variables",
