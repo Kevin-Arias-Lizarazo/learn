@@ -36,12 +36,16 @@ export interface SceneBeat {
  */
 export type SceneBox = readonly [number, number, number, number, ...string[]];
 
+export type SceneShape = "oval" | "diamond";
+
 export interface Scene {
   /** What a person who cannot see the diagram needs to know. */
   label: string;
   /** Concepts a card must have taught before this diagram is shown. */
   draws: readonly string[];
   boxes: Record<string, SceneBox>;
+  /** Boxes with another outline; the rest are rounded rectangles. */
+  shapes?: Record<string, SceneShape>;
   /** Texts outside every box: text, x, y and size. Always shown with `write`. */
   free?: Record<string, readonly [string, number, number, number?]>;
   /** Closing sentence under the drawing; it appears in the last beat. */
@@ -82,7 +86,7 @@ export interface Timed {
 export interface CompiledScene {
   layout: VisualLayout;
   spec: VisualSpec;
-  boxes: (Timed & { box: VisualBox })[];
+  boxes: (Timed & { box: VisualBox; shape?: SceneShape })[];
   texts: (Timed & { text: VisualText })[];
   values: { text: VisualText; steps: { at: number; text: string; tone?: Tone }[] }[];
   tokens: (Timed & { text: string; width: number; hideAt?: number; stops: { at: number; x: number; y: number }[] })[];
@@ -181,7 +185,7 @@ export function compileScene(id: LessonCardVisual, scene: Scene): CompiledScene 
         let over = start;
         item.ids.forEach((boxId, index) => {
           const from = start + index * TIMES.stagger;
-          result.boxes.push({ box: boxOf(boxId), start: from, end: from + TIMES.box, tone: item.tone });
+          result.boxes.push({ box: boxOf(boxId), shape: scene.shapes?.[boxId], start: from, end: from + TIMES.box, tone: item.tone });
           over = from + TIMES.box;
           [...texts.values()]
             .filter((text) => text.box === boxId && !text.late)

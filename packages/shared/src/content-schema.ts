@@ -139,6 +139,8 @@ export const SCENE_VISUALS = [
   "vague-to-clear",
   "story-card",
   "given-when-then",
+  "process-shapes",
+  "priority-groups",
   "happy-and-other",
   "swim-lanes",
   "bottleneck",
@@ -147,7 +149,23 @@ export const SCENE_VISUALS = [
   "order-states",
   "value-effort",
   "minimum-slice",
-  "trace-links"
+  "trace-links",
+  // Architecture
+  "quality-tradeoff",
+  "coupling-change",
+  "layers-call",
+  "layer-swap",
+  "invert-dependency",
+  "ports-adapters",
+  "client-server",
+  "keys-link",
+  "transaction-undo",
+  "cache-hit",
+  "monolith-split",
+  "message-queue",
+  "publish-subscribe",
+  "retry-wait",
+  "load-balance"
 ] as const;
 export type SceneVisualId = (typeof SCENE_VISUALS)[number];
 

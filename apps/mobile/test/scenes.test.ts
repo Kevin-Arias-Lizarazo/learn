@@ -90,20 +90,22 @@ describe("diagrams written as data", () => {
     const problems: string[] = [];
     for (const id of SCENE_VISUALS) {
       const scene = SCENES[id];
+      const shownAt = new Map(scene.boxes.map((item) => [item.box.id, item.start]));
       for (const line of scene.links) {
+        const gone = scene.fades[line.id]?.find((step) => step.to < 0.2)?.end ?? Infinity;
         for (let p = 0; p <= 1; p += 0.02) {
           const x = line.from[0] + (line.to[0] - line.from[0]) * p;
           const y = line.from[1] + (line.to[1] - line.from[1]) * p;
           const dot = { left: x - 1, right: x + 1, top: y - 1, bottom: y + 1 };
-          for (const { text } of seenTexts(id)) {
-            if (over(dot, estimateTextBounds(text), 0)) problems.push(`${id}: line over "${text.text}"`);
+          for (const { text, from, to } of seenTexts(id)) {
+            if (from < gone && to > line.start && over(dot, estimateTextBounds(text), 0)) problems.push(`${id}: line over "${text.text}"`);
           }
           for (const box of scene.layout.boxes) {
             const holder = line.ends.some((end) => {
               const target = scene.layout.boxes.find((item) => item.id === end)!;
               return box.x <= target.x && box.y <= target.y && box.x + box.w >= target.x + target.w && box.y + box.h >= target.y + target.h;
             });
-            if (!holder && over(dot, { left: box.x, right: box.x + box.w, top: box.y, bottom: box.y + box.h }, 0)) {
+            if (!holder && shownAt.get(box.id)! < gone && over(dot, { left: box.x, right: box.x + box.w, top: box.y, bottom: box.y + box.h }, 0)) {
               problems.push(`${id}: line crosses ${box.id}`);
             }
           }
