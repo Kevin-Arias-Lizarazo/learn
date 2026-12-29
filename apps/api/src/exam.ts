@@ -12,6 +12,8 @@ import {
   ExamStatus,
   ExamTopicResult,
   Exercise,
+  MaterialPath,
+  MaterialStage,
   EXAM_PASS_XP,
   EXAM_QUESTION_COUNT,
   advanceExamTally,
@@ -19,12 +21,12 @@ import {
   partialExamXp,
   stageLessons
 } from "@learn/shared";
-import { LEARN_PATH } from "@learn/content";
 import {
   USER,
   addXp,
   isAnswerCorrect,
   parseAnswer,
+  rememberOpened,
   stripExercise
 } from "./learning.js";
 
@@ -130,7 +132,7 @@ function parseTopicIds(json: string | null | undefined): string[] {
 }
 
 function rangeMeta(
-  stage: (typeof LEARN_PATH.stages)[number],
+  stage: MaterialStage,
   scope: ExamScope,
   topicIds: readonly string[]
 ): { scope?: ExamScope; coveredTopics?: ExamCoveredTopic[] } {
@@ -145,7 +147,7 @@ function rangeMeta(
 }
 
 function buildResult(
-  stage: (typeof LEARN_PATH.stages)[number],
+  stage: MaterialStage,
   questions: ExamQuestion[],
   outcomes: boolean[],
   passed: boolean,
@@ -236,20 +238,19 @@ function alreadyRewardedSameRange(
 }
 
 /**
- * Complete the phases covered by a passed exam in the caller's transaction.
+ * Complete the phases covered by a passed exam in the caller's transaction,
+ * also when it was passed before and new material added phases to the range.
  * Phases already completed by playing keep their skipped flag and best score;
  * only incomplete phases are marked skipped by exam. XP is awarded once per
  * range: fixed 200 for the full section exam, 20 per skipped topic otherwise.
  */
 function completeStageOnPass(
   db: Db,
-  stage: (typeof LEARN_PATH.stages)[number],
+  stage: MaterialStage,
   examId: string,
   scope: ExamScope,
   topicIds: readonly string[]
 ): void {
-  if (alreadyRewardedSameRange(db, stage.id, examId, scope, topicIds)) return;
-
   const included =
     scope === "topics"
       ? new Set(topicIds)
@@ -282,6 +283,7 @@ function completeStageOnPass(
     if (topicSkipped) skippedTopics += 1;
   }
 
+  if (alreadyRewardedSameRange(db, stage.id, examId, scope, topicIds)) return;
   if (scope === "section") addXp(db, EXAM_PASS_XP);
   else addXp(db, partialExamXp(skippedTopics));
 }
@@ -321,7 +323,7 @@ interface ExamAttemptRow {
 }
 
 function stateFromRow(
-  stage: (typeof LEARN_PATH.stages)[number],
+  stage: MaterialStage,
   row: ExamAttemptRow
 ): ExamStateResponse {
   const questions = parseQuestions(row.questions);
@@ -374,11 +376,12 @@ function sameRange(
  */
 export function createOrResumeExam(
   db: Db,
+  path: MaterialPath,
   stageId: string,
   now: Date,
   range: ExamRange
 ): CreateExamOutcome {
-  const stage = LEARN_PATH.stages.find((s) => s.id === stageId);
+  const stage = path.stages.find((s) => s.id === stageId);
   if (!stage) throw new Error(`Unknown stage: ${stageId}`);
 
   const open = db
@@ -457,8 +460,34 @@ export function createOrResumeExam(
   };
 }
 
+/** What an answer depends on: everything except the wording and the shuffle. */
+function answerable(question: ExamQuestion): string {
+  const { prompt: _prompt, ...rest } = question;
+  return canonical("steps" in rest ? { ...rest, steps: [...rest.steps].sort() } : rest);
+}
+
+/**
+ * Discard the open attempts that ask something the material no longer has, so
+ * a new one can start. Called when the material in use changes.
+ */
+export function discardStaleExams(db: Db, path: MaterialPath): void {
+  const rows = db
+    .prepare("SELECT exam_id, stage_id, questions FROM exam_attempts WHERE user_id = ? AND status = 'open'")
+    .all(USER) as { exam_id: string; stage_id: string; questions: string }[];
+  for (const row of rows) {
+    const stage = path.stages.find((s) => s.id === row.stage_id);
+    const existing = new Set(
+      (stage ? stageLessons(stage) : []).flatMap((lesson) =>
+        lesson.exercises.map((exercise) => answerable(toExamQuestion(exercise)))
+      )
+    );
+    if (parseQuestions(row.questions).every((question) => existing.has(answerable(question)))) continue;
+    db.prepare("DELETE FROM exam_attempts WHERE user_id = ? AND exam_id = ?").run(USER, row.exam_id);
+  }
+}
+
 /** Current exam state for resuming after the app was closed. */
-export function getExamState(db: Db, examId: string): GetExamOutcome {
+export function getExamState(db: Db, path: MaterialPath, examId: string): GetExamOutcome {
   const row = db
     .prepare(
       `SELECT exam_id, stage_id, questions, outcomes, status, result, scope, topic_ids
@@ -466,7 +495,7 @@ export function getExamState(db: Db, examId: string): GetExamOutcome {
     )
     .get(USER, examId) as ExamAttemptRow | undefined;
   if (!row) return { status: "not_found" };
-  const stage = LEARN_PATH.stages.find((s) => s.id === row.stage_id);
+  const stage = path.stages.find((s) => s.id === row.stage_id);
   if (!stage) return { status: "not_found" };
   return { status: "ok", state: stateFromRow(stage, row) };
 }
@@ -481,6 +510,7 @@ export function getExamState(db: Db, examId: string): GetExamOutcome {
  */
 export function answerExamQuestion(
   db: Db,
+  path: MaterialPath,
   examId: string,
   exerciseId: string,
   rawAnswer: unknown,
@@ -510,7 +540,7 @@ export function answerExamQuestion(
     const questionIndex = questions.findIndex((question) => question.id === exerciseId);
     if (questionIndex < 0) return { status: "exercise_not_found" };
 
-    const stage = LEARN_PATH.stages.find((s) => s.id === row.stage_id);
+    const stage = path.stages.find((s) => s.id === row.stage_id);
     if (!stage) return { status: "not_found" };
     const exercise = stageLessons(stage)
       .flatMap((lesson) => lesson.exercises)
@@ -602,6 +632,7 @@ export function answerExamQuestion(
       );
       if (tally.status === "passed") {
         completeStageOnPass(db, stage, examId, scope, topicIds);
+        rememberOpened(db, path);
       }
     }
 

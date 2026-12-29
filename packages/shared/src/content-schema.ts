@@ -281,6 +281,9 @@ export const LESSON_SOUNDSCAPES = [
 ] as const;
 export type LessonSoundscape = (typeof LESSON_SOUNDSCAPES)[number];
 
+/** File name of a published image: no folders and no svg, which can run code. */
+export const ImageName = z.string().regex(/^[a-z0-9-]+\.(png|jpg|webp)$/);
+
 /** Short theory card: one idea, about 40 words maximum. */
 export const LessonCard = z.object({
   title: z.string().min(1),
@@ -295,6 +298,8 @@ export const LessonCard = z.object({
   /** What the example program shows, one entry per ESCRIBIR. */
   output: z.array(z.string()).min(1).optional(),
   visual: z.enum(LESSON_CARD_VISUALS).optional(),
+  /** Picture besides or instead of the drawing; `alt` is read aloud. */
+  image: z.object({ name: ImageName, alt: z.string().min(1) }).optional(),
   /** Concept ids this card teaches; used to validate learning order. */
   teaches: z.array(z.string().min(1)).min(1)
 });
@@ -336,16 +341,16 @@ export const Stage = z.object({
 export type Stage = z.infer<typeof Stage>;
 
 /** Flat ordered list of a stage's phases (topic order, phase order inside). */
-export function stageLessons(stage: {
-  topics: ReadonlyArray<{ lessons: ReadonlyArray<Lesson> }>;
-}): Lesson[] {
+export function stageLessons<L>(stage: {
+  topics: ReadonlyArray<{ lessons: ReadonlyArray<L> }>;
+}): L[] {
   return stage.topics.flatMap((topic) => [...topic.lessons]);
 }
 
 /** Flat ordered list of every phase in the path. */
-export function pathLessons(path: {
-  stages: ReadonlyArray<{ topics: ReadonlyArray<{ lessons: ReadonlyArray<Lesson> }> }>;
-}): Lesson[] {
+export function pathLessons<L>(path: {
+  stages: ReadonlyArray<{ topics: ReadonlyArray<{ lessons: ReadonlyArray<L> }> }>;
+}): L[] {
   return path.stages.flatMap((stage) => stageLessons(stage));
 }
 
@@ -542,6 +547,28 @@ export function validateDifficultyOrder(
   }
 }
 
+/** Everything a path has to fulfil beyond its shape, as schema issues. */
+export function checkPath(
+  path: { stages: Parameters<typeof validateLearningOrder>[0] & Parameters<typeof validateContentIds>[0] & Parameters<typeof validateDifficultyOrder>[0] },
+  ctx: z.RefinementCtx
+): void {
+  for (const validate of [
+    validateStageGraph,
+    validateContentIds,
+    validateLearningOrder,
+    validateDifficultyOrder
+  ]) {
+    try {
+      validate(path.stages);
+    } catch (err) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: err instanceof Error ? err.message : String(err)
+      });
+    }
+  }
+}
+
 export const Path = z
   .object({
     id: z.string().min(1),
@@ -549,23 +576,7 @@ export const Path = z
     version: z.string().min(1),
     stages: z.array(Stage).min(1)
   })
-  .superRefine((path, ctx) => {
-    for (const validate of [
-      validateStageGraph,
-      validateContentIds,
-      validateLearningOrder,
-      validateDifficultyOrder
-    ]) {
-      try {
-        validate(path.stages);
-      } catch (err) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: err instanceof Error ? err.message : String(err)
-        });
-      }
-    }
-  });
+  .superRefine(checkPath);
 export type Path = z.infer<typeof Path>;
 
 // ---------------------------------------------------------------------------

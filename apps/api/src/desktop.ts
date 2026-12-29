@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { buildApp } from "./server.js";
 
 /**
@@ -13,6 +13,8 @@ const port = Number(process.env.PORT ?? 4321);
 const url = `http://localhost:${port}`;
 const dataDir = join(process.env.LOCALAPPDATA ?? join(homedir(), ".local", "share"), "learn");
 const dbPath = process.env.DB_PATH ?? join(dataDir, "progress.db");
+/** Where new material is published; MATERIAL_URL replaces it and "off" disables it. */
+const materialUrl = process.env.MATERIAL_URL || "https://kevin-arias-lizarazo.github.io/learn/";
 
 function openBrowser() {
   if (process.env.NO_BROWSER) return;
@@ -33,7 +35,12 @@ if (await alreadyRunning()) {
   openBrowser();
 } else {
   if (!process.env.DB_PATH) mkdirSync(dataDir, { recursive: true });
-  const { app } = await buildApp({ dbPath, webDir: join(import.meta.dirname, "web") });
+  const { app } = await buildApp({
+    dbPath,
+    webDir: join(import.meta.dirname, "web"),
+    materialDir: join(dirname(dbPath), "material"),
+    ...(materialUrl === "off" ? {} : { materialUrl })
+  });
   await app.listen({ port, host: "localhost" });
   console.log(`learn está abierto en ${url}`);
   console.log("Dejá esta ventana abierta mientras jugás. Para salir, cerrala.");

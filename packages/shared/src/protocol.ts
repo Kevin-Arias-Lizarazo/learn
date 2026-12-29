@@ -9,6 +9,7 @@ import {
   LESSON_SOUNDSCAPES,
   LessonCard,
 } from "./content-schema.js";
+import { SceneSource } from "./material.js";
 
 /**
  * Mobile <-> API protocol. Shapes the app sends and receives.
@@ -28,8 +29,10 @@ const ClientPredictOutputExercise = PredictOutputExercise.omit({
 });
 const ClientOrderStepsExercise = OrderStepsExercise.omit({ requires: true }); // steps arrive shuffled
 
-/** Card as the client sees it: internal `teaches` metadata stripped. */
-export const ClientLessonCard = LessonCard.omit({ teaches: true });
+/** Card as the client sees it: no `teaches`, and maybe a drawing newer than the build. */
+export const ClientLessonCard = LessonCard.omit({ teaches: true }).extend({
+  visual: z.string().optional()
+});
 export type ClientLessonCard = z.infer<typeof ClientLessonCard>;
 
 export const ClientExercise = z.discriminatedUnion("kind", [
@@ -142,6 +145,8 @@ export const LessonResponse = z.object({
   cards: z.array(ClientLessonCard).optional(),
   /** Ambient sound theme of the lesson; absent means silent. */
   soundscape: z.enum(LESSON_SOUNDSCAPES).optional(),
+  /** Drawings of these cards that came with the material, by name. */
+  scenes: z.record(SceneSource).default({}),
   exercises: z.array(ClientExercise)
 });
 export type LessonResponse = z.infer<typeof LessonResponse>;

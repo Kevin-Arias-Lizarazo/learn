@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { extname, join } from "node:path";
 import fastifyStatic from "@fastify/static";
 import Fastify, { FastifyInstance } from "fastify";
 import { createDb, Db } from "./db.js";
@@ -12,11 +14,13 @@ import {
   gradeReviewAttempt,
   getXp,
   lessonUnlocked,
-  getStageProgress
+  getStageProgress,
+  rememberOpened
 } from "./learning.js";
 import {
   answerExamQuestion,
   createOrResumeExam,
+  discardStaleExams,
   getExamState
 } from "./exam.js";
 import {
@@ -32,18 +36,46 @@ import {
   partialExamCoveredTopics,
   partialExamQuestionCount
 } from "@learn/shared";
-import { LEARN_PATH } from "@learn/content";
+import { openMaterial } from "./material.js";
 
 export interface BuildOptions {
   dbPath: string;
   /** Folder of the exported web app; without it only the API is served. */
   webDir?: string;
+  /** Folder of the downloaded material; without it only the bundled one is used. */
+  materialDir?: string;
+  /** Published folder with newer material; without it nothing is downloaded. */
+  materialUrl?: string;
+  /** Version of the app, compared with the one the material needs. */
+  appVersion?: string;
 }
+
+/** Written into the downloadable build; from the code it is the one of the app. */
+const appVersion = (): string =>
+  process.env.LEARN_APP_VERSION ??
+  JSON.parse(readFileSync(join(import.meta.dirname, "../../mobile/app.json"), "utf8")).expo.version;
+
+const IMAGE_TYPES: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
 /** Build the Fastify app with all learning routes. */
 export async function buildApp(options: BuildOptions): Promise<{ app: FastifyInstance; db: Db }> {
   const app = Fastify({ logger: false });
   const db = createDb(options.dbPath);
+  const material = openMaterial({
+    dir: options.materialDir,
+    url: options.materialUrl,
+    appVersion: options.appVersion ?? appVersion()
+  });
+  const adaptProgress = () => {
+    discardStaleExams(db, material.path);
+    rememberOpened(db, material.path);
+  };
+  adaptProgress();
+  app.addHook("onReady", async () => {
+    // In the background: the app is used with the material it already has.
+    void material.check();
+  });
+  app.addHook("onClose", async () => material.close());
 
   app.addHook("onRequest", async (_req, reply) => {
     // CORS for the Expo dev client / web preview.
@@ -55,39 +87,61 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.get("/health", async () => ({ ok: true }));
 
-  app.get("/path", async () => getPath(db));
+  app.get("/material", async () => material.state());
+
+  app.post("/material/apply", async () => {
+    material.apply();
+    adaptProgress();
+    return material.state();
+  });
+
+  app.get("/material/images/:name", async (req, reply) => {
+    const { name } = req.params as { name: string };
+    const image = await material.image(name);
+    if (!image) return reply.code(404).send({ error: "image not found" });
+    // The same name may have another picture in the next version.
+    return reply.header("Cache-Control", "no-cache").type(IMAGE_TYPES[extname(name)]!).send(image);
+  });
+
+  app.get("/path", async () => getPath(db, material.path));
 
   app.get("/stages/:stageId", async (req, reply) => {
     const { stageId } = req.params as { stageId: string };
-    const stage = LEARN_PATH.stages.find((s) => s.id === stageId);
+    const stage = material.path.stages.find((s) => s.id === stageId);
     if (!stage) return reply.code(404).send({ error: "stage not found" });
-    const path = getPath(db);
+    const path = getPath(db, material.path);
     return path.stages.find((s) => s.stageId === stageId);
   });
 
   app.get("/lessons/:lessonId", async (req, reply) => {
     const { lessonId } = req.params as { lessonId: string };
-    const lesson = pathLessons(LEARN_PATH).find((l) => l.id === lessonId);
+    const lesson = pathLessons(material.path).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
     // Strip answer fields and internal teaching metadata: the client never
     // receives correct answers, `teaches` or `requires`.
     const exercises = lesson.exercises.map(stripExercise);
     const cards = lesson.cards?.map(({ teaches: _teaches, ...card }) => card);
+    const scenes = Object.fromEntries(
+      (cards ?? []).flatMap(({ visual }) =>
+        visual && Object.hasOwn(material.scenes, visual) ? [[visual, material.scenes[visual]]] : []
+      )
+    );
     return {
       lessonId: lesson.id,
       title: lesson.title,
       summary: lesson.summary,
       ...(cards ? { cards } : {}),
       ...(lesson.soundscape ? { soundscape: lesson.soundscape } : {}),
+      scenes,
       exercises
     };
   });
 
   app.post("/lessons/:lessonId/attempts", async (req, reply) => {
     const { lessonId } = req.params as { lessonId: string };
-    const lesson = pathLessons(LEARN_PATH).find((l) => l.id === lessonId);
+    const lesson = pathLessons(material.path).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
-    if (lessonUnlocked(db, lessonId) !== true) {
+    if (lessonUnlocked(db, material.path, lessonId) !== true) {
       return reply.code(403).send({ error: "lesson locked" });
     }
 
@@ -98,7 +152,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     if (!exercise) return reply.code(404).send({ error: "exercise not in lesson" });
 
     touchStreak(db, new Date());
-    const result = gradeAnswer(db, body.data.exerciseId, body.data.answer, new Date());
+    const result = gradeAnswer(db, material.path, body.data.exerciseId, body.data.answer, new Date());
     if (!result) return reply.code(400).send({ error: "invalid answer" });
 
     // Accumulate XP: attempts carry their earned XP.
@@ -108,25 +162,26 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.post("/lessons/:lessonId/complete", async (req, reply) => {
     const { lessonId } = req.params as { lessonId: string };
-    const lesson = pathLessons(LEARN_PATH).find((l) => l.id === lessonId);
+    const lesson = pathLessons(material.path).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
-    if (lessonUnlocked(db, lessonId) !== true) {
+    if (lessonUnlocked(db, material.path, lessonId) !== true) {
       return reply.code(403).send({ error: "lesson locked" });
     }
     const body = CompleteLessonRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid body" });
-    const result = completeLesson(db, lessonId, new Date());
+    const result = completeLesson(db, material.path, lessonId, new Date());
     if (!result) return reply.code(404).send({ error: "lesson not found" });
     return result;
   });
 
-  app.get("/review", async () => ({ items: getReviewQueue(db, new Date()) }));
+  app.get("/review", async () => ({ items: getReviewQueue(db, material.path, new Date()) }));
 
   app.post("/review/attempts", async (req, reply) => {
     const body = ReviewAttemptRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid body" });
     const graded = gradeReviewAttempt(
       db,
+      material.path,
       body.data.concept,
       body.data.exerciseId,
       body.data.answer,
@@ -140,14 +195,14 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.post("/stages/:stageId/exam", async (req, reply) => {
     const { stageId } = req.params as { stageId: string };
-    const stageProgress = getStageProgress(db, stageId);
+    const stageProgress = getStageProgress(db, material.path, stageId);
     if (!stageProgress) return reply.code(404).send({ error: "stage not found" });
     if (!stageProgress.unlocked) {
       return reply.code(403).send({ error: "section locked" });
     }
     const body = ExamCreateRequest.safeParse(req.body ?? {});
     if (!body.success) return reply.code(400).send({ error: "invalid body" });
-    const stageContent = LEARN_PATH.stages.find((s) => s.id === stageId);
+    const stageContent = material.path.stages.find((s) => s.id === stageId);
     if (!stageContent) return reply.code(404).send({ error: "stage not found" });
 
     let scope: ExamScope = "section";
@@ -158,7 +213,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     if (throughTopicId !== undefined) {
       const inStage = stageContent.topics.some((topic) => topic.id === throughTopicId);
       if (!inStage) {
-        const inOtherStage = LEARN_PATH.stages.some(
+        const inOtherStage = material.path.stages.some(
           (stage) =>
             stage.id !== stageId &&
             stage.topics.some((topic) => topic.id === throughTopicId)
@@ -188,7 +243,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
       return reply.code(409).send({ error: "section complete" });
     }
 
-    const attempt = createOrResumeExam(db, stageId, new Date(), {
+    const attempt = createOrResumeExam(db, material.path, stageId, new Date(), {
       scope,
       topicIds: coveredTopicIds,
       targetQuestionCount,
@@ -202,7 +257,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.get("/exams/:examId", async (req, reply) => {
     const { examId } = req.params as { examId: string };
-    const outcome = getExamState(db, examId);
+    const outcome = getExamState(db, material.path, examId);
     if (outcome.status === "not_found") {
       return reply.code(404).send({ error: "exam not found" });
     }
@@ -215,6 +270,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     if (!body.success) return reply.code(400).send({ error: "invalid answer" });
     const outcome = answerExamQuestion(
       db,
+      material.path,
       examId,
       body.data.exerciseId,
       body.data.answer,
@@ -253,7 +309,13 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 const isMain = process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("src/server.ts");
 if (isMain) {
   const port = Number(process.env.PORT ?? 3000);
-  const { app } = await buildApp({ dbPath: process.env.DB_PATH ?? "data.db" });
+  const dbPath = process.env.DB_PATH ?? "data.db";
+  // Whoever writes the content sees theirs, unless an address is given.
+  const materialUrl = process.env.MATERIAL_URL;
+  const { app } = await buildApp({
+    dbPath,
+    ...(materialUrl ? { materialUrl, materialDir: `${dbPath}-material` } : {})
+  });
   await app.listen({ port, host: "0.0.0.0" });
   console.log(`learn API listening on http://localhost:${port}`);
 }
