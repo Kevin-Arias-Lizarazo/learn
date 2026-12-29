@@ -83,7 +83,8 @@ describe("visual implementation registry", () => {
       join(__dirname, "..", "src", "components", "visuals", "LessonVisual.tsx"),
       "utf8"
     );
-    expect(source).toContain("...SCENE_COMPONENTS");
+    // Scenes share one component; the rest have their own.
+    expect(source).toContain("<SceneVisual scene=");
     for (const id of LESSON_CARD_VISUALS) {
       if (SCENE_VISUALS.some((scene) => scene === id)) continue;
       expect(source, id).toContain(id);

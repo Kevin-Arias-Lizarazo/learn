@@ -14,6 +14,8 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   stage: StageProgress;
+  /** Version of the learning material in use. */
+  materialVersion: string;
   onOpenReview: () => void;
   onOpenRoadmap: () => void;
   onOpenExam: () => void;
@@ -21,7 +23,8 @@ interface Props {
 
 function examMenuDetail(stage: StageProgress): { detail: string; enabled: boolean } {
   const { exam } = stage;
-  if (exam.passed) {
+  // New material can add phases to a section whose exam was passed before.
+  if (exam.passed && !exam.available) {
     return { detail: `Aprobado · mejor ${exam.bestPercent}%`, enabled: false };
   }
   if (exam.openAttempt) {
@@ -47,6 +50,7 @@ export function QuickMenu({
   visible,
   onClose,
   stage,
+  materialVersion,
   onOpenReview,
   onOpenRoadmap,
   onOpenExam
@@ -84,6 +88,7 @@ export function QuickMenu({
           detail="El mapa de la galaxia: qué secciones hay y qué desbloquea cada una."
           onPress={onOpenRoadmap}
         />
+        <Text style={styles.version}>Material {materialVersion}</Text>
       </ScrollView>
     </Sheet>
   );
@@ -150,6 +155,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.xxs
   },
   soundBlock: {
+    marginTop: spacing.xs
+  },
+  version: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: "center",
     marginTop: spacing.xs
   }
 });

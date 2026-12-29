@@ -1,4 +1,3 @@
-import type { LessonCardVisual } from "@learn/shared";
 import type { TimelineBeatInput } from "../../logic/timeline";
 import type { VisualBox, VisualLayout, VisualText } from "../layout";
 import type { VisualSpec } from "../specs";
@@ -103,7 +102,7 @@ function fittingSize(text: string, width: number, wanted: number): number {
   return Math.min(wanted, Math.floor(((width - 6) / (Math.max(1, text.length) * 0.66)) * 2) / 2);
 }
 
-export function compileScene(id: LessonCardVisual, scene: Scene): CompiledScene {
+export function compileScene(id: string, scene: Scene): CompiledScene {
   const boxes = new Map<string, VisualBox>();
   const texts = new Map<string, VisualText & { late: boolean }>();
   for (const [boxId, [x, y, w, h, ...lines]] of Object.entries(scene.boxes)) {

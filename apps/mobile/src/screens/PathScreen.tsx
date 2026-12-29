@@ -12,11 +12,12 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useReducedMotion } from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { PathResponse, StageProgress, TopicProgress } from "@learn/shared";
+import type { MaterialResponse, PathResponse, StageProgress, TopicProgress } from "@learn/shared";
 import { api, ApiError } from "../api";
 import type { RootStackParamList } from "../../App";
 import { markUserGesture, playSfx } from "../audio/service";
 import { Pressable3D, Starfield } from "../components/kit";
+import { MaterialBar } from "../components/section/MaterialBar";
 import { QuickMenu } from "../components/section/QuickMenu";
 import { SectionHeader } from "../components/section/SectionHeader";
 import { Sidebar } from "../components/section/Sidebar";
@@ -29,6 +30,7 @@ import {
   topicStates,
   type TopicState
 } from "../logic/section";
+import { materialNotice } from "../logic/material";
 import { colors, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Path">;
@@ -67,6 +69,8 @@ export default function PathScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedStageId, setSelectedStageId] = useState("");
+  const [material, setMaterial] = useState<MaterialResponse | null>(null);
+  const [applying, setApplying] = useState(false);
   const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
   const [pulseKeys, setPulseKeys] = useState<Record<string, number>>({});
@@ -168,13 +172,38 @@ export default function PathScreen({ navigation, route }: Props) {
     }
   }, [applySnapshot]);
 
+  const refreshMaterial = useCallback(() => {
+    // Only a notice: without an answer the screen stays quiet.
+    api.getMaterial().then(setMaterial, () => setMaterial(null));
+  }, []);
+
+  // The API looks for new material when it starts, often while this screen opens.
+  useEffect(() => {
+    if (material?.status !== "checking") return;
+    const timer = setTimeout(refreshMaterial, 3000);
+    return () => clearTimeout(timer);
+  }, [material, refreshMaterial]);
+
+  const applyMaterial = useCallback(async () => {
+    setApplying(true);
+    try {
+      setMaterial(await api.applyMaterial());
+      await refresh();
+    } catch (e) {
+      setError(pathErrorMessage(e));
+    } finally {
+      setApplying(false);
+    }
+  }, [refresh]);
+
   // Reload progress and detect newly unlocked topics after a lesson or exam.
   useEffect(() => {
     const unsub = navigation.addListener("focus", () => {
       void refresh();
+      refreshMaterial();
     });
     return unsub;
-  }, [navigation, refresh]);
+  }, [navigation, refresh, refreshMaterial]);
 
   const closeSheet = useCallback(() => {
     setSheet(null);
@@ -316,6 +345,8 @@ export default function PathScreen({ navigation, route }: Props) {
     );
   }
 
+  const notice = materialNotice(material);
+
   return (
     <View style={styles.root} onTouchStart={markUserGesture}>
       <Starfield drift />
@@ -324,6 +355,9 @@ export default function PathScreen({ navigation, route }: Props) {
         onOpenSidebar={() => openSheet("sidebar")}
         onOpenMenu={() => openSheet("menu")}
       />
+      {notice ? (
+        <MaterialBar notice={notice} busy={applying} onApply={() => void applyMaterial()} />
+      ) : null}
 
       <ScrollView
         ref={scrollRef}
@@ -368,6 +402,7 @@ export default function PathScreen({ navigation, route }: Props) {
         visible={sheet === "menu"}
         onClose={closeSheet}
         stage={selectedStage}
+        materialVersion={path.contentVersion}
         onOpenReview={() => navigateAway(() => navigation.navigate("Review"))}
         onOpenRoadmap={() =>
           navigateAway(() => navigation.navigate("Roadmap"))

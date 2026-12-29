@@ -4,8 +4,7 @@ import { G, Path } from "react-native-svg";
 import { colors } from "../../theme";
 import { dashArray, lineLength } from "../../visuals/geometry";
 import type { VisualBox } from "../../visuals/layout";
-import { SCENES, type SceneVisualId } from "../../visuals/scenes";
-import type { Tone } from "../../visuals/scenes/scene";
+import type { CompiledScene, Tone } from "../../visuals/scenes/scene";
 import { ChangingValue, FlowLine, MovingToken } from "./MotionParts";
 import { useVisualStory, VisualStoryFrame, windowProgress } from "./story";
 import { FadeText, HaloRect, RevealRect } from "./VisualParts";
@@ -68,8 +67,7 @@ function RevealDiamond({
 }
 
 /** Draws any scene written as data. Order: boxes, lights, lines, texts, tokens. */
-function SceneVisual({ id, replayKey }: { id: SceneVisualId; replayKey: number }) {
-  const scene = SCENES[id];
+export function SceneVisual({ scene, replayKey }: { scene: CompiledScene; replayKey: number }) {
   const story = useVisualStory(scene.spec, replayKey);
   const { time, ambient } = story;
   const fading = (target: string | undefined, key: string, child: React.ReactElement) => {
@@ -180,11 +178,3 @@ function SceneVisual({ id, replayKey }: { id: SceneVisualId; replayKey: number }
     </VisualStoryFrame>
   );
 }
-
-/** One component per scene, for the registry of `LessonVisual`. */
-export const SCENE_COMPONENTS = Object.fromEntries(
-  (Object.keys(SCENES) as SceneVisualId[]).map((id) => [
-    id,
-    ({ replayKey }: { replayKey: number }) => <SceneVisual id={id} replayKey={replayKey} />
-  ])
-) as Record<SceneVisualId, React.ComponentType<{ replayKey: number }>>;

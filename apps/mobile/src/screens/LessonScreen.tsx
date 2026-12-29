@@ -466,6 +466,7 @@ export default function LessonScreen({ route, navigation }: Props) {
             lessonTitle={lesson.title}
             summary={lesson.summary}
             cards={lesson.cards}
+            scenes={lesson.scenes}
             cardIndex={cardIndex}
             onCardIndexChange={setCardIndex}
             onStartPractice={startPractice}

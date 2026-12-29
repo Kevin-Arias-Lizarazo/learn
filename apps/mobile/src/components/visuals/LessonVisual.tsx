@@ -1,9 +1,10 @@
-import React, { useState } from "react";
-import { SCENE_COMPONENTS } from "./SceneVisual";
+import React, { useMemo, useState } from "react";
+import { SceneVisual } from "./SceneVisual";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { LessonCardVisual } from "@learn/shared";
+import type { LessonCardVisual, SceneSource, SceneVisualId } from "@learn/shared";
 import { markUserGesture } from "../../audio/service";
 import { colors, radii, spacing, typography } from "../../theme";
+import { drawingFor } from "../../visuals/drawing";
 import { AlgorithmStepsVisual, ScreenOutputVisual } from "./AlgorithmVisuals";
 import {
   AlgorithmPropertiesVisual,
@@ -105,9 +106,10 @@ import {
 } from "./ObjectRelationsVisuals";
 
 type VisualComponent = React.ComponentType<{ replayKey: number }>;
+type ComponentVisualId = Exclude<LessonCardVisual, SceneVisualId>;
 
-const VISUALS: Record<LessonCardVisual, VisualComponent> = {
-  ...SCENE_COMPONENTS,
+/** Drawings of the build that are not written as data. */
+const VISUALS: Record<ComponentVisualId, VisualComponent> = {
   "parts-to-system": PartsToSystemVisual,
   "input-process-output": InputProcessOutputVisual,
   "feedback-loop": FeedbackLoopVisual,
@@ -187,13 +189,44 @@ const VISUALS: Record<LessonCardVisual, VisualComponent> = {
   "reactive-cells": ReactiveCellsVisual
 };
 
+interface Props {
+  visual: string;
+  /** Drawings that came with the lesson. */
+  scenes?: Record<string, SceneSource>;
+}
+
+/** A drawing that fails leaves its card without it, never without the lesson. */
+class DrawingBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+export function LessonVisual(props: Props) {
+  return (
+    <DrawingBoundary key={props.visual}>
+      <Drawing {...props} />
+    </DrawingBoundary>
+  );
+}
+
 /** Renders a card diagram story with replay; pause lives in the diagram frame. */
-export function LessonVisual({ visual }: { visual: LessonCardVisual }) {
+function Drawing({ visual, scenes }: Props) {
   const [replayKey, setReplayKey] = useState(0);
-  const Visual = VISUALS[visual];
+  const drawing = useMemo(() => drawingFor(visual, scenes), [visual, scenes]);
+  if (!drawing) return null;
+  const Visual = VISUALS[visual as ComponentVisualId];
   return (
     <View style={styles.wrapper}>
-      <Visual replayKey={replayKey} />
+      {drawing === "component" ? (
+        <Visual replayKey={replayKey} />
+      ) : (
+        <SceneVisual scene={drawing} replayKey={replayKey} />
+      )}
       <Pressable
         onPressIn={markUserGesture}
         onPress={() => setReplayKey((key) => key + 1)}

@@ -3,7 +3,8 @@ import type { TimelineBeatInput } from "../logic/timeline";
 import { SCENE_SPECS } from "./scenes";
 
 export interface VisualSpec {
-  id: LessonCardVisual;
+  /** Name of the drawing; material newer than the build brings its own. */
+  id: string;
   /** Accessibility description of the whole diagram. */
   label: string;
   beats: readonly TimelineBeatInput[];

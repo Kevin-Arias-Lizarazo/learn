@@ -17,7 +17,7 @@ const each = <T>(make: (scene: CompiledScene) => T): Record<SceneVisualId, T> =>
   Object.fromEntries(Object.entries(SCENES).map(([id, scene]) => [id, make(scene)])) as Record<SceneVisualId, T>;
 
 export const SCENES = Object.fromEntries(
-  Object.entries(SCENE_SOURCES).map(([id, scene]) => [id, compileScene(id as SceneVisualId, scene)])
+  Object.entries(SCENE_SOURCES).map(([id, scene]) => [id, compileScene(id, scene)])
 ) as Record<SceneVisualId, CompiledScene>;
 export const SCENE_SPECS: Record<SceneVisualId, VisualSpec> = each((scene) => scene.spec);
 export const SCENE_LAYOUTS: Record<SceneVisualId, VisualLayout> = each((scene) => scene.layout);

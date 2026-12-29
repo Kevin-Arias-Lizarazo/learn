@@ -13,7 +13,8 @@ import {
   ReviewAttemptRequest,
   ExamCreateResponse,
   ExamStateResponse,
-  ExamAnswerResponse
+  ExamAnswerResponse,
+  MaterialResponse
 } from "@learn/shared";
 
 export const API_BASE_URL: string =
@@ -52,6 +53,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getPath: () => request<PathResponse>("/path"),
+  getMaterial: () => request<MaterialResponse>("/material"),
+  applyMaterial: () => request<MaterialResponse>("/material/apply", { method: "POST", body: "{}" }),
   getLesson: (lessonId: string) => request<LessonResponse>(`/lessons/${lessonId}`),
   submitAttempt: (lessonId: string, exerciseId: string, answer: unknown) =>
     request<AttemptResponse>(`/lessons/${lessonId}/attempts`, {

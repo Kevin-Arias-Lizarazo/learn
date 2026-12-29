@@ -7,6 +7,7 @@ import { AnimatedCard } from "./kit/AnimatedCard";
 import { Pressable3D } from "./kit/Pressable3D";
 import { Reveal } from "./kit/Reveal";
 import { CardCode } from "./CardCode";
+import { LessonImage } from "./visuals/LessonImage";
 import { LessonVisual } from "./visuals/LessonVisual";
 import { MascotLine, RobotMascot } from "./mascot/RobotMascot";
 import { useMascotLine } from "./mascot/useMascotLine";
@@ -15,6 +16,8 @@ interface Props {
   lessonTitle: string;
   summary: string;
   cards?: NonNullable<LessonResponse["cards"]>;
+  /** Drawings that came with the lesson. */
+  scenes?: LessonResponse["scenes"];
   cardIndex: number;
   onCardIndexChange: (index: number) => void;
   onStartPractice: () => void;
@@ -25,6 +28,7 @@ export function TheoryPhase({
   lessonTitle,
   summary,
   cards,
+  scenes,
   cardIndex,
   onCardIndexChange,
   onStartPractice
@@ -78,7 +82,12 @@ export function TheoryPhase({
           ) : null}
           {card!.visual ? (
             <Reveal delay={motion.stagger.slow + motion.stagger.fast} slide={14} scale={0.97}>
-              <LessonVisual visual={card!.visual} />
+              <LessonVisual visual={card!.visual} scenes={scenes} />
+            </Reveal>
+          ) : null}
+          {card!.image ? (
+            <Reveal delay={motion.stagger.slow + motion.stagger.fast} slide={14}>
+              <LessonImage image={card!.image} />
             </Reveal>
           ) : null}
         </AnimatedCard>
