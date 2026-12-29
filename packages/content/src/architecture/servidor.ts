@@ -53,7 +53,7 @@ export const arqServidor: Topic = {
           options: [
             "En el teléfono de cada persona",
             "En el servidor, que es uno para todos",
-            "En la pantalla del cine",
+            "En el cartel de la boletería",
             "En los dos, sin avisarse"
           ],
           correctIndex: 1,
@@ -126,7 +126,7 @@ export const arqServidor: Topic = {
           codeTemplate: ["Pedido: guardar un turno", "Respuesta: 500", "Quiere decir: ___"],
           blanks: [
             {
-              options: ["el turno se guardó", "pedí algo que no existe", "falló el servidor"],
+              options: ["el turno se guardó", "ese turno no existe", "falló el servidor"],
               correctIndex: 2
             }
           ],
@@ -214,7 +214,7 @@ export const arqServidor: Topic = {
         {
           kind: "fill_blank",
           id: "arq-servidor-3-e3",
-          prompt: "Siguiendo el estilo de la carta, completá el pedido para ver los libros:",
+          prompt: "Siguiendo el estilo de la primera línea, completá el pedido para ver los libros:",
           codeTemplate: ["GET /socios   ver los socios", "GET /___      ver los libros"],
           blanks: [
             {
@@ -256,7 +256,7 @@ export const arqServidor: Topic = {
         {
           kind: "mc",
           id: "arq-servidor-4-e1",
-          prompt: "El carrito se guarda en la memoria de un solo servidor. Ese servidor se reinicia. ¿Qué pasa?",
+          prompt: "Los carritos se guardan en la memoria de un solo servidor. Ese servidor se reinicia. ¿Qué pasa?",
           options: [
             "Pasan solos a otro servidor",
             "Se pierden los carritos que tenía",
@@ -367,7 +367,7 @@ export const arqServidor: Topic = {
         {
           kind: "mc",
           id: "arq-servidor-5-e1",
-          prompt: "La app ya revisa que la edad sea mayor a 18. ¿Hace falta revisarlo en el servidor?",
+          prompt: "La app ya revisa que la edad sea 18 o más. ¿Hace falta revisarlo en el servidor?",
           options: [
             "Sí: se le puede hablar sin usar la app",
             "No: sería hacer el trabajo dos veces",
@@ -382,7 +382,7 @@ export const arqServidor: Topic = {
         {
           kind: "mc",
           id: "arq-servidor-5-e2",
-          prompt: "¿Qué dato NO debería aceptar el servidor tal como llega en una compra?",
+          prompt: "En una compra, ¿qué dato tiene que buscar el servidor por su cuenta, aunque la app lo mande?",
           options: [
             "El código del producto",
             "El precio del producto",
@@ -392,7 +392,7 @@ export const arqServidor: Topic = {
           correctIndex: 1,
           explanation: "El servidor lo sabe y no necesita que se lo digan. El error típico es usar el que manda la app porque ya viene calculado.",
           concept: "validar-servidor",
-          requires: ["operadores-logicos"]
+          requires: []
         },
         {
           kind: "fill_blank",

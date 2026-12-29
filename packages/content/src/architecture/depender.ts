@@ -29,9 +29,14 @@ export const arqDepender: Topic = {
             "    RETORNAR \"disco: \" + dato",
             "  FIN ACCION",
             "FIN CLASE",
+            "CLASE Pedidos",
+            "  ACCION cerrar(guardador)",
+            "    RETORNAR guardador.guardar(\"pedido 1\")",
+            "  FIN ACCION",
+            "FIN CLASE",
             "INICIO",
-            "  g <- NUEVO EnDisco()",
-            "  ESCRIBIR g.guardar(\"pedido 1\")",
+            "  pedidos <- NUEVO Pedidos()",
+            "  ESCRIBIR pedidos.cerrar(NUEVO EnDisco())",
             "FIN"
           ],
           output: ["disco: pedido 1"],
@@ -100,7 +105,7 @@ export const arqDepender: Topic = {
               correctIndex: 0
             }
           ],
-          explanation: "Para cumplir hay que ofrecer la acción con el mismo nombre. El error típico es hacer lo mismo con otra palabra: el contrato no se da cuenta.",
+          explanation: "Para cumplir hay que ofrecer la acción con el mismo nombre. El error típico es usar otra palabra: el programa avisa que falta guardar.",
           concept: "invertir-dependencia",
           requires: [
             "objeto",
@@ -346,7 +351,7 @@ export const arqDepender: Topic = {
         {
           title: "El doble de riesgo",
           text: "En una película, el doble reemplaza al actor en la escena difícil. En una prueba, una clase simple reemplaza al banco o a la base.",
-          visual: "test-cases",
+          visual: "ports-adapters",
           teaches: ["doble-prueba"]
         },
         {
@@ -467,7 +472,7 @@ export const arqDepender: Topic = {
         {
           title: "El día del montaje",
           text: "Si nadie crea sus piezas, alguien tiene que hacerlo. Se hace en un lugar, al arrancar: ahí se elige qué se enchufa con qué.",
-          visual: "process-map",
+          visual: "parts-to-system",
           teaches: ["armado"]
         },
         {

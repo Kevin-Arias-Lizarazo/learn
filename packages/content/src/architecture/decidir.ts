@@ -86,7 +86,7 @@ export const decidir: Topic = {
         {
           title: "Dentro de dos años",
           text: "Alguien va a preguntar \"¿por qué está así?\". Si no quedó escrito, o nadie se anima a tocarlo, o lo tocan sin saber qué cuidaba.",
-          visual: "version-history",
+          visual: "quality-tradeoff",
           teaches: ["registro-decision"]
         },
         {
@@ -167,7 +167,7 @@ export const decidir: Topic = {
       summary: "Se empieza con lo mínimo que cumple lo que hoy hace falta.",
       cards: [
         {
-          title: "No construyas el aeropuerto",
+          title: "No construyas un puerto",
           text: "Para una canoa no hace falta un puerto con grúas. Cada pieza que agregás hay que entenderla, instalarla y cuidarla.",
           visual: "minimum-slice",
           teaches: ["empezar-simple"]
@@ -355,7 +355,7 @@ export const decidir: Topic = {
           code: [
             "Un programa con módulos: somos cuatro",
             "Capas: las reglas se prueban solas",
-            "Base con réplica: no perder turnos",
+            "Base con réplica y respaldo: no perder turnos",
             "Cola para avisos: no frenar a nadie",
             "Contrato \"avisar\": puede cambiar la empresa"
           ],
@@ -374,15 +374,15 @@ export const decidir: Topic = {
         {
           kind: "mc",
           id: "arq-decidir-5-e1",
-          prompt: "En ese sistema de turnos para diez clínicas, ¿qué cuida que no haya dos pacientes a la misma hora?",
+          prompt: "En un sistema de turnos para diez clínicas, ¿qué cuida que no haya dos pacientes a la misma hora?",
           options: [
-            "Una regla de la lógica, en una transacción",
+            "Una regla del servidor, al guardar el turno",
             "Un control en la pantalla del paciente",
             "La cola donde esperan los avisos",
             "La réplica que copia la base"
           ],
           correctIndex: 0,
-          explanation: "Se comprueba y se guarda como un solo paso. El error típico es controlarlo solo en el teléfono: dos personas pueden tocar a la vez.",
+          explanation: "El servidor recibe todos los pedidos y rechaza el segundo. El error típico es controlarlo solo en el teléfono: dos personas pueden tocar a la vez.",
           concept: "disenar-arquitectura",
           requires: []
         },
@@ -416,7 +416,7 @@ export const decidir: Topic = {
               correctIndex: 0
             }
           ],
-          explanation: "Un equipo de cuatro no puede cuidar diez programas. El error típico es elegir un estilo sin mirar quién lo va a mantener.",
+          explanation: "Con poca gente conviene cuidar un solo programa. El error típico es elegir un estilo sin mirar quién lo va a mantener.",
           concept: "disenar-arquitectura",
           requires: []
         },

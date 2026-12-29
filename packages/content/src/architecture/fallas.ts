@@ -293,7 +293,7 @@ export const fallas: Topic = {
         },
         {
           title: "Avisar lo que importa",
-          text: "Una alarma cada cinco minutos se termina ignorando. Conviene avisar solo lo que alguien tiene que hacer algo por resolver.",
+          text: "Una alarma cada cinco minutos se termina ignorando. Conviene avisar solo cuando alguien tiene que hacer algo.",
           teaches: ["observabilidad"]
         }
       ],

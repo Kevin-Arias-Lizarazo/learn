@@ -108,7 +108,7 @@ describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
     expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
-    expect(CONTENT_VERSION).toBe("0.11.0");
+    expect(CONTENT_VERSION).toBe("0.12.0");
   });
 
   it("TGS, pseudocode, bases de algoritmos, paradigms and objects are playable in order", () => {
@@ -121,7 +121,8 @@ describe("seed content", () => {
       "stage-structures",
       "stage-functional",
       "stage-requirements",
-      "stage-architecture"
+      "stage-architecture",
+      "stage-patterns"
     ]);
     const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
     const pseudocode = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
@@ -175,47 +176,16 @@ describe("seed content", () => {
     );
   });
 
-  it("planned sections cover the remaining S5 topics with id, title, description and dependsOn", () => {
-    expect(PLANNED_STAGES).toHaveLength(1);
-    expect(PLANNED_STAGES.some((s) => s.id === "planned-algorithms")).toBe(false);
-    expect(PLANNED_STAGES.some((s) => s.id === "planned-paradigms")).toBe(false);
-    expect(PLANNED_STAGES.some((s) => s.id === "planned-data-structures")).toBe(false);
-    expect(PLANNED_STAGES.some((s) => s.id === "planned-oop")).toBe(false);
-    for (const stage of PLANNED_STAGES) {
-      expect(stage.id.length).toBeGreaterThan(0);
-      expect(stage.title.length).toBeGreaterThan(0);
-      expect(stage.description.length).toBeGreaterThan(0);
-      expect(Array.isArray(stage.dependsOn)).toBe(true);
-    }
-    const titles = PLANNED_STAGES.map((s) => s.title.toLowerCase()).join(" | ");
-    for (const keyword of [
-      "patrones de diseño"
-    ]) {
-      expect(titles).toContain(keyword);
-    }
+  it("has built the whole roadmap: nothing is only planned", () => {
+    expect(PLANNED_STAGES).toEqual([]);
+    expect(LEARN_PATH.stages.every((stage) => stage.topics.length > 0 && stageLessons(stage).length >= 50)).toBe(true);
   });
 
-  it("every planned section ultimately depends on pseudocode", () => {
-    const byId = new Map(
-      [...LEARN_PATH.stages, ...PLANNED_STAGES].map((s) => [s.id, s])
-    );
-    for (const stage of PLANNED_STAGES) {
-      const seen = new Set<string>();
-      const stack = [...stage.dependsOn];
-      let reachesPseudocode = false;
-      while (stack.length > 0) {
-        const id = stack.pop()!;
-        if (id === "stage-pseudocode") {
-          reachesPseudocode = true;
-          break;
-        }
-        if (seen.has(id)) continue;
-        seen.add(id);
-        const dep = byId.get(id);
-        if (dep) stack.push(...dep.dependsOn);
-      }
-      expect(reachesPseudocode).toBe(true);
-    }
+  it("every section after systems ultimately depends on pseudocode", () => {
+    const byId = new Map(LEARN_PATH.stages.map((stage) => [stage.id, stage]));
+    const reaches = (id: string): boolean =>
+      id === "stage-pseudocode" || (byId.get(id)?.dependsOn ?? []).some(reaches);
+    for (const stage of LEARN_PATH.stages.slice(2)) expect(reaches(stage.id), stage.id).toBe(true);
   });
 
   it("the whole roadmap branches instead of being a line", () => {

@@ -37,7 +37,7 @@ export const arqQueEs: Topic = {
           prompt: "¿Cuál de estas decisiones es de arquitectura?",
           options: [
             "Llamar total o suma a una variable",
-            "Guardar los datos en el teléfono o en un servidor",
+            "Guardar los datos en cada teléfono o en internet",
             "Poner el botón de pagar a la derecha",
             "Mostrar los precios con dos decimales"
           ],
@@ -171,12 +171,12 @@ export const arqQueEs: Topic = {
         {
           title: "El mismo pedido, dos casas",
           text: "Una cabaña y un hospital tienen puertas y camas. Se construyen distinto porque uno tiene que funcionar aunque se corte la luz.",
-          visual: "open-closed-system",
           teaches: ["atributos-calidad"]
         },
         {
           title: "Con un número",
           text: "\"Que aguante mucha gente\" no alcanza. \"2.000 personas a la vez, respondiendo en menos de un segundo\" permite elegir y comprobar.",
+          visual: "vague-to-clear",
           teaches: ["atributos-calidad"]
         }
       ],
@@ -204,7 +204,7 @@ export const arqQueEs: Topic = {
           prompt: "¿Cuál es un atributo de calidad bien escrito?",
           options: [
             "El sistema tiene que ser muy confiable",
-            "Si un servidor se cae, vuelve en 5 minutos",
+            "Si el sistema se cae, vuelve en 5 minutos",
             "El usuario puede cambiar su clave",
             "Que nunca haya ningún problema"
           ],
@@ -262,7 +262,7 @@ export const arqQueEs: Topic = {
         {
           kind: "mc",
           id: "arq-que-es-4-e1",
-          prompt: "Pedir la clave en cada pantalla hace el sistema más seguro. ¿Qué se paga?",
+          prompt: "Pedir la clave y además un código del teléfono hace el ingreso más seguro. ¿Qué se paga?",
           options: [
             "Guarda menos datos",
             "Se vuelve menos seguro",
@@ -370,7 +370,7 @@ export const arqQueEs: Topic = {
         {
           kind: "mc",
           id: "arq-que-es-5-e3",
-          prompt: "Un dibujo mezcla personas, servidores, clases y variables. ¿Cuál es el problema?",
+          prompt: "Un dibujo mezcla personas, módulos, clases y variables. ¿Cuál es el problema?",
           options: [
             "Le faltan colores",
             "Tiene muy pocas cajas",

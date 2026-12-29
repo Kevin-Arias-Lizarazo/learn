@@ -38,7 +38,7 @@ export const mensajes: Topic = {
           options: [
             "Saber si queda stock",
             "Calcular el total a pagar",
-            "Comprobar que el pago entró",
+            "Saber si el descuento vale",
             "Mandar el correo con el resumen"
           ],
           correctIndex: 3,
@@ -237,7 +237,7 @@ export const mensajes: Topic = {
         {
           kind: "mc",
           id: "arq-mensajes-3-e2",
-          prompt: "¿En qué se diferencia de una cola común con un solo grupo que atiende?",
+          prompt: "¿Qué diferencia hay entre publicar para suscriptos y dejar mensajes en una cola común?",
           options: [
             "Los mensajes salen en orden inverso",
             "Nadie puede recibir mensajes",
@@ -302,12 +302,12 @@ export const mensajes: Topic = {
         {
           title: "Por qué se repite",
           text: "Si no llegó la confirmación, se manda de nuevo. Quizá el primero sí había llegado. Es normal, y hay que estar preparado.",
-          visual: "retry-wait",
-          teaches: ["idempotencia", "reintentos"]
+          teaches: ["idempotencia"]
         },
         {
           title: "Idempotente",
           text: "Una operación es idempotente si repetirla no cambia el resultado. \"Poner el estado en enviado\" lo es. \"Sumar 100\" no.",
+          visual: "set-unique",
           teaches: ["idempotencia"]
         },
         {
@@ -401,7 +401,7 @@ export const mensajes: Topic = {
         {
           title: "La noticia viaja",
           text: "Te mudaste y avisaste. El banco ya lo sabe; el club, todavía no. Por unos días hay dos direcciones tuyas. Después coinciden.",
-          visual: "feedback-loop",
+          visual: "message-queue",
           teaches: ["consistencia-eventual"]
         },
         {

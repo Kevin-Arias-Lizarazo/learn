@@ -7,7 +7,7 @@ export const ARCHITECTURE_SCENES = {
     draws: ["compromiso", "atributos-calidad"],
     boxes: {
       d: [100, 6, 120, 38, "guardar 2 copias"],
-      a: [10, 72, 142, 38, "rapidez", "a:="],
+      a: [10, 72, 142, 38, "leer", "a:="],
       b: [10, 122, 142, 38, "si uno se cae", "b:="],
       c: [168, 72, 142, 38, "costo", "c:="],
       e: [168, 122, 142, 38, "mantener iguales", "e:="]
@@ -15,7 +15,7 @@ export const ARCHITECTURE_SCENES = {
     note: "toda decisión da algo y quita algo",
     beats: [
       beat("Una decisión: tener dos copias de los datos.", show("d", "primaryBright")),
-      beat("¿Qué se gana?", show("a b"), together(set("a", "mejora", "success"), set("b", "sigue andando", "success"))),
+      beat("¿Qué se gana?", show("a b"), together(set("a", "más rápido", "success"), set("b", "sigue andando", "success"))),
       beat("¿Y qué se paga?", show("c e"), together(set("c", "sube", "danger"), set("e", "más trabajo", "danger"))),
       beat("No hay opción gratis: se elige qué importa más.", keep("d", "primaryBright"))
     ]
@@ -25,11 +25,23 @@ export const ARCHITECTURE_SCENES = {
     draws: ["acoplamiento", "modulo"],
     boxes: { p: [14, 66, 84, 50, "precios"], g: [122, 66, 70, 50, "puerta"], a: [222, 10, 88, 40, "carrito"], b: [222, 71, 88, 40, "ticket"], c: [222, 132, 88, 40, "informes"] },
     beats: [
-      beat("Tres módulos usan precios.", show("p", "primaryBright"), show("a b c"), together(link("p.top", "a.left"), link("p.right", "b.left"), link("p.bottom", "c.left"))),
+      beat("Tres módulos usan precios.", show("p", "primaryBright"), show("a b c"), together(link("a.left", "p.top"), link("b.left", "p.right"), link("c.left", "p.bottom"))),
       beat("Precios cambia por dentro, y los tres se rompen.", light("p", "warning"), light("a b c", "danger")),
-      beat("Se pone una puerta: lo único que ven.", fade("p.top>a.left p.right>b.left p.bottom>c.left", 0), show("g", "success"), link("p.right", "g.left", "success"), together(link("g.top", "a.left", "success"), link("g.right", "b.left", "success"), link("g.bottom", "c.left", "success"))),
+      beat("Se pone una puerta: lo único que ven.", fade("a.left>p.top b.left>p.right c.left>p.bottom", 0), show("g", "success"), link("g.left", "p.right", "success"), together(link("a.left", "g.top", "success"), link("b.left", "g.right", "success"), link("c.left", "g.bottom", "success"))),
       beat("Precios vuelve a cambiar.", light("p", "warning")),
       beat("La puerta sigue igual: nadie más se entera.", keep("g"))
+    ]
+  },
+  "dependency-cycle": {
+    label: "Diagrama: ventas usa a stock, stock usa a compras y compras usa a ventas; al sacar lo común a un cuarto módulo la vuelta se corta",
+    draws: ["ciclo-dependencias"],
+    boxes: { v: [116, 6, 88, 38, "ventas"], s: [222, 76, 88, 38, "stock"], c: [10, 76, 88, 38, "compras"], p: [116, 140, 88, 38, "productos"] },
+    beats: [
+      beat("Tres módulos que se usan.", show("v s c"), link("v.right", "s.top"), link("s.left", "c.right")),
+      beat("Compras usa a ventas: volvimos al principio.", link("c.top", "v.left", "danger")),
+      beat("Tocar uno puede romper a los tres.", light("v s c", "danger")),
+      beat("Lo que comparten se saca a otro módulo.", show("p", "success"), fade("c.top>v.left", 0), together(link("c.bottom", "p.left", "success"), link("s.bottom", "p.right", "success"))),
+      beat("Ya no hay vuelta: las flechas terminan.", keep("p"))
     ]
   },
   "layers-call": {
@@ -56,15 +68,15 @@ export const ARCHITECTURE_SCENES = {
     ]
   },
   "invert-dependency": {
-    label: "Diagrama: primero Pedidos depende de MySQL; después los dos dependen de un contrato llamado Guardador, y MySQL se puede cambiar por otro",
+    label: "Diagrama: primero Pedidos depende de la base de datos; después los dos dependen de un contrato llamado Guardador, y la base se puede cambiar por otra",
     draws: ["invertir-dependencia", "contrato"],
-    boxes: { p: [16, 20, 96, 46, "Pedidos"], m: [208, 20, 96, 46, "MySQL"], k: [104, 118, 112, 46, "CONTRATO", "Guardador"] },
+    boxes: { p: [16, 20, 96, 46, "Pedidos"], m: [208, 20, 96, 46, "la base"], k: [104, 118, 112, 46, "CONTRATO", "Guardador"] },
     beats: [
-      beat("Pedidos usa directamente a MySQL.", show("p m"), link("p.right", "m.left", "danger")),
-      beat("Si MySQL cambia, Pedidos se rompe.", light("m", "danger"), light("p", "danger")),
+      beat("Pedidos usa directamente la base.", show("p m"), link("p.right", "m.left", "danger")),
+      beat("Si la base cambia, Pedidos se rompe.", light("m", "danger"), light("p", "danger")),
       beat("Aparece un contrato: qué hace falta guardar.", fade("p.right>m.left", 0), show("k", "primaryBright")),
       beat("Pedidos conoce solo el contrato.", link("p.bottom", "k.left")),
-      beat("Y es MySQL quien tiene que cumplirlo.", link("m.bottom", "k.right", "success"), keep("k", "primaryBright"))
+      beat("Y es la base quien tiene que cumplirlo.", link("m.bottom", "k.right", "success"), keep("k", "primaryBright"))
     ]
   },
   "ports-adapters": {
@@ -75,8 +87,8 @@ export const ARCHITECTURE_SCENES = {
     beats: [
       beat("En el centro, las reglas del negocio.", show("c", "primaryBright")),
       beat("A un lado, quienes piden cosas.", show("w m"), together(link("w.right", [108, 72]), link("m.right", [108, 116]))),
-      beat("Al otro, lo que el centro necesita.", show("d", "success"), link([212, 72], "d.left", "success")),
-      beat("Para probar se enchufa memoria en vez de base.", show("t", "warning"), fade("d", 0.3), link([212, 116], "t.left", "warning"), keep("t", "warning"))
+      beat("Al otro, lo que el centro necesita.", show("d", "success"), link("d.left", [212, 72], "success")),
+      beat("Para probar se enchufa memoria en vez de base.", show("t", "warning"), fade("d", 0.3), link("t.left", [212, 116], "warning"), keep("t", "warning"))
     ]
   },
   "client-server": {
@@ -162,7 +174,7 @@ export const ARCHITECTURE_SCENES = {
     beats: [
       beat("Tres se suscriben a un canal.", show("c", "primaryBright"), show("s m i"), together(link("c.top", "s.left"), link("c.right", "m.left"), link("c.bottom", "i.left"))),
       beat("Ventas publica un aviso. No sabe quién escucha.", show("v"), link("v.right", "c.left", "warning"), light("c", "warning")),
-      beat("Cada suscriptor recibe su copia.", together(light("s", "success"), light("m", "success"), light("i", "success"))),
+      beat("Cada suscripto recibe su copia.", together(light("s", "success"), light("m", "success"), light("i", "success"))),
       beat("Para sumar a otro, ventas no se toca.", keep("v", "accent"))
     ]
   },

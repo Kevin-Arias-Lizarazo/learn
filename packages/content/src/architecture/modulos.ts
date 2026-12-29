@@ -116,7 +116,7 @@ export const arqModulos: Topic = {
             "Que ventas es el más importante",
             "Que faltaban módulos en el sistema",
             "Que la fecha estaba mal escrita",
-            "Que conocían detalles de ventas"
+            "Que otros conocían detalles de ventas"
           ],
           correctIndex: 3,
           explanation: "Dependían de algo interno. El error típico es verlo como mala suerte y no como un hilo que se puede cortar.",
@@ -141,7 +141,7 @@ export const arqModulos: Topic = {
         {
           kind: "predict_output",
           id: "arq-modulos-2-e3",
-          prompt: "Caja usa el dato de adentro de Producto. Cuenta cuántas clases hay que tocar si precio pasa a llamarse valor:",
+          prompt: "Caja usa precio, un dato de Producto. La lista tiene las clases que habría que tocar si precio cambiara de nombre. ¿Qué muestra?",
           code: [
             "CLASE Producto",
             "  precio <- 100",
@@ -216,10 +216,10 @@ export const arqModulos: Topic = {
         {
           kind: "mc",
           id: "arq-modulos-3-e1",
-          prompt: "El módulo de pagos cambió de banco y nadie más tuvo que tocar nada. ¿Por qué?",
+          prompt: "Ventas usa el módulo de pagos. Pagos cambió de banco y ventas no se tocó. ¿Por qué?",
           options: [
             "El banco nuevo es más rápido",
-            "Los otros módulos no usan pagos",
+            "Ventas ya no necesita cobrar",
             "Su interfaz quedó igual",
             "Se avisó a todo el equipo"
           ],
@@ -351,12 +351,12 @@ export const arqModulos: Topic = {
     {
       id: "arq-modulos-5",
       title: "Dar vueltas en círculo",
-      summary: "Un ciclo es cuando dos módulos se necesitan entre sí.",
+      summary: "Hay un ciclo cuando, siguiendo las flechas, volvés al mismo módulo.",
       cards: [
         {
           title: "El huevo y la gallina",
           text: "A usa a B y B usa a A. No se puede probar uno sin el otro, ni entender uno sin el otro. En la práctica son uno solo.",
-          visual: "feedback-loop",
+          visual: "dependency-cycle",
           teaches: ["ciclo-dependencias"]
         },
         {

@@ -483,6 +483,25 @@ function renderIcon(kind: IconKind, color: string): React.ReactNode {
           <Path d="M31 8a10 10 0 0 0-10 13L8 34l6 6 13-13a10 10 0 0 0 13-10l-6 5-7-7Z" {...stroke} />
         </>
       );
+    case "bell":
+      return (
+        <>
+          <Path d="M12 34V22a12 12 0 0 1 24 0v12l4 3H8Z" {...stroke} />
+          <Path d="M20 41h8M24 7v3" {...stroke} />
+        </>
+      );
+    case "plug":
+      return (
+        <>
+          <Path d="M17 8v10M31 8v10M12 18h24v6a12 12 0 0 1-24 0ZM24 36v7" {...stroke} />
+        </>
+      );
+    case "undo":
+      return (
+        <>
+          <Path d="M10 20h20a10 10 0 0 1 0 20H18M10 20l9-9M10 20l9 9" {...stroke} />
+        </>
+      );
     case "chain":
       return (
         <>

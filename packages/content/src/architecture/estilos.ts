@@ -14,8 +14,8 @@ export const estilos: Topic = {
         {
           title: "Una casa con todo",
           text: "Cocina, baño y dormitorio bajo un mismo techo. Ir de uno a otro es rápido. Eso es un monolito, y no es una mala palabra.",
-          visual: "monolith-split",
-          teaches: ["monolito", "microservicios"]
+          visual: "nested-subsystems",
+          teaches: ["monolito"]
         },
         {
           title: "Lo bueno",
@@ -36,7 +36,7 @@ export const estilos: Topic = {
           id: "arq-estilos-1-e1",
           prompt: "Un equipo de tres personas arranca una app para clínicas. ¿Por qué suele convenir un monolito?",
           options: [
-            "Es más simple de instalar y de probar",
+            "Porque es más simple de instalar y probar",
             "Porque nunca va a tener errores",
             "Porque no necesita módulos adentro",
             "Porque aguanta cualquier cantidad de gente"
@@ -240,8 +240,8 @@ export const estilos: Topic = {
         {
           title: "Del pasillo a la avenida",
           text: "Hablar con alguien en tu cuarto es seguro y rápido. Por teléfono se puede cortar. Separar programas cambia el cuarto por el teléfono.",
-          visual: "retry-wait",
-          teaches: ["costo-red", "reintentos"]
+          visual: "client-server",
+          teaches: ["costo-red"]
         },
         {
           title: "Los números se suman",
@@ -258,7 +258,7 @@ export const estilos: Topic = {
         },
         {
           title: "Fallas a medias",
-          text: "Dentro de un programa, o anda todo o no anda nada. Con la red, un servicio puede estar caído y los demás no. Hay que pensar cada caso.",
+          text: "Si un programa se apaga, se apaga entero. Con la red, un servicio puede estar caído y los demás no. Hay que pensar cada caso.",
           teaches: ["costo-red"]
         }
       ],
@@ -329,12 +329,12 @@ export const estilos: Topic = {
         {
           title: "Preguntas antes de separar",
           text: "¿Qué problema tenemos hoy? ¿Se arregla ordenando adentro? ¿Tenemos gente para cuidar varios programas funcionando?",
-          visual: "quality-tradeoff",
           teaches: ["cuando-separar"]
         },
         {
           title: "Buenas razones",
           text: "Una parte necesita mucha más fuerza. Equipos que se frenan. Algo que tiene que seguir andando aunque lo demás se caiga.",
+          visual: "monolith-split",
           teaches: ["cuando-separar"]
         },
         {

@@ -153,6 +153,7 @@ export const SCENE_VISUALS = [
   // Architecture
   "quality-tradeoff",
   "coupling-change",
+  "dependency-cycle",
   "layers-call",
   "layer-swap",
   "invert-dependency",
@@ -165,7 +166,23 @@ export const SCENE_VISUALS = [
   "message-queue",
   "publish-subscribe",
   "retry-wait",
-  "load-balance"
+  "load-balance",
+  // Design patterns
+  "factory-make",
+  "builder-steps",
+  "single-instance",
+  "strategy-swap",
+  "observer-notify",
+  "adapter-plug",
+  "facade-door",
+  "decorator-wrap",
+  "proxy-guard",
+  "command-undo",
+  "state-switch",
+  "composite-tree",
+  "template-steps",
+  "chain-pass",
+  "iterator-walk"
 ] as const;
 export type SceneVisualId = (typeof SCENE_VISUALS)[number];
 

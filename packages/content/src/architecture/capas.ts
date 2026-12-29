@@ -173,12 +173,12 @@ export const arqCapas: Topic = {
         {
           title: "Una sola dirección",
           text: "La pantalla conoce a las reglas. Las reglas no saben si hay una pantalla, una app o una prueba del otro lado.",
-          visual: "layer-swap",
-          teaches: ["regla-capas", "cambio-capa"]
+          teaches: ["regla-capas"]
         },
         {
           title: "Atajos que salen caros",
           text: "Si la pantalla lee los datos directo, se saltea las reglas. Un día la regla cambia, y esa pantalla sigue mostrando lo viejo.",
+          visual: "layers-call",
           teaches: ["regla-capas"]
         },
         {
@@ -193,9 +193,9 @@ export const arqCapas: Topic = {
         {
           kind: "mc",
           id: "arq-capas-3-e1",
-          prompt: "Para apurarse, una pantalla lee la base de datos sin pasar por las reglas. ¿Qué riesgo hay?",
+          prompt: "Para apurarse, una pantalla lee los datos guardados sin pasar por las reglas. ¿Qué riesgo hay?",
           options: [
-            "Que la base de datos se llene antes",
+            "Que los datos ocupen más lugar",
             "Que muestre algo que las reglas no permiten",
             "Que la pantalla cambie de color",
             "Que las reglas se borren solas"
@@ -260,13 +260,13 @@ export const arqCapas: Topic = {
       cards: [
         {
           title: "Del archivo a la base",
-          text: "Hoy se guarda en un archivo y mañana en una base de datos. Si la capa ofrece lo mismo, las reglas ni se enteran.",
+          text: "Hoy se guarda en un archivo y mañana en una base de datos: un programa hecho para guardar y buscar. Si la capa ofrece lo mismo, las reglas ni se enteran.",
           visual: "layer-swap",
           teaches: ["cambio-capa"]
         },
         {
           title: "Mientras la puerta sea igual",
-          text: "Las dos clases responden guardar y buscar. Quien las usa escribe siempre lo mismo.",
+          text: "EnLista ofrece guardar y cuantas. Si otra clase ofrece esas dos acciones, solo se cambia la línea donde se crea.",
           code: [
             "CLASE EnLista",
             "  PRIVADO cosas <- []",
@@ -350,7 +350,6 @@ export const arqCapas: Topic = {
         {
           title: "Pisos vacíos",
           text: "A veces un pedido pasa por cuatro capas y ninguna hace nada: solo lo mandan a la de abajo. Eso es trabajo sin beneficio.",
-          visual: "black-box",
           teaches: ["limites-capas"]
         },
         {
@@ -361,6 +360,7 @@ export const arqCapas: Topic = {
         {
           title: "Por tema y por capa",
           text: "En sistemas grandes se suele partir primero por tema, como ventas y envíos, y adentro de cada tema usar capas.",
+          visual: "nested-subsystems",
           teaches: ["limites-capas"]
         }
       ],

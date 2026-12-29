@@ -14,12 +14,12 @@ export const datosArq: Topic = {
         {
           title: "La libreta y la cabeza",
           text: "Lo que está en la memoria del programa se va cuando se apaga. La base de datos es la libreta: queda escrito.",
-          visual: "black-box",
           teaches: ["base-datos"]
         },
         {
           title: "No es solo un archivo",
           text: "Deja que muchos lean y escriban a la vez, busca rápido entre millones y cuida que los datos cumplan reglas.",
+          visual: "layer-swap",
           teaches: ["base-datos"]
         },
         {
@@ -91,7 +91,7 @@ export const datosArq: Topic = {
         },
         {
           title: "Señalar sin copiar",
-          text: "El pedido guarda el número del cliente, no su nombre ni su dirección. Esa columna que señala a otra tabla es una clave foránea.",
+          text: "El pedido guarda el número del cliente, no su nombre ni su teléfono. Esa columna que señala a otra tabla es una clave foránea.",
           code: [
             "clientes            pedidos",
             "nro  nombre         nro  cliente",
@@ -102,7 +102,7 @@ export const datosArq: Topic = {
         },
         {
           title: "Por qué no copiar",
-          text: "Si Ana se muda, se cambia en un lugar. Con su dirección copiada en 40 pedidos, alguna copia va a quedar vieja.",
+          text: "Si Ana cambia de teléfono, se cambia en un lugar. Con su teléfono copiado en 40 pedidos, alguna copia va a quedar vieja.",
           teaches: ["clave-foranea"]
         }
       ],
@@ -116,7 +116,7 @@ export const datosArq: Topic = {
           options: [
             "El nombre y el apellido juntos",
             "La fecha de nacimiento",
-            "El número de legajo, único para cada uno",
+            "El número de documento",
             "El curso al que va"
           ],
           correctIndex: 2,
@@ -252,7 +252,7 @@ export const datosArq: Topic = {
       cards: [
         {
           title: "Dos copias distintas",
-          text: "Una réplica es otra máquina con los mismos datos al momento. Un respaldo es una foto de cómo estaba todo ayer.",
+          text: "Una réplica es otra máquina con los mismos datos, casi al instante. Un respaldo es una foto de cómo estaba todo ayer.",
           visual: "quality-tradeoff",
           teaches: ["replica-respaldo"]
         },

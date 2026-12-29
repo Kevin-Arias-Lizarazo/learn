@@ -15,7 +15,7 @@ Monorepo pnpm:
 
 ## El camino (etapas)
 
-Etapas jugables (por ahora las nueve primeras). Cada etapa es una sección con un camino de temas, y cada tema tiene sus fases (una fase es una lección):
+Etapas jugables (por ahora las diez). Cada etapa es una sección con un camino de temas, y cada tema tiene sus fases (una fase es una lección):
 
 1. **Sistemas y TGS** (`stage-tgs`)
 2. **Pseudocódigo** (`stage-pseudocode`) — depende de TGS (`dependsOn: ["stage-tgs"]`)
@@ -26,6 +26,7 @@ Etapas jugables (por ahora las nueve primeras). Cada etapa es una sección con u
 7. **Programación funcional** (`stage-functional`) — depende de Paradigmas de programación (`dependsOn: ["stage-paradigms"]`)
 8. **Requerimientos y procesos** (`stage-requirements`) — depende de Pseudocódigo (`dependsOn: ["stage-pseudocode"]`)
 9. **Arquitecturas** (`stage-architecture`) — depende de Estructuras de datos, Programación orientada a objetos y Requerimientos y procesos (`dependsOn: ["stage-structures", "stage-objects", "stage-requirements"]`)
+10. **Patrones de diseño** (`stage-patterns`) — depende de Arquitecturas (`dependsOn: ["stage-architecture"]`)
 
 Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`), con su propio `dependsOn` en grafo: arquitecturas y patrones de diseño. Estructuras de datos depende de `stage-algorithms`; orientada a objetos y funcional dependen de `stage-paradigms`; el resto de las planificadas depende eventualmente de pseudocódigo.
 

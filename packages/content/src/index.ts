@@ -8,8 +8,9 @@ import { stageStructures } from "./structures/index.js";
 import { stageFunctional } from "./functional/index.js";
 import { stageRequirements } from "./requirements/index.js";
 import { stageArchitecture } from "./architecture/index.js";
+import { stagePatterns } from "./patterns/index.js";
 
-export const CONTENT_VERSION = "0.11.0";
+export const CONTENT_VERSION = "0.12.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
@@ -23,23 +24,14 @@ export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures, stageFunctional, stageRequirements, stageArchitecture]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures, stageFunctional, stageRequirements, stageArchitecture, stagePatterns]
 });
 
 /**
- * Roadmap: planned sections that are not built yet. Shown in the roadmap
- * screen as locked future steps so learners see where the path goes.
- * Every section ultimately depends on pseudocode; the graph branches and
- * rejoins instead of being a single line.
+ * Sections announced on the roadmap before they are built, shown as locked
+ * future steps. Every section is built today; add the next ones here.
  */
-export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
-  {
-    id: "planned-patterns",
-    title: "Patrones de diseño",
-    description: "Soluciones reutilizables a problemas comunes de diseño de software.",
-    dependsOn: ["stage-architecture"]
-  }
-]);
+export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([]);
 
 // Fail loudly at load time if the authored playable + planned graph is broken.
 validateStageGraph([...LEARN_PATH.stages, ...PLANNED_STAGES]);

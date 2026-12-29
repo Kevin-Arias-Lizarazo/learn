@@ -65,7 +65,10 @@ export type IconKind =
   | "cylinder"
   | "split"
   | "mail"
-  | "wrench";
+  | "wrench"
+  | "bell"
+  | "plug"
+  | "undo";
 
 /** Topic ids of the algorithms section, keyed before keyword matching. */
 const ALGO_TOPIC_ICONS: Record<string, IconKind> = {
@@ -169,13 +172,28 @@ const ARCHITECTURE_TOPIC_ICONS: Record<string, IconKind> = {
   "arq-decidir": "compass"
 };
 
+/** Topic ids of the patterns section. */
+const PATTERN_TOPIC_ICONS: Record<string, IconKind> = {
+  "pat-que-es": "stars",
+  "pat-crear": "factory",
+  "pat-estrategia": "steps",
+  "pat-observador": "bell",
+  "pat-conectar": "plug",
+  "pat-envolver": "nested",
+  "pat-comando": "undo",
+  "pat-estado": "loop",
+  "pat-recorrer": "tree",
+  "pat-combinar": "puzzle"
+};
+
 const OWN_ICONS: Record<string, IconKind> = {
   ...PARADIGM_TOPIC_ICONS,
   ...OBJECT_TOPIC_ICONS,
   ...STRUCTURE_TOPIC_ICONS,
   ...FUNCTIONAL_TOPIC_ICONS,
   ...REQUIREMENT_TOPIC_ICONS,
-  ...ARCHITECTURE_TOPIC_ICONS
+  ...ARCHITECTURE_TOPIC_ICONS,
+  ...PATTERN_TOPIC_ICONS
 };
 
 /** Deterministic icon choice from the topic name, falling back to its position. */
