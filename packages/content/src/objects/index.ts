@@ -10,7 +10,7 @@ import { polimorfismo } from "./polimorfismo.js";
 import { contratos } from "./contratos.js";
 import { diseno } from "./diseno.js";
 
-/** Stage 5: Programación orientada a objetos. One file per topic. */
+/** Stage 6: Programación orientada a objetos. One file per topic. */
 export const stageObjects: Stage = {
   id: "stage-objects",
   title: "Programación orientada a objetos",

@@ -29,7 +29,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 446,
+      difficulty: 496,
       exercises: [
         {
           kind: "mc",
@@ -108,7 +108,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 447,
+      difficulty: 497,
       exercises: [
         {
           kind: "mc",
@@ -184,7 +184,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 448,
+      difficulty: 498,
       exercises: [
         {
           kind: "mc",
@@ -270,7 +270,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 449,
+      difficulty: 499,
       exercises: [
         {
           kind: "mc",
@@ -366,10 +366,15 @@ export const decidir: Topic = {
           text: "Sin servicios separados, sin caché, sin varias bases. Quedan anotados junto con la señal que haría volver a pensarlo.",
           visual: "layers-call",
           teaches: ["disenar-arquitectura"]
+        },
+        {
+          title: "Lo que construiste",
+          text: "Empezaste con un ESCRIBIR y ahora diseñás sistemas. Cada herramienta sirve para algo, y ninguna reemplaza a la pregunta de siempre: ¿qué necesita la gente?",
+          teaches: ["disenar-arquitectura"]
         }
       ],
       soundscape: "orbit",
-      difficulty: 450,
+      difficulty: 500,
       exercises: [
         {
           kind: "mc",

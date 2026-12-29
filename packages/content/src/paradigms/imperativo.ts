@@ -40,7 +40,7 @@ export const imperativo: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 156,
+      difficulty: 206,
       exercises: [
         {
           kind: "mc",
@@ -131,7 +131,7 @@ export const imperativo: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 157,
+      difficulty: 207,
       exercises: [
         {
           kind: "mc",
@@ -236,7 +236,7 @@ export const imperativo: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 158,
+      difficulty: 208,
       exercises: [
         {
           kind: "predict_output",
@@ -354,7 +354,7 @@ export const imperativo: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 159,
+      difficulty: 209,
       exercises: [
         {
           kind: "mc",
@@ -451,7 +451,7 @@ export const imperativo: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 160,
+      difficulty: 210,
       exercises: [
         {
           kind: "mc",

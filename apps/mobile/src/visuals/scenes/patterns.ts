@@ -2,6 +2,54 @@ import { beat, fade, keep, light, link, row, send, set, show, together, write, t
 
 /** Design patterns section. */
 export const PATTERN_SCENES = {
+  "pattern-parts": {
+    label: "Diagrama: un patrón tiene cuatro partes: el nombre, el problema que dice cuándo sirve, la solución que dice qué objetos hay y el costo",
+    draws: ["partes-patron"],
+    boxes: {
+      n: [110, 8, 100, 38, "nombre"],
+      p: [6, 76, 84, 62, "problema", "cuándo", "sirve"],
+      s: [118, 76, 84, 62, "solución", "qué objetos", "hay"],
+      c: [230, 76, 84, 62, "costo", "qué se", "complica"]
+    },
+    note: "la receta es la misma en cualquier programa",
+    beats: [
+      beat("Todo empieza en un problema que se repite.", show("p", "warning")),
+      beat("La solución dice qué objetos hay y cómo se hablan.", link("p.right", "s.left"), show("s", "success")),
+      beat("Y siempre trae un costo.", link("s.right", "c.left", "danger"), show("c", "danger")),
+      beat("El nombre junta todo en una palabra.", show("n", "primaryBright"), light("p s c"))
+    ]
+  },
+  "pattern-worth": {
+    label: "Diagrama: usar un patrón hace más fácil cambiar y probar una parte, pero suma piezas; si nada cambia, solo queda el costo",
+    draws: ["patron-de-mas"],
+    boxes: {
+      d: [100, 6, 120, 38, "usar un patrón"],
+      a: [10, 72, 142, 38, "cambiar una parte", "a:="],
+      b: [10, 122, 142, 38, "probarla sola", "b:="],
+      c: [168, 72, 142, 38, "piezas", "c:="],
+      e: [168, 122, 142, 38, "leer el programa", "e:="]
+    },
+    note: "conviene si hay algo que cambia seguido",
+    beats: [
+      beat("Una decisión: usar un patrón acá.", show("d", "primaryBright")),
+      beat("Lo que se gana.", show("a b"), set("a", "más fácil", "success"), set("b", "más fácil", "success")),
+      beat("Lo que se paga.", show("c e"), set("c", "más", "danger"), set("e", "más largo", "danger")),
+      beat("Si nada cambia, solo queda el costo.", fade("a b"), keep("c e", "danger"))
+    ]
+  },
+  "offline-commands": {
+    label: "Diagrama: sin señal, la app anota mandar foto y borrar nota en una cola; cuando vuelve la señal se hacen en ese orden",
+    draws: ["comando-cola"],
+    boxes: { t: [8, 64, 66, 50, "app"], x: [96, 38, 112, 40, "a:="], y: [96, 100, 112, 40, "b:="], w: [248, 64, 64, 50, "internet"] },
+    note: "primero la que llegó primero",
+    beats: [
+      beat("No hay señal: la app no puede mandar nada.", show("t"), show("x y")),
+      beat("Anota cada orden para después.", light("t"), set("a", "mandar foto", "accent"), set("b", "borrar nota", "accent")),
+      beat("Vuelve la señal y se hace la primera.", show("w", "success"), together(set("a", ""), send("foto", ["x.right", "w.top"], "success"))),
+      beat("Después, la segunda.", together(set("b", ""), send("nota", ["y.right", "w.bottom"], "success"))),
+      beat("Quien vacía la cola solo les pide: hacer.", keep("w", "success"))
+    ]
+  },
   "factory-make": {
     label: "Diagrama: el programa pide un transporte para el mar; la fábrica elige la clase Barco, crea el objeto y lo entrega",
     draws: ["fabrica"],

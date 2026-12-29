@@ -45,7 +45,7 @@ export const contratos: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 241,
+      difficulty: 291,
       exercises: [
         {
           kind: "mc",
@@ -158,7 +158,7 @@ export const contratos: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 242,
+      difficulty: 292,
       exercises: [
         {
           kind: "mc",
@@ -277,7 +277,7 @@ export const contratos: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 243,
+      difficulty: 293,
       exercises: [
         {
           kind: "mc",
@@ -421,7 +421,7 @@ export const contratos: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 244,
+      difficulty: 294,
       exercises: [
         {
           kind: "mc",
@@ -530,7 +530,7 @@ export const contratos: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 245,
+      difficulty: 295,
       exercises: [
         {
           kind: "mc",

@@ -29,7 +29,7 @@ export const arqQueEs: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 401,
+      difficulty: 451,
       exercises: [
         {
           kind: "mc",
@@ -105,7 +105,7 @@ export const arqQueEs: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 402,
+      difficulty: 452,
       exercises: [
         {
           kind: "mc",
@@ -181,7 +181,7 @@ export const arqQueEs: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 403,
+      difficulty: 453,
       exercises: [
         {
           kind: "mc",
@@ -257,7 +257,7 @@ export const arqQueEs: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 404,
+      difficulty: 454,
       exercises: [
         {
           kind: "mc",
@@ -337,7 +337,7 @@ export const arqQueEs: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 405,
+      difficulty: 455,
       exercises: [
         {
           kind: "mc",

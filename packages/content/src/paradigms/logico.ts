@@ -32,7 +32,7 @@ export const logico: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 181,
+      difficulty: 231,
       exercises: [
         {
           kind: "mc",
@@ -107,7 +107,7 @@ export const logico: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 182,
+      difficulty: 232,
       exercises: [
         {
           kind: "mc",
@@ -200,7 +200,7 @@ export const logico: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 183,
+      difficulty: 233,
       exercises: [
         {
           kind: "predict_output",
@@ -275,7 +275,7 @@ export const logico: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 184,
+      difficulty: 234,
       exercises: [
         {
           kind: "mc",
@@ -358,7 +358,7 @@ export const logico: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 185,
+      difficulty: 235,
       exercises: [
         {
           kind: "mc",

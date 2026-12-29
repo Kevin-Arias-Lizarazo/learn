@@ -425,11 +425,11 @@ describe("paradigmas: estructura de la sección", () => {
     expect(new Set(exerciseIds).size).toBe(exerciseIds.length);
   });
 
-  it("keeps difficulty rising from 151 to 200 and has a soundscape on every phase", () => {
+  it("keeps difficulty rising from 201 to 250 and has a soundscape on every phase", () => {
     getLessons().forEach((lesson, index) => {
-      expect(lesson.difficulty, lesson.id).toBe(151 + index);
-      expect(lesson.difficulty, lesson.id).toBeGreaterThanOrEqual(151);
-      expect(lesson.difficulty, lesson.id).toBeLessThanOrEqual(200);
+      expect(lesson.difficulty, lesson.id).toBe(201 + index);
+      expect(lesson.difficulty, lesson.id).toBeGreaterThanOrEqual(201);
+      expect(lesson.difficulty, lesson.id).toBeLessThanOrEqual(250);
       expect(lesson.soundscape, lesson.id).toBeDefined();
     });
   });

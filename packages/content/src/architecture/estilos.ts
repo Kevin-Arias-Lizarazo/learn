@@ -29,7 +29,7 @@ export const estilos: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 431,
+      difficulty: 481,
       exercises: [
         {
           kind: "mc",
@@ -104,7 +104,7 @@ export const estilos: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 432,
+      difficulty: 482,
       exercises: [
         {
           kind: "mc",
@@ -176,7 +176,7 @@ export const estilos: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 433,
+      difficulty: 483,
       exercises: [
         {
           kind: "mc",
@@ -263,7 +263,7 @@ export const estilos: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 434,
+      difficulty: 484,
       exercises: [
         {
           kind: "predict_output",
@@ -344,7 +344,7 @@ export const estilos: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 435,
+      difficulty: 485,
       exercises: [
         {
           kind: "mc",

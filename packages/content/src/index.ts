@@ -10,12 +10,15 @@ import { stageRequirements } from "./requirements/index.js";
 import { stageArchitecture } from "./architecture/index.js";
 import { stagePatterns } from "./patterns/index.js";
 
-export const CONTENT_VERSION = "0.12.0";
+export const CONTENT_VERSION = "0.13.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
  * Stages are authored data validated against the shared Zod schema, so a
  * content mistake fails loudly at load time instead of in the app.
+ *
+ * The order goes from one instruction to a whole system: write programs, organize
+ * their data, organize their code, decide what to build and design it.
  *
  * Every stage here is playable. Each section lives in its own folder with one file per topic and an index
  * that orders the topics.
@@ -24,7 +27,7 @@ export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures, stageFunctional, stageRequirements, stageArchitecture, stagePatterns]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageStructures, stageParadigms, stageObjects, stageFunctional, stagePatterns, stageRequirements, stageArchitecture]
 });
 
 /**

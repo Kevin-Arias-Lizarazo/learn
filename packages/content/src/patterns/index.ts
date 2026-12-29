@@ -10,12 +10,12 @@ import { patEstado } from "./estado.js";
 import { patRecorrer } from "./recorrer-pat.js";
 import { patCombinar } from "./combinar.js";
 
-/** Stage 10: Patrones de diseño. One file per topic. */
+/** Stage 8: Patrones de diseño. One file per topic. */
 export const stagePatterns: Stage = {
   id: "stage-patterns",
   title: "Patrones de diseño",
   description:
     "Soluciones con nombre para problemas que se repiten: crear, conectar y coordinar objetos sin enredarlos.",
-  dependsOn: ["stage-architecture"],
+  dependsOn: ["stage-objects", "stage-structures"],
   topics: [patQueEs, patCrear, patEstrategia, patObservador, patConectar, patEnvolver, patComando, patEstado, patRecorrer, patCombinar]
 };

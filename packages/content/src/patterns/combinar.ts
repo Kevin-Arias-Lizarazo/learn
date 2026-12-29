@@ -29,7 +29,7 @@ export const patCombinar: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 496,
+      difficulty: 396,
       exercises: [
         {
           kind: "mc",
@@ -139,7 +139,7 @@ export const patCombinar: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 497,
+      difficulty: 397,
       exercises: [
         {
           kind: "mc",
@@ -245,7 +245,7 @@ export const patCombinar: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 498,
+      difficulty: 398,
       exercises: [
         {
           kind: "mc",
@@ -301,7 +301,7 @@ export const patCombinar: Topic = {
         {
           title: "Todo parece un clavo",
           text: "Con un martillo nuevo, todo parece un clavo. Pasa con los patrones: el síntoma es una clase que nadie sabe para qué está.",
-          visual: "quality-tradeoff",
+          visual: "pattern-worth",
           teaches: ["abuso-patrones"]
         },
         {
@@ -316,7 +316,7 @@ export const patCombinar: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 499,
+      difficulty: 399,
       exercises: [
         {
           kind: "mc",
@@ -390,13 +390,13 @@ export const patCombinar: Topic = {
           teaches: ["disenar-con-patrones"]
         },
         {
-          title: "Lo que construiste",
-          text: "Empezaste con un ESCRIBIR y ahora diseñás sistemas. Cada herramienta sirve para algo, y ninguna reemplaza a la pregunta de siempre: ¿qué necesita la gente?",
+          title: "Lo que sigue",
+          text: "Ya sabés ordenar un programa por dentro. Falta averiguar qué necesita la gente y repartir un sistema entero en partes.",
           teaches: ["disenar-con-patrones"]
         }
       ],
       soundscape: "orbit",
-      difficulty: 500,
+      difficulty: 400,
       exercises: [
         {
           kind: "mc",

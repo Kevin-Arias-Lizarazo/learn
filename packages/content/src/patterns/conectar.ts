@@ -29,7 +29,7 @@ export const patConectar: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 471,
+      difficulty: 371,
       exercises: [
         {
           kind: "mc",
@@ -121,12 +121,12 @@ export const patConectar: Topic = {
         },
         {
           title: "Si cambia el banco",
-          text: "Se escribe otro adaptador con la misma acción cobrar. El programa ni se entera. Es el adaptador que viste con los puertos, en arquitectura.",
+          text: "Se escribe otro adaptador con la misma acción cobrar. El resto del programa ni se entera.",
           teaches: ["adaptador-codigo"]
         }
       ],
       soundscape: "terminal",
-      difficulty: 472,
+      difficulty: 372,
       exercises: [
         {
           kind: "predict_output",
@@ -252,7 +252,7 @@ export const patConectar: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 473,
+      difficulty: 373,
       exercises: [
         {
           kind: "mc",
@@ -348,7 +348,7 @@ export const patConectar: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 474,
+      difficulty: 374,
       exercises: [
         {
           kind: "predict_output",
@@ -477,7 +477,7 @@ export const patConectar: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 475,
+      difficulty: 375,
       exercises: [
         {
           kind: "mc",

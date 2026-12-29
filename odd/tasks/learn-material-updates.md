@@ -38,3 +38,5 @@ The downloaded app keeps profile and progress on the computer and gets its mater
 
 - **L1** (user): "solo una duda a donde se supone que apunta la build de pc si no hay porque el chiste es que se pudiera extender agregando sin rehacer builds"
 - **L2** (user): the text of S2, then the choices of S3.
+
+- **L3** (user): "ahora ordena las secciones segun lo que tu consideres es necesario para aprender lo siguiente". Order: systems, pseudocode, algorithms, structures, paradigms, objects, functional, patterns, requirements, architecture. Published as material 0.13.0.

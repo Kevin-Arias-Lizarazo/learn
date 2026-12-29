@@ -49,7 +49,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 416,
+      difficulty: 466,
       exercises: [
         {
           kind: "mc",
@@ -165,7 +165,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 417,
+      difficulty: 467,
       exercises: [
         {
           kind: "predict_output",
@@ -279,7 +279,7 @@ export const arqDepender: Topic = {
       cards: [
         {
           title: "Puertos y adaptadores",
-          text: "Un puerto es un contrato del centro: \"guardar un turno\". Un adaptador es la pieza que lo cumple con algo real: una base, un archivo, una memoria.",
+          text: "Un puerto es un contrato del centro: \"guardar un turno\". Un adaptador, como el de los patrones, lo cumple con algo real: una base, un archivo, una memoria.",
           visual: "ports-adapters",
           teaches: ["puertos-adaptadores"]
         },
@@ -295,7 +295,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 418,
+      difficulty: 468,
       exercises: [
         {
           kind: "mc",
@@ -390,7 +390,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 419,
+      difficulty: 469,
       exercises: [
         {
           kind: "mc",
@@ -509,7 +509,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 420,
+      difficulty: 470,
       exercises: [
         {
           kind: "order_steps",

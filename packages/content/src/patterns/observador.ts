@@ -29,7 +29,7 @@ export const patObservador: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 466,
+      difficulty: 366,
       exercises: [
         {
           kind: "mc",
@@ -125,7 +125,7 @@ export const patObservador: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 467,
+      difficulty: 367,
       exercises: [
         {
           kind: "predict_output",
@@ -290,7 +290,7 @@ export const patObservador: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 468,
+      difficulty: 368,
       exercises: [
         {
           kind: "mc",
@@ -403,7 +403,7 @@ export const patObservador: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 469,
+      difficulty: 369,
       exercises: [
         {
           kind: "mc",
@@ -477,9 +477,9 @@ export const patObservador: Topic = {
       cards: [
         {
           title: "Primos hermanos",
-          text: "En la arquitectura viste publicar y suscribir. Es la misma idea en grande: con un canal en el medio, ni siquiera se conocen.",
+          text: "Un canal es alguien en el medio: ventas le deja un aviso y él lo reparte entre los suscriptos. Quien avisa y quien escucha ni siquiera se conocen.",
           visual: "publish-subscribe",
-          teaches: ["observador-canal"]
+          teaches: ["observador-canal", "publicar-suscribir"]
         },
         {
           title: "Diferencias",
@@ -493,20 +493,20 @@ export const patObservador: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 470,
+      difficulty: 370,
       exercises: [
         {
           kind: "mc",
           id: "pat-observador-5-e1",
           prompt: "Un gráfico se redibuja cuando cambia una lista del mismo programa. ¿Qué alcanza?",
           options: [
-            "Una cola entre dos servidores",
+            "Una cola entre dos programas",
             "Un observador",
             "Un canal en otra máquina",
             "Un respaldo cada noche"
           ],
           correctIndex: 1,
-          explanation: "Todo pasa en el mismo lugar y al instante. El error típico es traer una pieza de red para algo de adentro.",
+          explanation: "Todo pasa en el mismo lugar y al instante. El error típico es traer una pieza que une programas distintos para algo de adentro.",
           concept: "observador-canal",
           requires: []
         },
@@ -515,7 +515,7 @@ export const patObservador: Topic = {
           id: "pat-observador-5-e2",
           prompt: "¿Quién guarda la lista de interesados en un observador?",
           options: [
-            "Un servidor aparte",
+            "Un programa aparte",
             "Cada observador",
             "El objeto observado",
             "La pantalla"

@@ -38,7 +38,7 @@ export const eventos: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 186,
+      difficulty: 236,
       exercises: [
         {
           kind: "mc",
@@ -123,7 +123,7 @@ export const eventos: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 187,
+      difficulty: 237,
       exercises: [
         {
           kind: "order_steps",
@@ -238,7 +238,7 @@ export const eventos: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 188,
+      difficulty: 238,
       exercises: [
         {
           kind: "mc",
@@ -335,7 +335,7 @@ export const eventos: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 189,
+      difficulty: 239,
       exercises: [
         {
           kind: "mc",
@@ -449,7 +449,7 @@ export const eventos: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 190,
+      difficulty: 240,
       exercises: [
         {
           kind: "mc",

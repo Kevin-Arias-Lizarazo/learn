@@ -29,7 +29,7 @@ export const patEstado: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 486,
+      difficulty: 386,
       exercises: [
         {
           kind: "mc",
@@ -131,7 +131,7 @@ export const patEstado: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 487,
+      difficulty: 387,
       exercises: [
         {
           kind: "predict_output",
@@ -253,7 +253,7 @@ export const patEstado: Topic = {
           title: "Las flechas",
           text: "Creado puede pasar a pagado o a cancelado. Enviado no puede volver a creado. Lo que no tiene flecha, no se puede.",
           visual: "order-states",
-          teaches: ["estado-cambios"]
+          teaches: ["estado-cambios", "estados"]
         },
         {
           title: "Cada estado dice qué sigue",
@@ -288,7 +288,7 @@ export const patEstado: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 488,
+      difficulty: 388,
       exercises: [
         {
           kind: "predict_output",
@@ -377,7 +377,7 @@ export const patEstado: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 489,
+      difficulty: 389,
       exercises: [
         {
           kind: "mc",
@@ -451,7 +451,7 @@ export const patEstado: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 490,
+      difficulty: 390,
       exercises: [
         {
           kind: "mc",

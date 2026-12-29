@@ -50,7 +50,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 151,
+      difficulty: 201,
       exercises: [
         {
           kind: "mc",
@@ -143,7 +143,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 152,
+      difficulty: 202,
       exercises: [
         {
           kind: "fill_blank",
@@ -262,7 +262,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 153,
+      difficulty: 203,
       exercises: [
         {
           kind: "mc",
@@ -349,7 +349,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 154,
+      difficulty: 204,
       exercises: [
         {
           kind: "mc",
@@ -457,7 +457,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 155,
+      difficulty: 205,
       exercises: [
         {
           kind: "mc",

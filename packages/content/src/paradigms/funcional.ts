@@ -41,7 +41,7 @@ export const funcional: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 176,
+      difficulty: 226,
       exercises: [
         {
           kind: "mc",
@@ -149,7 +149,7 @@ export const funcional: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 177,
+      difficulty: 227,
       exercises: [
         {
           kind: "mc",
@@ -250,7 +250,7 @@ export const funcional: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 178,
+      difficulty: 228,
       exercises: [
         {
           kind: "mc",
@@ -375,7 +375,7 @@ export const funcional: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 179,
+      difficulty: 229,
       exercises: [
         {
           kind: "mc",
@@ -491,7 +491,7 @@ export const funcional: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 180,
+      difficulty: 230,
       exercises: [
         {
           kind: "predict_output",

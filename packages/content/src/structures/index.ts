@@ -10,7 +10,7 @@ import { conjuntos } from "./conjuntos.js";
 import { arboles } from "./arboles.js";
 import { elegir } from "./elegir.js";
 
-/** Stage 6: Estructuras de datos. One file per topic. */
+/** Stage 4: Estructuras de datos. One file per topic. */
 export const stageStructures: Stage = {
   id: "stage-structures",
   title: "Estructuras de datos",

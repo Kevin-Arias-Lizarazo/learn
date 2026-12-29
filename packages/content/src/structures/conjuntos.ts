@@ -39,7 +39,7 @@ export const conjuntos: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 286,
+      difficulty: 186,
       exercises: [
         {
           kind: "predict_output",
@@ -134,7 +134,7 @@ export const conjuntos: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 287,
+      difficulty: 187,
       exercises: [
         {
           kind: "predict_output",
@@ -249,7 +249,7 @@ export const conjuntos: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 288,
+      difficulty: 188,
       exercises: [
         {
           kind: "mc",
@@ -362,7 +362,7 @@ export const conjuntos: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 289,
+      difficulty: 189,
       exercises: [
         {
           kind: "predict_output",
@@ -492,7 +492,7 @@ export const conjuntos: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 290,
+      difficulty: 190,
       exercises: [
         {
           kind: "mc",

@@ -29,7 +29,7 @@ export const patQueEs: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 451,
+      difficulty: 351,
       exercises: [
         {
           kind: "mc",
@@ -98,7 +98,7 @@ export const patQueEs: Topic = {
         {
           title: "Problema y solución",
           text: "El problema dice cuándo sirve. La solución dice qué objetos hay y cómo se hablan, sin atarse a un programa en particular.",
-          visual: "need-to-feature",
+          visual: "pattern-parts",
           teaches: ["partes-patron"]
         },
         {
@@ -108,7 +108,7 @@ export const patQueEs: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 452,
+      difficulty: 352,
       exercises: [
         {
           kind: "mc",
@@ -185,7 +185,7 @@ export const patQueEs: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 453,
+      difficulty: 353,
       exercises: [
         {
           kind: "mc",
@@ -251,7 +251,7 @@ export const patQueEs: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 454,
+      difficulty: 354,
       exercises: [
         {
           kind: "mc",
@@ -307,7 +307,7 @@ export const patQueEs: Topic = {
         {
           title: "Un camión para el pan",
           text: "Podés ir a comprar pan en camión. Llegás igual, pero gastás más y no estacionás. Un patrón de más es eso.",
-          visual: "quality-tradeoff",
+          visual: "pattern-worth",
           teaches: ["patron-de-mas"]
         },
         {
@@ -322,7 +322,7 @@ export const patQueEs: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 455,
+      difficulty: 355,
       exercises: [
         {
           kind: "mc",

@@ -31,7 +31,7 @@ export const elegir: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 196,
+      difficulty: 246,
       exercises: [
         {
           kind: "mc",
@@ -136,7 +136,7 @@ export const elegir: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 197,
+      difficulty: 247,
       exercises: [
         {
           kind: "mc",
@@ -237,7 +237,7 @@ export const elegir: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 198,
+      difficulty: 248,
       exercises: [
         {
           kind: "mc",
@@ -341,7 +341,7 @@ export const elegir: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 199,
+      difficulty: 249,
       exercises: [
         {
           kind: "mc",
@@ -438,7 +438,7 @@ export const elegir: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 200,
+      difficulty: 250,
       exercises: [
         {
           kind: "mc",

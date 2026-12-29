@@ -46,7 +46,7 @@ export const acciones: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 211,
+      difficulty: 261,
       exercises: [
         {
           kind: "mc",
@@ -169,7 +169,7 @@ export const acciones: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 212,
+      difficulty: 262,
       exercises: [
         {
           kind: "predict_output",
@@ -295,7 +295,7 @@ export const acciones: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 213,
+      difficulty: 263,
       exercises: [
         {
           kind: "mc",
@@ -405,7 +405,7 @@ export const acciones: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 214,
+      difficulty: 264,
       exercises: [
         {
           kind: "mc",
@@ -543,7 +543,7 @@ export const acciones: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 215,
+      difficulty: 265,
       exercises: [
         {
           kind: "mc",

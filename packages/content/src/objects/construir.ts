@@ -45,7 +45,7 @@ export const construir: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 216,
+      difficulty: 266,
       exercises: [
         {
           kind: "mc",
@@ -150,7 +150,7 @@ export const construir: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 217,
+      difficulty: 267,
       exercises: [
         {
           kind: "fill_blank",
@@ -272,7 +272,7 @@ export const construir: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 218,
+      difficulty: 268,
       exercises: [
         {
           kind: "mc",
@@ -400,7 +400,7 @@ export const construir: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 219,
+      difficulty: 269,
       exercises: [
         {
           kind: "mc",
@@ -533,7 +533,7 @@ export const construir: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 220,
+      difficulty: 270,
       exercises: [
         {
           kind: "predict_output",

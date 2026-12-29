@@ -38,7 +38,7 @@ export const vectores: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 256,
+      difficulty: 156,
       exercises: [
         {
           kind: "mc",
@@ -128,7 +128,7 @@ export const vectores: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 257,
+      difficulty: 157,
       exercises: [
         {
           kind: "mc",
@@ -218,7 +218,7 @@ export const vectores: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 258,
+      difficulty: 158,
       exercises: [
         {
           kind: "mc",
@@ -309,7 +309,7 @@ export const vectores: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 259,
+      difficulty: 159,
       exercises: [
         {
           kind: "predict_output",
@@ -412,7 +412,7 @@ export const vectores: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 260,
+      difficulty: 160,
       exercises: [
         {
           kind: "predict_output",

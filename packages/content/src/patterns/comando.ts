@@ -48,7 +48,7 @@ export const patComando: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 481,
+      difficulty: 381,
       exercises: [
         {
           kind: "mc",
@@ -172,7 +172,7 @@ export const patComando: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 482,
+      difficulty: 382,
       exercises: [
         {
           kind: "predict_output",
@@ -258,7 +258,7 @@ export const patComando: Topic = {
         {
           title: "Guardar para cuando haya señal",
           text: "Sin internet, la app anota \"mandar foto\" y \"borrar nota\". Cuando vuelve la señal, las hace en orden.",
-          visual: "message-queue",
+          visual: "offline-commands",
           teaches: ["comando-cola"]
         },
         {
@@ -294,7 +294,7 @@ export const patComando: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 483,
+      difficulty: 383,
       exercises: [
         {
           kind: "mc",
@@ -425,7 +425,7 @@ export const patComando: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 484,
+      difficulty: 384,
       exercises: [
         {
           kind: "mc",
@@ -525,7 +525,7 @@ export const patComando: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 485,
+      difficulty: 385,
       exercises: [
         {
           kind: "mc",

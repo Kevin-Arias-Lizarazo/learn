@@ -38,7 +38,7 @@ export const mapas: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 281,
+      difficulty: 181,
       exercises: [
         {
           kind: "predict_output",
@@ -131,7 +131,7 @@ export const mapas: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 282,
+      difficulty: 182,
       exercises: [
         {
           kind: "predict_output",
@@ -252,7 +252,7 @@ export const mapas: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 283,
+      difficulty: 183,
       exercises: [
         {
           kind: "predict_output",
@@ -353,7 +353,7 @@ export const mapas: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 284,
+      difficulty: 184,
       exercises: [
         {
           kind: "predict_output",
@@ -448,7 +448,7 @@ export const mapas: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 285,
+      difficulty: 185,
       exercises: [
         {
           kind: "predict_output",

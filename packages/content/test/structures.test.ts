@@ -15,7 +15,7 @@ checkSection({
     "Árboles y grafos",
     "Elegir la estructura"
   ],
-  firstDifficulty: 251,
+  firstDifficulty: 151,
   pieces: [
     [/\bVECTOR\b/, "vector"],
     [/\]\[/, "matriz"],

@@ -51,7 +51,7 @@ export const comparar: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 191,
+      difficulty: 241,
       exercises: [
         {
           kind: "mc",
@@ -160,7 +160,7 @@ export const comparar: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 192,
+      difficulty: 242,
       exercises: [
         {
           kind: "mc",
@@ -265,7 +265,7 @@ export const comparar: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 193,
+      difficulty: 243,
       exercises: [
         {
           kind: "mc",
@@ -372,7 +372,7 @@ export const comparar: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 194,
+      difficulty: 244,
       exercises: [
         {
           kind: "mc",
@@ -470,7 +470,7 @@ export const comparar: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 195,
+      difficulty: 245,
       exercises: [
         {
           kind: "mc",

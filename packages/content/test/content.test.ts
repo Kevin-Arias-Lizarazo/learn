@@ -108,21 +108,21 @@ describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
     expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
-    expect(CONTENT_VERSION).toBe("0.12.0");
+    expect(CONTENT_VERSION).toBe("0.13.0");
   });
 
-  it("TGS, pseudocode, bases de algoritmos, paradigms and objects are playable in order", () => {
+  it("puts each section after the ones it needs", () => {
     expect(LEARN_PATH.stages.map((s) => s.id)).toEqual([
       "stage-tgs",
       "stage-pseudocode",
       "stage-algorithms",
+      "stage-structures",
       "stage-paradigms",
       "stage-objects",
-      "stage-structures",
       "stage-functional",
+      "stage-patterns",
       "stage-requirements",
-      "stage-architecture",
-      "stage-patterns"
+      "stage-architecture"
     ]);
     const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
     const pseudocode = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
@@ -133,6 +133,22 @@ describe("seed content", () => {
     expect(algorithms.dependsOn).toEqual(["stage-pseudocode"]);
     expect(paradigms.dependsOn).toEqual(["stage-algorithms"]);
     expect(LEARN_PATH.stages.find((s) => s.id === "stage-objects")!.dependsOn).toEqual(["stage-paradigms"]);
+    const needs = Object.fromEntries(LEARN_PATH.stages.map((s) => [s.id, s.dependsOn]));
+    expect(needs["stage-structures"]).toEqual(["stage-algorithms"]);
+    expect(needs["stage-functional"]).toEqual(["stage-paradigms"]);
+    expect(needs["stage-patterns"]).toEqual(["stage-objects", "stage-structures"]);
+    expect(needs["stage-requirements"]).toEqual(["stage-pseudocode"]);
+    expect(needs["stage-architecture"]).toEqual(["stage-patterns", "stage-requirements"]);
+  });
+
+  it("numbers the difficulty from 1 to 500 along the path", () => {
+    const lessons = LEARN_PATH.stages.flatMap((s) => s.topics.flatMap((t) => t.lessons));
+    expect(lessons.map((l) => l.difficulty)).toEqual(lessons.map((_, i) => i + 1));
+  });
+
+  it("design patterns never lean on architecture, which comes later", () => {
+    const patterns = LEARN_PATH.stages.find((s) => s.id === "stage-patterns")!;
+    expect(JSON.stringify(patterns)).not.toMatch(/arquitectura|servidor|puerto/i);
   });
 
   it("groups phases into topics with an id, title, description and at least one lesson each", () => {

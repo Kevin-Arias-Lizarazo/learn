@@ -15,7 +15,7 @@ checkSection({
     "Árboles, recorridos y cadenas",
     "Combinar y decidir"
   ],
-  firstDifficulty: 451,
+  firstDifficulty: 351,
   pieces: [],
   prose: true
 });

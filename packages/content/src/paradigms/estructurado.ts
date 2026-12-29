@@ -43,7 +43,7 @@ export const estructurado: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 161,
+      difficulty: 211,
       exercises: [
         {
           kind: "mc",
@@ -142,7 +142,7 @@ export const estructurado: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 162,
+      difficulty: 212,
       exercises: [
         {
           kind: "mc",
@@ -250,7 +250,7 @@ export const estructurado: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 163,
+      difficulty: 213,
       exercises: [
         {
           kind: "mc",
@@ -351,7 +351,7 @@ export const estructurado: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 164,
+      difficulty: 214,
       exercises: [
         {
           kind: "mc",
@@ -464,7 +464,7 @@ export const estructurado: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 165,
+      difficulty: 215,
       exercises: [
         {
           kind: "mc",

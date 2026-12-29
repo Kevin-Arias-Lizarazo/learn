@@ -43,7 +43,7 @@ export const declarativo: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 166,
+      difficulty: 216,
       exercises: [
         {
           kind: "mc",
@@ -153,7 +153,7 @@ export const declarativo: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 167,
+      difficulty: 217,
       exercises: [
         {
           kind: "mc",
@@ -252,7 +252,7 @@ export const declarativo: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 168,
+      difficulty: 218,
       exercises: [
         {
           kind: "fill_blank",
@@ -358,7 +358,7 @@ export const declarativo: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 169,
+      difficulty: 219,
       exercises: [
         {
           kind: "mc",
@@ -459,7 +459,7 @@ export const declarativo: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 170,
+      difficulty: 220,
       exercises: [
         {
           kind: "mc",

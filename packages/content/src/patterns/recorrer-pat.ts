@@ -55,7 +55,7 @@ export const patRecorrer: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 491,
+      difficulty: 391,
       exercises: [
         {
           kind: "predict_output",
@@ -223,7 +223,7 @@ export const patRecorrer: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 492,
+      difficulty: 392,
       exercises: [
         {
           kind: "predict_output",
@@ -346,7 +346,7 @@ export const patRecorrer: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 493,
+      difficulty: 393,
       exercises: [
         {
           kind: "predict_output",
@@ -496,7 +496,7 @@ export const patRecorrer: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 494,
+      difficulty: 394,
       exercises: [
         {
           kind: "mc",
@@ -583,7 +583,7 @@ export const patRecorrer: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 495,
+      difficulty: 395,
       exercises: [
         {
           kind: "mc",

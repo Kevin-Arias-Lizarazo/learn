@@ -46,7 +46,7 @@ export const herencia: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 231,
+      difficulty: 281,
       exercises: [
         {
           kind: "mc",
@@ -179,7 +179,7 @@ export const herencia: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 232,
+      difficulty: 282,
       exercises: [
         {
           kind: "mc",
@@ -294,7 +294,7 @@ export const herencia: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 233,
+      difficulty: 283,
       exercises: [
         {
           kind: "predict_output",
@@ -447,7 +447,7 @@ export const herencia: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 234,
+      difficulty: 284,
       exercises: [
         {
           kind: "mc",
@@ -585,7 +585,7 @@ export const herencia: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 235,
+      difficulty: 285,
       exercises: [
         {
           kind: "mc",

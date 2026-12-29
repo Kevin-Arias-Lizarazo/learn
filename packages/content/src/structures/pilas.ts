@@ -38,7 +38,7 @@ export const pilas: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 271,
+      difficulty: 171,
       exercises: [
         {
           kind: "predict_output",
@@ -135,7 +135,7 @@ export const pilas: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 272,
+      difficulty: 172,
       exercises: [
         {
           kind: "predict_output",
@@ -243,7 +243,7 @@ export const pilas: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 273,
+      difficulty: 173,
       exercises: [
         {
           kind: "predict_output",
@@ -332,7 +332,7 @@ export const pilas: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 274,
+      difficulty: 174,
       exercises: [
         {
           kind: "predict_output",
@@ -441,7 +441,7 @@ export const pilas: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 275,
+      difficulty: 175,
       exercises: [
         {
           kind: "mc",

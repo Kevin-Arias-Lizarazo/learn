@@ -29,7 +29,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 251,
+      difficulty: 151,
       exercises: [
         {
           kind: "mc",
@@ -108,7 +108,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 252,
+      difficulty: 152,
       exercises: [
         {
           kind: "mc",
@@ -191,7 +191,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 253,
+      difficulty: 153,
       exercises: [
         {
           kind: "mc",
@@ -288,7 +288,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 254,
+      difficulty: 154,
       exercises: [
         {
           kind: "mc",
@@ -366,7 +366,7 @@ export const queEs: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 255,
+      difficulty: 155,
       exercises: [
         {
           kind: "mc",

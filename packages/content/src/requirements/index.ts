@@ -10,7 +10,7 @@ import { reqDatos } from "./datos.js";
 import { reqPriorizar } from "./priorizar.js";
 import { reqAcompanar } from "./acompanar.js";
 
-/** Stage 8: Requerimientos y procesos. One file per topic. */
+/** Stage 9: Requerimientos y procesos. One file per topic. */
 export const stageRequirements: Stage = {
   id: "stage-requirements",
   title: "Requerimientos y procesos",

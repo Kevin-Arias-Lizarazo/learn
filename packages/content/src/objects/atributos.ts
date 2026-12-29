@@ -41,7 +41,7 @@ export const atributos: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 206,
+      difficulty: 256,
       exercises: [
         {
           kind: "mc",
@@ -144,7 +144,7 @@ export const atributos: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 207,
+      difficulty: 257,
       exercises: [
         {
           kind: "predict_output",
@@ -272,7 +272,7 @@ export const atributos: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 208,
+      difficulty: 258,
       exercises: [
         {
           kind: "mc",
@@ -402,7 +402,7 @@ export const atributos: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 209,
+      difficulty: 259,
       exercises: [
         {
           kind: "predict_output",
@@ -515,7 +515,7 @@ export const atributos: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 210,
+      difficulty: 260,
       exercises: [
         {
           kind: "predict_output",

@@ -39,7 +39,7 @@ export const listasDinamicas: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 261,
+      difficulty: 161,
       exercises: [
         {
           kind: "predict_output",
@@ -147,7 +147,7 @@ export const listasDinamicas: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 262,
+      difficulty: 162,
       exercises: [
         {
           kind: "predict_output",
@@ -241,7 +241,7 @@ export const listasDinamicas: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 263,
+      difficulty: 163,
       exercises: [
         {
           kind: "mc",
@@ -336,7 +336,7 @@ export const listasDinamicas: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 264,
+      difficulty: 164,
       exercises: [
         {
           kind: "order_steps",
@@ -472,7 +472,7 @@ export const listasDinamicas: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 265,
+      difficulty: 165,
       exercises: [
         {
           kind: "mc",

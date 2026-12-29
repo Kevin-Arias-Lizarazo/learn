@@ -29,7 +29,7 @@ export const patEnvolver: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 476,
+      difficulty: 376,
       exercises: [
         {
           kind: "mc",
@@ -117,7 +117,7 @@ export const patEnvolver: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 477,
+      difficulty: 377,
       exercises: [
         {
           kind: "predict_output",
@@ -255,7 +255,7 @@ export const patEnvolver: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 478,
+      difficulty: 378,
       exercises: [
         {
           kind: "predict_output",
@@ -361,7 +361,7 @@ export const patEnvolver: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 479,
+      difficulty: 379,
       exercises: [
         {
           kind: "mc",
@@ -463,7 +463,7 @@ export const patEnvolver: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 480,
+      difficulty: 380,
       exercises: [
         {
           kind: "predict_output",

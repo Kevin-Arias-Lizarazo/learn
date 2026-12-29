@@ -50,7 +50,7 @@ export const diseno: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 246,
+      difficulty: 296,
       exercises: [
         {
           kind: "mc",
@@ -167,7 +167,7 @@ export const diseno: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 247,
+      difficulty: 297,
       exercises: [
         {
           kind: "mc",
@@ -290,7 +290,7 @@ export const diseno: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 248,
+      difficulty: 298,
       exercises: [
         {
           kind: "mc",
@@ -410,7 +410,7 @@ export const diseno: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 249,
+      difficulty: 299,
       exercises: [
         {
           kind: "mc",
@@ -517,12 +517,12 @@ export const diseno: Topic = {
         },
         {
           title: "Lo que sigue",
-          text: "Estas ideas vuelven en arquitectura y en patrones de diseño, donde se combinan para armar sistemas grandes.",
+          text: "Estas ideas vuelven en patrones de diseño y en arquitecturas, donde se combinan para armar sistemas grandes.",
           teaches: ["repaso-objetos"]
         }
       ],
       soundscape: "orbit",
-      difficulty: 250,
+      difficulty: 300,
       exercises: [
         {
           kind: "mc",

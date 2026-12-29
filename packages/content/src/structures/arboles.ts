@@ -38,7 +38,7 @@ export const arboles: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 291,
+      difficulty: 191,
       exercises: [
         {
           kind: "mc",
@@ -145,7 +145,7 @@ export const arboles: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 292,
+      difficulty: 192,
       exercises: [
         {
           kind: "mc",
@@ -243,7 +243,7 @@ export const arboles: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 293,
+      difficulty: 193,
       exercises: [
         {
           kind: "predict_output",
@@ -367,7 +367,7 @@ export const arboles: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 294,
+      difficulty: 194,
       exercises: [
         {
           kind: "mc",
@@ -472,7 +472,7 @@ export const arboles: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 295,
+      difficulty: 195,
       exercises: [
         {
           kind: "mc",

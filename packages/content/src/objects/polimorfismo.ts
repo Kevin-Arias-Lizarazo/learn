@@ -49,7 +49,7 @@ export const polimorfismo: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 236,
+      difficulty: 286,
       exercises: [
         {
           kind: "mc",
@@ -161,7 +161,7 @@ export const polimorfismo: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 237,
+      difficulty: 287,
       exercises: [
         {
           kind: "predict_output",
@@ -315,7 +315,7 @@ export const polimorfismo: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 238,
+      difficulty: 288,
       exercises: [
         {
           kind: "mc",
@@ -435,7 +435,7 @@ export const polimorfismo: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 239,
+      difficulty: 289,
       exercises: [
         {
           kind: "mc",
@@ -554,7 +554,7 @@ export const polimorfismo: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 240,
+      difficulty: 290,
       exercises: [
         {
           kind: "mc",

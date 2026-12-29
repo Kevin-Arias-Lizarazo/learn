@@ -41,7 +41,7 @@ export const clases: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 201,
+      difficulty: 251,
       exercises: [
         {
           kind: "mc",
@@ -143,7 +143,7 @@ export const clases: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 202,
+      difficulty: 252,
       exercises: [
         {
           kind: "predict_output",
@@ -245,7 +245,7 @@ export const clases: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 203,
+      difficulty: 253,
       exercises: [
         {
           kind: "mc",
@@ -362,7 +362,7 @@ export const clases: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 204,
+      difficulty: 254,
       exercises: [
         {
           kind: "mc",
@@ -462,7 +462,7 @@ export const clases: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 205,
+      difficulty: 255,
       exercises: [
         {
           kind: "predict_output",

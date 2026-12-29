@@ -15,7 +15,7 @@ checkSection({
     "Contratos",
     "Diseñar con objetos"
   ],
-  firstDifficulty: 201,
+  firstDifficulty: 251,
   pieces: [
     [/\bCONSTRUIR\b/, "constructor"],
     [/\bPRIVADO\b/, "dato-privado"],

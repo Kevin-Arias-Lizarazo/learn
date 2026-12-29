@@ -50,7 +50,7 @@ export const componer: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 226,
+      difficulty: 276,
       exercises: [
         {
           kind: "mc",
@@ -165,7 +165,7 @@ export const componer: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 227,
+      difficulty: 277,
       exercises: [
         {
           kind: "mc",
@@ -315,7 +315,7 @@ export const componer: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 228,
+      difficulty: 278,
       exercises: [
         {
           kind: "mc",
@@ -473,7 +473,7 @@ export const componer: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 229,
+      difficulty: 279,
       exercises: [
         {
           kind: "mc",
@@ -597,7 +597,7 @@ export const componer: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 230,
+      difficulty: 280,
       exercises: [
         {
           kind: "mc",

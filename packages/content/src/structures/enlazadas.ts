@@ -39,7 +39,7 @@ export const enlazadas: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 266,
+      difficulty: 166,
       exercises: [
         {
           kind: "mc",
@@ -133,7 +133,7 @@ export const enlazadas: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 267,
+      difficulty: 167,
       exercises: [
         {
           kind: "predict_output",
@@ -247,7 +247,7 @@ export const enlazadas: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 268,
+      difficulty: 168,
       exercises: [
         {
           kind: "mc",
@@ -341,7 +341,7 @@ export const enlazadas: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 269,
+      difficulty: 169,
       exercises: [
         {
           kind: "predict_output",
@@ -419,7 +419,7 @@ export const enlazadas: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 270,
+      difficulty: 170,
       exercises: [
         {
           kind: "mc",

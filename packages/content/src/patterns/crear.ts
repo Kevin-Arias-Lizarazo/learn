@@ -47,7 +47,7 @@ export const patCrear: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 456,
+      difficulty: 356,
       exercises: [
         {
           kind: "mc",
@@ -167,7 +167,7 @@ export const patCrear: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 457,
+      difficulty: 357,
       exercises: [
         {
           kind: "predict_output",
@@ -330,7 +330,7 @@ export const patCrear: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 458,
+      difficulty: 358,
       exercises: [
         {
           kind: "predict_output",
@@ -471,7 +471,7 @@ export const patCrear: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 459,
+      difficulty: 359,
       exercises: [
         {
           kind: "predict_output",
@@ -608,7 +608,7 @@ export const patCrear: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 460,
+      difficulty: 360,
       exercises: [
         {
           kind: "predict_output",

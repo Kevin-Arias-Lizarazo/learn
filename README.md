@@ -20,15 +20,15 @@ Etapas jugables (por ahora las diez). Cada etapa es una sección con un camino d
 1. **Sistemas y TGS** (`stage-tgs`)
 2. **Pseudocódigo** (`stage-pseudocode`) — depende de TGS (`dependsOn: ["stage-tgs"]`)
 3. **Bases de algoritmos** (`stage-algorithms`) — depende de Pseudocódigo (`dependsOn: ["stage-pseudocode"]`)
-4. **Paradigmas de programación** (`stage-paradigms`) — depende de Bases de algoritmos (`dependsOn: ["stage-algorithms"]`)
-5. **Programación orientada a objetos** (`stage-objects`) — depende de Paradigmas de programación (`dependsOn: ["stage-paradigms"]`)
-6. **Estructuras de datos** (`stage-structures`) — depende de Bases de algoritmos (`dependsOn: ["stage-algorithms"]`)
+4. **Estructuras de datos** (`stage-structures`) — depende de Bases de algoritmos (`dependsOn: ["stage-algorithms"]`)
+5. **Paradigmas de programación** (`stage-paradigms`) — depende de Bases de algoritmos (`dependsOn: ["stage-algorithms"]`)
+6. **Programación orientada a objetos** (`stage-objects`) — depende de Paradigmas de programación (`dependsOn: ["stage-paradigms"]`)
 7. **Programación funcional** (`stage-functional`) — depende de Paradigmas de programación (`dependsOn: ["stage-paradigms"]`)
-8. **Requerimientos y procesos** (`stage-requirements`) — depende de Pseudocódigo (`dependsOn: ["stage-pseudocode"]`)
-9. **Arquitecturas** (`stage-architecture`) — depende de Estructuras de datos, Programación orientada a objetos y Requerimientos y procesos (`dependsOn: ["stage-structures", "stage-objects", "stage-requirements"]`)
-10. **Patrones de diseño** (`stage-patterns`) — depende de Arquitecturas (`dependsOn: ["stage-architecture"]`)
+8. **Patrones de diseño** (`stage-patterns`) — depende de Programación orientada a objetos y Estructuras de datos (`dependsOn: ["stage-objects", "stage-structures"]`)
+9. **Requerimientos y procesos** (`stage-requirements`) — depende de Pseudocódigo (`dependsOn: ["stage-pseudocode"]`)
+10. **Arquitecturas** (`stage-architecture`) — depende de Patrones de diseño y Requerimientos y procesos (`dependsOn: ["stage-patterns", "stage-requirements"]`)
 
-Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. Las diez secciones de la hoja de ruta ya se pueden jugar (500 fases). `planned` en `GET /path` queda vacío y sirve para anunciar secciones futuras. Los `dependsOn` forman un grafo, no una línea: Estructuras de datos sale de Algoritmos, Requerimientos de Pseudocódigo, y las dos se juntan con Objetos en Arquitecturas.
+Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. Las diez secciones de la hoja de ruta ya se pueden jugar (500 fases). `planned` en `GET /path` queda vacío y sirve para anunciar secciones futuras. Los `dependsOn` forman un grafo, no una línea: Estructuras de datos y Paradigmas salen de Algoritmos y se juntan en Patrones; Patrones y Requerimientos se juntan en Arquitecturas, el final del camino.
 
 Las lecciones usan 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida. La etapa de Sistemas no usa pseudocódigo (opción múltiple, completar y ordenar); las de Pseudocódigo, Bases de algoritmos y Paradigmas cubren los cuatro.
 

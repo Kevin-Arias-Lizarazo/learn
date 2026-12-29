@@ -29,7 +29,7 @@ export const patEstrategia: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 461,
+      difficulty: 361,
       exercises: [
         {
           kind: "mc",
@@ -134,7 +134,7 @@ export const patEstrategia: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 462,
+      difficulty: 362,
       exercises: [
         {
           kind: "predict_output",
@@ -285,7 +285,7 @@ export const patEstrategia: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 463,
+      difficulty: 363,
       exercises: [
         {
           kind: "mc",
@@ -417,7 +417,7 @@ export const patEstrategia: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 464,
+      difficulty: 364,
       exercises: [
         {
           kind: "mc",
@@ -539,7 +539,7 @@ export const patEstrategia: Topic = {
         {
           title: "Lo que se gana",
           text: "Cada forma se lee, se prueba y se cambia sola. Agregar una no toca las demás.",
-          visual: "quality-tradeoff",
+          visual: "pattern-worth",
           teaches: ["estrategia-cuando"]
         },
         {
@@ -554,7 +554,7 @@ export const patEstrategia: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 465,
+      difficulty: 365,
       exercises: [
         {
           kind: "mc",

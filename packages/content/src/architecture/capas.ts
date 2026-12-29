@@ -29,7 +29,7 @@ export const arqCapas: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 411,
+      difficulty: 461,
       exercises: [
         {
           kind: "mc",
@@ -117,7 +117,7 @@ export const arqCapas: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 412,
+      difficulty: 462,
       exercises: [
         {
           kind: "mc",
@@ -188,7 +188,7 @@ export const arqCapas: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 413,
+      difficulty: 463,
       exercises: [
         {
           kind: "mc",
@@ -293,7 +293,7 @@ export const arqCapas: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 414,
+      difficulty: 464,
       exercises: [
         {
           kind: "mc",
@@ -365,7 +365,7 @@ export const arqCapas: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 415,
+      difficulty: 465,
       exercises: [
         {
           kind: "mc",

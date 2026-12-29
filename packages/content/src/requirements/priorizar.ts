@@ -29,7 +29,7 @@ export const reqPriorizar: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 391,
+      difficulty: 441,
       exercises: [
         {
           kind: "mc",
@@ -119,7 +119,7 @@ export const reqPriorizar: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 392,
+      difficulty: 442,
       exercises: [
         {
           kind: "mc",
@@ -195,7 +195,7 @@ export const reqPriorizar: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 393,
+      difficulty: 443,
       exercises: [
         {
           kind: "mc",
@@ -270,7 +270,7 @@ export const reqPriorizar: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 394,
+      difficulty: 444,
       exercises: [
         {
           kind: "mc",
@@ -356,7 +356,7 @@ export const reqPriorizar: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 395,
+      difficulty: 445,
       exercises: [
         {
           kind: "mc",

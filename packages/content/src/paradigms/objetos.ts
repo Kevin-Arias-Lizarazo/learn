@@ -50,7 +50,7 @@ export const objetos: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 171,
+      difficulty: 221,
       exercises: [
         {
           kind: "mc",
@@ -156,7 +156,7 @@ export const objetos: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 172,
+      difficulty: 222,
       exercises: [
         {
           kind: "mc",
@@ -274,7 +274,7 @@ export const objetos: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 173,
+      difficulty: 223,
       exercises: [
         {
           kind: "mc",
@@ -411,7 +411,7 @@ export const objetos: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 174,
+      difficulty: 224,
       exercises: [
         {
           kind: "mc",
@@ -513,7 +513,7 @@ export const objetos: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 175,
+      difficulty: 225,
       exercises: [
         {
           kind: "mc",

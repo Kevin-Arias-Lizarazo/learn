@@ -51,7 +51,7 @@ export const encapsular: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 221,
+      difficulty: 271,
       exercises: [
         {
           kind: "mc",
@@ -162,7 +162,7 @@ export const encapsular: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 222,
+      difficulty: 272,
       exercises: [
         {
           kind: "mc",
@@ -274,7 +274,7 @@ export const encapsular: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 223,
+      difficulty: 273,
       exercises: [
         {
           kind: "mc",
@@ -436,7 +436,7 @@ export const encapsular: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 224,
+      difficulty: 274,
       exercises: [
         {
           kind: "mc",
@@ -555,7 +555,7 @@ export const encapsular: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 225,
+      difficulty: 275,
       exercises: [
         {
           kind: "mc",

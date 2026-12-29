@@ -40,7 +40,7 @@ export const colas: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 276,
+      difficulty: 176,
       exercises: [
         {
           kind: "predict_output",
@@ -140,7 +140,7 @@ export const colas: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 277,
+      difficulty: 177,
       exercises: [
         {
           kind: "predict_output",
@@ -227,7 +227,7 @@ export const colas: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 278,
+      difficulty: 178,
       exercises: [
         {
           kind: "predict_output",
@@ -343,7 +343,7 @@ export const colas: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 279,
+      difficulty: 179,
       exercises: [
         {
           kind: "mc",
@@ -437,7 +437,7 @@ export const colas: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 280,
+      difficulty: 180,
       exercises: [
         {
           kind: "mc",

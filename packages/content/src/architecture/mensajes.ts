@@ -29,7 +29,7 @@ export const mensajes: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 436,
+      difficulty: 486,
       exercises: [
         {
           kind: "mc",
@@ -116,7 +116,7 @@ export const mensajes: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 437,
+      difficulty: 487,
       exercises: [
         {
           kind: "predict_output",
@@ -217,7 +217,7 @@ export const mensajes: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 438,
+      difficulty: 488,
       exercises: [
         {
           kind: "mc",
@@ -332,7 +332,7 @@ export const mensajes: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 439,
+      difficulty: 489,
       exercises: [
         {
           kind: "mc",
@@ -416,7 +416,7 @@ export const mensajes: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 440,
+      difficulty: 490,
       exercises: [
         {
           kind: "mc",
