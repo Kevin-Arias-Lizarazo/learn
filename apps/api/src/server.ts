@@ -1,3 +1,4 @@
+import fastifyStatic from "@fastify/static";
 import Fastify, { FastifyInstance } from "fastify";
 import { createDb, Db } from "./db.js";
 import {
@@ -35,6 +36,8 @@ import { LEARN_PATH } from "@learn/content";
 
 export interface BuildOptions {
   dbPath: string;
+  /** Folder of the exported web app; without it only the API is served. */
+  webDir?: string;
 }
 
 /** Build the Fastify app with all learning routes. */
@@ -232,6 +235,16 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
         return reply.code(400).send({ error: "invalid answer" });
     }
   });
+
+  if (options.webDir) {
+    await app.register(fastifyStatic, { root: options.webDir });
+    // Screens have their own address, but there is a single page.
+    app.setNotFoundHandler((req, reply) =>
+      req.method === "GET" && req.headers.accept?.includes("text/html")
+        ? reply.sendFile("index.html")
+        : reply.code(404).send({ error: "not found" })
+    );
+  }
 
   return { app, db };
 }

@@ -34,6 +34,12 @@ Las lecciones usan 4 tipos de ejercicio: opción múltiple, completar pseudocód
 
 En la app, todas las lecciones arrancan con tarjetas cortas de teoría (3-4 por lección) con diagramas animados que se reproducen una vez al entrar y se pueden repetir, y cada lección declara un `soundscape` ambiental. El tema espacial, los componentes animados, el feedback con sonido/háptica silenciable y la reducción de movimiento viven en `apps/mobile/src/theme.ts`, `apps/mobile/src/components/kit` y `apps/mobile/src/feedback.ts`.
 
+## Probarla en Windows sin instalar nada
+
+Bajá el `.zip` de [Releases](https://github.com/Kevin-Arias-Lizarazo/learn/releases), descomprimilo y hacé doble clic en `learn.cmd`: se abre en `http://localhost:4321`. Trae todo adentro y funciona sin internet. El progreso queda en `%LOCALAPPDATA%\learn\progress.db`, así que no se pierde al cambiar de versión.
+
+Para armar ese paquete desde el código (en Windows): `pnpm install` y `pnpm package:desktop`; queda en `release/`. Es la misma API, que con `webDir` también sirve la app web exportada, solo para esa computadora.
+
 ## Cómo corre
 
 Requisitos: Node ≥ 22, pnpm ≥ 9.
