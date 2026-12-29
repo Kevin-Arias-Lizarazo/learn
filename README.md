@@ -15,7 +15,7 @@ Monorepo pnpm:
 
 ## El camino (etapas)
 
-Etapas jugables (por ahora las siete primeras). Cada etapa es una sección con un camino de temas, y cada tema tiene sus fases (una fase es una lección):
+Etapas jugables (por ahora las ocho primeras). Cada etapa es una sección con un camino de temas, y cada tema tiene sus fases (una fase es una lección):
 
 1. **Sistemas y TGS** (`stage-tgs`)
 2. **Pseudocódigo** (`stage-pseudocode`) — depende de TGS (`dependsOn: ["stage-tgs"]`)
@@ -24,8 +24,9 @@ Etapas jugables (por ahora las siete primeras). Cada etapa es una sección con u
 5. **Programación orientada a objetos** (`stage-objects`) — depende de Paradigmas de programación (`dependsOn: ["stage-paradigms"]`)
 6. **Estructuras de datos** (`stage-structures`) — depende de Bases de algoritmos (`dependsOn: ["stage-algorithms"]`)
 7. **Programación funcional** (`stage-functional`) — depende de Paradigmas de programación (`dependsOn: ["stage-paradigms"]`)
+8. **Requerimientos y procesos** (`stage-requirements`) — depende de Pseudocódigo (`dependsOn: ["stage-pseudocode"]`)
 
-Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`), con su propio `dependsOn` en grafo: requerimientos y procesos, arquitecturas y patrones de diseño. Estructuras de datos depende de `stage-algorithms`; orientada a objetos y funcional dependen de `stage-paradigms`; el resto de las planificadas depende eventualmente de pseudocódigo.
+Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. El resto de la hoja de ruta son secciones planificadas (`planned` en `GET /path`), con su propio `dependsOn` en grafo: arquitecturas y patrones de diseño. Estructuras de datos depende de `stage-algorithms`; orientada a objetos y funcional dependen de `stage-paradigms`; el resto de las planificadas depende eventualmente de pseudocódigo.
 
 Las lecciones usan 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida. La etapa de Sistemas no usa pseudocódigo (opción múltiple, completar y ordenar); las de Pseudocódigo, Bases de algoritmos y Paradigmas cubren los cuatro.
 

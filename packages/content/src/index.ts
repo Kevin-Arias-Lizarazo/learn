@@ -6,8 +6,9 @@ import { stageParadigms } from "./paradigms/index.js";
 import { stageObjects } from "./objects/index.js";
 import { stageStructures } from "./structures/index.js";
 import { stageFunctional } from "./functional/index.js";
+import { stageRequirements } from "./requirements/index.js";
 
-export const CONTENT_VERSION = "0.9.0";
+export const CONTENT_VERSION = "0.10.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
@@ -21,7 +22,7 @@ export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures, stageFunctional]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures, stageFunctional, stageRequirements]
 });
 
 /**
@@ -32,16 +33,10 @@ export const LEARN_PATH = Path.parse({
  */
 export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
   {
-    id: "planned-requirements",
-    title: "Requerimientos y procesos",
-    description: "Qué es un requerimiento y una feature, cómo levantar un requerimiento y cómo hacer un mapa de procesos.",
-    dependsOn: ["stage-pseudocode"]
-  },
-  {
     id: "planned-architecture",
     title: "Arquitecturas",
     description: "Capas, modularidad y estilos de arquitectura para organizar sistemas completos.",
-    dependsOn: ["stage-structures", "stage-objects", "planned-requirements"]
+    dependsOn: ["stage-structures", "stage-objects", "stage-requirements"]
   },
   {
     id: "planned-patterns",

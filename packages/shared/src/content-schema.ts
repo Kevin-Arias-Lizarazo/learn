@@ -132,7 +132,22 @@ export const SCENE_VISUALS = [
   "maybe-value",
   "two-tracks",
   "lazy-take",
-  "parallel-split"
+  "parallel-split",
+  // Requirements and processes
+  "need-to-feature",
+  "five-whys",
+  "vague-to-clear",
+  "story-card",
+  "given-when-then",
+  "happy-and-other",
+  "swim-lanes",
+  "bottleneck",
+  "as-is-to-be",
+  "one-to-many",
+  "order-states",
+  "value-effort",
+  "minimum-slice",
+  "trace-links"
 ] as const;
 export type SceneVisualId = (typeof SCENE_VISUALS)[number];
 

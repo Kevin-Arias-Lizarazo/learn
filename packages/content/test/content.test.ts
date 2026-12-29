@@ -108,7 +108,7 @@ describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
     expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
-    expect(CONTENT_VERSION).toBe("0.9.0");
+    expect(CONTENT_VERSION).toBe("0.10.0");
   });
 
   it("TGS, pseudocode, bases de algoritmos, paradigms and objects are playable in order", () => {
@@ -119,7 +119,8 @@ describe("seed content", () => {
       "stage-paradigms",
       "stage-objects",
       "stage-structures",
-      "stage-functional"
+      "stage-functional",
+      "stage-requirements"
     ]);
     const tgs = LEARN_PATH.stages.find((s) => s.id === "stage-tgs")!;
     const pseudocode = LEARN_PATH.stages.find((s) => s.id === "stage-pseudocode")!;
@@ -174,7 +175,7 @@ describe("seed content", () => {
   });
 
   it("planned sections cover the remaining S5 topics with id, title, description and dependsOn", () => {
-    expect(PLANNED_STAGES).toHaveLength(3);
+    expect(PLANNED_STAGES).toHaveLength(2);
     expect(PLANNED_STAGES.some((s) => s.id === "planned-algorithms")).toBe(false);
     expect(PLANNED_STAGES.some((s) => s.id === "planned-paradigms")).toBe(false);
     expect(PLANNED_STAGES.some((s) => s.id === "planned-data-structures")).toBe(false);
@@ -187,7 +188,6 @@ describe("seed content", () => {
     }
     const titles = PLANNED_STAGES.map((s) => s.title.toLowerCase()).join(" | ");
     for (const keyword of [
-      "requerimientos",
       "arquitecturas",
       "patrones de diseño"
     ]) {

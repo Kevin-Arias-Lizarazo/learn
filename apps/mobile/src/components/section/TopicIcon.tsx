@@ -397,6 +397,41 @@ function renderIcon(kind: IconKind, color: string): React.ReactNode {
           <Path d="M19 19a5 5 0 1 1 7 5c-2 1-2 2-2 4M24 33v.500" {...stroke} />
         </>
       );
+    case "flag":
+      return (
+        <>
+          <Path d="M12 42V7M12 9h24l-6 8 6 8H12" {...stroke} />
+        </>
+      );
+    case "talk":
+      return (
+        <>
+          <Path d="M7 9h27v18H18l-7 7v-7H7Z" {...stroke} />
+          <Path d="M39 19h2v15h-4v6l-6-6h-7" {...stroke} />
+        </>
+      );
+    case "pencil":
+      return (
+        <>
+          <Path d="M9 39l3-10L33 8l7 7-21 21Z" {...stroke} />
+          <Path d="M28 13l7 7" {...stroke} />
+        </>
+      );
+    case "card":
+      return (
+        <>
+          <Rect x={7} y={10} width={34} height={28} rx={4} {...stroke} />
+          <Path d="M14 18h20M14 24h14M14 30h9" {...stroke} />
+        </>
+      );
+    case "flow":
+      return (
+        <>
+          <Rect x={5} y={18} width={12} height={12} rx={2.500} {...stroke} />
+          <Path d="M31 15l9 9-9 9-9-9Z" {...stroke} />
+          <Path d="M17 24h5M31 33v8" {...stroke} />
+        </>
+      );
     case "chain":
       return (
         <>

@@ -36,10 +36,13 @@ export interface SectionRules {
   firstDifficulty: number;
   /** Pieces of the notation and the concept a card must teach before them. */
   pieces: readonly (readonly [RegExp, string])[];
+  /** The section teaches with sentences: only what has INICIO is a program. */
+  prose?: boolean;
 }
 
 /** What every section written by phases has to meet; programs really run. */
-export function checkSection({ stage, titles, firstDifficulty, pieces }: SectionRules) {
+export function checkSection({ stage, titles, firstDifficulty, pieces, prose = false }: SectionRules) {
+  const runs = (lines: readonly string[]) => !prose || lines.includes("INICIO");
   const lessons: Lesson[] = stage.topics.flatMap((topic) => topic.lessons);
   const exercises: Exercise[] = lessons.flatMap((lesson) => lesson.exercises);
 
@@ -69,7 +72,7 @@ export function checkSection({ stage, titles, firstDifficulty, pieces }: Section
     it("shows exactly what every card program prints", () => {
       for (const lesson of lessons) {
         for (const card of lesson.cards!) {
-          if (!card.code) continue;
+          if (!card.code || !runs(card.code)) continue;
           expect(outcome(card.code), `${lesson.id}: ${card.title}`).toBe((card.output ?? []).join("\n"));
         }
       }
@@ -84,7 +87,7 @@ export function checkSection({ stage, titles, firstDifficulty, pieces }: Section
 
     it("makes every wrong option of a blank change the result", () => {
       for (const item of exercises) {
-        if (item.kind !== "fill_blank") continue;
+        if (item.kind !== "fill_blank" || !runs(item.codeTemplate)) continue;
         const right = item.blanks.map((blank) => blank.correctIndex);
         const expected = outcome(fill(item, right));
         expect(expected, item.id).not.toMatch(/^ERROR|^$/);
@@ -101,7 +104,7 @@ export function checkSection({ stage, titles, firstDifficulty, pieces }: Section
 
     it("leaves a single valid order in every ordering", () => {
       for (const item of exercises) {
-        if (item.kind !== "order_steps") continue;
+        if (item.kind !== "order_steps" || !runs(item.steps)) continue;
         const expected = outcome(item.steps);
         expect(expected, item.id).not.toMatch(/^ERROR|^$/);
         for (let i = 0; i + 1 < item.steps.length; i += 1) {

@@ -53,7 +53,12 @@ export type IconKind =
   | "factory"
   | "funnel"
   | "merge"
-  | "missing";
+  | "missing"
+  | "flag"
+  | "talk"
+  | "pencil"
+  | "card"
+  | "flow";
 
 /** Topic ids of the algorithms section, keyed before keyword matching. */
 const ALGO_TOPIC_ICONS: Record<string, IconKind> = {
@@ -129,11 +134,26 @@ const FUNCTIONAL_TOPIC_ICONS: Record<string, IconKind> = {
   "func-pensar": "design"
 };
 
+/** Topic ids of the requirements section. */
+const REQUIREMENT_TOPIC_ICONS: Record<string, IconKind> = {
+  "req-que-es": "flag",
+  "req-levantar": "talk",
+  "req-escribir": "pencil",
+  "req-historias": "card",
+  "req-casos": "steps",
+  "req-procesos": "flow",
+  "req-mejorar": "growth",
+  "req-datos": "table",
+  "req-priorizar": "scale",
+  "req-acompanar": "testCases"
+};
+
 const OWN_ICONS: Record<string, IconKind> = {
   ...PARADIGM_TOPIC_ICONS,
   ...OBJECT_TOPIC_ICONS,
   ...STRUCTURE_TOPIC_ICONS,
-  ...FUNCTIONAL_TOPIC_ICONS
+  ...FUNCTIONAL_TOPIC_ICONS,
+  ...REQUIREMENT_TOPIC_ICONS
 };
 
 /** Deterministic icon choice from the topic name, falling back to its position. */
