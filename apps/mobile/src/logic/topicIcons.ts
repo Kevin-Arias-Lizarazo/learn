@@ -58,7 +58,14 @@ export type IconKind =
   | "talk"
   | "pencil"
   | "card"
-  | "flow";
+  | "flow"
+  | "building"
+  | "layers"
+  | "server"
+  | "cylinder"
+  | "split"
+  | "mail"
+  | "wrench";
 
 /** Topic ids of the algorithms section, keyed before keyword matching. */
 const ALGO_TOPIC_ICONS: Record<string, IconKind> = {
@@ -148,12 +155,27 @@ const REQUIREMENT_TOPIC_ICONS: Record<string, IconKind> = {
   "req-acompanar": "testCases"
 };
 
+/** Topic ids of the architecture section. */
+const ARCHITECTURE_TOPIC_ICONS: Record<string, IconKind> = {
+  "arq-que-es": "building",
+  "arq-modulos": "blocks",
+  "arq-capas": "layers",
+  "arq-depender": "contract",
+  "arq-servidor": "server",
+  "arq-datos": "cylinder",
+  "arq-estilos": "split",
+  "arq-mensajes": "mail",
+  "arq-fallas": "wrench",
+  "arq-decidir": "compass"
+};
+
 const OWN_ICONS: Record<string, IconKind> = {
   ...PARADIGM_TOPIC_ICONS,
   ...OBJECT_TOPIC_ICONS,
   ...STRUCTURE_TOPIC_ICONS,
   ...FUNCTIONAL_TOPIC_ICONS,
-  ...REQUIREMENT_TOPIC_ICONS
+  ...REQUIREMENT_TOPIC_ICONS,
+  ...ARCHITECTURE_TOPIC_ICONS
 };
 
 /** Deterministic icon choice from the topic name, falling back to its position. */

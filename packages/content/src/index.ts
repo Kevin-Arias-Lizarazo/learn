@@ -7,8 +7,9 @@ import { stageObjects } from "./objects/index.js";
 import { stageStructures } from "./structures/index.js";
 import { stageFunctional } from "./functional/index.js";
 import { stageRequirements } from "./requirements/index.js";
+import { stageArchitecture } from "./architecture/index.js";
 
-export const CONTENT_VERSION = "0.10.0";
+export const CONTENT_VERSION = "0.11.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
@@ -22,7 +23,7 @@ export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures, stageFunctional, stageRequirements]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageParadigms, stageObjects, stageStructures, stageFunctional, stageRequirements, stageArchitecture]
 });
 
 /**
@@ -33,16 +34,10 @@ export const LEARN_PATH = Path.parse({
  */
 export const PLANNED_STAGES: PlannedStage[] = PlannedStage.array().parse([
   {
-    id: "planned-architecture",
-    title: "Arquitecturas",
-    description: "Capas, modularidad y estilos de arquitectura para organizar sistemas completos.",
-    dependsOn: ["stage-structures", "stage-objects", "stage-requirements"]
-  },
-  {
     id: "planned-patterns",
     title: "Patrones de diseño",
     description: "Soluciones reutilizables a problemas comunes de diseño de software.",
-    dependsOn: ["planned-architecture"]
+    dependsOn: ["stage-architecture"]
   }
 ]);
 

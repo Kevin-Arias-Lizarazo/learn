@@ -184,7 +184,7 @@ describe("health and path", () => {
     const res = await app.inject({ method: "GET", url: "/path" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.contentVersion).toBe("0.10.0");
+    expect(body.contentVersion).toBe("0.11.0");
     expect(body.xp).toBe(0);
     expect(body.stages).toHaveLength(LEARN_PATH.stages.length);
     expect(body.stages.map((s: { stageId: string }) => s.stageId)).toEqual(

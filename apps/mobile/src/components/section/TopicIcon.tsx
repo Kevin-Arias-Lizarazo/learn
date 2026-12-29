@@ -432,6 +432,57 @@ function renderIcon(kind: IconKind, color: string): React.ReactNode {
           <Path d="M17 24h5M31 33v8" {...stroke} />
         </>
       );
+    case "building":
+      return (
+        <>
+          <Path d="M10 41V10h18v31M28 20h10v21M6 41h36" {...stroke} />
+          <Path d="M16 17h6M16 24h6M16 31h6" {...stroke} />
+        </>
+      );
+    case "layers":
+      return (
+        <>
+          <Path d="M24 7l17 8-17 8-17-8Z" {...stroke} />
+          <Path d="M7 24l17 8 17-8M7 32l17 8 17-8" {...stroke} />
+        </>
+      );
+    case "server":
+      return (
+        <>
+          <Rect x={9} y={9} width={30} height={13} rx={3} {...stroke} />
+          <Rect x={9} y={26} width={30} height={13} rx={3} {...stroke} />
+          <Path d="M15 15.500h2M15 32.500h2" {...stroke} />
+        </>
+      );
+    case "cylinder":
+      return (
+        <>
+          <Path d="M9 13c0-7 30-7 30 0s-30 7-30 0Z" {...stroke} />
+          <Path d="M9 13v22c0 7 30 7 30 0V13M9 24c0 7 30 7 30 0" {...stroke} />
+        </>
+      );
+    case "split":
+      return (
+        <>
+          <Rect x={5} y={17} width={14} height={14} rx={3} {...stroke} />
+          <Rect x={31} y={6} width={12} height={12} rx={3} {...stroke} />
+          <Rect x={31} y={30} width={12} height={12} rx={3} {...stroke} />
+          <Path d="M19 24h6M25 24l6-10M25 24l6 10" {...stroke} />
+        </>
+      );
+    case "mail":
+      return (
+        <>
+          <Rect x={6} y={11} width={36} height={26} rx={4} {...stroke} />
+          <Path d="M7 14l17 13 17-13" {...stroke} />
+        </>
+      );
+    case "wrench":
+      return (
+        <>
+          <Path d="M31 8a10 10 0 0 0-10 13L8 34l6 6 13-13a10 10 0 0 0 13-10l-6 5-7-7Z" {...stroke} />
+        </>
+      );
     case "chain":
       return (
         <>
