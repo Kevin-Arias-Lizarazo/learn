@@ -19,8 +19,9 @@ Same rules as `learn-sections.md` (S5, S8, `## Contract`). Each section: 10 topi
 - **T2** Programación funcional — done; read by an independent reviewer (49 points fixed)
 - **T3** Requerimientos y procesos — done; read by an independent reviewer (54 points fixed)
 - **T4** Arquitecturas — done; read by an independent reviewer (46 points fixed)
-- **T5** Patrones de diseño — written, independent reading pending
+- **T5** Patrones de diseño — done; read by an independent reviewer (62 points fixed)
 
 ## Log
 
 - **L1** (user): "dale, continua con las 5 secciones"
+- **L2** (evidence): isolated app, 450 phases by API and 10 exams with no right answer rejected; one phase, the roadmap and a long card at 390 px checked on screen; user progress still 63 XP.

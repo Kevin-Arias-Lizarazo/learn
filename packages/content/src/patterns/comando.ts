@@ -14,7 +14,6 @@ export const patComando: Topic = {
         {
           title: "La comanda",
           text: "El mozo no cocina: escribe un papel. Ese papel se puede poner en fila, tirar o repetir. Una acción escrita es una cosa. En inglés, Command.",
-          visual: "command-undo",
           teaches: ["comando"]
         },
         {
@@ -44,6 +43,7 @@ export const patComando: Topic = {
         {
           title: "Qué permite",
           text: "Guardarla para después, mandarla a otro lado, contar cuántas hubo, repetirla o deshacerla. Con una llamada común, ya pasó y no queda nada.",
+          visual: "command-undo",
           teaches: ["comando"]
         }
       ],
@@ -68,7 +68,7 @@ export const patComando: Topic = {
         {
           kind: "fill_blank",
           id: "pat-comando-1-e2",
-          prompt: "Completá para ejecutar cada orden de la lista:",
+          prompt: "Completá para ejecutar todas las órdenes, en el orden de la lista:",
           codeTemplate: [
             "CLASE Saludar",
             "  ACCION hacer()",
@@ -244,7 +244,7 @@ export const patComando: Topic = {
             "Agregar un renglón a una lista"
           ],
           correctIndex: 0,
-          explanation: "Ya lo leyó. El error típico es prometer un deshacer que solo cambia tu pantalla.",
+          explanation: "La otra persona ya pudo leerlo. El error típico es prometer un deshacer que solo cambia tu pantalla.",
           concept: "comando-deshacer",
           requires: []
         }
@@ -347,7 +347,7 @@ export const patComando: Topic = {
         {
           kind: "fill_blank",
           id: "pat-comando-3-e3",
-          prompt: "Completá para que las órdenes salgan como entraron:",
+          prompt: "Completá para sacar de la cola la orden que entró primero:",
           codeTemplate: [
             "INICIO",
             "  ordenes <- COLA()",
@@ -383,12 +383,11 @@ export const patComando: Topic = {
         {
           title: "\"Buenas noches\"",
           text: "Decís una frase y se apagan las luces, baja la persiana y se pone la alarma. Es un comando hecho de comandos: una macro.",
-          visual: "facade-door",
           teaches: ["comando-macro"]
         },
         {
           title: "Por fuera es uno más",
-          text: "También tiene hacer(). Quien lo ejecuta no nota que adentro hay tres.",
+          text: "También tiene hacer(). Quien lo ejecuta no nota que adentro hay otros.",
           code: [
             "CLASE Paso",
             "  t",
@@ -421,6 +420,7 @@ export const patComando: Topic = {
         {
           title: "Deshacer una macro",
           text: "Se deshacen sus pasos en orden contrario. Si te pusiste medias y zapatos, te sacás primero los zapatos.",
+          visual: "command-undo",
           teaches: ["comando-macro"]
         }
       ],
@@ -519,8 +519,8 @@ export const patComando: Topic = {
           teaches: ["comando-cuando"]
         },
         {
-          title: "Un registro gratis",
-          text: "Si todo pasa por comandos, guardarlos cuenta la historia completa: quién hizo qué y cuándo. Sirve para buscar errores.",
+          title: "Un registro de yapa",
+          text: "Si todo pasa por comandos y cada uno anota quién y cuándo, guardarlos cuenta la historia. Sirve para buscar errores.",
           teaches: ["comando-cuando"]
         }
       ],
@@ -561,10 +561,14 @@ export const patComando: Topic = {
           kind: "fill_blank",
           id: "pat-comando-5-e3",
           prompt: "Completá la señal que pide un comando:",
-          codeTemplate: ["\"La persona puede ___ lo último que hizo\""],
+          codeTemplate: ["\"La persona quiere ___\""],
           blanks: [
             {
-              options: ["deshacer", "ver", "elegir"],
+              options: [
+                "volver atrás lo que hizo",
+                "leer la hora en pantalla",
+                "agrandar la letra del texto"
+              ],
               correctIndex: 0
             }
           ],

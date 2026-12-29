@@ -24,7 +24,7 @@ export const patEstado: Topic = {
         },
         {
           title: "Qué va en cada una",
-          text: "Cada clase dice qué se hace en ese estado y a cuál se pasa. El objeto solo recuerda en cuál está.",
+          text: "Cada clase dice qué se hace en ese estado y, muchas veces, a cuál se pasa. El objeto solo recuerda en cuál está.",
           teaches: ["patron-estado"]
         }
       ],
@@ -94,7 +94,7 @@ export const patEstado: Topic = {
         },
         {
           title: "Dos estados",
-          text: "moneda() reemplaza la pieza. Después, empujar() contesta otra cosa.",
+          text: "moneda() reemplaza la pieza. Después, empujar() contesta otra cosa. Acá el cambio lo hace Molinete; más adelante lo va a decidir cada estado.",
           code: [
             "CLASE Cerrado",
             "  ACCION empujar()",
@@ -230,7 +230,7 @@ export const patEstado: Topic = {
         {
           kind: "mc",
           id: "pat-estado-2-e3",
-          prompt: "¿Qué hace el objeto principal cuando le llega un mensaje?",
+          prompt: "En el patrón estado, ¿qué hace el objeto principal cuando le llega un mensaje?",
           options: [
             "Pregunta por cada estado con un SI",
             "Crea todos los estados otra vez",
@@ -362,12 +362,12 @@ export const patEstado: Topic = {
         {
           title: "El mismo SI en todos lados",
           text: "cancelar(), pagar(), enviar(): las tres preguntan \"¿creado? ¿pagado? ¿enviado?\". Con un estado nuevo hay que tocar las tres.",
-          visual: "nested-condition",
           teaches: ["estado-sin-si"]
         },
         {
           title: "Dar vuelta la tabla",
           text: "En vez de agrupar por acción, se agrupa por estado. Todo lo de \"enviado\" queda junto en su clase.",
+          visual: "state-switch",
           teaches: ["estado-sin-si"]
         },
         {
@@ -392,7 +392,7 @@ export const patEstado: Topic = {
         {
           kind: "mc",
           id: "pat-estado-4-e2",
-          prompt: "Se agrega el estado \"devuelto\". ¿Qué se escribe con este patrón?",
+          prompt: "Un pedido usa el patrón estado y se agrega \"devuelto\". ¿Qué se escribe?",
           options: [
             "Un SI nuevo en cada acción",
             "Todas las clases otra vez",
@@ -407,7 +407,7 @@ export const patEstado: Topic = {
         {
           kind: "fill_blank",
           id: "pat-estado-4-e3",
-          prompt: "Completá cuándo NO hace falta el patrón:",
+          prompt: "Completá cuándo NO hace falta el patrón estado:",
           codeTemplate: [
             "Cinco estados, seis acciones: conviene",
             "Prendido o apagado, una acción: ___"

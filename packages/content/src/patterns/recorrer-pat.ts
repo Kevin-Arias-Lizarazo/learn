@@ -50,7 +50,7 @@ export const patRecorrer: Topic = {
         },
         {
           title: "Dónde aparece",
-          text: "Carpetas y archivos, menús con submenús, equipos dentro de áreas. Donde hay un árbol, suele haber un compuesto.",
+          text: "Carpetas y archivos, menús con submenús, equipos dentro de áreas. Donde hay grupos dentro de grupos, puede servir un compuesto.",
           teaches: ["compuesto"]
         }
       ],
@@ -109,7 +109,7 @@ export const patRecorrer: Topic = {
         {
           kind: "mc",
           id: "pat-recorrer-1-e2",
-          prompt: "¿Qué tienen que compartir la caja y el libro para que esto funcione?",
+          prompt: "Una caja suma el precio de lo que tiene adentro: libros u otras cajas. ¿Qué tienen que compartir la caja y el libro?",
           options: [
             "La acción que se les pide",
             "El mismo precio",
@@ -218,7 +218,7 @@ export const patRecorrer: Topic = {
         },
         {
           title: "Muchos lenguajes ya lo traen",
-          text: "Cuando un lenguaje dice \"para cada elemento de...\", por dentro usa un recorredor. Entender la idea te ayuda a leer los errores.",
+          text: "Cuando un lenguaje dice \"para cada elemento de...\", por dentro suele usar un recorredor. Entender la idea te ayuda a leer los errores.",
           teaches: ["iterador"]
         }
       ],
@@ -438,8 +438,8 @@ export const patRecorrer: Topic = {
           options: [
             "Cómo se hace un paso",
             "El orden de los pasos",
-            "Cuántas hijas hay",
-            "Si la madre existe"
+            "Cuántos pasos hay",
+            "Qué hacen las otras hijas"
           ],
           correctIndex: 0,
           explanation: "El orden queda en la madre. El error típico es que la hija reescriba la receta entera y se pierda lo común.",
@@ -491,7 +491,7 @@ export const patRecorrer: Topic = {
         },
         {
           title: "¿Y si nadie puede?",
-          text: "Hay que decidir qué pasa al final: un último eslabón que siempre responde, aunque sea \"no se puede\". Si no, el pedido se cae.",
+          text: "Hay que decidir qué pasa al final: un último eslabón que siempre responde, aunque sea \"no se puede\". En otra versión, cada eslabón controla algo y puede cortar el paso.",
           teaches: ["cadena"]
         }
       ],

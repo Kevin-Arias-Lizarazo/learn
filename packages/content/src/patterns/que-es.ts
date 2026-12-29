@@ -93,12 +93,12 @@ export const patQueEs: Topic = {
         {
           title: "El nombre ahorra charla",
           text: "Decir \"usemos un observador\" reemplaza diez minutos de explicación, si los dos conocen la palabra. Ese es el mayor regalo.",
-          visual: "facts-rules",
           teaches: ["partes-patron"]
         },
         {
           title: "Problema y solución",
           text: "El problema dice cuándo sirve. La solución dice qué objetos hay y cómo se hablan, sin atarse a un programa en particular.",
+          visual: "need-to-feature",
           teaches: ["partes-patron"]
         },
         {
@@ -137,7 +137,7 @@ export const patQueEs: Topic = {
           ],
           blanks: [
             {
-              options: ["Consecuencia", "Problema", "Nombre"],
+              options: ["Consecuencia", "Requisito", "Ejemplo"],
               correctIndex: 0
             }
           ],
@@ -170,7 +170,6 @@ export const patQueEs: Topic = {
         {
           title: "Según qué resuelven",
           text: "Creación: quién crea los objetos y cómo. Estructura: cómo se juntan. Comportamiento: cómo se reparten el trabajo y se avisan.",
-          visual: "paradigm-lenses",
           teaches: ["familias-patrones"]
         },
         {
@@ -180,7 +179,8 @@ export const patQueEs: Topic = {
         },
         {
           title: "Para buscar mejor",
-          text: "Preguntate qué te duele: ¿crear?, ¿conectar?, ¿coordinar? Con eso ya descartaste dos tercios.",
+          text: "Preguntate qué te duele: ¿crear?, ¿conectar?, ¿coordinar? Con eso ya descartaste las otras dos familias.",
+          visual: "structure-choice",
           teaches: ["familias-patrones"]
         }
       ],
@@ -190,7 +190,7 @@ export const patQueEs: Topic = {
         {
           kind: "mc",
           id: "pat-que-es-3-e1",
-          prompt: "\"No sé cuál de cinco clases tengo que crear según lo que elija la persona.\" ¿En qué familia buscás?",
+          prompt: "\"Según lo que elija la persona, hace falta un objeto de una clase o de otra.\" ¿En qué familia buscás?",
           options: ["Estructura", "Comportamiento", "En ninguna de las tres", "Creación"],
           correctIndex: 3,
           explanation: "El problema es qué objeto crear. El error típico es ir a comportamiento porque la persona hace algo.",
@@ -234,9 +234,9 @@ export const patQueEs: Topic = {
       summary: "Un patrón se adapta: no se copia letra por letra.",
       cards: [
         {
-          title: "El plano y la casa",
+          title: "El puente y el río",
           text: "Un puente colgante es una idea: cada río pide uno distinto. Un patrón dice cómo se sostienen las piezas; el tamaño y los nombres los ponés vos.",
-          visual: "class-mold",
+          visual: "same-message",
           teaches: ["patron-no-receta"]
         },
         {

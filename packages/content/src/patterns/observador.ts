@@ -260,7 +260,7 @@ export const patObservador: Topic = {
           title: "Salir de la lista",
           text: "Se guarda a los anotados en un conjunto y se borra al que se va.",
           code: [
-            "CLASE Canal",
+            "CLASE Revista",
             "  anotados <- CONJUNTO()",
             "  ACCION anotar(quien)",
             "    AGREGAR(anotados, quien)",
@@ -273,11 +273,11 @@ export const patObservador: Topic = {
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
-            "  c <- NUEVO Canal()",
-            "  c.anotar(\"Ana\")",
-            "  c.anotar(\"Leo\")",
-            "  c.bajar(\"Ana\")",
-            "  ESCRIBIR c.cuantos()",
+            "  r <- NUEVO Revista()",
+            "  r.anotar(\"Ana\")",
+            "  r.anotar(\"Leo\")",
+            "  r.bajar(\"Ana\")",
+            "  ESCRIBIR r.cuantos()",
             "FIN"
           ],
           output: ["1"],
@@ -368,7 +368,7 @@ export const patObservador: Topic = {
         {
           title: "Fichas de dominó",
           text: "A avisa a B, B cambia y avisa a C, C cambia y avisa a A. Sin un freno, no termina nunca.",
-          visual: "reactive-cells",
+          visual: "feedback-loop",
           teaches: ["observador-cuidados"]
         },
         {
@@ -460,7 +460,7 @@ export const patObservador: Topic = {
           options: [
             "Hay demasiados observadores",
             "La venta avisa demasiado tarde",
-            "El informe no debería anotarse nunca",
+            "El informe es más lento que el stock",
             "Depende del orden de los avisos"
           ],
           correctIndex: 3,
@@ -483,7 +483,7 @@ export const patObservador: Topic = {
         },
         {
           title: "Diferencias",
-          text: "Observador: el observado tiene la lista y avisa en el momento. Canal: otro guarda los mensajes, y quien escucha puede estar en otra máquina.",
+          text: "Observador: el observado tiene la lista y avisa en el momento. Canal: otro recibe los mensajes y puede guardarlos, y quien escucha puede estar en otra máquina.",
           teaches: ["observador-canal"]
         },
         {

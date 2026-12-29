@@ -120,7 +120,7 @@ export const PATTERN_SCENES = {
     ]
   },
   "state-switch": {
-    label: "Diagrama: un molinete cerrado responde pasá pagando; al recibir una moneda pasa a abierto y ahora responde adelante",
+    label: "Diagrama: un molinete cerrado responde primero pagá; al recibir una moneda pasa a abierto y ahora responde adelante",
     draws: ["patron-estado"],
     boxes: { m: [98, 10, 124, 74, "molinete", "s:=cerrado", "r:="], c: [22, 126, 112, 44, "Cerrado", "«primero pagá»"], a: [186, 126, 112, 44, "Abierto", "«adelante»"] },
     beats: [

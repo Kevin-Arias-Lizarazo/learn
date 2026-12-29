@@ -207,7 +207,7 @@ export const patEnvolver: Topic = {
         {
           kind: "mc",
           id: "pat-envolver-2-e3",
-          prompt: "¿Qué necesita cumplir algo para poder ser envuelto por ConLeche?",
+          prompt: "ConLeche es un decorador que suma 30 al precio() de lo que envuelve. ¿Qué necesita cumplir algo para que lo envuelva?",
           options: [
             "Ser exactamente un Cafe",
             "No estar envuelto todavía",
@@ -229,7 +229,6 @@ export const patEnvolver: Topic = {
         {
           title: "Medias y zapatos",
           text: "Primero medias, después zapatos. Al revés también se puede, pero no es lo mismo. Con los envoltorios pasa igual.",
-          visual: "decorator-wrap",
           teaches: ["decorador-orden"]
         },
         {
@@ -250,7 +249,8 @@ export const patEnvolver: Topic = {
         },
         {
           title: "Cuándo da igual",
-          text: "Si todas las capas suman un número fijo, el orden no importa. Si alguna multiplica, corta o cambia el texto, sí.",
+          text: "Si todas las capas suman un número fijo, el orden no importa. Si alguna multiplica, corta o cambia el texto, puede importar: conviene probarlo.",
+          visual: "decorator-wrap",
           teaches: ["decorador-orden"]
         }
       ],
@@ -324,7 +324,7 @@ export const patEnvolver: Topic = {
         {
           kind: "mc",
           id: "pat-envolver-3-e3",
-          prompt: "Una capa guarda el mensaje comprimido y otra lo cifra. Al leerlo, ¿cómo se deshacen?",
+          prompt: "Una capa achica el mensaje y la de afuera lo cifra: lo vuelve ilegible sin una clave. Al leerlo, ¿cómo se deshacen?",
           options: [
             "En el mismo orden en que se pusieron",
             "Las dos a la vez",
@@ -366,7 +366,7 @@ export const patEnvolver: Topic = {
         {
           kind: "mc",
           id: "pat-envolver-4-e1",
-          prompt: "Los agregados de una pizza se eligen en el momento y se mezclan. ¿Qué conviene?",
+          prompt: "Un aviso puede sumar sonido, vibración y luz, en cualquier mezcla, mientras el programa corre. ¿Qué conviene?",
           options: [
             "Una hija por mezcla",
             "Una clase con todo",
@@ -434,8 +434,12 @@ export const patEnvolver: Topic = {
             "  FIN ACCION",
             "FIN CLASE",
             "CLASE Guardia",
+            "  quien",
             "  archivo <- NUEVO Archivo()",
-            "  ACCION leer(quien)",
+            "  CONSTRUIR(q)",
+            "    quien <- q",
+            "  FIN CONSTRUIR",
+            "  ACCION leer()",
             "    SI quien != \"Ana\" ENTONCES",
             "      RETORNAR \"sin permiso\"",
             "    FIN SI",
@@ -443,9 +447,10 @@ export const patEnvolver: Topic = {
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
-            "  g <- NUEVO Guardia()",
-            "  ESCRIBIR g.leer(\"Leo\")",
-            "  ESCRIBIR g.leer(\"Ana\")",
+            "  a <- NUEVO Guardia(\"Leo\")",
+            "  b <- NUEVO Guardia(\"Ana\")",
+            "  ESCRIBIR a.leer()",
+            "  ESCRIBIR b.leer()",
             "FIN"
           ],
           output: ["sin permiso", "sueldos"],

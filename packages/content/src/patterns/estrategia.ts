@@ -64,11 +64,18 @@ export const patEstrategia: Topic = {
         {
           kind: "fill_blank",
           id: "pat-estrategia-1-e3",
-          prompt: "Completá la frase que señala una estrategia:",
-          codeTemplate: ["\"El costo del envío ___ de la zona\""],
+          prompt: "Completá qué señala la segunda frase:",
+          codeTemplate: [
+            "\"Todos pagan 100\": un solo cálculo",
+            "\"El costo depende de la zona\": ___"
+          ],
           blanks: [
             {
-              options: ["se olvida", "viene", "depende"],
+              options: [
+                "un cálculo por paquete",
+                "un solo cálculo",
+                "una estrategia por zona"
+              ],
               correctIndex: 2
             }
           ],
@@ -221,7 +228,7 @@ export const patEstrategia: Topic = {
         {
           kind: "mc",
           id: "pat-estrategia-2-e3",
-          prompt: "Hay que agregar \"a caballo\" al mapa. ¿Qué se escribe?",
+          prompt: "Un mapa le pide minutos(km) a su estrategia, que hoy es la clase EnBici. Hay que agregar \"a caballo\". ¿Qué se escribe?",
           options: [
             "Una clase nueva con la acción minutos",
             "Un SI más dentro del mapa",
@@ -243,7 +250,7 @@ export const patEstrategia: Topic = {
         {
           title: "La escalera",
           text: "Si es socio... si es jubilado... si es estudiante... Cada caso nuevo agrega un escalón, y todos viven en la misma acción.",
-          visual: "nested-condition",
+          visual: "condition-branch",
           teaches: ["estrategia-sin-si"]
         },
         {
@@ -346,14 +353,14 @@ export const patEstrategia: Topic = {
           blanks: [
             {
               options: [
-                "se agrega una clase y se registra",
+                "se agrega una clase y se guarda en el mapa",
                 "se cambian todas las clases",
                 "no se puede agregar"
               ],
               correctIndex: 0
             }
           ],
-          explanation: "Lo que andaba no se abre. El error típico es agregar la clase y olvidar registrarla: nadie la encuentra.",
+          explanation: "Las clases que andaban no se abren. El error típico es escribir la clase y olvidar guardarla en el mapa: nadie la encuentra.",
           concept: "estrategia-sin-si",
           requires: ["condicion-si"]
         }
@@ -374,25 +381,29 @@ export const patEstrategia: Topic = {
           title: "Una acción para cambiar",
           text: "El objeto ofrece una acción que recibe otra pieza. Lo demás sigue igual.",
           code: [
-            "CLASE Modo",
-            "  paso",
-            "  CONSTRUIR(p)",
-            "    paso <- p",
-            "  FIN CONSTRUIR",
+            "CLASE Lento",
+            "  ACCION paso()",
+            "    RETORNAR 1",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Rapido",
+            "  ACCION paso()",
+            "    RETORNAR 5",
+            "  FIN ACCION",
             "FIN CLASE",
             "CLASE Enemigo",
-            "  modo <- NUEVO Modo(1)",
+            "  modo <- NUEVO Lento()",
             "  ACCION cambiar(m)",
             "    modo <- m",
             "  FIN ACCION",
             "  ACCION avanzar()",
-            "    RETORNAR modo.paso",
+            "    RETORNAR modo.paso()",
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
             "  e <- NUEVO Enemigo()",
             "  ESCRIBIR e.avanzar()",
-            "  e.cambiar(NUEVO Modo(5))",
+            "  e.cambiar(NUEVO Rapido())",
             "  ESCRIBIR e.avanzar()",
             "FIN"
           ],
@@ -533,7 +544,7 @@ export const patEstrategia: Topic = {
         },
         {
           title: "Lo que se paga",
-          text: "Más clases. Quien la usa tiene que saber que existen varias y elegir. Si nadie elige nunca otra, era una clase de más.",
+          text: "Más clases. Y alguien tiene que saber que existen varias y elegir cuál poner. Si nadie elige nunca otra, era una clase de más.",
           teaches: ["estrategia-cuando"]
         },
         {
@@ -578,7 +589,7 @@ export const patEstrategia: Topic = {
         {
           kind: "fill_blank",
           id: "pat-estrategia-5-e3",
-          prompt: "Completá lo que se paga:",
+          prompt: "Completá lo que se paga al usar estrategias:",
           codeTemplate: ["Gana: agregar formas sin tocar las otras", "Paga: ___"],
           blanks: [
             {
@@ -590,7 +601,7 @@ export const patEstrategia: Topic = {
               correctIndex: 1
             }
           ],
-          explanation: "Cada forma vive en su archivo. El error típico es creer que ordenar siempre achica el código.",
+          explanation: "Cada forma vive en su clase. El error típico es creer que ordenar siempre achica el código.",
           concept: "estrategia-cuando",
           requires: []
         }

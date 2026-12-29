@@ -133,7 +133,7 @@ export const patCrear: Topic = {
           teaches: ["fabrica-elige"]
         },
         {
-          title: "Con un contrato",
+          title: "La misma acción",
           text: "Las dos clases cumplen lo mismo, así que quien recibe el objeto lo usa sin preguntar cuál es.",
           code: [
             "CLASE Tarjeta",
@@ -294,6 +294,12 @@ export const patCrear: Topic = {
           title: "Contra la lista de datos",
           text: "NUEVO Viaje(\"Lima\", 2, falso, verdadero, 0) no dice qué es cada cosa. Con un armador, cada paso tiene nombre.",
           code: [
+            "CLASE Viaje",
+            "  detalle",
+            "  CONSTRUIR(d)",
+            "    detalle <- d",
+            "  FIN CONSTRUIR",
+            "FIN CLASE",
             "CLASE Armador",
             "  texto <- \"viaje\"",
             "  ACCION destino(d)",
@@ -303,14 +309,15 @@ export const patCrear: Topic = {
             "    texto <- texto + \", con hotel\"",
             "  FIN ACCION",
             "  ACCION listo()",
-            "    RETORNAR texto",
+            "    RETORNAR NUEVO Viaje(texto)",
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
             "  a <- NUEVO Armador()",
             "  a.destino(\"Lima\")",
             "  a.conHotel()",
-            "  ESCRIBIR a.listo()",
+            "  v <- a.listo()",
+            "  ESCRIBIR v.detalle",
             "FIN"
           ],
           output: ["viaje a Lima, con hotel"],
@@ -330,7 +337,7 @@ export const patCrear: Topic = {
           id: "pat-crear-3-e1",
           prompt: "No se pidió hotel. ¿Qué muestra?",
           code: [
-            "CLASE Reserva",
+            "CLASE ArmadorReserva",
             "  detalle <- \"mesa\"",
             "  ACCION para(n)",
             "    detalle <- detalle + \" para \" + n",
@@ -343,7 +350,7 @@ export const patCrear: Topic = {
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
-            "  r <- NUEVO Reserva()",
+            "  r <- NUEVO ArmadorReserva()",
             "  r.para(4)",
             "  ESCRIBIR r.lista()",
             "FIN"
@@ -382,7 +389,7 @@ export const patCrear: Topic = {
           id: "pat-crear-3-e3",
           prompt: "Completá el paso que agrega el queso:",
           codeTemplate: [
-            "CLASE Pizza",
+            "CLASE ArmadorPizza",
             "  partes <- []",
             "  ACCION agregar(p)",
             "    AGREGAR(partes, p)",
@@ -392,7 +399,7 @@ export const patCrear: Topic = {
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
-            "  p <- NUEVO Pizza()",
+            "  p <- NUEVO ArmadorPizza()",
             "  p.agregar(\"masa\")",
             "  ___",
             "  ESCRIBIR p.cuantas()",
@@ -435,7 +442,7 @@ export const patCrear: Topic = {
         },
         {
           title: "Cómo se comparte",
-          text: "Alguien la guarda y la entrega siempre igual. La primera vez la crea; después, devuelve la misma.",
+          text: "Acceso crea una al nacer y dame() entrega siempre esa. Otras versiones la crean con el primer pedido, como en el dibujo. El Singleton clásico, además, impide crear otra.",
           code: [
             "CLASE Config",
             "  volumen <- 5",
@@ -567,8 +574,8 @@ export const patCrear: Topic = {
       cards: [
         {
           title: "La plantilla de la invitación",
-          text: "Para 50 invitaciones no escribís 50. Hacés una, la copiás y cambiás el nombre. En inglés este patrón se llama Prototype.",
-          visual: "class-mold",
+          text: "Para 50 invitaciones no escribís 50. Hacés una, la copiás y cambiás el nombre. Cambiar una copia no toca a las otras. En inglés este patrón se llama Prototype.",
+          visual: "own-state",
           teaches: ["copiar-objeto"]
         },
         {
@@ -596,7 +603,7 @@ export const patCrear: Topic = {
         },
         {
           title: "Ojo con lo de adentro",
-          text: "Si el objeto tiene una lista, copiar solo el nombre de la lista deja a los dos compartiéndola. Hay que copiar también lo de adentro.",
+          text: "Si el objeto tiene una lista, copiar solo el nombre de la lista deja a los dos compartiéndola. Si cada uno necesita la suya, hay que copiar también lo de adentro.",
           teaches: ["copiar-objeto"]
         }
       ],

@@ -14,7 +14,7 @@ export const patCombinar: Topic = {
         {
           title: "Como caras conocidas",
           text: "Una lista de anotados y un bucle que avisa: observador. Una clase que envuelve a otra con la misma acción: decorador o intermediario.",
-          visual: "paradigm-lenses",
+          visual: "observer-notify",
           teaches: ["reconocer-patron"]
         },
         {
@@ -230,12 +230,12 @@ export const patCombinar: Topic = {
         {
           title: "Primero anda, después se ordena",
           text: "Cambiar cómo está escrito sin cambiar lo que hace se llama refactorizar. Con pruebas, podés hacerlo con tranquilidad.",
-          visual: "strategy-swap",
           teaches: ["llegar-al-patron"]
         },
         {
           title: "Pasos chicos",
           text: "Se saca un caso a una clase y se prueba. Se saca otro y se prueba. El patrón va apareciendo, y siempre hay algo que funciona.",
+          visual: "responsibility-split",
           teaches: ["llegar-al-patron"]
         },
         {
@@ -269,7 +269,7 @@ export const patCombinar: Topic = {
           steps: [
             "Escribir pruebas de lo que hoy hace",
             "Sacar un caso a su propia clase",
-            "Correr las pruebas",
+            "Correr las pruebas con ese caso ya afuera",
             "Repetir con los casos que faltan"
           ],
           explanation: "Las pruebas van primero, porque avisan si algo se rompió. El error típico es sacar todos los casos juntos y no saber cuál falló.",
@@ -301,7 +301,7 @@ export const patCombinar: Topic = {
         {
           title: "Todo parece un clavo",
           text: "Con un martillo nuevo, todo parece un clavo. Pasa con los patrones: el síntoma es una clase que nadie sabe para qué está.",
-          visual: "entropy-order",
+          visual: "quality-tradeoff",
           teaches: ["abuso-patrones"]
         },
         {
@@ -382,6 +382,7 @@ export const patCombinar: Topic = {
           code: [
             "Partes a elección: armador",
             "Descuento que cambia: estrategia",
+            "Forma de envío a elección: fábrica y estrategia",
             "Proveedor externo: adaptador",
             "Creado, en horno, enviado: estado",
             "Avisar a cocina y cliente: observador"
@@ -391,7 +392,6 @@ export const patCombinar: Topic = {
         {
           title: "Lo que construiste",
           text: "Empezaste con un ESCRIBIR y ahora diseñás sistemas. Cada herramienta sirve para algo, y ninguna reemplaza a la pregunta de siempre: ¿qué necesita la gente?",
-          visual: "observer-notify",
           teaches: ["disenar-con-patrones"]
         }
       ],
@@ -420,13 +420,17 @@ export const patCombinar: Topic = {
           codeTemplate: ["Formas de envío: moto, bici, auto", "Para retiro: ___"],
           blanks: [
             {
-              options: ["otro sistema de pagos", "otra forma de envío", "otra pizzería"],
+              options: [
+                "un cambio en la moto",
+                "otra forma de envío",
+                "un SI en cada pantalla"
+              ],
               correctIndex: 1
             }
           ],
           explanation: "Las demás formas ni se enteran. El error típico es abrir las que ya andan para meterles el caso nuevo.",
           concept: "disenar-con-patrones",
-          requires: []
+          requires: ["condicion-si"]
         },
         {
           kind: "mc",

@@ -67,7 +67,7 @@ export const patConectar: Topic = {
           prompt: "Completá la pieza del medio:",
           codeTemplate: [
             "Mi programa pide: guardar(texto)",
-            "El servicio ofrece: upload(file)",
+            "El servicio ofrece: upload(file), subir un archivo",
             "En el medio: ___"
           ],
           blanks: [
@@ -95,7 +95,7 @@ export const patConectar: Topic = {
         },
         {
           title: "Las tres clases",
-          text: "Banco es de otra empresa y no se toca. Adaptador lo guarda adentro.",
+          text: "Banco es de otra empresa y no se toca. Su acción pay (pagar, en inglés) espera centavos. Adaptador recibe pesos, los pasa a centavos y llama a pay.",
           code: [
             "CLASE Banco",
             "  ACCION pay(cents)",
@@ -121,7 +121,7 @@ export const patConectar: Topic = {
         },
         {
           title: "Si cambia el banco",
-          text: "Se escribe otro adaptador con la misma acción cobrar. El programa ni se entera. ¿Te suena? Es un adaptador de los puertos que ya viste.",
+          text: "Se escribe otro adaptador con la misma acción cobrar. El programa ni se entera. Es el adaptador que viste con los puertos, en arquitectura.",
           teaches: ["adaptador-codigo"]
         }
       ],
@@ -272,7 +272,7 @@ export const patConectar: Topic = {
         {
           kind: "mc",
           id: "pat-conectar-3-e2",
-          prompt: "Alguien necesita solo pesar un paquete. ¿Qué pasa con la fachada?",
+          prompt: "Una fachada pesa, calcula, imprime y avisa para enviar un paquete. Alguien necesita solo pesarlo. ¿Qué pasa?",
           options: [
             "Tiene que enviarlo igual",
             "La fachada se lo prohíbe",
@@ -287,7 +287,7 @@ export const patConectar: Topic = {
         {
           kind: "fill_blank",
           id: "pat-conectar-3-e3",
-          prompt: "Completá lo que ve quien la usa:",
+          prompt: "Completá lo que ve quien usa la fachada:",
           codeTemplate: ["Adentro: prender, bajar luces, cargar video", "Afuera: ___"],
           blanks: [
             {
@@ -356,7 +356,7 @@ export const patConectar: Topic = {
           prompt: "La fachada llama a las dos piezas en orden. ¿Qué muestra?",
           code: [
             "CLASE Agua",
-            "  ACCION hervir()",
+            "  ACCION calentar()",
             "    RETORNAR \"agua\"",
             "  FIN ACCION",
             "FIN CLASE",
@@ -369,7 +369,7 @@ export const patConectar: Topic = {
             "  agua <- NUEVO Agua()",
             "  yerba <- NUEVO Yerba()",
             "  ACCION cebar()",
-            "    RETORNAR yerba.poner() + \" y \" + agua.hervir()",
+            "    RETORNAR yerba.poner() + \" y \" + agua.calentar()",
             "  FIN ACCION",
             "FIN CLASE",
             "INICIO",
