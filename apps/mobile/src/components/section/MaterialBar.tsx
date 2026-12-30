@@ -5,15 +5,17 @@ import { colors, spacing, typography } from "../../theme";
 import { Pressable3D } from "../kit/Pressable3D";
 
 interface Props {
+  /** Name of the bar for screen readers. */
+  label?: string;
   notice: MaterialNotice;
   busy: boolean;
   onApply: () => void;
 }
 
-/** Calm bar under the section header: new material to use, or a newer app to download. */
-export function MaterialBar({ notice, busy, onApply }: Props) {
+/** Calm bar under the section header: news about the material, or the test progress in use. */
+export function MaterialBar({ label = "Novedades del material", notice, busy, onApply }: Props) {
   return (
-    <View role="region" aria-label="Novedades del material" accessibilityLiveRegion="polite" style={styles.outer}>
+    <View role="region" aria-label={label} accessibilityLiveRegion="polite" style={styles.outer}>
       <View style={styles.inner}>
         <View style={styles.texts}>
           <Text style={styles.title}>{notice.title}</Text>

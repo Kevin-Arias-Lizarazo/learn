@@ -19,6 +19,8 @@ interface Props {
   onOpenReview: () => void;
   onOpenRoadmap: () => void;
   onOpenExam: () => void;
+  /** Only when this build has the developer mode. */
+  onOpenDeveloper?: () => void;
 }
 
 function examMenuDetail(stage: StageProgress): { detail: string; enabled: boolean } {
@@ -53,7 +55,8 @@ export function QuickMenu({
   materialVersion,
   onOpenReview,
   onOpenRoadmap,
-  onOpenExam
+  onOpenExam,
+  onOpenDeveloper
 }: Props) {
   const exam = examMenuDetail(stage);
 
@@ -88,6 +91,7 @@ export function QuickMenu({
           detail="El mapa de la galaxia: qué secciones hay y qué desbloquea cada una."
           onPress={onOpenRoadmap}
         />
+        {onOpenDeveloper ? <MenuRow title="Desarrollador" onPress={onOpenDeveloper} /> : null}
         <Text style={styles.version}>Material {materialVersion}</Text>
       </ScrollView>
     </Sheet>
@@ -101,7 +105,7 @@ function MenuRow({
   disabled = false
 }: {
   title: string;
-  detail: string;
+  detail?: string;
   onPress: () => void;
   disabled?: boolean;
 }) {
@@ -111,7 +115,7 @@ function MenuRow({
       disabled={disabled}
       focusable
       accessibilityRole="button"
-      accessibilityLabel={`${title}. ${detail}`}
+      accessibilityLabel={detail ? `${title}. ${detail}` : title}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.menuRow,
@@ -120,7 +124,7 @@ function MenuRow({
       ]}
     >
       <Text style={styles.menuTitle}>{title}</Text>
-      <Text style={styles.menuDetail}>{detail}</Text>
+      {detail ? <Text style={styles.menuDetail}>{detail}</Text> : null}
     </Pressable>
   );
 }

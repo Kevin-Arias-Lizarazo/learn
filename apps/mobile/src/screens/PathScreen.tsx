@@ -12,7 +12,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useReducedMotion } from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { MaterialResponse, PathResponse, StageProgress, TopicProgress } from "@learn/shared";
+import type { DeveloperResponse, MaterialResponse, PathResponse, StageProgress, TopicProgress } from "@learn/shared";
 import { api, ApiError } from "../api";
 import type { RootStackParamList } from "../../App";
 import { markUserGesture, playSfx } from "../audio/service";
@@ -30,6 +30,7 @@ import {
   topicStates,
   type TopicState
 } from "../logic/section";
+import { showsDeveloper } from "../logic/developer";
 import { materialNotice } from "../logic/material";
 import { colors, screenBottom, spacing, typography } from "../theme";
 
@@ -70,6 +71,7 @@ export default function PathScreen({ navigation, route }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const [selectedStageId, setSelectedStageId] = useState("");
   const [material, setMaterial] = useState<MaterialResponse | null>(null);
+  const [developer, setDeveloper] = useState<DeveloperResponse | null>(null);
   const [applying, setApplying] = useState(false);
   const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
@@ -201,6 +203,7 @@ export default function PathScreen({ navigation, route }: Props) {
     const unsub = navigation.addListener("focus", () => {
       void refresh();
       refreshMaterial();
+      api.getDeveloper().then(setDeveloper, () => setDeveloper(null));
     });
     return unsub;
   }, [navigation, refresh, refreshMaterial]);
@@ -346,6 +349,7 @@ export default function PathScreen({ navigation, route }: Props) {
   }
 
   const notice = materialNotice(material);
+  const openDeveloper = () => navigateAway(() => navigation.navigate("Developer"));
 
   return (
     <View style={styles.root} onTouchStart={markUserGesture}>
@@ -355,6 +359,14 @@ export default function PathScreen({ navigation, route }: Props) {
         onOpenSidebar={() => openSheet("sidebar")}
         onOpenMenu={() => openSheet("menu")}
       />
+      {developer?.testing ? (
+        <MaterialBar
+          label="Progreso en uso"
+          notice={{ title: "Progreso de prueba", action: "Desarrollador" }}
+          busy={false}
+          onApply={openDeveloper}
+        />
+      ) : null}
       {notice ? (
         <MaterialBar notice={notice} busy={applying} onApply={() => void applyMaterial()} />
       ) : null}
@@ -412,6 +424,7 @@ export default function PathScreen({ navigation, route }: Props) {
             navigation.navigate("Exam", { stageId: selectedStage.stageId })
           )
         }
+        onOpenDeveloper={showsDeveloper(developer) ? openDeveloper : undefined}
       />
       <TopicSheet
         visible={sheet === "topic"}

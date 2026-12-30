@@ -14,7 +14,8 @@ import {
   ExamCreateResponse,
   ExamStateResponse,
   ExamAnswerResponse,
-  MaterialResponse
+  MaterialResponse,
+  DeveloperResponse
 } from "@learn/shared";
 
 export const API_BASE_URL: string =
@@ -55,6 +56,14 @@ export const api = {
   getPath: () => request<PathResponse>("/path"),
   getMaterial: () => request<MaterialResponse>("/material"),
   applyMaterial: () => request<MaterialResponse>("/material/apply", { method: "POST", body: "{}" }),
+  /** While it is locked, every call makes a new text to sign and spends the previous one. */
+  getDeveloper: () => request<DeveloperResponse>("/developer"),
+  unlockDeveloper: (code: string) =>
+    request<DeveloperResponse>("/developer/unlock", { method: "POST", body: JSON.stringify({ code }) }),
+  goToLevel: (lessonId: string) =>
+    request<DeveloperResponse>("/developer/go", { method: "POST", body: JSON.stringify({ lessonId }) }),
+  setTestProgress: (testing: boolean) =>
+    request<DeveloperResponse>("/developer/progress", { method: "POST", body: JSON.stringify({ testing }) }),
   getLesson: (lessonId: string) => request<LessonResponse>(`/lessons/${lessonId}`),
   submitAttempt: (lessonId: string, exerciseId: string, answer: unknown) =>
     request<AttemptResponse>(`/lessons/${lessonId}/attempts`, {

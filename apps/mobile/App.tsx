@@ -12,6 +12,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import PathScreen from "./src/screens/PathScreen";
 import { GalleryScreen } from "./src/screens/GalleryScreen";
 import LessonScreen from "./src/screens/LessonScreen";
+import DeveloperScreen from "./src/screens/DeveloperScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
 import WelcomeScreen from "./src/screens/WelcomeScreen";
 import ExamScreen from "./src/screens/ExamScreen";
@@ -26,6 +27,7 @@ export type RootStackParamList = {
   Lesson: { lessonId: string };
   Review: undefined;
   Roadmap: undefined;
+  Developer: undefined;
   /** Development only. */
   Gallery: { visual?: string } | undefined;
   Exam: { stageId: string; throughTopicId?: string; resume?: boolean; examId?: string };
@@ -50,6 +52,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       },
       Review: "repaso",
       Roadmap: "hoja-de-ruta",
+      Developer: "desarrollador",
       ...(__DEV__ ? { Gallery: "dibujos/:visual?" } : {})
     }
   }
@@ -135,6 +138,11 @@ export default function App() {
               name="Roadmap"
               component={RoadmapScreen}
               options={{ title: "Hoja de ruta", headerShown: false }}
+            />
+            <Stack.Screen
+              name="Developer"
+              component={DeveloperScreen}
+              options={{ title: "Desarrollador", headerShown: false }}
             />
             <Stack.Screen
               name="Exam"
