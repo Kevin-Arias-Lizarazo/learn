@@ -93,6 +93,10 @@ Definido en `packages/shared/src/protocol.ts` (tipos Zod compartidos por API y a
 | `GET /material` | `{ version, status, next? }`: material en uso y estado de la búsqueda (`current`, `checking`, `ready`, `offline`, `app-too-old`, `failed`) |
 | `POST /material/apply` | Empieza a usar el material descargado, sin reiniciar; responde lo mismo |
 | `GET /material/images/:name` | Imagen del material en uso |
+| `GET /developer` | `{ available, unlocked, testing, challenge? }`: modo desarrollador; mientras está bloqueado, cada pedido genera un `challenge` nuevo e invalida el anterior |
+| `POST /developer/unlock` | `{ code }`: desbloquea para siempre; 403 `invalid code` sin decir por qué |
+| `POST /developer/go` | `{ lessonId }`: deja el progreso de prueba justo antes de esa fase y empieza a usarlo (403 si está bloqueado) |
+| `POST /developer/progress` | `{ testing }`: cambia entre el progreso real y el de prueba |
 
 ### Reglas de progresión (`packages/shared/src/progression.ts`)
 
@@ -120,6 +124,20 @@ pnpm material:pack --min-app 0.2.0 --notes "Qué trae"
 ```
 
 Deja en `release/material/` el paquete, `latest.json`, `versions.json`, las imágenes y una página con las versiones; ese contenido reemplaza al de la rama `gh-pages`. Compara con lo publicado y falla si la versión no es más nueva o si falta una fase o un ejercicio que ya estaba. `--min-app` es la app más vieja que entiende el material: subila solo si usa algo que las anteriores no conocen (un tipo de ejercicio o una operación de dibujo); un dibujo nuevo hecho con las operaciones de siempre no lo necesita.
+
+## Modo desarrollador
+
+Pone la app en cualquier sección, tema y nivel para probar solo lo nuevo. Está en el menú rápido, en "Desarrollador" (`/desarrollador`). Usa un progreso aparte (`<base de datos>.test.db`): el real no cambia. Desbloquearlo no se puede deshacer.
+
+- **Desde el código**: levantá la API con `LEARN_DEVELOPER=1`. Queda desbloqueado solo en esa corrida; el paquete no tiene esta opción.
+- **En la app descargada**: la pantalla muestra un código. Con él, desde la raíz del repositorio:
+
+  ```bash
+  pnpm -s developer:code <string> [--build <version>]
+  ```
+
+  La respuesta sirve hasta que cambia la hora y solo para esa pantalla: si salís y volvés a entrar, el código es otro. Sin `--build` usa la versión de `apps/mobile/app.json`; `-s` evita que pnpm escriba el nombre del comando.
+- **Claves**: `pnpm package:desktop` crea una semilla por versión en `.developer-keys/` (fuera de git) y la reutiliza si ya existe. Guardala: sin ella no se pueden hacer códigos para esa versión. El paquete solo lleva la clave pública, que comprueba códigos pero no los crea.
 
 ## Contenido
 

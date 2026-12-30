@@ -299,3 +299,24 @@ export const ExamAnswerResponse = ExamCreateResponse.omit({
   result: ExamResult.nullable()
 });
 export type ExamAnswerResponse = z.infer<typeof ExamAnswerResponse>;
+
+// ---------------------------------------------------------------------------
+// Developer mode: GET /developer, POST /developer/{unlock,go,progress}
+// ---------------------------------------------------------------------------
+
+export const DeveloperResponse = z.object({
+  /** This build can be unlocked, or already is. */
+  available: z.boolean(),
+  unlocked: z.boolean(),
+  /** The test progress is in use instead of the real one. */
+  testing: z.boolean(),
+  /** Text to sign, new on every GET; only while it can be unlocked. */
+  challenge: z.string().optional()
+});
+export type DeveloperResponse = z.infer<typeof DeveloperResponse>;
+
+export const DeveloperGoRequest = z.object({ lessonId: z.string() });
+export type DeveloperGoRequest = z.infer<typeof DeveloperGoRequest>;
+
+export const DeveloperProgressRequest = z.object({ testing: z.boolean() });
+export type DeveloperProgressRequest = z.infer<typeof DeveloperProgressRequest>;

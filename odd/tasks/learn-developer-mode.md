@@ -44,3 +44,4 @@ Spanish with voseo, the components of the kit, works at 360 px wide and with the
 
 - **L1** (user): "seria ejemplo tener un apartado de desarrollador con el cual poder setear el estado de la aplicacion, ayudame a definir como lo quiero"
 - **L2** (user): "si", to start with the definition above.
+- **L3** Independent check: the lock held in 105 attempts; a damaged test database stopped the app from starting, fixed with tests.

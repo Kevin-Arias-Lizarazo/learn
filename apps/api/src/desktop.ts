@@ -39,6 +39,8 @@ if (await alreadyRunning()) {
     dbPath,
     webDir: join(import.meta.dirname, "web"),
     materialDir: join(dirname(dbPath), "material"),
+    // Written into the build by the packaging script.
+    developerKey: process.env.LEARN_DEVELOPER_KEY,
     ...(materialUrl === "off" ? {} : { materialUrl })
   });
   await app.listen({ port, host: "localhost" });

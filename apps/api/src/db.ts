@@ -13,6 +13,17 @@ export interface ProgressRow {
 
 export function createDb(dbPath: string): Database.Database {
   const db = new Database(dbPath);
+  try {
+    prepare(db);
+  } catch (error) {
+    // An open file could not be replaced.
+    db.close();
+    throw error;
+  }
+  return db;
+}
+
+function prepare(db: Database.Database): void {
   db.pragma("journal_mode = WAL");
   db.exec(`
     CREATE TABLE IF NOT EXISTS state (
@@ -87,8 +98,12 @@ export function createDb(dbPath: string): Database.Database {
       "ALTER TABLE exam_attempts ADD COLUMN topic_ids TEXT NOT NULL DEFAULT '[]'"
     );
   }
+}
 
-  return db;
+/** Deletes every row, leaving the database as new. */
+export function clearDb(db: Db): void {
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[];
+  for (const { name } of tables) db.exec(`DELETE FROM ${name}`);
 }
 
 export type Db = Database.Database;

@@ -69,14 +69,14 @@ function todayIso(now: Date): string {
   return now.toISOString().slice(0, 10);
 }
 
-function stateGet(db: Db, key: string): string | null {
+export function stateGet(db: Db, key: string): string | null {
   const row = db.prepare("SELECT value FROM state WHERE key = ?").get(key) as
     | { value: string }
     | undefined;
   return row?.value ?? null;
 }
 
-function stateSet(db: Db, key: string, value: string): void {
+export function stateSet(db: Db, key: string, value: string): void {
   db.prepare(
     "INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
   ).run(key, value);
@@ -157,6 +157,20 @@ export function isAnswerCorrect(
   }
 }
 
+/** What a learner who knows it would answer. */
+export function correctAnswer(exercise: Exercise): object {
+  switch (exercise.kind) {
+    case "mc":
+      return { selectedIndex: exercise.correctIndex };
+    case "fill_blank":
+      return { selectedIndices: exercise.blanks.map((blank) => blank.correctIndex) };
+    case "order_steps":
+      return { steps: exercise.steps };
+    case "predict_output":
+      return { output: exercise.acceptedOutputs[0] };
+  }
+}
+
 /** Parse an answer against the exercise's kind; null when the shape mismatches. */
 export function parseAnswer(exercise: Exercise, rawAnswer: unknown): Answer | null {
   const parsed = Answer.safeParse({ kind: exercise.kind, exerciseId: exercise.id, ...(rawAnswer as object) });
@@ -228,18 +242,26 @@ export function gradeAnswer(
 // Progress / path
 // ---------------------------------------------------------------------------
 
-function lessonProgressFromDb(
-  db: Db,
+interface LessonRow {
+  lesson_id: string;
+  completed: number;
+  best_score: number;
+  skipped: number;
+}
+
+/** Saved phases by id, read at once: the path has hundreds. */
+function lessonRows(db: Db): Map<string, LessonRow> {
+  const rows = db
+    .prepare("SELECT lesson_id, completed, best_score, skipped FROM lesson_progress WHERE user_id = ?")
+    .all(USER) as LessonRow[];
+  return new Map(rows.map((row) => [row.lesson_id, row]));
+}
+
+function lessonProgress(
+  row: LessonRow | undefined,
   lesson: MaterialLesson,
   unlocked: boolean
 ): LessonProgress {
-  const row = db
-    .prepare(
-      "SELECT completed, best_score, skipped FROM lesson_progress WHERE user_id = ? AND lesson_id = ?"
-    )
-    .get(USER, lesson.id) as
-    | { completed: number; best_score: number; skipped: number }
-    | undefined;
   return {
     lessonId: lesson.id,
     title: lesson.title,
@@ -321,12 +343,13 @@ export function rememberOpened(db: Db, path: MaterialPath): void {
 export function getPath(db: Db, path: MaterialPath): PathResponse {
   const xp = getXp(db);
   const opened = openedIds(db);
+  const saved = lessonRows(db);
   const anyCompleted = (lessons: LessonProgress[]) => lessons.some((lesson) => lesson.completed);
   const stageRows = path.stages.map((stage) => {
     const topics = stage.topics.map((topic) => ({
       topic,
       lessons: topic.lessons.map((lesson) =>
-        lessonProgressFromDb(db, lesson, false)
+        lessonProgress(saved.get(lesson.id), lesson, false)
       )
     }));
     const flatLessons = topics.flatMap((t) => t.lessons);

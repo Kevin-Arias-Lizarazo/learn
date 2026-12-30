@@ -8,6 +8,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, realpathSync
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { build } from "esbuild";
+import { ensureSeed, filesWithSecret, publicKeyOf } from "./developer-keys.mjs";
 
 if (process.platform !== "win32") throw new Error("Este paquete se arma en Windows");
 
@@ -17,6 +18,9 @@ const name = `learn-${version}-windows-x64`;
 const out = join(root, "release", name);
 const run = (command, cwd = root, env = {}) =>
   execFileSync(command, { cwd, shell: true, stdio: "inherit", env: { ...process.env, ...env } });
+
+/** Signs the codes of the developer mode; only its public key goes into the build. */
+const seed = ensureSeed(version, join(root, ".developer-keys"));
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "node_modules"), { recursive: true });
@@ -35,8 +39,13 @@ await build({
   format: "esm",
   target: "node22",
   external: ["better-sqlite3"],
-  // New material says which app it needs.
-  define: { "process.env.LEARN_APP_VERSION": JSON.stringify(version) },
+  define: {
+    // New material says which app it needs.
+    "process.env.LEARN_APP_VERSION": JSON.stringify(version),
+    "process.env.LEARN_DEVELOPER_KEY": JSON.stringify(publicKeyOf(seed)),
+    // Only for running from source: the build has no way in without a code.
+    "process.env.LEARN_DEVELOPER": '""'
+  },
   banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' }
 });
 
@@ -86,5 +95,7 @@ Si Windows muestra un aviso, es porque el programa no está firmado:
 
 const zip = `${out}.zip`;
 rmSync(zip, { force: true });
+const leaks = filesWithSecret(out, seed);
+if (leaks.length > 0) throw new Error(`La clave del modo desarrollador quedó en el paquete: ${leaks.join(", ")}`);
 run(`tar -a -c -f "${name}.zip" "${name}"`, join(root, "release"));
 console.log(zip);

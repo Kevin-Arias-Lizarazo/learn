@@ -36,6 +36,7 @@ import {
   partialExamCoveredTopics,
   partialExamQuestionCount
 } from "@learn/shared";
+import { openDeveloper } from "./developer.js";
 import { openMaterial } from "./material.js";
 
 export interface BuildOptions {
@@ -48,6 +49,12 @@ export interface BuildOptions {
   materialUrl?: string;
   /** Version of the app, compared with the one the material needs. */
   appVersion?: string;
+  /** Public key of the codes that unlock the developer mode; without it nothing unlocks it. */
+  developerKey?: string;
+  /** Developer mode unlocked without a code, only for this run. */
+  developerUnlocked?: boolean;
+  /** Clock of the developer mode. */
+  now?: () => Date;
 }
 
 /** Written into the downloadable build; from the code it is the one of the app. */
@@ -61,21 +68,30 @@ const IMAGE_TYPES: Record<string, string> = { ".png": "image/png", ".jpg": "imag
 export async function buildApp(options: BuildOptions): Promise<{ app: FastifyInstance; db: Db }> {
   const app = Fastify({ logger: false });
   const db = createDb(options.dbPath);
-  const material = openMaterial({
-    dir: options.materialDir,
-    url: options.materialUrl,
-    appVersion: options.appVersion ?? appVersion()
+  const build = options.appVersion ?? appVersion();
+  const material = openMaterial({ dir: options.materialDir, url: options.materialUrl, appVersion: build });
+  // Every route works on `progress.db`: the real progress or the test one.
+  const progress = openDeveloper({
+    real: db,
+    dbPath: options.dbPath,
+    publicKey: options.developerKey,
+    build,
+    unlocked: options.developerUnlocked,
+    now: options.now ?? (() => new Date()),
+    material,
+    adapt: (each) => {
+      discardStaleExams(each, material.path);
+      rememberOpened(each, material.path);
+    }
   });
-  const adaptProgress = () => {
-    discardStaleExams(db, material.path);
-    rememberOpened(db, material.path);
-  };
-  adaptProgress();
   app.addHook("onReady", async () => {
     // In the background: the app is used with the material it already has.
     void material.check();
   });
-  app.addHook("onClose", async () => material.close());
+  app.addHook("onClose", async () => {
+    material.close();
+    progress.close();
+  });
 
   app.addHook("onRequest", async (_req, reply) => {
     // CORS for the Expo dev client / web preview.
@@ -87,11 +103,13 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.get("/health", async () => ({ ok: true }));
 
+  progress.addRoutes(app);
+
   app.get("/material", async () => material.state());
 
   app.post("/material/apply", async () => {
     material.apply();
-    adaptProgress();
+    progress.adapt();
     return material.state();
   });
 
@@ -103,13 +121,13 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     return reply.header("Cache-Control", "no-cache").type(IMAGE_TYPES[extname(name)]!).send(image);
   });
 
-  app.get("/path", async () => getPath(db, material.path));
+  app.get("/path", async () => getPath(progress.db, material.path));
 
   app.get("/stages/:stageId", async (req, reply) => {
     const { stageId } = req.params as { stageId: string };
     const stage = material.path.stages.find((s) => s.id === stageId);
     if (!stage) return reply.code(404).send({ error: "stage not found" });
-    const path = getPath(db, material.path);
+    const path = getPath(progress.db, material.path);
     return path.stages.find((s) => s.stageId === stageId);
   });
 
@@ -141,7 +159,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     const { lessonId } = req.params as { lessonId: string };
     const lesson = pathLessons(material.path).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
-    if (lessonUnlocked(db, material.path, lessonId) !== true) {
+    if (lessonUnlocked(progress.db, material.path, lessonId) !== true) {
       return reply.code(403).send({ error: "lesson locked" });
     }
 
@@ -151,12 +169,12 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     const exercise = lesson.exercises.find((e) => e.id === body.data.exerciseId);
     if (!exercise) return reply.code(404).send({ error: "exercise not in lesson" });
 
-    touchStreak(db, new Date());
-    const result = gradeAnswer(db, material.path, body.data.exerciseId, body.data.answer, new Date());
+    touchStreak(progress.db, new Date());
+    const result = gradeAnswer(progress.db, material.path, body.data.exerciseId, body.data.answer, new Date());
     if (!result) return reply.code(400).send({ error: "invalid answer" });
 
     // Accumulate XP: attempts carry their earned XP.
-    const prev = getXp(db);
+    const prev = getXp(progress.db);
     return reply.send({ ...result, xp: prev + result.xpEarned });
   });
 
@@ -164,23 +182,23 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     const { lessonId } = req.params as { lessonId: string };
     const lesson = pathLessons(material.path).find((l) => l.id === lessonId);
     if (!lesson) return reply.code(404).send({ error: "lesson not found" });
-    if (lessonUnlocked(db, material.path, lessonId) !== true) {
+    if (lessonUnlocked(progress.db, material.path, lessonId) !== true) {
       return reply.code(403).send({ error: "lesson locked" });
     }
     const body = CompleteLessonRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid body" });
-    const result = completeLesson(db, material.path, lessonId, new Date());
+    const result = completeLesson(progress.db, material.path, lessonId, new Date());
     if (!result) return reply.code(404).send({ error: "lesson not found" });
     return result;
   });
 
-  app.get("/review", async () => ({ items: getReviewQueue(db, material.path, new Date()) }));
+  app.get("/review", async () => ({ items: getReviewQueue(progress.db, material.path, new Date()) }));
 
   app.post("/review/attempts", async (req, reply) => {
     const body = ReviewAttemptRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid body" });
     const graded = gradeReviewAttempt(
-      db,
+      progress.db,
       material.path,
       body.data.concept,
       body.data.exerciseId,
@@ -188,14 +206,14 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
       new Date()
     );
     if (!graded) return reply.code(404).send({ error: "concept not in review queue" });
-    const updated = applyReviewAttempt(db, body.data.concept, graded.correct, new Date());
+    const updated = applyReviewAttempt(progress.db, body.data.concept, graded.correct, new Date());
     if (!updated) return reply.code(404).send({ error: "concept not in review queue" });
     return { ok: true, correct: graded.correct };
   });
 
   app.post("/stages/:stageId/exam", async (req, reply) => {
     const { stageId } = req.params as { stageId: string };
-    const stageProgress = getStageProgress(db, material.path, stageId);
+    const stageProgress = getStageProgress(progress.db, material.path, stageId);
     if (!stageProgress) return reply.code(404).send({ error: "stage not found" });
     if (!stageProgress.unlocked) {
       return reply.code(403).send({ error: "section locked" });
@@ -243,7 +261,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
       return reply.code(409).send({ error: "section complete" });
     }
 
-    const attempt = createOrResumeExam(db, material.path, stageId, new Date(), {
+    const attempt = createOrResumeExam(progress.db, material.path, stageId, new Date(), {
       scope,
       topicIds: coveredTopicIds,
       targetQuestionCount,
@@ -257,7 +275,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   app.get("/exams/:examId", async (req, reply) => {
     const { examId } = req.params as { examId: string };
-    const outcome = getExamState(db, material.path, examId);
+    const outcome = getExamState(progress.db, material.path, examId);
     if (outcome.status === "not_found") {
       return reply.code(404).send({ error: "exam not found" });
     }
@@ -269,7 +287,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     const body = ExamAnswerRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid answer" });
     const outcome = answerExamQuestion(
-      db,
+      progress.db,
       material.path,
       examId,
       body.data.exerciseId,
@@ -314,6 +332,7 @@ if (isMain) {
   const materialUrl = process.env.MATERIAL_URL;
   const { app } = await buildApp({
     dbPath,
+    developerUnlocked: process.env.LEARN_DEVELOPER === "1",
     ...(materialUrl ? { materialUrl, materialDir: `${dbPath}-material` } : {})
   });
   await app.listen({ port, host: "0.0.0.0" });

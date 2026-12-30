@@ -7,6 +7,7 @@
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "package:desktop": "node scripts/package-desktop.mjs",
+    "developer:code": "node scripts/developer-code.mjs",
     "material:pack": "pnpm build && node scripts/pack-material.mjs"
   },
   "engines": {
