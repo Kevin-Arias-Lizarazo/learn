@@ -86,7 +86,7 @@ export function Pressable3D({
   const faceStyle = useAnimatedStyle(() => {
     const p = pressed.value;
     return {
-      opacity: disabled ? 0.45 : reduced ? 1 - p * 0.28 : 1,
+      opacity: reduced ? 1 - p * 0.28 : 1,
       transform: reduced
         ? []
         : [{ translateY: p * 4 }, { scale: (1 - p * 0.02) * bump.value }]
@@ -122,12 +122,14 @@ export function Pressable3D({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled, ...accessibilityState }}
-      style={style}
+      // Faded as one piece: on Android the edge would show through the face.
+      needsOffscreenAlphaCompositing={disabled}
+      style={[style, disabled && styles.disabled]}
     >
       {variant !== "ghost" && (
         <View
           pointerEvents="none"
-          style={[styles.edge, { backgroundColor: palette.edge }, sizeStyle, disabled && styles.disabledEdge]}
+          style={[styles.edge, { backgroundColor: palette.edge }, sizeStyle]}
         />
       )}
       <Animated.View
@@ -155,7 +157,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     transform: [{ translateY: 4 }]
   },
-  disabledEdge: { opacity: 0.45 },
+  disabled: { opacity: 0.6 },
   face: {
     borderRadius: radii.lg,
     alignItems: "center",

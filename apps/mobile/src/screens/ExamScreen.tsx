@@ -54,7 +54,7 @@ import {
   throughTopicFromAttempt
 } from "../logic/exam";
 import type { Answer } from "../logic/types";
-import { colors, radii, spacing, typography } from "../theme";
+import { colors, radii, screenBottom, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Exam">;
 type Phase = "loading" | "intro" | "question" | "result" | "error";
@@ -907,7 +907,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: {
     padding: spacing.lg,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: screenBottom,
     width: "100%",
     maxWidth: 560,
     alignSelf: "center"

@@ -37,7 +37,7 @@ import {
   serializeRoadmapSeen,
   type RoadmapLayoutNode
 } from "../logic/roadmap";
-import { colors, radii, spacing, typography } from "../theme";
+import { colors, radii, screenBottom, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Roadmap">;
 
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: {
     paddingTop: spacing.md,
-    paddingBottom: spacing.xxxl
+    paddingBottom: screenBottom
   },
   bannerError: {
     ...typography.caption,

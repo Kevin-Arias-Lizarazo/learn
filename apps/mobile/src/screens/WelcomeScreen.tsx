@@ -15,7 +15,7 @@ import type { MascotMood } from "../logic/mascot";
 import { Pressable3D, Reveal, Starfield } from "../components/kit";
 import { MascotLine, RobotMascot } from "../components/mascot/RobotMascot";
 import { useMascotLine } from "../components/mascot/useMascotLine";
-import { colors, motion, radii, spacing, typography } from "../theme";
+import { colors, motion, radii, screenBottom, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Welcome">;
 
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: spacing.xxl,
     paddingTop: 56,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: screenBottom,
     gap: spacing.lg
   },
   topRow: {

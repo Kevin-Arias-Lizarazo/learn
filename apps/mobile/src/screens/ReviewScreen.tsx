@@ -25,7 +25,7 @@ import { moodForSituation } from "../logic/mascot";
 import type { Answer } from "../logic/types";
 import { MascotLine, RobotMascot } from "../components/mascot/RobotMascot";
 import { useMascotLine } from "../components/mascot/useMascotLine";
-import { colors, radii, spacing, typography } from "../theme";
+import { colors, radii, screenBottom, spacing, typography } from "../theme";
 
 export default function ReviewScreen() {
   const [items, setItems] = useState<ReviewItem[]>([]);
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     flex: 1
   },
   scroll: { flex: 1 },
-  content: { padding: spacing.lg, paddingBottom: spacing.xxxl },
+  content: { padding: spacing.lg, paddingBottom: screenBottom },
   concept: {
     ...typography.label,
     color: colors.primaryBright,

@@ -42,6 +42,10 @@ Con internet, al abrirse busca material nuevo (secciones, fases, ejercicios, dib
 
 Para armar ese paquete desde el código (en Windows): `pnpm install` y `pnpm package:desktop`; queda en `release/`. Es la misma API, que con `webDir` también sirve la app web exportada, solo para esa computadora.
 
+## Probarla en Android
+
+Con un emulador o un teléfono, usando Expo Go: ver [desplegar](docs/desplegar-react-native.md), [conectarse y depurar](docs/depurar-android.md) y [el dispositivo en la barra lateral](docs/dispositivo-barra-lateral.md).
+
 ## Cómo corre
 
 Requisitos: Node ≥ 22, pnpm ≥ 9.

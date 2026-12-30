@@ -37,7 +37,7 @@ import { lessonProgress } from "../logic/progress";
 import { sectionsUnlockedByPassing } from "../logic/exam";
 import { locateLesson, type LessonLocation } from "../logic/section";
 import type { Answer } from "../logic/types";
-import { colors, spacing, typography } from "../theme";
+import { colors, screenBottom, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Lesson">;
 type Phase = "theory" | "exercise" | "done";
@@ -567,7 +567,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: {
     padding: spacing.lg,
-    paddingBottom: spacing.xxxl
+    paddingBottom: screenBottom
   },
   errorText: {
     ...typography.body,

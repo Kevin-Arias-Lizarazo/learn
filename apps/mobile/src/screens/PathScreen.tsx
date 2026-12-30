@@ -31,7 +31,7 @@ import {
   type TopicState
 } from "../logic/section";
 import { materialNotice } from "../logic/material";
-import { colors, spacing, typography } from "../theme";
+import { colors, screenBottom, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Path">;
 type SheetKind = "sidebar" | "menu" | "topic";
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.xxxl
+    paddingBottom: screenBottom
   },
   errorText: {
     ...typography.body,

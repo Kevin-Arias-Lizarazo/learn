@@ -60,6 +60,9 @@ export const spacing = {
   xxxl: 40
 } as const;
 
+/** Room under the last thing of a screen, above the phone's navigation buttons. */
+export const screenBottom = spacing.xxxl + spacing.xxl;
+
 export const radii = {
   sm: 8,
   md: 12,

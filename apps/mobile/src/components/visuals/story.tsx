@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Svg from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -198,9 +198,11 @@ export function VisualStoryFrame({ story, label, children }: FrameProps) {
             accessibilityLabel={paused ? "Reanudar animación" : "Pausar animación"}
             style={styles.controlButton}
           >
-            <Text style={styles.controlText}>
-              {paused ? "▶ Reanudar" : "⏸ Pausar"}
-            </Text>
+            {/* Drawn: Android turns the text symbols into colour emoji. */}
+            <Svg width={12} height={12} viewBox="0 0 12 12">
+              <Path d={paused ? "M2 1l9 5-9 5z" : "M2 1h3v10H2zM7 1h3v10H7z"} fill={colors.primaryBright} />
+            </Svg>
+            <Text style={styles.controlText}>{paused ? "Reanudar" : "Pausar"}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -281,6 +283,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
     minHeight: 32,
+    flexDirection: "row",
+    gap: spacing.xs,
+    alignItems: "center",
     justifyContent: "center"
   },
   controlText: { ...typography.caption, color: colors.primaryBright }
