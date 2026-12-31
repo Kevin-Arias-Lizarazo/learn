@@ -67,6 +67,8 @@ for (const [id, from, parts] of [
   }
 }
 
+// Opens the windows that a learner makes; learn.mjs looks for it beside itself.
+copyFileSync(join(root, "apps/api/native/window.ps1"), join(out, "window.ps1"));
 copyFileSync(process.execPath, join(out, "node.exe"));
 const nodeLicense = join(dirname(process.execPath), "LICENSE");
 if (!existsSync(nodeLicense)) throw new Error("Falta la licencia de Node junto a node.exe");
