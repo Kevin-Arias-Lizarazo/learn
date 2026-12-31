@@ -75,6 +75,13 @@ export abstract class Native {
 export const fromText = (text: string): string | number =>
   /^-?\d+(?:\.\d+)?$/.test(text.trim()) ? Number(text) : text;
 
+/** A value of one piece as the language writes it: decimals go without the noise of the binary ones, 0.1 + 0.2 is 0.3. */
+export function written(value: number | string | boolean | null): string {
+  if (typeof value === "number") return String(Number.isInteger(value) ? value : Number(value.toPrecision(15)));
+  if (typeof value === "boolean") return value ? "verdadero" : "falso";
+  return value ?? "NADA";
+}
+
 export function describe(value: Value): string {
   if (value === null) return "NADA";
   if (typeof value === "number") return "un número";

@@ -1,6 +1,6 @@
-import { clip, closest, didYouMean, fold } from "./lexer.js";
+import { clip, closest, didYouMean, fold, listed } from "./lexer.js";
 import type { Machine } from "./machine.js";
-import { Callable, fromText, Json, Native, type Value } from "./values.js";
+import { Callable, fromText, Json, Native, written, type Value } from "./values.js";
 
 /**
  * What the module `pantalla` brings: closed catalogs of pieces, attributes,
@@ -23,6 +23,8 @@ export const COLOURS = [
   "rojo", "naranja", "amarillo", "verde", "celeste", "azul", "violeta", "rosa", "marrón", "gris", "negro", "blanco"
 ] as const;
 export type Colour = (typeof COLOURS)[number];
+/** The colour that a program names, with capitals or without accents too. */
+export const colourNamed = (name: string) => COLOURS.find((colour) => fold(colour) === fold(name));
 
 /** Keys with a name; the others are a letter or a digit. */
 export const KEYS = [
@@ -88,8 +90,24 @@ export const within = (value: unknown, min = -FAR, max = FAR) =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : 0;
 export const whole = (value: unknown, min = -FAR) => Math.round(within(value, min));
 
+/**
+ * What is remembered of a piece while it is in no window, and never the piece itself:
+ * the program may have forgotten it.
+ */
+export interface Trace {
+  kind: PieceKind;
+  name: string | null;
+  line: number;
+  /** Whether it was ever in a window: then it was taken out on purpose. */
+  wasPlaced: boolean;
+  heard: { event: string; call: string | null; line: number }[];
+}
+const MAX_TRACES = 100;
+
 /** The windows of a program that is running. */
 export class Screen {
+  /** Those of the pieces that are in no window, the oldest first. */
+  private readonly loose = new Set<Trace>();
   /** The last one is the one that is seen. */
   private open: Piece[] = [];
   /** Whether there was ever one. */
@@ -114,6 +132,29 @@ export class Screen {
     this.identify(window);
     this.open.push(window);
     this.wasOpened = true;
+  }
+
+  /** A piece is not in a window: it was just made or taken out. */
+  loosen({ kind, trace }: Piece): void {
+    if (kind !== "Ventana") this.loose.add(trace);
+  }
+
+  settle({ trace }: Piece): void {
+    trace.wasPlaced = true;
+    this.loose.delete(trace);
+  }
+
+  /** The pieces that are in no window; the first ones, when there are too many. */
+  unplaced(): Trace[] {
+    const kept = [...this.loose].slice(0, MAX_TRACES);
+    this.loose.clear();
+    for (const trace of kept) this.loose.add(trace);
+    return kept;
+  }
+
+  /** Whether a window that is open has this piece, or is it. */
+  has(piece: Piece): boolean {
+    return this.open.includes(piece.window ?? piece);
   }
 
   hide(window: Piece): void {
@@ -189,7 +230,7 @@ interface Listener {
 /** A window or something inside one. */
 export class Piece extends Native {
   id = "";
-  name: string | null = null;
+  readonly trace: Trace;
   text = NOTHING;
   written = NOTHING;
   place?: { x: number; y: number };
@@ -204,15 +245,22 @@ export class Piece extends Native {
   seconds = 0;
   readonly listeners = new Map<string, Listener[]>();
 
-  constructor(readonly kind: PieceKind) {
-    super(kind === "Ventana" ? "una Ventana" : `un ${kind}`);
+  constructor(readonly kind: PieceKind, line: number) {
+    super(calledAs(kind));
+    this.trace = { kind, name: null, line, wasPlaced: false, heard: [] };
+  }
+
+  /** The variable where it was first saved. */
+  get name(): string | null {
+    return this.trace.name;
   }
 
   /** `NUEVO pantalla.Boton("Sumar")`, or with a JSON of its data and the lines where each one is. */
   static make(machine: Machine, kind: PieceKind, args: Value[], lines?: readonly number[]): Piece {
-    if (args.length > 1) machine.mismatch(kind, 1, args.length);
+    if (args.length > 1) machine.mismatch(kind, 1, args.length, "un texto o un JSON con sus datos");
     machine.spend(20);
-    const piece = new Piece(kind);
+    const piece = new Piece(kind, machine.line);
+    machine.screen.loosen(piece);
     if (kind === "Ventana") machine.screen.madeAt ??= machine.line;
     const [given = ""] = args;
     if (typeof given === "string" || typeof given === "number") piece.set(machine, "texto", given);
@@ -222,7 +270,7 @@ export class Piece extends Native {
   }
 
   override savedAs(name: string): void {
-    this.name ??= name;
+    this.trace.name ??= name;
   }
 
   override keeps(): { values: Iterable<Value>; size: number } {
@@ -235,6 +283,10 @@ export class Piece extends Native {
   }
 
   get(machine: Machine, name: string): Value {
+    const attribute = ATTRIBUTES.get(name);
+    if (!attribute?.of.includes(this.kind) && !ACTIONS.get(name)?.of.includes(this.kind)) {
+      machine.fail("member-unknown", lacksMember(this.kind, name));
+    }
     return this.attribute(machine, name).get(this, machine.screen);
   }
 
@@ -246,9 +298,9 @@ export class Piece extends Native {
     const action = ACTIONS.get(name);
     if (!action?.of.includes(this.kind)) {
       if (ATTRIBUTES.get(name)?.of.includes(this.kind)) machine.fail("member-form", `${name} es un dato: se escribe sin paréntesis.`);
-      this.lacks(machine, "no sabe", name, ACTIONS);
+      machine.fail("member-unknown", lacksAny(this.kind, name, [["sabe", ACTIONS]]));
     }
-    if (args.length !== action.takes) machine.mismatch(name, action.takes, args.length);
+    if (args.length !== action.takes) machine.mismatch(name, action.takes, args.length, action.what);
     return action.run(machine, this, args);
   }
 
@@ -256,14 +308,7 @@ export class Piece extends Native {
     const attribute = ATTRIBUTES.get(name);
     if (attribute?.of.includes(this.kind)) return attribute;
     if (ACTIONS.get(name)?.of.includes(this.kind)) machine.fail("member-form", `${name} es una acción: se escribe con paréntesis.`);
-    return this.lacks(machine, "no tiene", name, ATTRIBUTES);
-  }
-
-  private lacks(machine: Machine, verb: string, name: string, all: ReadonlyMap<string, { of: readonly PieceKind[] }>): never {
-    const own = [...all].filter(([, { of }]) => of.includes(this.kind)).map(([one]) => one);
-    // What only another kind of piece has is well written.
-    const close = all.has(name) ? "" : closest(name, own);
-    machine.fail("member-unknown", `${upper(this.called)} ${verb} ${clip(name)}.${didYouMean(close)}`);
+    machine.fail("member-unknown", lacksAny(this.kind, name, [["tiene", ATTRIBUTES]]));
   }
 
   /** The functions registered for an event of this kind of piece. */
@@ -273,7 +318,7 @@ export class Piece extends Native {
       const own = [...EVENTS].filter(([, of]) => of.includes(this.kind)).map(([name]) => name);
       machine.fail(
         "event-unknown",
-        `${upper(this.called)} no tiene el evento "${clip(event)}": los suyos son ${own.slice(0, -1).join(", ")} y ${own.at(-1)}.${didYouMean(closest(event, own))}`
+        `${upper(this.called)} no tiene el evento "${clip(event)}": los suyos son ${listed(own)}.${didYouMean(closest(event, own))}`
       );
     }
     const all = this.listeners.get(event) ?? [];
@@ -283,28 +328,45 @@ export class Piece extends Native {
   }
 }
 
+function calledAs(kind: PieceKind): string {
+  return kind === "Ventana" ? "una Ventana" : `un ${kind}`;
+}
+
+type Members = ReadonlyMap<string, { of: readonly PieceKind[] }>;
+/** Says that a kind of piece lacks something and what it does have. */
+function lacksAny(kind: PieceKind, name: string, all: readonly (readonly [verb: string, members: Members])[]): string {
+  const groups = all.map(([verb, members]) => {
+    const own = [...members].filter(([, { of }]) => of.includes(kind)).map(([one]) => one);
+    return { own, text: `${verb} ${listed(own)}` };
+  });
+  // What only another kind of piece has is well written.
+  const close = all.some(([, members]) => members.has(name)) ? "" : closest(name, groups.flatMap(({ own }) => own));
+  const has = groups.map(({ text }) => text).join(", y ");
+  return `${upper(calledAs(kind))} no ${all[0]![0]} ${clip(name)}: ${has}.${didYouMean(close)}`;
+}
+
 const upper = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 /** How a message calls a piece. */
 const nameOf = (piece: Piece) => (piece.name === null ? "Esa pieza" : clip(piece.name));
 
 function say(machine: Machine, value: Value): Said {
-  const shown = machine.show(value);
+  const shown = machine.asText(value);
   if (shown.length > MAX_PIECE_TEXT) machine.fail("piece-text-too-long", "El texto de una pieza pasa los 2.000 caracteres.");
   // A list may change later, but not what was already shown.
   return { value: typeof value === "object" && value !== null ? shown : value, shown };
 }
 
-/** What a person wrote, as LEER takes it. */
+/** What a person wrote: a number only when that number is written the same way. */
 export function typed(text: string): Said & { value: string | number } {
   const shown = text.slice(0, MAX_PIECE_TEXT);
   const value = fromText(shown);
-  return { value: typeof value === "number" && !Number.isFinite(value) ? shown : value, shown };
+  return { value: typeof value === "number" && written(value) === shown ? value : shown, shown };
 }
 
 function colourOf(machine: Machine, value: Value): Colour {
   if (typeof value !== "string") machine.expected("el nombre de un color, entre comillas,", value);
   return (
-    COLOURS.find((colour) => fold(colour) === fold(value)) ??
+    colourNamed(value) ??
     machine.fail(
       "colour-unknown",
       `El color "${clip(value)}" no existe: podés usar ${COLOURS.slice(0, -1).join(", ")} o ${COLOURS.at(-1)}.`
@@ -386,12 +448,15 @@ const ATTRIBUTES: ReadonlyMap<string, Attribute> = new Map<string, Attribute>([
 interface Action {
   of: readonly PieceKind[];
   takes: number;
+  /** What it takes, for the message of a wrong amount. */
+  what?: string;
   run: (machine: Machine, piece: Piece, args: Value[]) => undefined;
 }
 
-const mark = (takes: number): Action => ({
+const mark = (takes: number, what: string): Action => ({
   of: ["Lienzo"],
   takes,
+  what,
   run: (machine, piece, args) => {
     const [x, y, x2, y2] = args.slice(0, -1).map((value) => within(machine.number(value)));
     const isLine = x2 !== undefined && y2 !== undefined;
@@ -407,8 +472,12 @@ const pieceOf = (machine: Machine, value: Value): Piece =>
 
 /** A function with a name is the same one each time it is written. */
 const isSame = (a: Callable, b: Callable) => a === b || (a.func !== undefined && a.func === b.func);
-const callOf = (machine: Machine, value: Value): Callable =>
-  value instanceof Callable ? value : machine.expected("una función", value);
+function callOf(machine: Machine, value: Value, action: string): Callable {
+  if (typeof value === "string") {
+    machine.fail("listener-not-function", `A ${action} le llegó el texto "${clip(value)}", y ahí va el nombre de una función.`);
+  }
+  return value instanceof Callable ? value : machine.expected("una función", value);
+}
 
 const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
   [
@@ -416,6 +485,7 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
     {
       of: INSIDE,
       takes: 2,
+      what: "x e y",
       run: (machine, piece, [x, y]) => {
         piece.place = { x: within(machine.number(x!)), y: within(machine.number(y!)) };
       }
@@ -426,9 +496,10 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
     {
       of: PIECES,
       takes: 2,
+      what: "el evento y la función",
       run: (machine, piece, [event, value]) => {
         const all = piece.heard(machine, event!);
-        const call = callOf(machine, value!);
+        const call = callOf(machine, value!, "cuando");
         const { takes, func } = call;
         if (takes !== 1) {
           const who = func ? clip(func.name) : "Esa función";
@@ -443,6 +514,9 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
         if (all.some((one) => isSame(one.call, call))) return;
         // A new list: the ones being called now stay as they were.
         piece.listeners.set(event as string, [...all, { call, line: machine.line }]);
+        if (func) machine.registered.add(func);
+        const { heard } = piece.trace;
+        if (heard.length < MAX_TRACES) heard.push({ event: event as string, call: func?.name ?? null, line: machine.line });
       }
     }
   ],
@@ -451,9 +525,10 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
     {
       of: PIECES,
       takes: 2,
+      what: "el evento y la función",
       run: (machine, piece, [event, value]) => {
         const all = piece.heard(machine, event!);
-        const call = callOf(machine, value!);
+        const call = callOf(machine, value!, "olvidar");
         const left = all.filter((one) => !isSame(one.call, call));
         if (left.length === all.length) {
           const who = call.func ? clip(call.func.name) : "Esa función";
@@ -461,11 +536,15 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
           machine.fail("listener-missing", `${who} no estaba registrada para ${event} en ${where} ${piece.kind}.`);
         }
         piece.listeners.set(event as string, left);
+        const { heard } = piece.trace;
+        const { line } = all.find((one) => !left.includes(one))!;
+        const at = heard.findIndex((one) => one.event === event && one.line === line && one.call === (call.func?.name ?? null));
+        if (at >= 0) heard.splice(at, 1);
       }
     }
   ],
-  ["punto", mark(3)],
-  ["linea", mark(5)],
+  ["punto", mark(3, "x, y y el color")],
+  ["linea", mark(5, "x e y de cada punta y el color")],
   [
     "limpiar",
     {
@@ -481,6 +560,7 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
     {
       of: ["Ventana"],
       takes: 1,
+      what: "la pieza",
       run: (machine, window, [value]) => {
         const piece = pieceOf(machine, value!);
         if (piece.kind === "Ventana") machine.fail("piece-elsewhere", "Una Ventana no va adentro de otra.");
@@ -490,6 +570,7 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
         machine.screen.identify(piece);
         piece.window = window;
         window.pieces.push(piece);
+        machine.screen.settle(piece);
       }
     }
   ],
@@ -498,10 +579,12 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
     {
       of: ["Ventana"],
       takes: 1,
+      what: "la pieza",
       run: (machine, window, [value]) => {
         const piece = pieceOf(machine, value!);
         if (piece.window !== window) machine.fail("piece-missing", `${nameOf(piece)} no está en esta ventana.`);
         piece.window = undefined;
+        machine.screen.loosen(piece);
         window.pieces = window.pieces.filter((one) => one !== piece);
       }
     }
@@ -531,6 +614,17 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
 ]);
 /** To say that one of them was written without its parentheses. */
 export const isAction = (name: string) => ACTIONS.has(name);
+export const isEvent = (name: string) => EVENTS.has(name);
+
+/** What to say of something that a kind of piece does not have, neither as data nor as an action; or undefined. */
+export const missingMember = (kind: string, name: string): string | undefined => {
+  const known = PIECES.find((one) => one === kind);
+  const has = [ATTRIBUTES, ACTIONS].some((members: Members) => known && members.get(name)?.of.includes(known));
+  return known && !has ? lacksMember(known, name) : undefined;
+};
+function lacksMember(kind: PieceKind, name: string): string {
+  return lacksAny(kind, name, [["tiene", ATTRIBUTES], ["sabe", ACTIONS]]);
+}
 
 /** Events, with the pieces that have them. */
 const EVENTS: ReadonlyMap<string, readonly PieceKind[]> = new Map<string, readonly PieceKind[]>([

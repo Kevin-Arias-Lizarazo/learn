@@ -14,6 +14,8 @@ export const ERROR_CODES = [
   "instruction-unknown",
   "surplus",
   "comma-missing",
+  "comma-not-join",
+  "shortcut-sign",
   "parentheses-missing",
   "parenthesis-unclosed",
   "bracket-unclosed",
@@ -26,6 +28,7 @@ export const ERROR_CODES = [
   "block-in-block",
   "end-missing",
   "end-stray",
+  "end-bare",
   "else-stray",
   "else-condition",
   "header-end-missing",
@@ -42,6 +45,8 @@ export const ERROR_CODES = [
   "name-repeated",
   "name-of-module",
   "name-unknown",
+  "name-outside",
+  "name-is-text",
   "function-unknown",
   "class-unknown",
   "contract-unknown",
@@ -77,6 +82,8 @@ export const ERROR_CODES = [
   "uses-not-needed",
   // Values
   "wrong-type",
+  "object-as-text",
+  "written-not-number",
   "data-count",
   "no-result",
   "divide-by-zero",
@@ -103,6 +110,7 @@ export const ERROR_CODES = [
   "window-missing",
   "window-elsewhere",
   "window-not-opened",
+  "piece-replaced",
   "piece-repeated",
   "piece-elsewhere",
   "piece-missing",
@@ -114,6 +122,7 @@ export const ERROR_CODES = [
   "event-without-reaction",
   "listener-parameters",
   "listener-called",
+  "listener-not-function",
   "listener-missing",
   // Facts and questions
   "logic-line",
@@ -133,3 +142,8 @@ export const ERROR_CODES = [
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
+
+/** What does not stop a program with a window, but is likely not what its author wanted. */
+export const WARNING_CODES = ["piece-outside", "listener-outside", "name-inside"] as const;
+
+export type WarningCode = (typeof WARNING_CODES)[number];

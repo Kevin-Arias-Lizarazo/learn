@@ -3,7 +3,7 @@ import { FOREIGN_BEFORE, FOREIGN_KINDS, FOREIGN_PARTS, FOREIGN_STARTS, writtenHe
 import type { ErrorCode } from "./codes.js";
 import { BLOCKS, clip, closest, didYouMean, fold, INSTRUCTIONS, Problem, TOP_BLOCKS, type Row, type Token } from "./lexer.js";
 import { isModule, notImported, unknownModule } from "./modules.js";
-import { isAction } from "./window.js";
+import { isAction, missingMember } from "./window.js";
 
 /** What a program says, ready to run. */
 
@@ -135,6 +135,8 @@ class Parser {
   /** Names that get a value out of any function: the ones that USA can ask for. */
   private readonly shared = new Set<string>();
   private readonly windowed: boolean;
+  /** Names that keep a new piece somewhere, with its kind. */
+  private readonly pieces: ReadonlyMap<string, string>;
   private readonly contracts = new Map<string, { name: string; actions: string[] }>();
   private readonly result: Program = {
     functions: new Map(),
@@ -152,6 +154,11 @@ class Parser {
     this.declared = new Set(
       rows.flatMap(({ tokens: [first, second] }) =>
         first?.type === "word" && second?.type === "word" && fold(first.text) === "FUNCION" ? [second.text] : []
+      )
+    );
+    this.pieces = new Map(
+      rows.flatMap(({ tokens: [name, , make, module, , kind] }) =>
+        name && kind && this.isWord("NUEVO", make) && module?.text === "pantalla" ? [[name.text, kind.text] as const] : []
       )
     );
     this.given = new Set(
@@ -261,6 +268,8 @@ class Parser {
     const { token, pos } = this;
     const { tokens } = this.row;
     if (!token || pos === 0) return undefined;
+    const twice = this.shortcut();
+    if (twice) return ["shortcut-sign", twice];
     if (this.isSign(";")) return ["semicolon", "El punto y coma no se usa: cada instrucción va en su línea."];
     // At the end of a line it is part of a text without quotes.
     if (this.isSign("!") && !tokens[pos + 1]) return undefined;
@@ -270,6 +279,14 @@ class Parser {
     if (missed && token.type === "word") return ["foreign-word", writtenHere(before.text, missed)];
     const here = token.type === "text" ? undefined : FOREIGN_PARTS.get(fold(token.text));
     return here ? ["foreign-word", writtenHere(token.text, here)] : undefined;
+  }
+
+  /** `n++` and `n--`, which count and keep at the same time. */
+  private shortcut(): string | undefined {
+    const next = this.row.tokens[this.pos + 1];
+    const isLess = this.isSign("-") && this.isSign("-", next) && (this.pos === 0 || !this.row.tokens[this.pos + 2]);
+    if (!isLess && !this.isSign("++")) return undefined;
+    return `En este lenguaje no existe ${isLess ? "--" : "++"}: ${isLess ? "restar" : "sumar"} es una cuenta y guardar es otro paso.`;
   }
 
   /** `(x) => x + 1`: what follows uses the names between the parentheses. */
@@ -392,6 +409,11 @@ class Parser {
       if (end) {
         const closes = end === "FIN" ? "INICIO" : end === "SI NO" ? "SI" : end.slice(4);
         const outer = this.open.slice(0, -1).some((block) => block.word === closes);
+        const isBare = end === "FIN" && !this.open.some((block) => block.word === "INICIO" || block.other);
+        if (isBare) {
+          const what = `${FEMALE.includes(word) ? "la" : "el"} ${word} de la línea ${line}`;
+          this.fail("end-bare", `Este FIN no dice qué cierra: lo que está abierto es ${what}.`);
+        }
         if (outer || end === "FIN") this.unclosed(own);
         this.strayEnd(end);
       }
@@ -653,7 +675,7 @@ class Parser {
           this.fail("return-outside", "RETORNAR solo va adentro de una función.");
         }
         const value = this.expression();
-        this.lineEnd();
+        this.valueEnd(1);
         return { kind: "return", line, value };
       }
       case "SIEMPRE": {
@@ -680,6 +702,8 @@ class Parser {
   private plain(line: number): Stmt {
     const { tokens } = this.row;
     const [first, second] = tokens;
+    const twice = this.shortcut();
+    if (twice) this.fail("shortcut-sign", twice);
     if (first!.type !== "word") this.fail("line-start-sign", `Una línea no puede empezar con "${clip(first!.text)}".`);
     if (RESERVED.has(first!.text) && first!.text !== "ESTE") {
       if (this.isSign("<-", second)) this.name("el nombre");
@@ -699,14 +723,18 @@ class Parser {
       if (!isPlace(target)) this.fail("assign-target", "Antes de <- va el nombre donde se guarda el valor.");
       this.keepsIn(target);
       this.pos += 1;
+      const from = this.pos;
       const value = this.expression();
-      this.lineEnd();
+      this.valueEnd(from);
       return { kind: "assign", line, target, value };
     }
     const last = target.kind === "path" ? target.links.at(-1)! : undefined;
     if (this.windowed && last?.kind === "field" && isAction(last.name)) {
       this.fail("member-form", `Faltan los paréntesis después de ${last.name}.`);
     }
+    const kind = target.kind === "path" && target.base.kind === "name" && target.links.length === 1 && this.pieces.get(target.base.name);
+    const missing = kind && last?.kind === "field" && !this.token ? missingMember(kind, last.name) : undefined;
+    if (missing) this.fail("member-unknown", missing);
     if (!isCall) this.toKeep(this.row.source.slice(first!.start, tokens[this.pos - 1]!.end));
     this.lineEnd();
     return { kind: "call", line, call: target };
@@ -726,6 +754,14 @@ class Parser {
     if (target.kind !== "name") return;
     this.notModule(target.name);
     this.share(target.name);
+  }
+
+  /** The end of a line that keeps or gives back one value, which starts at a position. */
+  private valueEnd(from: number): void {
+    if (this.isSign(",") && this.row.tokens.slice(from, this.pos).some(({ type }) => type === "text")) {
+      this.fail("comma-not-join", "Una coma no une textos: acá va uno solo, y quedó algo después de la coma.");
+    }
+    this.lineEnd();
   }
 
   private toKeep(name: string): never {
@@ -872,6 +908,9 @@ class Parser {
     if (this.takeSign(")")) return items;
     do items.push(this.expression());
     while (this.takeSign(","));
+    if (this.isSign(":") && this.row.tokens[this.pos - 1]!.type === "text") {
+      this.fail("json-form", "Un dato con nombre va entre llaves, y acá está suelto entre los paréntesis.");
+    }
     if (!this.takeSign(")")) this.fail("parenthesis-unclosed", "Falta cerrar un paréntesis.", this.lineBefore);
     return items;
   }

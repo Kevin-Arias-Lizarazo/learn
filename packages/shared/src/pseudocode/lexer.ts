@@ -43,6 +43,10 @@ export const INSTRUCTIONS = [...TOP_BLOCKS, ...BLOCKS, "FIN", "ESCRIBIR", "LEER"
 /** What the learner wrote, short enough for a message. */
 export const clip = (text: string) => (text.length > 30 ? `${text.slice(0, 30)}…` : text);
 
+/** `a, b y c` */
+export const listed = (names: readonly string[]) =>
+  names.length > 1 ? `${names.slice(0, -1).join(", ")} y ${names.at(-1)}` : names.join("");
+
 export const didYouMean = (close: string | undefined) => (close ? ` ¿Quisiste escribir ${close}?` : "");
 
 /** The one that is written almost like a word, or nothing. */

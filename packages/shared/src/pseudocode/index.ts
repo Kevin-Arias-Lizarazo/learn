@@ -6,6 +6,9 @@ import { failureOf, HERE, Machine, MAX_MS, type Limit } from "./machine.js";
 import { isImport, opensWindow, parse, type Program } from "./parser.js";
 import type { ProgramDevice } from "./window.js";
 
+export { WARNING_CODES, type WarningCode } from "./codes.js";
+export type { Warning } from "./session.js";
+
 /**
  * The language that the course teaches. It runs what anybody writes: it never
  * throws, it always ends and it never reaches anything outside the program.

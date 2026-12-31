@@ -1,7 +1,7 @@
-import { helpFor, type ErrorCode } from "../../packages/shared/src/index";
+import { helpFor, type ErrorCode, type WarningCode } from "../../packages/shared/src/index";
 import { el, opens } from "./dom";
 
-/** The message of an error with a light bulb that opens its help under it. */
+/** The message of an error or of a warning with a light bulb that opens its help under it. */
 
 const BULB = [
   "M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z",
@@ -21,7 +21,7 @@ function bulb(): SVGElement {
   return svg;
 }
 
-export function errorWithHelp(message: string, code: ErrorCode): HTMLElement {
+export function errorWithHelp(message: string, code: ErrorCode | WarningCode): HTMLElement {
   const { why, how } = helpFor(code);
   const [solution = "", ...example] = how.split("\n");
   const button = el("button", "why");
