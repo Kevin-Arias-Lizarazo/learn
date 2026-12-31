@@ -77,6 +77,7 @@ interface GuardCard {
   title: string;
   text: string;
   code?: readonly string[];
+  tryIt?: { code: readonly string[]; hint?: string };
   teaches: readonly string[];
 }
 interface GuardExercise {
@@ -168,7 +169,7 @@ export function pseudocodeGuardViolations(stages: readonly GuardStage[]): string
       for (const lesson of topic.lessons) {
         for (const card of lesson.cards ?? []) {
           for (const concept of card.teaches) taught.add(concept);
-          const cardText = [card.title, card.text, ...(card.code ?? [])].join("\n");
+          const cardText = [card.title, card.text, ...(card.code ?? []), ...(card.tryIt?.code ?? []), card.tryIt?.hint ?? ""].join("\n");
           for (const concept of detectPseudocodeConcepts(cardText)) {
             if (!taught.has(concept)) {
               violations.push(
@@ -247,6 +248,16 @@ describe("pseudocode syntax guard", () => {
     expect(violations).toContain("code-l1");
     expect(violations).toContain('"estructura-algoritmo"');
     expect(violations).toContain('"escribir-salida"');
+  });
+
+  it("reads the program and the hint of a card to try", () => {
+    const stage = (tryIt: GuardCard["tryIt"]): GuardStage => ({
+      id: "s",
+      dependsOn: [],
+      topics: [{ id: "t", lessons: [{ id: "try-l1", cards: [{ title: "Probalo", text: "Corré esto.", tryIt, teaches: ["algo"] }], exercises: [] }] }]
+    });
+    expect(pseudocodeGuardViolations([stage({ code: ["ESCRIBIR 1"] })]).join()).toContain('"escribir-salida"');
+    expect(pseudocodeGuardViolations([stage({ code: ["x"], hint: "Cambiá ESCRIBIR 1." })]).join()).toContain('"escribir-salida"');
   });
 
   it("does not trigger on natural Spanish prose words like si, para, y, leer", () => {

@@ -4,6 +4,7 @@ import { isLogic, parseLogic, runLogic } from "./logic.js";
 import type { ErrorCode } from "./codes.js";
 import { failureOf, HERE, Machine, MAX_MS, type Limit } from "./machine.js";
 import { isImport, opensWindow, parse, type Program } from "./parser.js";
+import { SceneEvent, SceneMismatch } from "./scenes.js";
 import type { ProgramDevice } from "./window.js";
 
 /**
@@ -106,10 +107,13 @@ export type ProgramTest = z.infer<typeof ProgramTest>;
 
 /**
  * Why a program is not right: its error, the first data it fails with, a word it
- * does not use or one it uses and should not.
+ * does not use or one it uses and should not. In a window, its error with the event
+ * that it happened with, or what was not seen.
  */
 export const ProgramFailure = z.union([
+  ProgramError.extend({ event: SceneEvent }),
   ProgramError,
+  SceneMismatch,
   z.object({ inputs: z.array(z.string()), expected: z.array(z.string()), got: z.array(z.string()) }),
   z.object({ missing: z.string() }),
   z.object({ forbidden: z.string() })
@@ -159,7 +163,10 @@ function testFailure({ inputs, output }: ProgramTest, run: ProgramRun): ProgramF
   return same ? undefined : { inputs, expected: output, got: run.output };
 }
 
-function wordFailure(used: Set<string>, { mustUse = [], avoid = [] }: ProgramRules): ProgramFailure | undefined {
+export function wordFailure(
+  used: Set<string>,
+  { mustUse = [], avoid = [] }: Omit<ProgramRules, "tests">
+): ProgramFailure | undefined {
   const missing = mustUse.find((word) => !used.has(fold(word)));
   if (missing !== undefined) return { missing };
   const forbidden = avoid.find((word) => used.has(fold(word)));

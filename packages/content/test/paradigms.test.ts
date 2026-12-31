@@ -167,6 +167,7 @@ interface GuardCard {
   title: string;
   text: string;
   code?: readonly string[];
+  tryIt?: { code: readonly string[]; hint?: string };
   teaches: readonly string[];
 }
 interface GuardExercise {
@@ -258,7 +259,7 @@ function paradigmGuardViolations(stages: readonly GuardStage[]): string[] {
       for (const lesson of topic.lessons) {
         for (const card of lesson.cards ?? []) {
           for (const concept of card.teaches) taught.add(concept);
-          const cardText = [card.title, card.text, ...(card.code ?? [])].join("\n");
+          const cardText = [card.title, card.text, ...(card.code ?? []), ...(card.tryIt?.code ?? []), card.tryIt?.hint ?? ""].join("\n");
           for (const concept of detectParadigmConcepts(cardText)) {
             if (!taught.has(concept)) {
               violations.push(

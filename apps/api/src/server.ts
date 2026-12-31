@@ -199,9 +199,12 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
       if (lessonUnlocked(progress.db, material.path, found.lesson.id) !== true) {
         return reply.code(403).send({ error: "lesson locked" });
       }
+      const { tests } = found.exercise;
+      // One with scenes opens a window, and that is played where it is seen.
+      if (!tests) return reply.code(400).send({ error: "runs in the device" });
       const body = RunRequest.safeParse(req.body);
       if (!body.success) return reply.code(400).send({ error: "invalid code" });
-      return runPseudocode(programLines(body.data.code), found.exercise.tests[0]!.inputs);
+      return runPseudocode(programLines(body.data.code), tests[0]!.inputs);
     }
   );
 

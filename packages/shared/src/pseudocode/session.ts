@@ -1,5 +1,5 @@
 import { Problem, readRows } from "./lexer.js";
-import { failureOf, Machine, MAX_MS, type Failure } from "./machine.js";
+import { failureOf, Machine, MAX_MS, type Failure, type Limit } from "./machine.js";
 import { isImport, opensWindow, parse } from "./parser.js";
 import { keyName, typed, whole, type Piece, type ProgramDevice, type WindowView } from "./window.js";
 
@@ -75,8 +75,11 @@ export function hasWindow(lines: readonly string[]): boolean {
   }
 }
 
-/** Starts a program that opens a window. It never throws: what goes wrong is in `error`. */
-export function openProgram(lines: readonly string[], device: ProgramDevice): ProgramSession {
+/**
+ * Starts a program that opens a window. It never throws: what goes wrong is in `error`.
+ * With `shared`, the start and all the events have that time together instead of each one its own.
+ */
+export function openProgram(lines: readonly string[], device: ProgramDevice, shared?: Limit): ProgramSession {
   let view: WindowView = { id: "", open: false, title: "", pieces: [] };
   let error: WindowState["error"];
   let output: string[] = [];
@@ -86,7 +89,7 @@ export function openProgram(lines: readonly string[], device: ProgramDevice): Pr
   let waiting: WindowEvent[] = [];
   let happened: Happened[] = [];
 
-  const limit = () => ({ now: Date.now, deadline: Date.now() + MAX_MS });
+  const limit = () => shared ?? { now: Date.now, deadline: Date.now() + MAX_MS };
   /** A view is only given when everything went well: after a failure the last good one stays. */
   const attempt = (work: () => void) => {
     isBusy = true;

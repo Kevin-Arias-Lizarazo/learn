@@ -6,6 +6,17 @@ export * from "./srs.js";
 export * from "./pseudocode/index.js";
 export { ERROR_CODES, type ErrorCode } from "./pseudocode/codes.js";
 export { helpFor, type Help } from "./pseudocode/help.js";
+export { checkScenes, checkWritten, openScene, type ScenePlay, type SceneRules } from "./pseudocode/check-scenes.js";
+export {
+  gotSentence,
+  Scene,
+  stepSentence,
+  type SceneEvent,
+  type SceneMismatch,
+  type SceneStep,
+  type Seen,
+  type SeenThing
+} from "./pseudocode/scenes.js";
 export { hasWindow, openProgram, type Happened, type ProgramSession, type RegisteredCall, type WindowEvent } from "./pseudocode/session.js";
 export {
   COLOURS,

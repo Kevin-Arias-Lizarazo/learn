@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { checkWritten, tryItProblem } from "./pseudocode/check-scenes.js";
+import { ERROR_CODES } from "./pseudocode/codes.js";
 import { checkProgram, ProgramCode, ProgramFailure, ProgramTest } from "./pseudocode/index.js";
+import { Scene } from "./pseudocode/scenes.js";
 
 /**
  * Content schema: how the learning material is structured.
@@ -92,8 +95,9 @@ export const WriteCodeExercise = z.object({
   mustUse: z.array(z.string().min(1)).min(1).optional(),
   /** Words of the language the program must not use. */
   avoid: z.array(z.string().min(1)).min(1).optional(),
-  /** The first one is shown as an example; the others stay in the server. */
-  tests: z.array(ProgramTest).min(1).max(5),
+  /** Either `tests` or, when it opens a window, `scenes`. The first one is shown as an example; the others stay in the server. */
+  tests: z.array(ProgramTest).min(1).max(5).optional(),
+  scenes: z.array(Scene).min(1).max(5).optional(),
   /** One way to do it, shown after grading. */
   solution: z.array(z.string()).min(1).max(30),
   explanation: z.string().min(1),
@@ -114,9 +118,10 @@ export const Exercise = z
     if (exercise.kind !== "write_code") return;
     const refuse = (message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Exercise "${exercise.id}": ${message}` });
-    const failure = checkProgram(exercise.solution, exercise);
+    if (Boolean(exercise.tests) === Boolean(exercise.scenes)) return refuse("it needs tests or scenes, one of the two");
+    const failure = checkWritten(exercise.solution, exercise);
     if (failure) refuse(`the solution is not right: ${JSON.stringify(failure)}`);
-    if (exercise.starter && !checkProgram(exercise.starter, exercise)) refuse("the starter is already right");
+    if (exercise.starter && !checkWritten(exercise.starter, exercise)) refuse("the starter is already right");
   });
 export type Exercise = z.infer<typeof Exercise>;
 
@@ -319,6 +324,20 @@ export type LessonSoundscape = (typeof LESSON_SOUNDSCAPES)[number];
 /** File name of a published image: no folders and no svg, which can run code. */
 export const ImageName = z.string().regex(/^[a-z0-9-]+\.(png|jpg|webp)$/);
 
+/** A program to run right in the card, also one that fails on purpose. */
+const TryIt = z
+  .object({
+    code: z.array(z.string()).min(1).max(30),
+    /** What to do or to look at. */
+    hint: z.string().min(1).optional(),
+    /** The error it has to end with, at the start or when something happens. */
+    fails: z.enum(ERROR_CODES).optional()
+  })
+  .superRefine((tryIt, ctx) => {
+    const problem = tryItProblem(tryIt);
+    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `To try: ${problem}` });
+  });
+
 /** Short theory card: one idea, about 40 words maximum. */
 export const LessonCard = z.object({
   title: z.string().min(1),
@@ -332,6 +351,7 @@ export const LessonCard = z.object({
   code: z.array(z.string().min(1)).min(1).max(25).optional(),
   /** What the example program shows, one entry per ESCRIBIR. */
   output: z.array(z.string()).min(1).optional(),
+  tryIt: TryIt.optional(),
   visual: z.enum(LESSON_CARD_VISUALS).optional(),
   /** Picture besides or instead of the drawing; `alt` is read aloud. */
   image: z.object({ name: ImageName, alt: z.string().min(1) }).optional(),

@@ -23,7 +23,7 @@ import {
   stageLessons,
   pathLessons,
   EXAM_QUESTION_COUNT,
-  checkProgram,
+  checkWritten,
   programLines,
   ProgramGrade,
   examMaxMistakes,
@@ -46,7 +46,7 @@ export function stripExercise(exercise: Exercise): ClientExercise {
     return rest;
   }
   if (exercise.kind === "write_code") {
-    const { id, kind, prompt, starter, mustUse, avoid, tests } = exercise;
+    const { id, kind, prompt, starter, mustUse, avoid, tests, scenes } = exercise;
     return {
       id,
       kind,
@@ -54,7 +54,7 @@ export function stripExercise(exercise: Exercise): ClientExercise {
       ...(starter && { starter }),
       ...(mustUse && { mustUse }),
       ...(avoid && { avoid }),
-      example: tests[0]!
+      example: (scenes ?? tests)![0]!
     };
   }
   // order_steps: the stored order IS the answer; send shuffled steps and
@@ -143,7 +143,7 @@ export function examQuestionCount(path: MaterialPath, stageId: string): number {
 export function checkAnswer(exercise: Exercise, answer: Answer): { correct: boolean } & ProgramGrade {
   if (exercise.kind !== "write_code") return { correct: isAnswerCorrect(exercise, answer) };
   if (answer.kind !== "write_code") return { correct: false };
-  const failure = checkProgram(programLines(answer.code), exercise);
+  const failure = checkWritten(programLines(answer.code), exercise);
   return { correct: !failure, solution: exercise.solution, ...(failure && { failure }) };
 }
 

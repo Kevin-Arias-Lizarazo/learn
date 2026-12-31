@@ -13,11 +13,12 @@ import {
 } from "./content-schema.js";
 import { SceneSource } from "./material.js";
 import { PROGRAM_MAX_CHARS, ProgramCode, ProgramFailure, ProgramRun, ProgramTest } from "./pseudocode/index.js";
+import { Scene } from "./pseudocode/scenes.js";
 
 /**
  * Mobile <-> API protocol. Shapes the app sends and receives.
  * The API never sends `correctIndex`, `correctOrder`, accepted outputs or
- * the solution and the other tests of a program:
+ * the solution and the other tests or scenes of a program:
  * grading happens server-side in `POST /lessons/:id/attempts` and
  * `POST /review/attempts`.
  */
@@ -40,7 +41,7 @@ const ClientWriteCodeExercise = WriteCodeExercise.pick({
   starter: true,
   mustUse: true,
   avoid: true
-}).extend({ example: ProgramTest });
+}).extend({ example: z.union([ProgramTest, Scene]) });
 
 /** Card as the client sees it: no `teaches`, and maybe a drawing newer than the build. */
 export const ClientLessonCard = LessonCard.omit({ teaches: true }).extend({
@@ -185,7 +186,8 @@ export const AttemptResponse = ProgramGrade.extend({
 export type AttemptResponse = z.infer<typeof AttemptResponse>;
 
 // ---------------------------------------------------------------------------
-// POST /exercises/:id/run -> try a program with the data of its example
+// POST /exercises/:id/run -> try a program with the data of its example;
+// 400 when the exercise has scenes, which are played in the device
 // ---------------------------------------------------------------------------
 
 export const RunRequest = z.object({ code: ProgramCode });

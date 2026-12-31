@@ -139,6 +139,15 @@ export function checkSection({ stage, titles, firstDifficulty, pieces, prose = f
       }
     });
 
+    it("never asks about a program that a card of the phase runs", () => {
+      for (const lesson of lessons) {
+        const tried = lesson.cards!.flatMap((card) => (card.tryIt ? [card.tryIt.code.join("\n")] : []));
+        for (const item of lesson.exercises) {
+          if (item.kind === "predict_output") expect(tried, item.id).not.toContain(item.code.join("\n"));
+        }
+      }
+    });
+
     it("offers four choices of similar length and spreads the right one", () => {
       const positions = [0, 0, 0, 0];
       for (const item of exercises) {
