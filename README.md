@@ -42,6 +42,14 @@ Con internet, al abrirse busca material nuevo (secciones, fases, ejercicios, dib
 
 Para armar ese paquete desde el código (en Windows): `pnpm install` y `pnpm package:desktop`; queda en `release/`. Es la misma API, que con `webDir` también sirve la app web exportada, solo para esa computadora.
 
+## Proyectos
+
+En Menú → Proyectos hay problemas para resolver con un editor vacío; se abren al terminar su sección, dan 100 XP y una medalla, y no traban el camino. Viven en `packages/content/src/projects.ts` y viajan con el material: agregar otro, también en una sección que ya tiene, es escribir enunciado, pruebas y solución.
+
+## Probar solo el editor de programas
+
+`pnpm playground` abre en `http://localhost:4500` el editor y el motor de pseudocódigo solos, sin la app, la API ni progreso guardado. Se puede escribir libre o elegir cualquier ejercicio o proyecto, probarlo con otros datos, corregirlo y ver una solución. `PORT` cambia el puerto.
+
 ## Probarla en Android
 
 Con un emulador o un teléfono, usando Expo Go: ver [desplegar](docs/desplegar-react-native.md), [conectarse y depurar](docs/depurar-android.md) y [el dispositivo en la barra lateral](docs/dispositivo-barra-lateral.md).

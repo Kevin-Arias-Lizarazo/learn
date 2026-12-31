@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>learn · editor de programas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; font: 16px/1.5 system-ui, sans-serif; color: #f5f7ff; background: #070b1a; }
+    header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 22px; margin: 0 auto 0 0; }
+    h2 { font-size: 18px; margin: 0 0 8px; }
+    h3 { font-size: 13px; color: #aab6e0; margin: 12px 0 4px; }
+    p { margin: 0; white-space: pre-line; }
+    pre { margin: 0; white-space: pre-wrap; }
+    main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+    @media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
+    section { display: grid; gap: 12px; align-content: start; }
+    .card { background: #131b3a; border: 1px solid #2e3a74; border-radius: 16px; padding: 16px; }
+    .code, pre, textarea { font: 15px/24px ui-monospace, Consolas, monospace; }
+    .code { display: flex; background: #1b2450; border: 1px solid #2e3a74; border-radius: 16px; overflow: hidden; }
+    .code:focus-within, #inputs:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #4ce0ff; outline-offset: 2px; }
+    #numbers { min-width: 44px; padding: 12px 8px; text-align: right; color: #7f8dbd; background: #131b3a; user-select: none; }
+    #numbers .wrong { color: #070b1a; background: #ff8fa3; margin: 0 -8px; padding: 0 8px; }
+    textarea { width: 100%; color: inherit; background: none; border: 0; padding: 12px; resize: none; outline: 0; }
+    #editor { min-height: 264px; white-space: pre; overflow-x: auto; }
+    #inputs { background: #1b2450; border: 1px solid #2e3a74; border-radius: 12px; }
+    label { display: grid; gap: 4px; color: #aab6e0; font-size: 13px; }
+    select, button { font: inherit; color: #f5f7ff; background: #222c5e; border: 1px solid #2e3a74; border-radius: 12px; padding: 8px 14px; min-height: 44px; }
+    select { max-width: 100%; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    #run { background: #6c4cf5; font-weight: 700; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sign { min-width: 44px; padding: 6px; }
+    #words { color: #4ce0ff; font-weight: 700; }
+    .good { color: #4ade80; }
+    .bad { color: #ff8fa3; }
+    #result:empty { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Editor de programas</h1>
+    <select id="picker" aria-label="Ejercicio"><option value="">Escribir libre</option></select>
+  </header>
+  <main>
+    <section>
+      <div class="card"><p id="prompt"></p><p id="words"></p></div>
+      <div class="code">
+        <div id="numbers" aria-hidden="true"></div>
+        <textarea id="editor" aria-label="Tu programa" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      </div>
+      <div class="row" id="signs"></div>
+      <div class="row">
+        <button id="run" title="Ctrl + Enter">Probar</button>
+        <button id="check">Corregir</button>
+        <button id="solution">Ver una solución</button>
+      </div>
+    </section>
+    <section>
+      <label>Datos, uno por línea<textarea id="inputs" rows="5"></textarea></label>
+      <pre id="expected"></pre>
+      <div class="card" id="result" aria-live="polite"></div>
+    </section>
+  </main>
+  <script type="module" src="/client.js"></script>
+</body>
+</html>
