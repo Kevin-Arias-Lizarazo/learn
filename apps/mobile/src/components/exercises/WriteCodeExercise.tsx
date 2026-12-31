@@ -17,9 +17,10 @@ interface Props {
 
 /** A program to write: what it has to do and the editor. */
 export function WriteCodeExercise({ exercise, answer, onChange, disabled, canRun, failure }: Props) {
+  const { example } = exercise;
   return (
     <View>
-      <ProgramGoal asked={exercise} />
+      {"output" in example ? <ProgramGoal asked={{ ...exercise, example }} /> : null}
       <ProgramEditor
         value={answer?.kind === "write_code" ? answer.code : ""}
         onChange={(code) => onChange({ kind: "write_code", code })}

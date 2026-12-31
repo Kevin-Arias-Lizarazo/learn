@@ -117,6 +117,23 @@ describe("why a program is wrong", () => {
     expect(markedLine(failure)).toBeUndefined();
   });
 
+  it("says what was done in the window, what had to be seen and what was", () => {
+    const failure = {
+      scene: 1,
+      step: 2,
+      steps: [{ send: { type: "second" as const } }, { see: { aviso: { text: "1" } } }],
+      expected: { aviso: { text: "1" } },
+      got: { aviso: { text: "0" } }
+    };
+    expect(failureBlocks(failure)).toEqual([
+      { title: "Con estos pasos", lines: ["Pasa un segundo."] },
+      { title: "Tenía que verse", lines: ["aviso tiene que decir «1»"] },
+      { title: "Se vio", lines: ["aviso dice «0»"] }
+    ]);
+    expect(failureBlocks({ ...failure, step: 1, steps: failure.steps.slice(1) }).map((block) => block.title)).toEqual(["Tenía que verse", "Se vio"]);
+    expect(markedLine(failure)).toBeUndefined();
+  });
+
   it("names the word that is missing", () => {
     expect(failureBlocks({ missing: "PARA" })).toEqual([{ title: "Falta usar PARA", text: "El resultado está bien, pero este ejercicio pide usar PARA." }]);
   });

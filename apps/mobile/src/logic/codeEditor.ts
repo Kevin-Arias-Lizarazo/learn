@@ -1,4 +1,4 @@
-import type { ProgramFailure } from "@learn/shared";
+import { gotSentence, stepSentence, type ProgramFailure } from "@learn/shared";
 
 /** What the editor of programs does with the text, apart from how it is drawn. */
 
@@ -103,6 +103,14 @@ export function failureBlocks(failure: ProgramFailure, asker = "este ejercicio")
         title: `No uses ${failure.forbidden}`,
         text: `El resultado está bien, pero ${asker} pide hacerlo sin ${failure.forbidden}.`
       }
+    ];
+  }
+  if ("step" in failure) {
+    const done = failure.steps.filter((step) => "send" in step);
+    return [
+      ...(done.length > 0 ? [{ title: "Con estos pasos", lines: shownLines(done.map((step) => stepSentence(step))) }] : []),
+      { title: "Tenía que verse", lines: shownLines([stepSentence({ see: failure.expected })]) },
+      { title: "Se vio", lines: shownLines([gotSentence(failure)]) }
     ];
   }
   return [
