@@ -32,7 +32,8 @@ import { ExamResultView } from "../components/exam/ExamResultView";
 import { LeaveExamDialog } from "../components/exam/LeaveExamDialog";
 import { ExerciseBody } from "../components/exercises/ExerciseBody";
 import { Pressable3D, ProgressBar, Starfield } from "../components/kit";
-import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
+import { WritingScroll } from "../components/WritingScroll";
+import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload, programHint } from "../logic/completeness";
 import {
   ACTIVE_EXAM_KEY,
   afterAnswerPhase,
@@ -777,11 +778,7 @@ export default function ExamScreen({ route, navigation }: Props) {
         ) : null}
       </View>
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
+      <WritingScroll contentContainerStyle={styles.content}>
         <Text style={styles.prompt}>{currentQuestion.prompt}</Text>
         <ExerciseBody
           exercise={currentQuestion}
@@ -820,12 +817,14 @@ export default function ExamScreen({ route, navigation }: Props) {
                     ? "Escribí una salida para responder."
                     : currentQuestion.kind === "order_steps"
                       ? "Ordená los pasos y respondé."
-                      : "Elegí una respuesta para responder."}
+                      : currentQuestion.kind === "write_code"
+                        ? programHint(answer)
+                        : "Elegí una respuesta para responder."}
               </Text>
             ) : null}
           </View>
         )}
-      </ScrollView>
+      </WritingScroll>
 
       <LeaveExamDialog
         visible={leaveDialog}
@@ -904,7 +903,6 @@ const styles = StyleSheet.create({
   },
   warningNear: { color: colors.warning },
   warningCritical: { color: colors.danger },
-  scroll: { flex: 1 },
   content: {
     padding: spacing.lg,
     paddingBottom: screenBottom,

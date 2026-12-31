@@ -11,6 +11,8 @@ import {
   CompleteLessonRequest,
   ReviewResponse,
   ReviewAttemptRequest,
+  ReviewAttemptResponse,
+  RunResponse,
   ExamCreateResponse,
   ExamStateResponse,
   ExamAnswerResponse,
@@ -70,6 +72,9 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ exerciseId, answer })
     }),
+  /** Tries a program with the data of its example; it is not graded. */
+  runProgram: (exerciseId: string, code: string) =>
+    request<RunResponse>(`/exercises/${exerciseId}/run`, { method: "POST", body: JSON.stringify({ code }) }),
   completeLesson: (lessonId: string, payload: CompleteLessonRequest) =>
     request<CompleteLessonResponse>(`/lessons/${lessonId}/complete`, {
       method: "POST",
@@ -77,7 +82,7 @@ export const api = {
     }),
   getReview: () => request<ReviewResponse>("/review"),
   submitReviewAttempt: (payload: ReviewAttemptRequest) =>
-    request<{ ok: boolean; correct: boolean }>("/review/attempts", {
+    request<ReviewAttemptResponse>("/review/attempts", {
       method: "POST",
       body: JSON.stringify(payload)
     }),

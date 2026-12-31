@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  ScrollView,
   StyleSheet,
   Text,
   View
 } from "react-native";
-import type { ClientExercise, ReviewItem } from "@learn/shared";
+import type { ClientExercise, ReviewAttemptResponse, ReviewItem } from "@learn/shared";
 import { api } from "../api";
 import { ExerciseBody } from "../components/exercises/ExerciseBody";
+import { ProgramFeedback } from "../components/exercises/ProgramFeedback";
 import { FeedbackPanel } from "../components/FeedbackPanel";
 import {
   AnimatedCard,
@@ -17,9 +17,10 @@ import {
   SoundControls,
   Starfield
 } from "../components/kit";
+import { WritingScroll } from "../components/WritingScroll";
 import { markUserGesture } from "../audio/service";
 import { playFeedback } from "../feedback";
-import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
+import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload, programHint } from "../logic/completeness";
 import { nextCombo, showComboBadge } from "../logic/combo";
 import { moodForSituation } from "../logic/mascot";
 import type { Answer } from "../logic/types";
@@ -31,7 +32,7 @@ export default function ReviewScreen() {
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [result, setResult] = useState<{ correct: boolean } | null>(null);
+  const [result, setResult] = useState<ReviewAttemptResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -89,7 +90,7 @@ export default function ReviewScreen() {
         exerciseId: exercise.id,
         answer: payload
       });
-      setResult({ correct: res.correct });
+      setResult(res);
       setFeedbackKey((key) => key + 1);
       if (res.correct) {
         const newCombo = nextCombo(combo, true);
@@ -174,11 +175,7 @@ export default function ReviewScreen() {
           }}
         />
       </View>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
+      <WritingScroll contentContainerStyle={styles.content}>
         <Text style={styles.concept}>Concepto: {item.concept}</Text>
         <Text style={styles.prompt}>{exercise.prompt}</Text>
         <ExerciseBody
@@ -186,6 +183,8 @@ export default function ReviewScreen() {
           answer={answer}
           onChange={setAnswer}
           disabled={result !== null || submitting}
+          failure={result?.failure}
+          canRun
         />
 
         {result === null ? (
@@ -201,7 +200,9 @@ export default function ReviewScreen() {
               <Text style={styles.hint}>
                 {exercise.kind === "fill_blank"
                   ? "Elegí una opción para cada espacio antes de responder."
-                  : "Elegí una respuesta para responder."}
+                  : exercise.kind === "write_code"
+                    ? programHint(answer)
+                    : "Elegí una respuesta para responder."}
               </Text>
             ) : null}
           </View>
@@ -214,9 +215,11 @@ export default function ReviewScreen() {
             nextLabel={index + 1 < items.length ? "Siguiente" : "Terminar"}
             correctTitle="¡Bien!"
             wrongTitle="Lo repasamos de nuevo"
-          />
+          >
+            <ProgramFeedback grade={result} />
+          </FeedbackPanel>
         )}
-      </ScrollView>
+      </WritingScroll>
     </View>
   );
 }
@@ -255,7 +258,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     flex: 1
   },
-  scroll: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: screenBottom },
   concept: {
     ...typography.label,

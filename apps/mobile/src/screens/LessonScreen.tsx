@@ -30,6 +30,7 @@ import {
   type FlightRequest
 } from "../components/kit";
 import { TheoryPhase } from "../components/TheoryPhase";
+import { WritingScroll } from "../components/WritingScroll";
 import { playFeedback } from "../feedback";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
 import { nextCombo, showComboBadge } from "../logic/combo";
@@ -455,12 +456,7 @@ export default function LessonScreen({ route, navigation }: Props) {
         </View>
       </View>
 
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
+      <WritingScroll scrollRef={scrollRef} contentContainerStyle={styles.content}>
         {phase === "theory" ? (
           <TheoryPhase
             lessonTitle={lesson.title}
@@ -514,7 +510,7 @@ export default function LessonScreen({ route, navigation }: Props) {
             unlockedTitle={completionContext?.unlockedTitle}
           />
         ) : null}
-      </ScrollView>
+      </WritingScroll>
 
       {transitioning ? <PhaseTransition onDone={beginPractice} /> : null}
 
@@ -564,7 +560,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.xxs
   },
   progressBar: { marginBottom: spacing.xs },
-  scroll: { flex: 1 },
   content: {
     padding: spacing.lg,
     paddingBottom: screenBottom

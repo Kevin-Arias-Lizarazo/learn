@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -33,6 +33,8 @@ interface Props {
   errorMessage?: string | null;
   correctTitle?: string;
   wrongTitle?: string;
+  /** Why the answer is wrong, before the explanation. */
+  children?: ReactNode;
   /** When provided, the XP token flies from the card to the progress bar. */
   onXPFly?: (amount: number, from: { x: number; y: number }) => void;
 }
@@ -50,6 +52,7 @@ export function FeedbackPanel({
   errorMessage,
   correctTitle = "¡Correcto!",
   wrongTitle = "Casi: mirá por qué",
+  children,
   onXPFly
 }: Props) {
   const reduced = useReducedMotion();
@@ -96,6 +99,8 @@ export function FeedbackPanel({
         </View>
         {correct ? <ComboBadge combo={combo} triggerKey={triggerKey} /> : null}
       </View>
+
+      {children}
 
       {explanation ? (
         <Reveal delay={correct ? 40 : 90} slide={10}>

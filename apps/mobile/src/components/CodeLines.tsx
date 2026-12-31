@@ -13,7 +13,7 @@ export function CodeLines({ lines, color = colors.success }: { lines: string[]; 
         const { indent, text } = splitIndent(line);
         return (
           <View key={index} style={{ paddingLeft: indent * fontSize * CODE_CHAR_RATIO }}>
-            <Text style={[styles.line, { color, fontSize }]}>{text}</Text>
+            <Text style={[styles.line, { color, fontSize }]}>{text || " "}</Text>
           </View>
         );
       })}

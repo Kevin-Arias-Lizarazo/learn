@@ -1,10 +1,13 @@
-import type { ClientExercise } from "@learn/shared";
+import { ProgramCode, type ClientExercise } from "@learn/shared";
 import type { Answer, AttemptPayload } from "./types";
 
-/** Order steps start as the full list the learner sees; other kinds start empty. */
+/** Order steps and programs start with what the learner sees; other kinds start empty. */
 export function initialAnswerFor(exercise: ClientExercise): Answer | null {
   if (exercise.kind === "order_steps") {
     return { kind: "order_steps", steps: [...exercise.steps] };
+  }
+  if (exercise.kind === "write_code") {
+    return { kind: "write_code", code: (exercise.starter ?? []).join("\n") };
   }
   return null;
 }
@@ -44,7 +47,20 @@ export function isAnswerComplete(
       );
     case "predict_output":
       return answer.kind === "predict_output" && answer.output.trim().length > 0;
+    case "write_code":
+      return (
+        answer.kind === "write_code" &&
+        answer.code.trim().length > 0 &&
+        ProgramCode.safeParse(answer.code).success
+      );
   }
+}
+
+/** What is missing to grade a program. */
+export function programHint(answer: Answer | null): string {
+  return answer?.kind === "write_code" && answer.code.trim().length > 0
+    ? "El programa es demasiado largo: entran 200 líneas y 8.000 caracteres."
+    : "Escribí el programa para corregirlo.";
 }
 
 /** Clean payload for POST /attempts; null when incomplete, never containing -1. */
@@ -73,6 +89,8 @@ export function prepareAttemptPayload(
       return answer.kind === "predict_output"
         ? { kind: "predict_output", output: answer.output }
         : null;
+    case "write_code":
+      return answer.kind === "write_code" ? { kind: "write_code", code: answer.code } : null;
   }
 }
 

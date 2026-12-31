@@ -1,9 +1,11 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { AttemptResponse, ClientExercise } from "@learn/shared";
+import { programHint } from "../logic/completeness";
 import type { Answer } from "../logic/types";
 import { colors, radii, spacing, typography } from "../theme";
 import { ExerciseBody } from "./exercises/ExerciseBody";
+import { ProgramFeedback } from "./exercises/ProgramFeedback";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { Pressable3D } from "./kit/Pressable3D";
 import { Reveal } from "./kit/Reveal";
@@ -54,6 +56,8 @@ export function ExercisePhase({
         answer={answer}
         onChange={onChange}
         disabled={result !== null || submitting}
+        failure={result?.failure}
+        canRun
       />
 
       {result === null ? (
@@ -72,7 +76,9 @@ export function ExercisePhase({
                 ? "Elegí una opción para cada espacio antes de corregir."
                 : exercise.kind === "predict_output"
                   ? "Escribí una salida para corregir."
-                  : "Elegí una respuesta para corregir."}
+                  : exercise.kind === "write_code"
+                    ? programHint(answer)
+                    : "Elegí una respuesta para corregir."}
             </Text>
           ) : null}
         </View>
@@ -88,7 +94,9 @@ export function ExercisePhase({
           busy={completing}
           errorMessage={completeError}
           onXPFly={onXPFly}
-        />
+        >
+          <ProgramFeedback grade={result} />
+        </FeedbackPanel>
       )}
     </View>
   );

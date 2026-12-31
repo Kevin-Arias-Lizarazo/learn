@@ -43,6 +43,37 @@ const predict = {
   concept: "c"
 } as unknown as ClientExercise;
 
+const write = {
+  kind: "write_code",
+  id: "wc1",
+  prompt: "p",
+  starter: ["INICIO", "FIN"],
+  example: { inputs: [], output: ["1"] }
+} as unknown as ClientExercise;
+
+describe("a program to write", () => {
+  it("starts with the lines of the exercise, or empty", () => {
+    expect(initialAnswerFor(write)).toEqual({ kind: "write_code", code: "INICIO\nFIN" });
+    expect(initialAnswerFor({ ...write, starter: undefined } as ClientExercise)).toEqual({ kind: "write_code", code: "" });
+  });
+
+  it("is complete when there is something written that fits", () => {
+    const complete = (code: string) => isAnswerComplete(write, { kind: "write_code", code });
+    expect(complete("INICIO")).toBe(true);
+    expect(complete(" \n ")).toBe(false);
+    expect(complete("a".repeat(8000))).toBe(true);
+    expect(complete("a".repeat(8001))).toBe(false);
+    expect(complete("x\n".repeat(199))).toBe(true);
+    expect(complete("x\n".repeat(200))).toBe(false);
+    expect(isAnswerComplete(write, { kind: "predict_output", output: "x" })).toBe(false);
+  });
+
+  it("is sent as it was written", () => {
+    expect(prepareAttemptPayload(write, { kind: "write_code", code: "  a\n" })).toEqual({ kind: "write_code", code: "  a\n" });
+    expect(prepareAttemptPayload(write, { kind: "write_code", code: "" })).toBeNull();
+  });
+});
+
 describe("answer completeness", () => {
   it("requires a valid mc option", () => {
     expect(isAnswerComplete(mc, null)).toBe(false);
