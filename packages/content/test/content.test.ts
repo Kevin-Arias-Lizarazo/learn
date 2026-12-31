@@ -108,7 +108,7 @@ describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
     expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
-    expect(CONTENT_VERSION).toBe("0.14.0");
+    expect(CONTENT_VERSION).toBe("0.15.0");
   });
 
   it("puts each section after the ones it needs", () => {

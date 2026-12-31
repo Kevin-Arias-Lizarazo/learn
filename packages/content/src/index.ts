@@ -9,8 +9,9 @@ import { stageFunctional } from "./functional/index.js";
 import { stageRequirements } from "./requirements/index.js";
 import { stageArchitecture } from "./architecture/index.js";
 import { stagePatterns } from "./patterns/index.js";
+import { projects } from "./projects.js";
 
-export const CONTENT_VERSION = "0.14.0";
+export const CONTENT_VERSION = "0.15.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
@@ -27,7 +28,8 @@ export const LEARN_PATH = Path.parse({
   id: "learn-path",
   title: "Camino de algoritmia y desarrollo",
   version: CONTENT_VERSION,
-  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageStructures, stageParadigms, stageObjects, stageFunctional, stagePatterns, stageRequirements, stageArchitecture]
+  stages: [stageTGS, stagePseudocode, stageAlgorithms, stageStructures, stageParadigms, stageObjects, stageFunctional, stagePatterns, stageRequirements, stageArchitecture],
+  projects
 });
 
 /**
