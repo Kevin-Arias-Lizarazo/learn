@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PathResponse } from "@learn/shared";
 import { api, ApiError } from "../src/api";
-import { choosePlace, developerError, showsDeveloper } from "../src/logic/developer";
+import { choosePlace, developerError, levelOptions, SECTION_END, showsDeveloper } from "../src/logic/developer";
 
 const path = {
   stages: ["a", "b"].map((stage) => ({
@@ -29,6 +29,21 @@ describe("choosing a place", () => {
   it("goes to the first of the lists below when the one above changes", () => {
     expect(idsOf({ stageId: "b", topicId: "a2", lessonId: "a2y" })).toEqual(["b", "b1", "b1x"]);
     expect(idsOf({ stageId: "a", topicId: "a2", lessonId: "a1y" })).toEqual(["a", "a2", "a2x"]);
+  });
+
+  it("offers the end of the section after the levels of any topic", () => {
+    const at = (lessonId?: string) => {
+      const { topic, level } = choosePlace(path, { stageId: "b", topicId: "b2", lessonId })!;
+      return { options: levelOptions(topic), level };
+    };
+    expect(at().options).toEqual([
+      { id: "b2x", title: "1. Nivel x" },
+      { id: "b2y", title: "2. Nivel y" },
+      { id: SECTION_END, title: "Sección terminada" }
+    ]);
+    expect(at().level).toBe("b2x");
+    expect(at("b2y").level).toBe("b2y");
+    expect(at(SECTION_END).level).toBe(SECTION_END);
   });
 
   it("has no place without sections", () => {

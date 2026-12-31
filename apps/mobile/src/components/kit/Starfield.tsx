@@ -69,7 +69,7 @@ export function Starfield({ drift = false }: Props) {
       pointerEvents="none"
       accessible={false}
       importantForAccessibility="no-hide-descendants"
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, styles.frame]}
     >
       <Animated.View style={[styles.layer, farStyle]}>
         <Svg width="100%" height="100%" viewBox="0 0 320 640" preserveAspectRatio="xMidYMid slice">
@@ -106,6 +106,8 @@ export function Starfield({ drift = false }: Props) {
 }
 
 const styles = StyleSheet.create({
+  // The layers are taller, to move: without this the whole page could scroll.
+  frame: { overflow: "hidden" },
   layer: {
     position: "absolute",
     left: 0,

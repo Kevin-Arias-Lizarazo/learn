@@ -13,6 +13,9 @@ import {
   ReviewAttemptRequest,
   ReviewAttemptResponse,
   RunResponse,
+  ProjectsResponse,
+  ProjectResponse,
+  ProjectCheckResponse,
   ExamCreateResponse,
   ExamStateResponse,
   ExamAnswerResponse,
@@ -64,6 +67,8 @@ export const api = {
     request<DeveloperResponse>("/developer/unlock", { method: "POST", body: JSON.stringify({ code }) }),
   goToLevel: (lessonId: string) =>
     request<DeveloperResponse>("/developer/go", { method: "POST", body: JSON.stringify({ lessonId }) }),
+  goToSectionEnd: (stageId: string) =>
+    request<DeveloperResponse>("/developer/go", { method: "POST", body: JSON.stringify({ stageId }) }),
   setTestProgress: (testing: boolean) =>
     request<DeveloperResponse>("/developer/progress", { method: "POST", body: JSON.stringify({ testing }) }),
   getLesson: (lessonId: string) => request<LessonResponse>(`/lessons/${lessonId}`),
@@ -75,6 +80,15 @@ export const api = {
   /** Tries a program with the data of its example; it is not graded. */
   runProgram: (exerciseId: string, code: string) =>
     request<RunResponse>(`/exercises/${exerciseId}/run`, { method: "POST", body: JSON.stringify({ code }) }),
+  getProjects: () => request<ProjectsResponse>("/projects"),
+  getProject: (id: string) => request<ProjectResponse>(`/projects/${id}`),
+  /** It arrives even if the page is being closed. */
+  saveProject: (id: string, code: string) =>
+    request<{ ok: boolean }>(`/projects/${id}/code`, { method: "PUT", body: JSON.stringify({ code }), keepalive: true }),
+  runProject: (id: string, code: string) =>
+    request<RunResponse>(`/projects/${id}/run`, { method: "POST", body: JSON.stringify({ code }) }),
+  checkProject: (id: string, code: string) =>
+    request<ProjectCheckResponse>(`/projects/${id}/check`, { method: "POST", body: JSON.stringify({ code }) }),
   completeLesson: (lessonId: string, payload: CompleteLessonRequest) =>
     request<CompleteLessonResponse>(`/lessons/${lessonId}/complete`, {
       method: "POST",

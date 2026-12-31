@@ -12,7 +12,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useReducedMotion } from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { DeveloperResponse, MaterialResponse, PathResponse, StageProgress, TopicProgress } from "@learn/shared";
+import type { DeveloperResponse, MaterialResponse, PathResponse, ProjectSummary, StageProgress, TopicProgress } from "@learn/shared";
 import { api, ApiError } from "../api";
 import type { RootStackParamList } from "../../App";
 import { markUserGesture, playSfx } from "../audio/service";
@@ -30,8 +30,10 @@ import {
   topicStates,
   type TopicState
 } from "../logic/section";
+import { savesDone } from "../logic/autosave";
 import { showsDeveloper } from "../logic/developer";
 import { materialNotice } from "../logic/material";
+import { hasNewProjects, PROJECTS_SEEN_KEY, solvedCount } from "../logic/projects";
 import { colors, screenBottom, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Path">;
@@ -72,6 +74,8 @@ export default function PathScreen({ navigation, route }: Props) {
   const [selectedStageId, setSelectedStageId] = useState("");
   const [material, setMaterial] = useState<MaterialResponse | null>(null);
   const [developer, setDeveloper] = useState<DeveloperResponse | null>(null);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [newProjects, setNewProjects] = useState(false);
   const [applying, setApplying] = useState(false);
   const [sheet, setSheet] = useState<SheetKind | null>(null);
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
@@ -179,6 +183,20 @@ export default function PathScreen({ navigation, route }: Props) {
     api.getMaterial().then(setMaterial, () => setMaterial(null));
   }, []);
 
+  const refreshProjects = useCallback(async () => {
+    try {
+      await savesDone();
+      const [{ projects: list }, seen] = await Promise.all([
+        api.getProjects(),
+        AsyncStorage.getItem(PROJECTS_SEEN_KEY).catch(() => null)
+      ]);
+      setProjects(list);
+      setNewProjects(hasNewProjects(list, seen));
+    } catch {
+      // The menu keeps what it had.
+    }
+  }, []);
+
   // The API looks for new material when it starts, often while this screen opens.
   useEffect(() => {
     if (material?.status !== "checking") return;
@@ -190,23 +208,24 @@ export default function PathScreen({ navigation, route }: Props) {
     setApplying(true);
     try {
       setMaterial(await api.applyMaterial());
-      await refresh();
+      await Promise.all([refresh(), refreshProjects()]);
     } catch (e) {
       setError(pathErrorMessage(e));
     } finally {
       setApplying(false);
     }
-  }, [refresh]);
+  }, [refresh, refreshProjects]);
 
   // Reload progress and detect newly unlocked topics after a lesson or exam.
   useEffect(() => {
     const unsub = navigation.addListener("focus", () => {
       void refresh();
       refreshMaterial();
+      void refreshProjects();
       api.getDeveloper().then(setDeveloper, () => setDeveloper(null));
     });
     return unsub;
-  }, [navigation, refresh, refreshMaterial]);
+  }, [navigation, refresh, refreshMaterial, refreshProjects]);
 
   const closeSheet = useCallback(() => {
     setSheet(null);
@@ -358,6 +377,7 @@ export default function PathScreen({ navigation, route }: Props) {
         stage={selectedStage}
         onOpenSidebar={() => openSheet("sidebar")}
         onOpenMenu={() => openSheet("menu")}
+        newProjects={newProjects}
       />
       {developer?.testing ? (
         <MaterialBar
@@ -424,6 +444,8 @@ export default function PathScreen({ navigation, route }: Props) {
             navigation.navigate("Exam", { stageId: selectedStage.stageId })
           )
         }
+        projects={solvedCount(projects)}
+        onOpenProjects={() => navigateAway(() => navigation.navigate("Projects"))}
         onOpenDeveloper={showsDeveloper(developer) ? openDeveloper : undefined}
       />
       <TopicSheet

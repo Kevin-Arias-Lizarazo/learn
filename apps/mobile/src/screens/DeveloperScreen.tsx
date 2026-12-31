@@ -17,7 +17,7 @@ import { api } from "../api";
 import type { RootStackParamList } from "../../App";
 import { ChoiceList } from "../components/ChoiceList";
 import { Pressable3D, Starfield } from "../components/kit";
-import { choosePlace, developerError, showsDeveloper, type Place } from "../logic/developer";
+import { choosePlace, developerError, levelOptions, SECTION_END, showsDeveloper, type Place } from "../logic/developer";
 import { colors, radii, screenBottom, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Developer">;
@@ -71,9 +71,9 @@ export default function DeveloperScreen({ navigation }: Props) {
 
   const chosen = path ? choosePlace(path, place) : null;
 
-  const go = (stageId: string, lessonId: string) =>
+  const go = (stageId: string, level: string) =>
     run(async () => {
-      await api.goToLevel(lessonId);
+      await (level === SECTION_END ? api.goToSectionEnd(stageId) : api.goToLevel(level));
       // From the start: the open screens show the progress from before.
       navigation.reset({ index: 1, routes: [{ name: "Welcome" }, { name: "Path", params: { stageId } }] });
     });
@@ -186,8 +186,8 @@ export default function DeveloperScreen({ navigation }: Props) {
             />
             <ChoiceList
               label="Nivel"
-              options={chosen.topic.lessons.map((lesson, i) => ({ id: lesson.lessonId, title: `${i + 1}. ${lesson.title}` }))}
-              selectedId={chosen.lesson.lessonId}
+              options={levelOptions(chosen.topic)}
+              selectedId={chosen.level}
               open={openList === "lesson"}
               onToggle={() => toggle("lesson")}
               onSelect={(lessonId) => choose({ stageId: chosen.stage.stageId, topicId: chosen.topic.topicId, lessonId })}
@@ -195,7 +195,7 @@ export default function DeveloperScreen({ navigation }: Props) {
             <Pressable3D
               label="Ir ahí"
               disabled={busy}
-              onPress={() => void go(chosen.stage.stageId, chosen.lesson.lessonId)}
+              onPress={() => void go(chosen.stage.stageId, chosen.level)}
             />
           </>
         ) : null}

@@ -19,6 +19,9 @@ interface Props {
   onOpenReview: () => void;
   onOpenRoadmap: () => void;
   onOpenExam: () => void;
+  /** How many projects are solved; only when the material has any. */
+  projects?: string;
+  onOpenProjects: () => void;
   /** Only when this build has the developer mode. */
   onOpenDeveloper?: () => void;
 }
@@ -56,6 +59,8 @@ export function QuickMenu({
   onOpenReview,
   onOpenRoadmap,
   onOpenExam,
+  projects,
+  onOpenProjects,
   onOpenDeveloper
 }: Props) {
   const exam = examMenuDetail(stage);
@@ -83,6 +88,7 @@ export function QuickMenu({
             onOpenExam();
           }}
         />
+        {projects ? <MenuRow title="Proyectos" detail={projects} onPress={onOpenProjects} /> : null}
         <View style={styles.soundBlock}>
           <SoundPicker />
         </View>

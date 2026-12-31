@@ -48,18 +48,19 @@ export function isAnswerComplete(
     case "predict_output":
       return answer.kind === "predict_output" && answer.output.trim().length > 0;
     case "write_code":
-      return (
-        answer.kind === "write_code" &&
-        answer.code.trim().length > 0 &&
-        ProgramCode.safeParse(answer.code).success
-      );
+      return answer.kind === "write_code" && isProgramReady(answer.code);
   }
 }
+
+/** There is something written and it fits. */
+export const isProgramReady = (code: string) => code.trim().length > 0 && ProgramCode.safeParse(code).success;
+
+export const PROGRAM_TOO_LONG = "El programa es demasiado largo: entran 200 líneas y 8.000 caracteres.";
 
 /** What is missing to grade a program. */
 export function programHint(answer: Answer | null): string {
   return answer?.kind === "write_code" && answer.code.trim().length > 0
-    ? "El programa es demasiado largo: entran 200 líneas y 8.000 caracteres."
+    ? PROGRAM_TOO_LONG
     : "Escribí el programa para corregirlo.";
 }
 

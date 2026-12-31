@@ -26,11 +26,17 @@ export function ProgramFeedback({ grade }: { grade: ProgramGrade & { correct: bo
   return (
     <>
       {grade.failure ? <ProgramBlocks blocks={failureBlocks(grade.failure)} /> : null}
-      <View style={styles.box}>
-        <Text style={styles.title}>Una forma de hacerlo</Text>
-        <CodeLines lines={grade.solution} />
-      </View>
+      <ProgramSolution lines={grade.solution} />
     </>
+  );
+}
+
+export function ProgramSolution({ lines }: { lines: string[] }) {
+  return (
+    <View style={styles.box}>
+      <Text style={styles.title}>Una forma de hacerlo</Text>
+      <CodeLines lines={lines} />
+    </View>
   );
 }
 

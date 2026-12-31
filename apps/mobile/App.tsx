@@ -13,6 +13,8 @@ import PathScreen from "./src/screens/PathScreen";
 import { GalleryScreen } from "./src/screens/GalleryScreen";
 import LessonScreen from "./src/screens/LessonScreen";
 import DeveloperScreen from "./src/screens/DeveloperScreen";
+import ProjectScreen from "./src/screens/ProjectScreen";
+import ProjectsScreen from "./src/screens/ProjectsScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
 import WelcomeScreen from "./src/screens/WelcomeScreen";
 import ExamScreen from "./src/screens/ExamScreen";
@@ -27,6 +29,8 @@ export type RootStackParamList = {
   Lesson: { lessonId: string };
   Review: undefined;
   Roadmap: undefined;
+  Projects: undefined;
+  Project: { projectId: string };
   Developer: undefined;
   /** Development only. */
   Gallery: { visual?: string } | undefined;
@@ -52,6 +56,11 @@ export const linking: LinkingOptions<RootStackParamList> = {
       },
       Review: "repaso",
       Roadmap: "hoja-de-ruta",
+      Projects: "proyectos",
+      Project: {
+        path: "proyecto/:projectId",
+        parse: { projectId: String }
+      },
       Developer: "desarrollador",
       ...(__DEV__ ? { Gallery: "dibujos/:visual?" } : {})
     }
@@ -138,6 +147,16 @@ export default function App() {
               name="Roadmap"
               component={RoadmapScreen}
               options={{ title: "Hoja de ruta", headerShown: false }}
+            />
+            <Stack.Screen
+              name="Projects"
+              component={ProjectsScreen}
+              options={{ title: "Proyectos", headerShown: false }}
+            />
+            <Stack.Screen
+              name="Project"
+              component={ProjectScreen}
+              options={{ title: "Proyecto", headerShown: false }}
             />
             <Stack.Screen
               name="Developer"

@@ -87,13 +87,13 @@ export interface FailureBlock {
 }
 
 /** Why a program is wrong, piece by piece. */
-export function failureBlocks(failure: ProgramFailure): FailureBlock[] {
+export function failureBlocks(failure: ProgramFailure, asker = "este ejercicio"): FailureBlock[] {
   if ("message" in failure) return [{ title: `Línea ${failure.line}`, text: failure.message }];
   if ("missing" in failure) {
     return [
       {
         title: `Falta usar ${failure.missing}`,
-        text: `El resultado está bien, pero este ejercicio pide usar ${failure.missing}.`
+        text: `El resultado está bien, pero ${asker} pide usar ${failure.missing}.`
       }
     ];
   }
@@ -101,7 +101,7 @@ export function failureBlocks(failure: ProgramFailure): FailureBlock[] {
     return [
       {
         title: `No uses ${failure.forbidden}`,
-        text: `El resultado está bien, pero este ejercicio pide hacerlo sin ${failure.forbidden}.`
+        text: `El resultado está bien, pero ${asker} pide hacerlo sin ${failure.forbidden}.`
       }
     ];
   }

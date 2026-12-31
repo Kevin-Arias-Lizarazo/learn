@@ -9,10 +9,12 @@ interface Props {
   stage: StageProgress;
   onOpenSidebar: () => void;
   onOpenMenu: () => void;
+  /** A project opened and the list was not seen yet. */
+  newProjects: boolean;
 }
 
 /** Fixed section header: sidebar button, section name and progress, quick menu button. */
-export function SectionHeader({ stage, onOpenSidebar, onOpenMenu }: Props) {
+export function SectionHeader({ stage, onOpenSidebar, onOpenMenu, newProjects }: Props) {
   const percent = progressPercent(stage.completedLessons, stage.totalLessons);
   const progressText = sectionProgressLabel(stage);
 
@@ -47,7 +49,8 @@ export function SectionHeader({ stage, onOpenSidebar, onOpenMenu }: Props) {
         <HeaderButton
           glyph="⋮"
           text="Menú"
-          label="Abrir menú rápido"
+          label={newProjects ? "Abrir menú rápido. Hay proyectos nuevos" : "Abrir menú rápido"}
+          dot={newProjects}
           onPress={onOpenMenu}
         />
       </View>
@@ -59,11 +62,13 @@ function HeaderButton({
   glyph,
   text,
   label,
+  dot = false,
   onPress
 }: {
   glyph: string;
   text: string;
   label: string;
+  dot?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -75,6 +80,7 @@ function HeaderButton({
       hitSlop={4}
       style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
     >
+      {dot ? <View style={styles.dot} /> : null}
       <Text style={styles.buttonGlyph}>{glyph}</Text>
       <Text style={styles.buttonText} numberOfLines={1}>
         {text}
@@ -116,6 +122,15 @@ const styles = StyleSheet.create({
   buttonPressed: {
     backgroundColor: colors.surfacePressed,
     transform: [{ scale: 0.96 }]
+  },
+  dot: {
+    position: "absolute",
+    top: spacing.xs,
+    right: spacing.xs,
+    width: 10,
+    height: 10,
+    borderRadius: radii.pill,
+    backgroundColor: colors.warning
   },
   buttonGlyph: {
     color: colors.text,
