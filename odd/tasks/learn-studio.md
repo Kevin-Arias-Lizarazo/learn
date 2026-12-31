@@ -66,17 +66,54 @@ The name is a variable: assigning changes what is seen, reading a `CAMPO` gives 
 - Playground: a group "Ventanas" with five examples (contador, dado, adivinar el número, semáforo, el botón tímido) and one of drawing; a live view beside the editor that starts again with "Probar" and a "Ver" button (S7). The translator to HTML is its own file, `scripts/playground/window.ts`, and only uses `view` and `send`. Real elements: `button`, `input`, `p`, `canvas`. The text of the learner always enters as text, never as HTML.
 - Everything the course and the exercises run today gives the same result.
 
-## Redesign after trying stage 1 (proposal, waiting for approval)
+## Redesign after trying stage 1 (approved, L3; it replaces the notation of the definition above)
 
 The user rejected the first notation: "esto debe ser mas parecido a un listener, y al no tener importaciones puede chocar con implementaciones propias de algo llamado ventana". What replaces it:
 
 - `IMPORTAR pantalla`, `IMPORTAR reloj`, `IMPORTAR azar`: modules, the closed catalogs of the build. Without importing, none of their names exists. `NUEVO pantalla.Boton({ "texto": "Acá" })`.
+- `IMPORTAR` is always written by hand: no example, block nor message adds it by itself, and nothing works without it.
 - `boton.cuando("tocar", saludar)` registers a function; `boton.olvidar("tocar", saludar)` takes it out. Same shape as addEventListener. One single word for it everywhere (E1).
 - The event is a copy of plain data, written as JSON, with no field that says its type and with no check: `{ "pieza": "timido", "x": 120, "y": 48 }`. Asking for what it does not bring is an error on that line that says what happened and not how to solve it.
 - No FORMA nor parser in the language: whoever needs one writes a function.
 - Objects do not travel, data does: putting an object in a JSON is an error.
 - Beside the live view: the list of what is registered ("timido → tocar → saludar") and the last events in JSON as they happen, lighting up the function that was called.
 - What happened can be saved as a list of events and played again: also how the exercises will be graded.
+
+- A function uses what is outside only when it says so: `FUNCION saludar(evento) USA aviso, juego`. With `USA` it reads and changes those variables of the program; without it, the error of today. Classes and actions as today. Course programs do not change.
+- The help of an error: a light bulb button (drawn, with its label) beside every error of the editor. It opens why that kind of error happens and how it is solved in general, never the solution of that program. Every error of the engine has a `code`, and each code its help. Not in exams nor projects.
+- An explanation of `cuando` that says that the industry calls it listener, with `addEventListener` of JavaScript beside it, so the documentation can be understood.
+- The panel of events is behind a button and opens by itself when a reaction fails, showing the event it failed with. Step by step debugging is for later.
+
+### Notation, binding
+
+```
+IMPORTAR pantalla
+IMPORTAR azar
+
+ventana <- NUEVO pantalla.Ventana("El botón tímido")
+aviso <- NUEVO pantalla.Texto("Atrapame si podés")
+timido <- NUEVO pantalla.Boton({ "texto": "Acá", "color": "rosa" })
+ventana.agregar(aviso)
+ventana.agregar(timido)
+
+FUNCION escapar(evento) USA timido, ventana
+  timido.mover(azar.entre(0, ventana.ancho - 130), azar.entre(80, ventana.alto - 60))
+FIN FUNCION
+
+FUNCION atrapado(evento) USA aviso
+  aviso.texto <- "¡Me agarraste en " + evento.x + "!"
+FIN FUNCION
+
+timido.cuando("acercar", escapar)
+timido.cuando("tocar", atrapado)
+ventana.abrir()
+```
+
+- Pieces: `Ventana`, `Texto`, `Boton`, `Campo`, `Dibujo`, `Lienzo`; built with a text or with a JSON of its data. Attributes: `texto`, `valor` (Campo), `color`, `visible`, `x`, `y`, `ancho`, `alto`. Actions: `mover(x, y)`, `cuando`, `olvidar`; Lienzo also `punto`, `linea`, `limpiar`; Ventana also `agregar`, `quitar`, `abrir`, `cerrar`.
+- Events of a piece: `tocar`, `acercar`, `arrastrar`, `escribir`; of a Ventana also `tecla`, `redimensionar`, `segundo`. Data: `{ "pieza", "x", "y" }`, `{ "pieza", "valor" }`, `{ "tecla" }`, `{ "ancho", "alto" }`, `{ "segundos" }`; `pieza` is the name of the variable the piece was first saved in.
+- `reloj`: `hora()`, `minuto()`, `segundo()`, `dia()`, `mes()`. `azar`: `entre(a, b)`, `elegir(lista)`.
+- JSON between braces, names always in quotes, any expression as value; read and changed with a dot; `TIENE(dato, "x")`, `CLAVES(dato)`; `ESCRIBIR` shows standard JSON (`true`, `false`, `null`).
+- INICIO and FIN stay optional in a program that opens a window. All that the first notation added to the language (VENTANA, TEXTO, BOTON..., HORA(), CUANDO tocan of a piece) goes away; `CUANDO` of the course stays as it was.
 
 ### Evidence behind it
 
@@ -92,7 +129,19 @@ The user rejected the first notation: "esto debe ser mas parecido a un listener,
 - Name of the place: "Estudio" is a proposal.
 - Stage 6 depends on how the others go.
 
+## Tasks
+
+- **T1** Engine and playground with the new notation
+- **T2** Help of every error (codes, texts, light bulb), explanation of `cuando`, panel of events
+- **T3** Attack and use as a new customer; fix and repeat until nothing important is left
+- **T4** Stage 2, the window of Windows, then T3 again
+- **T5** Stage 3, blocks, then T3 again
+- **T6** Stage 4, the app and the phone, then T3 again
+- **T7** Stage 5, the section, then T3 again
+
 ## Log
 
 - **L1** (user): the texts of S1 to S5, in five messages.
 - **L2** (user): S6 and S7, starting with "claro", after the definition: approved with those additions. Applications first, scenes later on the same engine.
+- **L3** (user): "1 usar cuando, con una aclaracion [...] que quede claro que en la industria se le dice listener, porque asi relacionen y entiendan documentacion / 2 totalmente de acuerdo, para esto ademas de los errores podemos diseñar un boton junto a los errores que sea un boton con forma de bombillo que indique porque sucede cada error, y como se puede solucionar de forma generalizada, asi les damos el error y de paso le damos un tip para el futuro y el presente / 3 si importar for ever, porque si presentamos un ejercicio con la clase ventan entonces no queremos que el nuevo llegue y intente usar ventana y le salga errores desconocidos, esas magias de desaparecer sintaxis dejaselas a bun / 4 escondido en un boton a no ser que un evento de un error, para lo de seguir un estado y asi para un futuro con un modo depuracion pero de momento no lo veo necesario".
+- **L4** (user): "Opcion A" (USA); "hagas todo por sub agentes de momento [...] itera una a una las tareas hasta que quede algo pulido para clientes".
