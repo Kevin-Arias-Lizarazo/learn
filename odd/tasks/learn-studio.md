@@ -113,6 +113,7 @@ ventana.abrir()
 - Events of a piece: `tocar`, `acercar`, `arrastrar`, `escribir`; of a Ventana also `tecla`, `redimensionar`, `segundo`. Data: `{ "pieza", "x", "y" }`, `{ "pieza", "valor" }`, `{ "tecla" }`, `{ "ancho", "alto" }`, `{ "segundos" }`; `pieza` is the name of the variable the piece was first saved in.
 - `reloj`: `hora()`, `minuto()`, `segundo()`, `dia()`, `mes()`. `azar`: `entre(a, b)`, `elegir(lista)`.
 - JSON between braces, names always in quotes, any expression as value; read and changed with a dot; `IMPORTAR json` for the rest: `json.claves(dato)`, `json.valores(dato)`, `json.cantidad(dato)`, `json.obtener(dato, name or position)`, `json.tiene(dato, "x")`; `ESCRIBIR` shows standard JSON (`true`, `false`, `null`).
+- `PARA CADA clave, valor EN dato HACER ... FIN PARA` over a JSON or a MAPA; `PARA CADA x EN lista HACER` over a list or a CONJUNTO (two names: position and value). Without a module.
 - INICIO and FIN stay optional in a program that opens a window. All that the first notation added to the language (VENTANA, TEXTO, BOTON..., HORA(), CUANDO tocan of a piece) goes away; `CUANDO` of the course stays as it was.
 
 ### Evidence behind it
@@ -147,3 +148,4 @@ ventana.abrir()
 - **L4** (user): "Opcion A" (USA); "hagas todo por sub agentes de momento [...] itera una a una las tareas hasta que quede algo pulido para clientes".
 - **L5** (user), about reading a JSON by a name in a variable: "importar un modulo llamado JSON y entonces tenga una funcion llamada claves que devuelva las claves, que se pueda iterar algo asi  //import JSON;let size = JSON.getLength(jsonobject);let position=0;JSON.get(position,jsonobject);".
 - **L6** (user): "vale pero json tambien debe traer un metodo para recuperar tambien solo los valores". The vale is taken as the approval of the six open decisions as they were recommended: the section after Patrones with the free studio open from the start; crashes without a grade; a way to know if a text is a number (`numeros.es_numero`); the pet rock graded once and then free; few and short window exercises in the exam; `pista` for the grey text of a Campo.
+- **L7** (user): "apruebo la version A y B": the module json and `PARA CADA`.
