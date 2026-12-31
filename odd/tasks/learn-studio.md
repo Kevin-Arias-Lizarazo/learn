@@ -66,6 +66,27 @@ The name is a variable: assigning changes what is seen, reading a `CAMPO` gives 
 - Playground: a group "Ventanas" with five examples (contador, dado, adivinar el número, semáforo, el botón tímido) and one of drawing; a live view beside the editor that starts again with "Probar" and a "Ver" button (S7). The translator to HTML is its own file, `scripts/playground/window.ts`, and only uses `view` and `send`. Real elements: `button`, `input`, `p`, `canvas`. The text of the learner always enters as text, never as HTML.
 - Everything the course and the exercises run today gives the same result.
 
+## Redesign after trying stage 1 (proposal, waiting for approval)
+
+The user rejected the first notation: "esto debe ser mas parecido a un listener, y al no tener importaciones puede chocar con implementaciones propias de algo llamado ventana". What replaces it:
+
+- `IMPORTAR pantalla`, `IMPORTAR reloj`, `IMPORTAR azar`: modules, the closed catalogs of the build. Without importing, none of their names exists. `NUEVO pantalla.Boton({ "texto": "Acá" })`.
+- `boton.cuando("tocar", saludar)` registers a function; `boton.olvidar("tocar", saludar)` takes it out. Same shape as addEventListener. One single word for it everywhere (E1).
+- The event is a copy of plain data, written as JSON, with no field that says its type and with no check: `{ "pieza": "timido", "x": 120, "y": 48 }`. Asking for what it does not bring is an error on that line that says what happened and not how to solve it.
+- No FORMA nor parser in the language: whoever needs one writes a function.
+- Objects do not travel, data does: putting an object in a JSON is an error.
+- Beside the live view: the list of what is registered ("timido → tocar → saludar") and the last events in JSON as they happen, lighting up the function that was called.
+- What happened can be saved as a list of events and played again: also how the exercises will be graded.
+
+### Evidence behind it
+
+- **E1. Lukkarinen, Lehtinen, Haaranen and Malmi, 2021**, "An Event Listener or an Event Handler?" (Koli Calling, accepted manuscript at aaltodoc.aalto.fi). Students take the listener for something active that waits and calls the handler, and some think that registering waits for the click. Advice: one term for each concept, clarify the difference between what happens and its representation as data, explain the relations and the Observer pattern. Small: 26 to 28 answers, one course.
+- **E2. Sinha and Kapur, 2021**, Review of Educational Research: 53 studies, 166 comparisons. Trying to solve before being taught beats being taught first (g 0.36; 0.37 to 0.58 when done well). It needs the explanation afterwards. The trend was the opposite with children of second to fifth grade.
+- **E3. Weintrop and Wilensky, 2017**: with blocks they learned more in 5 weeks; after 10 weeks of Java the difference was gone. Blocks do not prepare by themselves for text.
+- **E4. PRIMM** (primmportal.com): predict, run, investigate, modify and only then make. Starting from an empty editor is hard for beginners.
+- **E5. Politz and others, 2019**, "Event Loops as First-Class Values" (arXiv 1902.00735): describing the reactions and running them are two tasks; mixing them burdens students. Being able to record a run made testing and teaching simpler.
+- **E6. Error messages**: reviews (Becker and others, 2019; Denny and others, 2020) say that they are a real difficulty for beginners and that results on how to improve them are mixed. Read only in their abstracts.
+
 ## Open
 
 - Name of the place: "Estudio" is a proposal.
