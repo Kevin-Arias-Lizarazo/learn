@@ -63,41 +63,36 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
   area.setAttribute("role", "group");
   host.replaceChildren(area);
   const shown = new Map<string, Shown>();
-  let last = { x: 0, y: 0 };
+  /** What the program calls its window. */
+  let own = "";
   let press: { id: string; x: number; y: number; moved: boolean } | undefined;
 
-  /** From the corner of the window or, in a LIENZO, from its own. */
+  /** From the corner of the window or, in a Lienzo, from its own. */
   const point = ({ clientX, clientY }: MouseEvent, id: string) => {
-    const one = shown.get(id)!;
-    const isCanvas = one.view.type === "lienzo";
-    const corner = (isCanvas ? one.node : area).getBoundingClientRect();
-    last = isCanvas
+    const one = shown.get(id);
+    const isCanvas = one?.view.type === "lienzo";
+    const corner = (isCanvas ? one!.node : area).getBoundingClientRect();
+    return isCanvas
       ? { x: clientX - corner.left, y: clientY - corner.top }
       : { x: clientX - corner.left + area.scrollLeft, y: clientY - corner.top + area.scrollTop };
-    return last;
   };
   const isNear = ({ clientX, clientY }: MouseEvent, node: HTMLElement, by: number) => {
     const { left, right, top, bottom } = node.getBoundingClientRect();
     return clientX >= left - by && clientX <= right + by && clientY >= top - by && clientY <= bottom + by;
   };
 
-  function make({ id, type, text }: PieceView): HTMLElement {
+  function make({ id, type }: PieceView): HTMLElement {
     const node: HTMLElement = document.createElement(TAGS[type]);
     node.className = `piece ${type}`;
     if (node instanceof HTMLButtonElement) node.type = "button";
     if (type === "texto") node.setAttribute("aria-live", "polite");
-    if (type === "lienzo") {
-      node.setAttribute("role", "img");
-      node.setAttribute("aria-label", `Lienzo ${id}`);
-    }
+    if (type === "lienzo") node.setAttribute("role", "img");
     if (type === "campo") {
-      const label = document.createElement("span");
       const input = document.createElement("input");
-      label.textContent = text;
       input.maxLength = MAX_PIECE_TEXT;
       input.autocomplete = "off";
       input.addEventListener("input", () => send({ type: "write", piece: id, value: input.value }));
-      node.append(label, input);
+      node.append(document.createElement("span"), input);
     }
     node.addEventListener("pointerenter", (event) => {
       if (event.pointerType !== "touch") send({ type: "near", piece: id, ...point(event, id) });
@@ -125,18 +120,22 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
   }
 
   function update({ node, view }: Shown, before?: PieceView): void {
-    const { type, text, value = "", colour, x, y, marks = [] } = view;
+    const { type, text, value = "", colour, x, y, width, height, marks = [] } = view;
     node.hidden = view.hidden;
     if (type === "campo") {
+      node.querySelector("span")!.textContent = text;
       const input = node.querySelector("input")!;
       // Writing the same would move the cursor.
       if (input.value !== value) input.value = value;
-    } else if (type !== "lienzo" && node.textContent !== text) node.textContent = text;
+    } else if (type === "lienzo") node.setAttribute("aria-label", text || "Lienzo");
+    else if (node.textContent !== text) node.textContent = text;
     node.classList.toggle("moved", x !== undefined);
     node.style.left = x === undefined ? "" : `${x}px`;
     node.style.top = y === undefined ? "" : `${y}px`;
-    if (colour && colour !== before?.colour) {
-      const { fill, on, ink } = PAINT[colour];
+    node.style.width = width === undefined ? "" : `${width}px`;
+    node.style.height = height === undefined ? "" : `${height}px`;
+    if (colour !== before?.colour) {
+      const { fill, on, ink } = colour ? PAINT[colour] : { fill: "", on: "", ink: "" };
       if (type === "boton" || type === "lienzo") node.style.background = fill;
       if (type === "campo") node.querySelector("input")!.style.borderColor = fill;
       else node.style.color = type === "texto" ? ink : type === "dibujo" ? fill : on;
@@ -144,7 +143,8 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
       if (type === "texto" || type === "dibujo") node.style.background = colour === "blanco" ? "#0d1326" : "";
     }
     const drawn = before?.marks ?? [];
-    if (type === "lienzo" && (!before || drawn.length !== marks.length || drawn.at(-1) !== marks.at(-1))) {
+    const isResized = width !== before?.width || height !== before?.height || view.hidden !== before?.hidden;
+    if (type === "lienzo" && (isResized || drawn.length !== marks.length || drawn.at(-1) !== marks.at(-1))) {
       paint(node as HTMLCanvasElement, marks);
     }
   }
@@ -154,11 +154,22 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
     const near = [...shown].filter(([, { node }]) => !node.hidden && isNear(event, node, NEAR));
     for (const [id] of near) send({ type: "near", piece: id, ...point(event, id) });
   }, true);
+  // Where there is no piece, it happens to the window.
+  area.addEventListener("pointerenter", (event) => send({ type: "near", piece: own, ...point(event, own) }));
+  area.addEventListener("pointerdown", (event) => {
+    if (event.target === area && event.button === 0) press = { id: own, x: event.clientX, y: event.clientY, moved: false };
+  });
+  area.addEventListener("click", (event) => {
+    if (event.target === area && !press?.moved) send({ type: "touch", piece: own, ...point(event, own) });
+  });
   area.addEventListener("pointermove", (event) => {
     if (!press || event.buttons === 0) return;
-    const { node, view } = shown.get(press.id)!;
+    const one = shown.get(press.id);
+    // The piece may have left the window while it was being pressed.
+    if (!one && press.id !== own) return;
+    const node = one?.node ?? area;
     const far = Math.hypot(event.clientX - press.x, event.clientY - press.y);
-    if (!press.moved && view.type !== "lienzo" && far <= TREMBLE) return;
+    if (!press.moved && one?.view.type !== "lienzo" && far <= TREMBLE) return;
     if (!press.moved) node.setPointerCapture(event.pointerId);
     press.moved = true;
     send({ type: "drag", piece: press.id, ...point(event, press.id) });
@@ -191,25 +202,37 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
     device: {
       now: () => new Date(),
       random: Math.random,
-      size: () => ({ width: area.clientWidth, height: area.clientHeight }),
-      touch: () => last,
+      size: (id) => {
+        if (id === undefined) return { width: area.clientWidth, height: area.clientHeight };
+        const node = shown.get(id)?.node;
+        return node && { width: node.offsetWidth, height: node.offsetHeight };
+      },
       position: (id) => {
         const node = shown.get(id)?.node;
         if (!node || node.hidden) return undefined;
         const [piece, corner] = [node.getBoundingClientRect(), area.getBoundingClientRect()];
         return { x: piece.left - corner.left + area.scrollLeft, y: piece.top - corner.top + area.scrollTop };
-      },
-      name: () => "navegador"
+      }
     },
-    draw({ title, pieces }) {
-      area.setAttribute("aria-label", `Ventana: ${title}`);
-      for (const view of pieces) {
+    draw({ id, open, title, colour, pieces }) {
+      own = id;
+      area.setAttribute("aria-label", open ? `Ventana: ${title}` : "Ventana cerrada");
+      area.classList.toggle("closed", !open);
+      area.style.background = colour ? PAINT[colour].fill : "";
+      area.style.color = colour ? PAINT[colour].on : "";
+      for (const [gone, { node }] of shown) {
+        if (pieces.some((view) => view.id === gone)) continue;
+        node.remove();
+        shown.delete(gone);
+      }
+      pieces.forEach((view, at) => {
         const before = shown.get(view.id);
         const one = { view, node: before?.node ?? make(view) };
-        if (!before) area.append(one.node);
+        // Only the ones out of place: moving a piece takes the focus from it.
+        if (area.children[at] !== one.node) area.insertBefore(one.node, area.children[at] ?? null);
         shown.set(view.id, one);
         update(one, before?.view);
-      }
+      });
     },
     close() {
       clearInterval(clock);

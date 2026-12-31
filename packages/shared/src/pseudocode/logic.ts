@@ -52,7 +52,7 @@ export function parseLogic(rows: readonly Row[]): { clauses: Clause[]; used: Set
     let at = 0;
     const atom = (): Atom => {
       const end = afterAtom(tokens, at);
-      if (end < 0) throw new Problem(line, "Esta línea no es un hecho, una regla ni una pregunta.");
+      if (end < 0) throw new Problem(line, "logic-line", "Esta línea no es un hecho, una regla ni una pregunta.");
       const inside = tokens.slice(at + 2, end - 1);
       const args: string[] = [];
       let start = 0;
@@ -60,7 +60,7 @@ export function parseLogic(rows: readonly Row[]): { clauses: Clause[]; used: Set
         if (i < inside.length && !isSign(inside[i], ",")) continue;
         if (i === start) {
           if (inside.length === 0) break;
-          throw new Problem(line, "Falta un dato entre los paréntesis.");
+          throw new Problem(line, "logic-value-missing", "Falta un dato entre los paréntesis.");
         }
         args.push(source.slice(inside[start]!.start, inside[i - 1]!.end));
         start = i + 1;
@@ -70,11 +70,11 @@ export function parseLogic(rows: readonly Row[]): { clauses: Clause[]; used: Set
       return { name: text, args };
     };
     const finish = () => {
-      if (tokens[at]) throw new Problem(line, `Sobra "${clip(tokens[at]!.text)}" en esta línea.`);
+      if (tokens[at]) throw new Problem(line, "surplus", `Sobra "${clip(tokens[at]!.text)}" en esta línea.`);
     };
     if (isSign(tokens[0], "¿") || isSign(tokens.at(-1), "?")) {
       if (!isSign(tokens[0], "¿") || !isSign(tokens.at(-1), "?")) {
-        throw new Problem(line, "Una pregunta empieza con ¿ y termina con ?.");
+        throw new Problem(line, "question-marks", "Una pregunta empieza con ¿ y termina con ?.");
       }
       at = 1;
       const asked = atom();

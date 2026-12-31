@@ -1,21 +1,9 @@
 import { BUILTINS } from "./builtins.js";
 import { FOREIGN_BEFORE, FOREIGN_KINDS, FOREIGN_PARTS, FOREIGN_STARTS, writtenHere } from "./foreign.js";
-import { clip, fold, Problem, type Row, type Token } from "./lexer.js";
-import {
-  DEVICE,
-  KEY_EVENT,
-  keyName,
-  KEYS,
-  MAX_PIECE_TEXT,
-  MAX_PIECES,
-  OTHER_EVENTS,
-  PIECE_EVENTS,
-  PIECE_USAGE,
-  PIECES,
-  type PieceDef,
-  type PieceKind,
-  type WindowDef
-} from "./window.js";
+import type { ErrorCode } from "./codes.js";
+import { clip, closest, didYouMean, fold, Problem, type Row, type Token } from "./lexer.js";
+import { isModule, notImported, unknownModule } from "./modules.js";
+import { isAction } from "./window.js";
 
 /** What a program says, ready to run. */
 
@@ -29,9 +17,9 @@ export type Expr =
   /** Operators of the same level, from left to right. */
   | { kind: "chain"; first: Expr; rest: { op: string; right: Expr }[] }
   | { kind: "call"; name: string; folded: string; args: Expr[] }
-  /** A function of the device; the name of its piece is not worked out as a value. */
-  | { kind: "device"; name: string; piece?: string; args: Expr[] }
-  | { kind: "new"; name: string; args: Expr[] }
+  | { kind: "json"; entries: [name: string, value: Expr][] }
+  /** `module` when it is `NUEVO pantalla.Boton(...)`. */
+  | { kind: "new"; module?: string; name: string; args: Expr[] }
   | { kind: "path"; base: Expr; links: Link[] }
   | { kind: "lambda"; params: string[]; body: Expr };
 
@@ -57,6 +45,9 @@ export type Stmt = { line: number } & (
 export interface Func {
   name: string;
   params: string[];
+  /** The variables of the program that it uses. */
+  uses?: ReadonlySet<string>;
+  line: number;
   body: Stmt[];
 }
 
@@ -78,14 +69,15 @@ export interface Program {
   /** Each OBJETO is the only one of its class. */
   objects: ClassDef[];
   handlers: { event: string; body: Stmt[] }[];
-  window?: WindowDef;
+  /** Modules, with the line that imports each one. */
+  imports: Map<string, number>;
   main: Stmt[];
   /** Words of the language that the program uses as such. */
   used: Set<string>;
 }
 
 /** Blocks: what opens them and, after FIN, what closes them. */
-const FEMALE = ["FUNCION", "CLASE", "ACCION", "TABLA", "VENTANA"];
+const FEMALE = ["FUNCION", "CLASE", "ACCION", "TABLA"];
 const TOP_BLOCKS = ["INICIO", "FUNCION", "CLASE", "CONTRATO", "OBJETO", "CUANDO"];
 const BLOCKS = ["SI", "MIENTRAS", "PARA", "ACCION", "CONSTRUIR", "TABLA", ...TOP_BLOCKS.slice(1)];
 const ENDS = BLOCKS.map((word) => `FIN ${word}`);
@@ -109,30 +101,20 @@ const NO_START = "Falta INICIO: el programa empieza con esa palabra.";
 const ELSE_ALONE = "SI NO va solo en su línea: la otra condición va en un SI adentro, en la línea de abajo.";
 const QUOTES_AND_COMMAS = "Un texto va entre comillas, y las cosas que se muestran se separan con comas.";
 const ASK = "Para pedir un dato se usa LEER en su propia línea.";
-const NO_ASK = "LEER no va en un programa con VENTANA: para pedir un dato se usa un CAMPO.";
-const WINDOW_USAGE = 'VENTANA "Mi ventana"';
+const NO_ASK = "LEER no va en un programa que abre una ventana: para pedir un dato se usa un Campo.";
 
 /** `fragment` accepts a program without INICIO, as the ones on some cards. */
 export function parse(rows: Row[], fragment = false): Program {
   return new Parser(rows).program(fragment);
 }
 
-/** A program that has to have a VENTANA. */
-export function parseWindow(rows: Row[]): Program & { window: WindowDef } {
-  const program = new Parser(rows, true).program(false);
-  const { window } = program;
-  if (!window) throw new Problem(rows[0]?.line ?? 1, `Falta VENTANA: se escribe ${WINDOW_USAGE} y se cierra con FIN VENTANA.`);
-  return { ...program, window };
+/** `IMPORTAR pantalla`: anywhere else that word is a name. */
+export function isImport({ tokens: [first, second] }: Row): boolean {
+  return first?.type === "word" && fold(first.text) === "IMPORTAR" && second?.type !== "sign";
 }
 
-/** The words of a window are only words of the language in a program that has one. */
-export function isWindowRow({ tokens: [first, second] }: Row): boolean {
-  if (first?.type !== "word" || fold(first.text) !== "VENTANA") return false;
-  return second?.type === "text" || (first.text === "VENTANA" && second?.type === "word");
-}
-
-/** `VENTANA` alone: elsewhere it can be the name of a field. */
-export const isBareWindow = ({ tokens }: Row) => tokens.length === 1 && tokens[0]!.text === "VENTANA";
+/** Whether a program opens a window instead of running to its end. */
+export const opensWindow = (rows: readonly Row[]) => rows.some((row) => isImport(row) && row.tokens[1]?.text === "pantalla");
 
 interface Block {
   word: string;
@@ -152,22 +134,22 @@ class Parser {
   private readonly declared: Set<string>;
   /** Names that get a value somewhere. */
   private readonly given: Set<string>;
-  /** What can only be known at the end, when every piece was read. */
-  private readonly later: { line: number; check: () => void }[] = [];
+  /** Names that get a value out of any function: the ones that USA can ask for. */
+  private readonly shared = new Set<string>();
+  private readonly windowed: boolean;
   private readonly contracts = new Map<string, { name: string; actions: string[] }>();
   private readonly result: Program = {
     functions: new Map(),
     classes: new Map(),
     objects: [],
     handlers: [],
+    imports: new Map(),
     main: [],
     used: new Set()
   };
 
-  constructor(
-    private readonly rows: Row[],
-    private readonly windowed = rows.some(isWindowRow)
-  ) {
+  constructor(private readonly rows: Row[]) {
+    this.windowed = opensWindow(rows);
     this.row = rows[0] ?? { line: 1, source: "", tokens: [] };
     this.declared = new Set(
       rows.flatMap(({ tokens: [first, second] }) =>
@@ -194,38 +176,67 @@ class Parser {
       this.enter();
       const { line } = this.row;
       const head = this.head();
+      if (isImport(this.row)) {
+        this.readImport();
+        continue;
+      }
       if (head && head !== "INICIO") this.result.used.add(head);
       if (head === "INICIO") {
-        if (started) this.fail("INICIO va una sola vez.");
+        if (started) this.fail("start-repeated", "INICIO va una sola vez.");
         started = true;
         this.useWord();
         this.lineEnd();
         result.main.push(...this.block("INICIO", line));
         finished = true;
       } else if (finished && !free) {
-        this.fail(
-          head && TOP_BLOCKS.includes(head) ? `${head} va antes de INICIO, no después de FIN.` : "Después de FIN no va nada más."
-        );
+        if (head && TOP_BLOCKS.includes(head)) this.fail("block-in-block", `${head} va antes de INICIO, no después de FIN.`);
+        this.fail("after-end", "Después de FIN no va nada más.");
       }
       else if (head === "FUNCION") this.addNew(result.functions, this.func("FUNCION"));
       else if (head === "CLASE") this.readClass();
       else if (head === "CONTRATO") this.readContract();
       else if (head === "OBJETO") this.readObject();
       else if (head === "CUANDO") result.handlers.push(this.readHandler());
-      else if (head === "VENTANA") this.readWindow();
       else {
         const end = this.closing();
-        if (end === "FIN" && !free) this.fail(NO_START, outside || line);
+        if (end === "FIN" && !free) this.fail("start-missing", NO_START, outside || line);
         if (end) this.strayEnd(end);
         outside ||= line;
         result.main.push(this.statement());
       }
     }
     if (!free && (started ? outside > 0 : !fragment)) {
-      this.fail(NO_START, outside || this.row.line);
+      this.fail("start-missing", NO_START, outside || this.row.line);
     }
-    if (result.window) for (const { check } of this.later.sort((a, b) => a.line - b.line)) check();
+    for (const func of result.functions.values()) this.checkUses(func);
     return result;
+  }
+
+  private readImport(): void {
+    const { line, tokens } = this.row;
+    const { imports } = this.result;
+    const module = tokens[1];
+    if (this.at - 1 > imports.size) this.fail("import-late", "IMPORTAR va al principio, antes que todo lo demás.");
+    if (!module || module.type === "number") this.fail("import-form", "Falta el nombre del módulo: se escribe IMPORTAR pantalla.");
+    if (module.type === "text") this.fail("import-form", `El nombre del módulo va sin comillas: IMPORTAR ${clip(module.text)}.`);
+    if (tokens[2]) this.fail("import-form", "Cada módulo va en su propia línea, con su IMPORTAR.");
+    if (!isModule(module.text)) this.fail("module-unknown", unknownModule(module.text));
+    if (imports.has(module.text)) this.fail("import-repeated", `El módulo ${module.text} ya está importado más arriba.`);
+    this.result.used.add("IMPORTAR");
+    imports.set(module.text, line);
+  }
+
+  /** What a function says that it uses has to be a variable of the program. */
+  private checkUses({ name, uses = new Set(), line }: Func): void {
+    const { functions, objects, imports } = this.result;
+    for (const used of uses) {
+      if (this.shared.has(used)) continue;
+      if (functions.has(used) || imports.has(used) || objects.some((object) => object.name === used)) {
+        this.fail("uses-not-needed", `${clip(used)} no va en USA: ya se puede usar en cualquier parte.`, line);
+      }
+      const message = `${clip(name)} USA ${clip(used)}, pero el programa no tiene ninguna variable que se llame así.`;
+      this.fail("uses-unknown", message + didYouMean(closest(used, this.shared)), line);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -233,24 +244,25 @@ class Parser {
   // -------------------------------------------------------------------------
 
   /** What stopped the reading may be written as in another language: that explains more. */
-  private fail(message: string, line = this.row.line): never {
-    throw new Problem(line, (line === this.row.line && this.foreign()) || message);
+  private fail(code: ErrorCode, message: string, line = this.row.line): never {
+    const [realCode, realMessage] = (line === this.row.line && this.foreign()) || [code, message];
+    throw new Problem(line, realCode, realMessage);
   }
 
   /** How the part where the reading stopped is written here. */
-  private foreign(): string | undefined {
+  private foreign(): [ErrorCode, string] | undefined {
     const { token, pos } = this;
     const { tokens } = this.row;
     if (!token || pos === 0) return undefined;
-    if (this.isSign(";")) return "El punto y coma no se usa: cada instrucción va en su línea.";
+    if (this.isSign(";")) return ["semicolon", "El punto y coma no se usa: cada instrucción va en su línea."];
     // At the end of a line it is part of a text without quotes.
     if (this.isSign("!") && !tokens[pos + 1]) return undefined;
-    if (this.isSign("=>") && this.isArrow()) return writtenHere("=>", "->");
+    if (this.isSign("=>") && this.isArrow()) return ["foreign-word", writtenHere("=>", "->")];
     const before = tokens[pos - 1]!;
     const missed = before.type === "word" ? FOREIGN_BEFORE.get(fold(before.text)) : undefined;
-    if (missed && token.type === "word") return writtenHere(before.text, missed);
+    if (missed && token.type === "word") return ["foreign-word", writtenHere(before.text, missed)];
     const here = token.type === "text" ? undefined : FOREIGN_PARTS.get(fold(token.text));
-    return here && writtenHere(token.text, here);
+    return here ? ["foreign-word", writtenHere(token.text, here)] : undefined;
   }
 
   /** `(x) => x + 1`: what follows uses the names between the parentheses. */
@@ -279,7 +291,7 @@ class Parser {
   }
 
   private failName({ name }: { name: string }): never {
-    this.fail(`Un nombre no lleva espacios ni guiones: podés escribir ${clip(name)}.`);
+    this.fail("name-broken", `Un nombre no lleva espacios ni guiones: podés escribir ${clip(name)}.`);
   }
 
   /** Starts to read the next line. */
@@ -323,7 +335,6 @@ class Parser {
     const [first, second] = this.row.tokens;
     if (first?.type !== "word") return undefined;
     const word = fold(first.text);
-    if (this.windowed && (isWindowRow(this.row) || isBareWindow(this.row))) return word;
     if (!INSTRUCTIONS.includes(word)) return undefined;
     if (word === first.text || !second) return word;
     if (this.isSign("<-", second) || this.isSign("=", second)) return undefined;
@@ -337,26 +348,25 @@ class Parser {
     const [first, second] = this.row.tokens;
     if (first?.type !== "word" || this.row.tokens.length > 2) return undefined;
     const text = [first, second].flatMap((token) => (token ? [fold(token.text)] : [])).join(" ");
-    return text === "FIN" || text === "SI NO" || ENDS.includes(text) || (this.windowed && text === "FIN VENTANA")
-      ? text
-      : undefined;
+    return text === "FIN" || text === "SI NO" || ENDS.includes(text) ? text : undefined;
   }
 
   private strayEnd(end: string): never {
-    if (end === "SI NO") this.fail("Este SI NO sobra: no hay un SI que lo espere.");
-    this.fail(`${end} no cierra nada: falta su ${end.slice(4) || "INICIO"} antes.`);
+    if (end === "SI NO") this.fail("else-stray", "Este SI NO sobra: no hay un SI que lo espere.");
+    this.fail("end-stray", `${end} no cierra nada: falta su ${end.slice(4) || "INICIO"} antes.`);
   }
 
   private unclosed({ word, line }: Block): never {
     const from = word === "SI" ? this.open.find((block) => block.other) : undefined;
     if (from) {
       this.fail(
+        "else-condition",
         `Si este SI NO es del SI de la línea ${from.line}, va solo en su línea: la otra condición va en un SI adentro.`,
         from.other
       );
     }
     const end = word === "INICIO" ? "FIN" : `FIN ${word}`;
-    this.fail(`Falta ${end} para cerrar ${FEMALE.includes(word) ? "esta" : "este"} ${word}.`, line);
+    this.fail("end-missing", `Falta ${end} para cerrar ${FEMALE.includes(word) ? "esta" : "este"} ${word}.`, line);
   }
 
   /** Reads every line up to the end of a block that is already open. */
@@ -378,16 +388,18 @@ class Parser {
         if (outer || end === "FIN") this.unclosed(own);
         this.strayEnd(end);
       }
+      if (isImport(this.row) && this.row.tokens[1]) this.readImport();
       const head = this.head();
-      if (head && (TOP_BLOCKS.includes(head) || head === "VENTANA")) {
+      if (head && TOP_BLOCKS.includes(head)) {
         if (head === "FUNCION" && word === "CLASE") {
-          this.fail("Adentro de una CLASE se escribe ACCION en lugar de FUNCION; si la clase ya terminó, falta FIN CLASE.");
+          this.fail("function-in-class", "Adentro de una CLASE se escribe ACCION en lugar de FUNCION; si la clase ya terminó, falta FIN CLASE.");
         }
         if (head === "FUNCION" && word === "OBJETO") {
-          this.fail("Adentro de un OBJETO se escribe ACCION en lugar de FUNCION; si el objeto ya terminó, falta FIN OBJETO.");
+          this.fail("function-in-class", "Adentro de un OBJETO se escribe ACCION en lugar de FUNCION; si el objeto ya terminó, falta FIN OBJETO.");
         }
         if (this.open[0]!.word !== "INICIO") this.unclosed(own);
-        this.fail(head === "INICIO" ? "INICIO va una sola vez." : `${head} va ${this.windowed ? "afuera" : "antes"} de INICIO.`);
+        if (head === "INICIO") this.fail("start-repeated", "INICIO va una sola vez.");
+        this.fail("block-in-block", `${head} va antes de INICIO.`);
       }
       if (head) this.result.used.add(head);
       read();
@@ -401,16 +413,16 @@ class Parser {
   }
 
   private lineEnd(): void {
-    if (this.token) this.fail(`Sobra "${clip(this.token.text)}" en esta línea.`);
+    if (this.token) this.fail("surplus", `Sobra "${clip(this.token.text)}" en esta línea.`);
   }
 
   /** The word that finishes the header of a block. */
   private header(word: string, block: string): void {
     if (!this.takeWord(word)) {
       if (this.row.tokens.slice(this.pos).some((token) => this.isWord(word, token))) this.lineEnd();
-      this.fail(`Falta ${word} al final de ${FEMALE.includes(block) ? "esta" : "este"} ${block}.`);
+      this.fail("header-end-missing", `Falta ${word} al final de ${FEMALE.includes(block) ? "esta" : "este"} ${block}.`);
     }
-    if (this.token) this.fail(`Después de ${word} se sigue en la línea de abajo.`);
+    if (this.token) this.fail("header-line", `Después de ${word} se sigue en la línea de abajo.`);
   }
 
   // -------------------------------------------------------------------------
@@ -418,24 +430,29 @@ class Parser {
   // -------------------------------------------------------------------------
 
   private addNew<T extends { name: string }>(all: Map<string, T>, item: T, line = this.row.line): void {
-    if (all.has(item.name)) this.fail(`El nombre ${clip(item.name)} ya está usado en otra definición.`, line);
+    if (all.has(item.name)) this.fail("name-repeated", `El nombre ${clip(item.name)} ya está usado en otra definición.`, line);
     all.set(item.name, item);
   }
 
-  private name(what: string): string {
+  /** `free` when it is not the name of something new. */
+  private name(what: string, free = false): string {
     const { token } = this;
-    if (token?.type !== "word") this.fail(`Falta ${what}.`);
-    if (RESERVED.has(token.text)) this.fail(`${token.text} es una palabra del lenguaje: elegí otro nombre.`);
-    if (this.windowed && DEVICE.has(token.text)) this.fail(`${token.text} es una función del dispositivo: elegí otro nombre.`);
+    if (token?.type !== "word") this.fail("name-missing", `Falta ${what}.`);
+    if (RESERVED.has(token.text)) this.fail("name-reserved", `${token.text} es una palabra del lenguaje: elegí otro nombre.`);
+    if (!free) this.notModule(token.text);
     this.pos += 1;
     return token.text;
+  }
+
+  private notModule(name: string): void {
+    if (this.result.imports.has(name)) this.fail("name-of-module", `${name} es el nombre de un módulo importado: elegí otro nombre.`);
   }
 
   private params(): string[] {
     if (!this.takeSign("(")) {
       const broken = this.brokenName(this.pos - 1);
       if (broken) this.failName(broken);
-      this.fail("Faltan los paréntesis después del nombre.");
+      this.fail("parentheses-missing", "Faltan los paréntesis después del nombre.");
     }
     const names: string[] = [];
     if (this.takeSign(")")) return names;
@@ -444,7 +461,7 @@ class Parser {
     if (!this.takeSign(")")) {
       const broken = this.brokenName(this.pos - 1);
       if (broken) this.failName(broken);
-      this.fail("Falta cerrar un paréntesis.");
+      this.fail("parenthesis-unclosed", "Falta cerrar un paréntesis.");
     }
     return names;
   }
@@ -454,8 +471,21 @@ class Parser {
     this.pos = 1;
     const name = word === "CONSTRUIR" ? word : this.name(`el nombre de esta ${word}`);
     const params = this.params();
+    const uses = word === "FUNCION" && this.takeWord("USA") ? this.uses(name, params) : undefined;
     this.lineEnd();
-    return { name, params, body: this.block(word, line) };
+    return { name, params, uses, line, body: this.block(word, line) };
+  }
+
+  private uses(name: string, params: readonly string[]): Set<string> {
+    const names = new Set<string>();
+    do names.add(this.name("el nombre de una variable después de USA", true));
+    while (this.takeSign(","));
+    const both = params.find((param) => names.has(param));
+    if (both) {
+      const message = `${clip(both)} es a la vez un dato que recibe ${clip(name)} y una variable de su USA: ponele otro nombre al dato.`;
+      this.fail("uses-parameter", message);
+    }
+    return names;
   }
 
   private readClass(): void {
@@ -465,12 +495,12 @@ class Parser {
     const def = newClass(this.name("el nombre de esta CLASE"));
     if (this.takeWord("HEREDA")) {
       const parent = this.name("el nombre de la clase de la que hereda");
-      def.parent = classes.get(parent) ?? this.fail(`La clase ${clip(parent)} no existe antes de esta línea.`);
+      def.parent = classes.get(parent) ?? this.fail("class-unknown", `La clase ${clip(parent)} no existe antes de esta línea.`);
     }
     if (this.takeWord("CUMPLE")) {
       const contract = this.name("el nombre del contrato");
       def.contract =
-        this.contracts.get(contract) ?? this.fail(`El contrato ${clip(contract)} no existe antes de esta línea.`);
+        this.contracts.get(contract) ?? this.fail("contract-unknown", `El contrato ${clip(contract)} no existe antes de esta línea.`);
     }
     this.lineEnd();
     this.members("CLASE", def, line);
@@ -490,7 +520,7 @@ class Parser {
     this.lineEnd();
     this.members("OBJETO", def, line);
     if (this.result.objects.some(({ name }) => name === def.name)) {
-      this.fail(`El nombre ${clip(def.name)} ya está usado en otra definición.`, line);
+      this.fail("name-repeated", `El nombre ${clip(def.name)} ya está usado en otra definición.`, line);
     }
     this.result.objects.push(def);
   }
@@ -504,7 +534,7 @@ class Parser {
       else {
         const secret = head === "PRIVADO";
         if (secret) this.pos = 1;
-        else if (head) this.fail(`${head} no va suelto adentro de ${FEMALE.includes(word) ? "una" : "un"} ${word}.`);
+        else if (head) this.fail("class-line", `${head} no va suelto adentro de ${FEMALE.includes(word) ? "una" : "un"} ${word}.`);
         const field = { line: this.row.line, name: this.name("el nombre del dato") };
         if (secret) def.secrets.add(field.name);
         def.fields.push(this.takeSign("<-") ? { ...field, value: this.expression() } : field);
@@ -519,7 +549,7 @@ class Parser {
     const contract = { name: this.name("el nombre de este CONTRATO"), actions: [] as string[] };
     this.lineEnd();
     this.lines("CONTRATO", line, () => {
-      if (this.head() !== "ACCION") this.fail("Un CONTRATO solo nombra acciones.");
+      if (this.head() !== "ACCION") this.fail("contract-line", "Un CONTRATO solo nombra acciones.");
       this.pos = 1;
       contract.actions.push(this.name("el nombre de esta ACCION"));
       this.params();
@@ -533,131 +563,8 @@ class Parser {
     this.pos = tokens.length - 1;
     const event = tokens.length > 2 ? source.slice(tokens[1]!.start, tokens.at(-2)!.end) : "";
     this.header("HACER", "CUANDO");
-    if (!event) this.fail("Falta decir qué pasa en este CUANDO.");
-    const known = this.windowed ? this.windowEvent(event, tokens.slice(1, -1)) : event;
-    return { event: known, body: this.block("CUANDO", line) };
-  }
-
-  // -------------------------------------------------------------------------
-  // Windows
-  // -------------------------------------------------------------------------
-
-  private readWindow(): void {
-    const { line } = this.row;
-    if (this.result.window) this.fail("VENTANA va una sola vez.");
-    this.pos = 1;
-    const title = this.quoted("el título de esta VENTANA", WINDOW_USAGE);
-    const pieces: PieceDef[] = [];
-    this.result.window = { line, title, pieces };
-    this.lines("VENTANA", line, () => {
-      const piece = this.piece();
-      if (pieces.some(({ name }) => name === piece.name)) {
-        this.fail(`Ya hay una pieza que se llama ${clip(piece.name)}: elegí otro nombre.`);
-      }
-      if (pieces.length === MAX_PIECES) this.fail(`Una VENTANA tiene hasta ${MAX_PIECES} piezas.`);
-      pieces.push(piece);
-    });
-  }
-
-  /** The last thing of a line: a text of the window. */
-  private quoted(what: string, usage: string): string {
-    const { token } = this;
-    if (token?.type !== "text") this.fail(`Falta ${what} entre comillas: se escribe ${usage}.`);
-    if (token.text.length > MAX_PIECE_TEXT) this.fail("El texto pasa los 2.000 caracteres.");
-    this.pos += 1;
-    this.lineEnd();
-    return token.text;
-  }
-
-  private piece(): PieceDef {
-    const { line, tokens } = this.row;
-    const kind = PIECES.find((word) => this.isWord(word, tokens[0]));
-    if (!kind) {
-      const close = closest(tokens[0]!.text, PIECES);
-      this.fail(`Adentro de una VENTANA solo van piezas: ${PIECES.slice(0, -1).join(", ")} o LIENZO.${didYouMean(close)}`);
-    }
-    this.result.used.add(kind);
-    this.pos = 1;
-    if (this.token?.type !== "word") this.fail(`Falta el nombre de este ${kind}: se escribe ${PIECE_USAGE[kind]}.`);
-    const name = this.name("el nombre");
-    const broken = this.brokenName(1);
-    if (broken) this.failName(broken);
-    this.later.push({
-      line,
-      check: () => {
-        if (!this.result.objects.some((object) => object.name === name)) return;
-        throw new Problem(line, `Ya hay un OBJETO que se llama ${clip(name)}: elegí otro nombre.`);
-      }
-    });
-    if (kind !== "LIENZO") return { line, name, kind, text: this.quoted(`el texto de este ${kind}`, PIECE_USAGE[kind]) };
-    this.lineEnd();
-    return { line, name, kind, text: "" };
-  }
-
-  /** Checks, once every piece was read, that this one is there and can do what is asked. */
-  private mention(name: string, by: string, wanted?: PieceKind): void {
-    const { line } = this.row;
-    const check = () => {
-      const { pieces } = this.result.window!;
-      const piece = pieces.find((one) => one.name === name);
-      if (!piece) {
-        const close = closest(name, pieces.map((one) => one.name), 40);
-        throw new Problem(line, `No hay una pieza que se llame ${clip(name)}.${didYouMean(close)}`);
-      }
-      if (wanted && piece.kind !== wanted) {
-        throw new Problem(line, `${by} solo funciona con un ${wanted}, y ${clip(name)} es un ${piece.kind}.`);
-      }
-    };
-    this.later.push({ line, check });
-  }
-
-  /** An event of the catalog, always written in the same way. */
-  private windowEvent(written: string, words: Token[]): string {
-    const [first, second] = words;
-    const verbs = [...PIECE_EVENTS.keys(), KEY_EVENT];
-    const verb = verbs.find((word) => this.isWord(fold(word), first));
-    if (!verb) {
-      const plain = words.map(({ text }) => text).join(" ");
-      const other = OTHER_EVENTS.find((event) => fold(event) === fold(plain));
-      if (other) return other;
-      const near = closest(first!.text, verbs);
-      const [start] = OTHER_EVENTS.filter((event) => fold(event.split(" ")[0]!) === fold(first!.text));
-      const close = near ? [near, ...words.slice(1).map(({ text }) => text)].join(" ") : closest(plain, OTHER_EVENTS, 20) || start;
-      if (close) this.fail(`No existe el evento "${clip(written)}".${didYouMean(clip(close))}`);
-      this.fail(
-        `No existe el evento "${clip(written)}": los que hay son ${[...verbs, ...OTHER_EVENTS.slice(0, -1)].join(", ")} y ${OTHER_EVENTS.at(-1)}.`
-      );
-    }
-    if (words[2]) this.fail(`Sobra "${clip(words[2].text)}" en esta línea.`);
-    if (verb === KEY_EVENT) {
-      const key = second && keyName(second.text);
-      if (key) return `${verb} ${key}`;
-      const close = second && closest(second.text, KEYS, 20);
-      const keys = `va una letra, un número o ${KEYS.slice(0, -1).join(", ")} o ${KEYS.at(-1)}.`;
-      if (!second) this.fail(`Falta la tecla después de ${verb}: ${keys}`);
-      this.fail(`No conozco la tecla "${clip(second.text)}"${close ? `.${didYouMean(close)}` : `: ${keys}`}`);
-    }
-    if (second?.type !== "word") this.fail(`Falta el nombre de la pieza después de ${verb}.`);
-    this.mention(second.text, verb, PIECE_EVENTS.get(verb));
-    return `${verb} ${second.text}`;
-  }
-
-  /** `HORA()` or `MOVER(sumar, 1, 2)`; undefined when this word is not of the device. */
-  private deviceCall(text: string, folded: string): Expr | undefined {
-    const found = this.windowed && !this.declared.has(text) ? DEVICE.get(folded) : undefined;
-    if (!found) return undefined;
-    const { usage, piece } = found;
-    if (!this.isSign("(")) {
-      // In lower case it can be a variable: only the program running knows.
-      return text === folded ? this.fail(needsParentheses(text, usage)) : undefined;
-    }
-    this.result.used.add(folded);
-    const args = this.args();
-    if (!piece) return { kind: "device", name: folded, args };
-    const [first, ...rest] = args;
-    if (first?.kind !== "name") this.fail(`Primero va el nombre de una pieza, sin comillas: se escribe ${usage}.`);
-    this.mention(first.name, folded, piece === "any" ? undefined : piece);
-    return { kind: "device", name: folded, piece: first.name, args: rest };
+    if (!event) this.fail("event-missing", "Falta decir qué pasa en este CUANDO.");
+    return { event, body: this.block("CUANDO", line) };
   }
 
   // -------------------------------------------------------------------------
@@ -672,24 +579,25 @@ class Parser {
     this.pos = head ? 1 : 0;
     switch (head) {
       case "ESCRIBIR": {
-        if (!this.token) this.fail("ESCRIBIR necesita algo para mostrar.");
+        if (!this.token) this.fail("print-empty", "ESCRIBIR necesita algo para mostrar.");
         const args = [this.expression()];
         while (this.takeSign(",")) args.push(this.expression());
         if (this.token && this.row.tokens[this.pos - 1]!.type === "word") {
-          if (this.token.type === "word" || ["!", "?", "¿"].includes(this.token.text)) this.fail(QUOTES_AND_COMMAS);
+          if (this.token.type === "word" || ["!", "?", "¿"].includes(this.token.text)) this.fail("quotes-missing", QUOTES_AND_COMMAS);
         }
-        if (this.token && this.token.type !== "sign") this.fail(`Falta una coma antes de "${clip(this.token.text)}".`);
+        if (this.token && this.token.type !== "sign") this.fail("comma-missing", `Falta una coma antes de "${clip(this.token.text)}".`);
         this.lineEnd();
         return { kind: "print", line, args };
       }
       case "LEER": {
-        if (this.windowed) this.fail(NO_ASK);
-        if (!this.token) this.fail("Falta el nombre donde LEER guarda el dato.");
+        if (this.windowed) this.fail("ask-in-window", NO_ASK);
+        if (!this.token) this.fail("read-form", "Falta el nombre donde LEER guarda el dato.");
         const target = this.postfix();
         const broken = target.kind === "name" ? this.brokenName(1) : undefined;
         if (broken?.end === this.row.tokens.length) this.failName(broken);
-        if (this.isSign(",")) this.fail("LEER guarda un solo dato por vez.");
-        if (!isPlace(target)) this.fail("Después de LEER va el nombre donde se guarda el dato.");
+        if (this.isSign(",")) this.fail("read-form", "LEER guarda un solo dato por vez.");
+        if (!isPlace(target)) this.fail("read-form", "Después de LEER va el nombre donde se guarda el dato.");
+        this.keepsIn(target);
         this.lineEnd();
         return { kind: "read", line, target };
       }
@@ -699,11 +607,11 @@ class Parser {
         if (isOther) {
           const next = this.row.tokens[2];
           const isLine = next?.type === "word" && INSTRUCTIONS.includes(next.text);
-          if (isLine || this.isWord("SI", next) || this.isWord("ENTONCES", next)) throw new Problem(line, ELSE_ALONE);
+          if (isLine || this.isWord("SI", next) || this.isWord("ENTONCES", next)) throw new Problem(line, "else-condition", ELSE_ALONE);
         }
         const test = this.expression();
         if (isOther && inside?.word === "SI") {
-          if (!this.token) this.fail(ELSE_ALONE);
+          if (!this.token) this.fail("else-condition", ELSE_ALONE);
           inside.other ??= line;
         }
         this.header("ENTONCES", "SI");
@@ -723,17 +631,18 @@ class Parser {
         const name = this.name("el nombre que cuenta en este PARA");
         const broken = this.brokenName(1);
         if (broken && this.isSign("<-", this.row.tokens[broken.end])) this.failName(broken);
-        if (!this.takeSign("<-")) this.fail("Falta <- después del nombre de este PARA.");
+        if (!this.takeSign("<-")) this.fail("for-arrow-missing", "Falta <- después del nombre de este PARA.");
         const from = this.expression();
-        if (!this.takeWord("HASTA")) this.fail("Falta HASTA en este PARA.");
+        if (!this.takeWord("HASTA")) this.fail("until-missing", "Falta HASTA en este PARA.");
+        this.share(name);
         const to = this.expression();
         const by = this.takeWord("PASO") ? this.expression() : undefined;
         this.header("HACER", "PARA");
         return { kind: "for", line, name, from, to, by, body: this.block("PARA", line) };
       }
       case "RETORNAR": {
-        if (!this.open.some(({ word }) => ["FUNCION", "ACCION", "CONSTRUIR"].includes(word))) {
-          this.fail("RETORNAR solo va adentro de una función.");
+        if (!this.isInFunction) {
+          this.fail("return-outside", "RETORNAR solo va adentro de una función.");
         }
         const value = this.expression();
         this.lineEnd();
@@ -741,7 +650,8 @@ class Parser {
       }
       case "SIEMPRE": {
         const name = this.name("el nombre de este SIEMPRE");
-        if (!this.takeSign("=")) this.fail("Falta = después del nombre de este SIEMPRE.");
+        if (!this.takeSign("=")) this.fail("value-missing", "Falta = después del nombre de este SIEMPRE.");
+        this.share(name);
         const value = this.expression();
         this.lineEnd();
         return { kind: "formula", line, name, value };
@@ -753,7 +663,7 @@ class Parser {
       case "ACCION":
       case "CONSTRUIR":
       case "PRIVADO":
-        this.fail(`${head} va adentro de una CLASE.`);
+        this.fail("class-line", `${head} va adentro de una CLASE.`);
     }
     return this.plain(line);
   }
@@ -762,18 +672,11 @@ class Parser {
   private plain(line: number): Stmt {
     const { tokens } = this.row;
     const [first, second] = tokens;
-    if (first!.type !== "word") this.fail(`Una línea no puede empezar con "${clip(first!.text)}".`);
+    if (first!.type !== "word") this.fail("line-start-sign", `Una línea no puede empezar con "${clip(first!.text)}".`);
     if (RESERVED.has(first!.text) && first!.text !== "ESTE") {
       if (this.isSign("<-", second)) this.name("el nombre");
       this.unknown();
     }
-    const kind = PIECES.find((word) => this.isWord(word, first));
-    if (kind && second?.type === "word" && (tokens[2]?.type === "text" || (this.windowed && !tokens[2]))) {
-      this.fail(`${kind} va adentro de una VENTANA, antes de FIN VENTANA.`);
-    }
-    const isKeep = this.isSign("<-", second) || (this.isSign("(", second) && tokens.some((token) => this.isSign("<-", token)));
-    const device = this.windowed && isKeep ? DEVICE.get(first!.text) : undefined;
-    if (device) this.fail(`${first!.text} es del dispositivo: se lee con ${device.usage} y no se le puede guardar un valor.`);
     this.otherLanguage(first!, second);
     const broken = this.brokenName(0);
     const isKept = (at: number) => this.isSign("<-", tokens[at]) || this.isSign("=", tokens[at]) || this.isSign(":=", tokens[at]);
@@ -783,33 +686,54 @@ class Parser {
     }
     if (second?.type !== "sign") this.unknown();
     const target = this.postfix();
-    const isCall = target.kind === "call" || target.kind === "device" || (target.kind === "path" && target.links.at(-1)!.kind === "action");
+    const isCall = target.kind === "call" || (target.kind === "path" && target.links.at(-1)!.kind === "action");
     if (this.isSign("<-") || (this.isSign("=") && isCall)) {
-      if (!isPlace(target)) this.fail("Antes de <- va el nombre donde se guarda el valor.");
+      if (!isPlace(target)) this.fail("assign-target", "Antes de <- va el nombre donde se guarda el valor.");
+      this.keepsIn(target);
       this.pos += 1;
       const value = this.expression();
       this.lineEnd();
       return { kind: "assign", line, target, value };
+    }
+    const last = target.kind === "path" ? target.links.at(-1)! : undefined;
+    if (this.windowed && last?.kind === "field" && isAction(last.name)) {
+      this.fail("member-form", `Faltan los paréntesis después de ${last.name}.`);
     }
     if (!isCall) this.toKeep(this.row.source.slice(first!.start, tokens[this.pos - 1]!.end));
     this.lineEnd();
     return { kind: "call", line, call: target };
   }
 
+  private get isInFunction(): boolean {
+    return this.open.some(({ word }) => ["FUNCION", "ACCION", "CONSTRUIR"].includes(word));
+  }
+
+  /** Remembers a name that all the functions can ask for with USA. */
+  private share(name: string): void {
+    if (!this.isInFunction) this.shared.add(name);
+  }
+
+  /** Looks at the place where a value is going to be kept. */
+  private keepsIn(target: Expr): void {
+    if (target.kind !== "name") return;
+    this.notModule(target.name);
+    this.share(target.name);
+  }
+
   private toKeep(name: string): never {
-    this.fail(`Para guardar un valor en ${clip(name)} se escribe ${clip(name)} <- valor.`);
+    this.fail("assign-form", `Para guardar un valor en ${clip(name)} se escribe ${clip(name)} <- valor.`);
   }
 
   /** Stops at a line that starts with an instruction of another language. */
   private otherLanguage(first: Token, second: Token | undefined): void {
     const here = FOREIGN_STARTS.get(fold(first.text));
     const isName = this.declared.has(first.text) || this.given.has(first.text);
-    if (here && !isName && !this.isSign("=", second)) this.fail(writtenHere(first.text, here));
+    if (here && !isName && !this.isSign("=", second)) this.fail("foreign-word", writtenHere(first.text, here));
   }
 
   private table(line: number): Stmt {
     const name = this.name("el nombre de esta TABLA");
-    if (!this.takeSign(":")) this.fail("Faltan los dos puntos después del nombre de esta TABLA.");
+    if (!this.takeSign(":")) this.fail("table-form", "Faltan los dos puntos después del nombre de esta TABLA.");
     const columns: string[] = [];
     do columns.push(this.name("el nombre de una columna"));
     while (this.takeSign(","));
@@ -820,7 +744,7 @@ class Parser {
       while (this.takeSign(",")) cells.push(this.expression());
       this.lineEnd();
       if (cells.length !== columns.length) {
-        this.fail(`Esta fila tiene ${cells.length} datos y la tabla ${clip(name)} tiene ${columns.length} columnas.`);
+        this.fail("table-form", `Esta fila tiene ${cells.length} datos y la tabla ${clip(name)} tiene ${columns.length} columnas.`);
       }
       rows.push({ line: this.row.line, cells });
     });
@@ -829,12 +753,12 @@ class Parser {
 
   private query(line: number): Stmt {
     if (!this.row.tokens.some((token) => this.isWord("DE", token))) {
-      throw new Problem(line, "Para mostrar algo se usa ESCRIBIR: MOSTRAR es para las columnas de una TABLA.");
+      throw new Problem(line, "show-form", "Para mostrar algo se usa ESCRIBIR: MOSTRAR es para las columnas de una TABLA.");
     }
     const columns: string[] = [];
     do columns.push(this.name("el nombre de la columna que se muestra"));
     while (this.takeSign(","));
-    if (!this.takeWord("DE")) this.fail("Falta DE con el nombre de la tabla en este MOSTRAR.");
+    if (!this.takeWord("DE")) this.fail("show-form", "Falta DE con el nombre de la tabla en este MOSTRAR.");
     const table = this.name("el nombre de la tabla");
     const where = this.takeWord("DONDE") ? this.expression() : undefined;
     this.lineEnd();
@@ -847,9 +771,9 @@ class Parser {
     const isEnd = this.isWord("FIN", first) && second?.type === "word";
     const written = isEnd ? `${first!.text} ${second.text}` : first!.text;
     const plain = fold(written).replace(" ", "");
-    const close = closest(written, [...INSTRUCTIONS, "SI NO", ...ENDS, ...(this.windowed ? ["VENTANA", "FIN VENTANA"] : [])]);
-    if (isEnd && close.replace(" ", "") === plain) this.fail(`Sobra "${clip(this.row.tokens[2]!.text)}" en esta línea.`);
-    this.fail(`No conozco la instrucción "${clip(written)}".${didYouMean(close)}`);
+    const close = closest(written, [...INSTRUCTIONS, "SI NO", ...ENDS, "IMPORTAR"]);
+    if (isEnd && close.replace(" ", "") === plain) this.fail("surplus", `Sobra "${clip(this.row.tokens[2]!.text)}" en esta línea.`);
+    this.fail("instruction-unknown", `No conozco la instrucción "${clip(written)}".${didYouMean(close)}`);
   }
 
   // -------------------------------------------------------------------------
@@ -862,7 +786,7 @@ class Parser {
 
   private deeper(read: () => Expr): Expr {
     this.nest += 1;
-    if (this.nest > MAX_NEST) this.fail("Hay demasiadas partes una adentro de otra en esta línea.");
+    if (this.nest > MAX_NEST) this.fail("nested-too-deep", "Hay demasiadas partes una adentro de otra en esta línea.");
     const expr = read();
     this.nest -= 1;
     return expr;
@@ -880,9 +804,9 @@ class Parser {
       if (operators.includes("==")) break;
     }
     if (rest.length > 0 && this.token?.type === "sign" && operators.includes("==") && operators.includes(this.token.text)) {
-      this.fail("Cada comparación tiene dos partes: para juntar dos comparaciones se usa Y.");
+      this.fail("comparison-chained", "Cada comparación tiene dos partes: para juntar dos comparaciones se usa Y.");
     }
-    if (operators.includes("==") && this.isSign("=")) this.fail("Para comparar se usa == en lugar de =.");
+    if (operators.includes("==") && this.isSign("=")) this.fail("comparison-equals", "Para comparar se usa == en lugar de =.");
     return rest.length > 0 ? { kind: "chain", first, rest } : first;
   }
 
@@ -924,9 +848,9 @@ class Parser {
     for (;;) {
       if (this.takeSign("[")) {
         links.push({ kind: "index", at: this.expression() });
-        if (!this.takeSign("]")) this.fail("Falta cerrar un corchete.");
+        if (!this.takeSign("]")) this.fail("bracket-unclosed", "Falta cerrar un corchete.");
       } else if (this.takeSign(".")) {
-        const name = this.name("el nombre después del punto");
+        const name = this.name("el nombre después del punto", true);
         links.push(this.isSign("(") ? { kind: "action", name, args: this.args() } : { kind: "field", name });
       } else break;
     }
@@ -940,18 +864,22 @@ class Parser {
     if (this.takeSign(close)) return items;
     do items.push(this.expression());
     while (this.takeSign(","));
-    if (!this.takeSign(close)) this.fail(`Falta cerrar un ${close === ")" ? "paréntesis" : "corchete"}.`);
+    if (!this.takeSign(close)) {
+      if (close === ")") this.fail("parenthesis-unclosed", "Falta cerrar un paréntesis.");
+      this.fail("bracket-unclosed", "Falta cerrar un corchete.");
+    }
     return items;
   }
 
   private primary(): Expr {
     const { token } = this;
-    if (!token) this.fail("Falta un valor al final de la línea.");
+    if (!token) this.fail("value-missing", "Falta un valor al final de la línea.");
     if (token.type === "number" || token.type === "text") {
       this.pos += 1;
       return { kind: "value", value: token.type === "number" ? Number(token.text) : token.text };
     }
     if (this.isSign("[")) return { kind: "list", items: this.args("]") };
+    if (this.isSign("{")) return this.json();
     if (this.isSign("(")) {
       if (this.isLambda()) {
         const params = this.params();
@@ -960,12 +888,30 @@ class Parser {
       }
       this.pos += 1;
       const inner = this.expression();
-      if (!this.takeSign(")")) this.fail("Falta cerrar un paréntesis.");
+      if (!this.takeSign(")")) this.fail("parenthesis-unclosed", "Falta cerrar un paréntesis.");
       return inner;
     }
-    if (this.isSign("!")) this.fail(writtenHere("!", "NO"));
-    if (token.type === "sign") this.fail(`Falta un valor antes de "${token.text}".`);
+    if (this.isSign("!")) this.fail("foreign-word", writtenHere("!", "NO"));
+    if (token.type === "sign") this.fail("value-missing", `Falta un valor antes de "${token.text}".`);
     return this.word(token);
+  }
+
+  /** `{ "nombre": "Ana", "edad": 7 }` */
+  private json(): Expr {
+    this.pos += 1;
+    const entries = new Map<string, Expr>();
+    if (this.takeSign("}")) return { kind: "json", entries: [] };
+    do {
+      const { token } = this;
+      if (token?.type === "word") this.fail("json-form", `Los nombres de un JSON van entre comillas: "${clip(token.text)}".`);
+      if (token?.type !== "text") this.fail("json-form", "Cada dato de un JSON empieza con su nombre entre comillas.");
+      if (entries.has(token.text)) this.fail("json-name-repeated", `El nombre "${clip(token.text)}" está dos veces en este JSON.`);
+      this.pos += 1;
+      if (!this.takeSign(":")) this.fail("json-form", `Faltan los dos puntos después de "${clip(token.text)}".`);
+      entries.set(token.text, this.expression());
+    } while (this.takeSign(","));
+    if (!this.takeSign("}")) this.fail("json-form", "Los datos de un JSON se separan con comas.");
+    return { kind: "json", entries: [...entries] };
   }
 
   private word({ text }: Token): Expr {
@@ -973,8 +919,15 @@ class Parser {
     const next = this.row.tokens[this.pos + 1];
     if (folded === "NUEVO" && (text === "NUEVO" || next?.type === "word")) {
       this.useWord();
-      const name = this.name("el nombre de la clase después de NUEVO");
-      if (!this.isSign("(")) this.fail("Faltan los paréntesis después del nombre.");
+      const name = this.name("el nombre de la clase después de NUEVO", true);
+      if (this.takeSign(".")) {
+        if (!isModule(name)) this.fail("module-unknown", unknownModule(name));
+        if (!this.result.imports.has(name)) this.fail("module-not-imported", notImported(name));
+        const kind = this.name("el nombre de la clase después del punto", true);
+        if (!this.isSign("(")) this.fail("parentheses-missing", "Faltan los paréntesis después del nombre.");
+        return { kind: "new", module: name, name: kind, args: this.args() };
+      }
+      if (!this.isSign("(")) this.fail("parentheses-missing", "Faltan los paréntesis después del nombre.");
       return { kind: "new", name, args: this.args() };
     }
     if (text === "ESTE") {
@@ -987,11 +940,11 @@ class Parser {
       return { kind: "value", value: CONSTANTS.get(folded)! };
     }
     const asks = ["LEER", "INPUT", "READ"].includes(folded) && (text === "LEER" || this.isSign("(", next));
-    if (asks && !this.declared.has(text) && !this.given.has(text)) this.fail(this.windowed ? NO_ASK : ASK);
-    if (RESERVED.has(text)) this.fail(`Falta un valor antes de ${text}.`);
+    if (asks && !this.declared.has(text) && !this.given.has(text)) {
+      this.fail(this.windowed ? "ask-in-window" : "ask-as-value", this.windowed ? NO_ASK : ASK);
+    }
+    if (RESERVED.has(text)) this.fail("value-missing", `Falta un valor antes de ${text}.`);
     this.pos += 1;
-    const device = this.deviceCall(text, folded);
-    if (device) return device;
     if (!this.isSign("(")) return { kind: "name", name: text, folded };
     if (!this.declared.has(text) && BUILTINS.has(folded)) this.result.used.add(folded);
     return { kind: "call", name: text, folded, args: this.args() };
@@ -1015,33 +968,3 @@ const isPlace = (expr: Expr) =>
   expr.kind === "name" || (expr.kind === "path" && expr.links.at(-1)!.kind !== "action");
 
 const newClass = (name: string): ClassDef => ({ name, fields: [], actions: new Map(), secrets: new Set() });
-
-export const didYouMean = (close: string | undefined) => (close ? ` ¿Quisiste escribir ${close}?` : "");
-export const needsParentheses = (name: string, usage: string) =>
-  `${fold(name)} es una función del dispositivo: se escribe ${usage}.`;
-
-/** The one that is written almost like a word, or nothing. */
-export function closest(written: string, words: Iterable<string>, longest = 14): string {
-  const plain = fold(written).replace(" ", "");
-  let close = "";
-  let best = plain.length > 4 ? 3 : 2;
-  if (plain.length < 2 || plain.length > longest) return close;
-  for (const word of words) {
-    const distance = changes(plain, fold(word).replace(" ", ""));
-    if (distance < best) [best, close] = [distance, word];
-  }
-  return close;
-}
-
-/** Letters to add, remove or change to turn a word into another. */
-function changes(a: string, b: string): number {
-  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i += 1) {
-    const current = [i];
-    for (let j = 1; j <= b.length; j += 1) {
-      current.push(Math.min(previous[j]! + 1, current[j - 1]! + 1, previous[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)));
-    }
-    previous = current;
-  }
-  return previous[b.length]!;
-}

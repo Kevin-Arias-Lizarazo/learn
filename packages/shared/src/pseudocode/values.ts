@@ -1,7 +1,8 @@
-import type { ClassDef } from "./parser.js";
+import type { Machine } from "./machine.js";
+import type { ClassDef, Func } from "./parser.js";
 
 /** What a name can hold while a program runs; null is NADA. */
-export type Value = number | string | boolean | null | Value[] | Store | Instance | Callable;
+export type Value = number | string | boolean | null | Value[] | Json | Store | Instance | Callable | Native;
 
 const STORES = {
   pila: "una pila",
@@ -26,6 +27,14 @@ export class Store {
 }
 const NO_ENTRIES = new Map<Value, Value>();
 
+/** Data with names. Only what can travel goes inside: no objects nor functions. */
+export class Json {
+  readonly data: Map<string, Value>;
+  constructor(entries: Iterable<readonly [string, Value]> = []) {
+    this.data = new Map(entries);
+  }
+}
+
 export class Instance {
   /** A field without value yet holds undefined. */
   readonly data = new Map<string, Value | undefined>();
@@ -34,11 +43,32 @@ export class Instance {
 
 /** A function used as a value, with or without a name. */
 export class Callable {
-  /** `remembers` are the values it can still reach, to know how much a program keeps. */
+  /**
+   * `takes` is how many values it receives, `func` the one of the program with a name,
+   * and `remembers` the values it can still reach, to know how much a program keeps.
+   */
   constructor(
     readonly run: (args: Value[]) => Value | undefined,
+    readonly takes: number,
+    readonly func?: Func,
     readonly remembers?: () => Iterable<Value | undefined>
   ) {}
+}
+
+/** What a module brings: the module itself and its pieces. The machine only knows how to ask. */
+export abstract class Native {
+  /** `called` is how a message says what it is. */
+  constructor(readonly called: string) {}
+  abstract show(machine: Machine): string;
+  abstract get(machine: Machine, name: string): Value;
+  abstract set(machine: Machine, name: string, value: Value): void;
+  abstract call(machine: Machine, name: string, args: Value[]): Value | undefined;
+  /** Called when a variable keeps it. */
+  savedAs(_name: string): void {}
+  /** The values that it can still reach and how much it takes itself. */
+  keeps(): { values: Iterable<Value | undefined>; size: number } {
+    return { values: [], size: 0 };
+  }
 }
 
 /** What somebody wrote: a number when it looks like one. */
@@ -51,7 +81,9 @@ export function describe(value: Value): string {
   if (typeof value === "string") return "un texto";
   if (typeof value === "boolean") return value ? "verdadero" : "falso";
   if (Array.isArray(value)) return "una lista";
+  if (value instanceof Json) return "un JSON";
   if (value instanceof Store) return STORES[value.kind];
+  if (value instanceof Native) return value.called;
   return value instanceof Instance ? "un objeto" : "una función";
 }
 

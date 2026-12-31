@@ -4,6 +4,7 @@ export * from "./protocol.js";
 export * from "./progression.js";
 export * from "./srs.js";
 export * from "./pseudocode/index.js";
+export { ERROR_CODES, type ErrorCode } from "./pseudocode/codes.js";
 export { hasWindow, openProgram, type ProgramSession, type WindowEvent } from "./pseudocode/session.js";
 export {
   COLOURS,

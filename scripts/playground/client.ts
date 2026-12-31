@@ -52,7 +52,8 @@ function drawNumbers(wrong?: number) {
     ...programLines(editor.value).map((_, i) => el("div", i + 1 === wrong ? "wrong" : "", String(i + 1)))
   );
   editor.style.height = "auto";
-  editor.style.height = `${editor.scrollHeight}px`;
+  // With the bar of the long lines, when there is one.
+  editor.style.height = `${editor.scrollHeight + editor.offsetHeight - editor.clientHeight}px`;
   see.disabled = !hasWindow(programLines(editor.value));
 }
 
@@ -72,7 +73,7 @@ function show(title: string, tone: string, blocks: FailureBlock[]) {
 }
 
 /** Opens the program from the beginning; only one is open at a time. */
-function openWindow(host: HTMLElement, onError: (message: string) => void = () => {}) {
+function openWindow(host: HTMLElement, heading: HTMLElement, onError: (message: string) => void = () => {}) {
   stop();
   let told = "";
   const tell = () => {
@@ -88,26 +89,29 @@ function openWindow(host: HTMLElement, onError: (message: string) => void = () =
     ]);
     if (error) onError(`Se cortó en la línea ${error.line}. ${error.message}`);
   };
-  const page = windowOn(host, (event) => {
-    page.draw(session.send(event).view);
+  const draw = () => {
+    page.draw(session.view);
+    heading.textContent = session.view.title || "Tu ventana";
     tell();
+  };
+  const page = windowOn(host, (event) => {
+    session.send(event);
+    draw();
   });
   const session = openProgram(programLines(editor.value), page.device);
-  page.draw(session.view);
-  tell();
+  draw();
   stop = () => {
     session.close();
     page.close();
     stop = () => {};
   };
-  return session.view.title;
 }
 
 const focusWindow = (host: HTMLElement) => host.querySelector<HTMLElement>(".window")!.focus({ preventScroll: true });
 
 function tryWindow() {
   preview.hidden = false;
-  find("live-title").textContent = openWindow(live) || "Tu ventana";
+  openWindow(live, find("live-title"));
 }
 
 function openFull() {
@@ -115,7 +119,7 @@ function openFull() {
   document.querySelector("main")!.inert = document.querySelector("header")!.inert = true;
   const problem = find("full-error");
   problem.textContent = "";
-  find("full-title").textContent = openWindow(find("full-window"), (message) => (problem.textContent = message)) || "Tu ventana";
+  openWindow(find("full-window"), find("full-title"), (message) => (problem.textContent = message));
   focusWindow(find("full-window"));
 }
 
@@ -205,7 +209,14 @@ editor.addEventListener("keydown", (event) => {
   }
 });
 
-for (const sign of EDITOR_KEYS) {
+/** Those of a JSON, which no exercise asks for. */
+const JSON_KEYS = [
+  { label: "{", text: "{ ", name: "Abrir llave" },
+  { label: "}", text: " }", name: "Cerrar llave" },
+  { label: ":", text: ": ", name: "Dos puntos" },
+  { label: ".", text: ".", name: "Punto" }
+];
+for (const sign of [...EDITOR_KEYS, ...JSON_KEYS]) {
   const button = el("button", "sign", sign.label) as HTMLButtonElement;
   button.title = sign.name;
   button.addEventListener("click", () => insert(sign.text));

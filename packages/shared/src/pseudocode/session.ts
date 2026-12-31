@@ -1,22 +1,25 @@
 import { Problem, readRows } from "./lexer.js";
-import { failureOf, Machine, MAX_MS } from "./machine.js";
-import { isBareWindow, isWindowRow, parseWindow } from "./parser.js";
-import { KEY_EVENT, keyName, Screen, type ProgramDevice, type WindowView } from "./window.js";
+import { failureOf, Machine, MAX_MS, type Failure } from "./machine.js";
+import { isImport, opensWindow, parse } from "./parser.js";
+import type { Value } from "./values.js";
+import { keyName, typed, whole, type Piece, type ProgramDevice, type WindowView } from "./window.js";
 
 /**
- * A program with a VENTANA: it starts, shows its window and answers one event
- * at a time. Nothing here waits for anything; the host says what happens.
+ * A program that opens a window: it starts, shows it and answers one event at
+ * a time. Nothing here waits for anything; the host says what happens.
  */
 
 /** What can happen to a piece, by how the host says it, with how a program says it. */
 const TO_A_PIECE: ReadonlyMap<unknown, string> = new Map([
-  ["touch", "tocan"],
-  ["write", "escriben"],
-  ["near", "acercan"],
-  ["drag", "arrastran"]
+  ["touch", "tocar"],
+  ["near", "acercar"],
+  ["drag", "arrastrar"]
 ]);
 
-/** Positions of a LIENZO count from its corner; those of any other piece, from the corner of the window. */
+/**
+ * `piece` is the `id` of a piece or the one of the window, for what happens where there is no piece.
+ * Positions on a Lienzo count from its corner; any other, from the corner of the window.
+ */
 export type WindowEvent =
   | { type: "touch" | "near" | "drag"; piece: string; x: number; y: number }
   | { type: "write"; piece: string; value: string }
@@ -27,8 +30,8 @@ export type WindowEvent =
 
 export interface WindowState {
   view: WindowView;
-  /** Counted from 1. Once there is one, the program takes no more events. */
-  error?: { line: number; message: string };
+  /** Once there is one, the program takes no more events. */
+  error?: Failure;
 }
 
 export interface ProgramSession extends Readonly<WindowState> {
@@ -44,20 +47,19 @@ const MAX_OUTPUT = 500;
 /** Whether a program has to be opened instead of run; false when its text cannot even be read. */
 export function hasWindow(lines: readonly string[]): boolean {
   try {
-    return readRows(lines).some((row) => isWindowRow(row) || isBareWindow(row));
+    return opensWindow(readRows(lines));
   } catch (cause) {
     if (cause instanceof Problem) return false;
     throw cause;
   }
 }
 
-/** Starts a program with a VENTANA. It never throws: what goes wrong is in `error`. */
+/** Starts a program that opens a window. It never throws: what goes wrong is in `error`. */
 export function openProgram(lines: readonly string[], device: ProgramDevice): ProgramSession {
-  let view: WindowView = { title: "", pieces: [] };
+  let view: WindowView = { id: "", open: false, title: "", pieces: [] };
   let error: WindowState["error"];
   let output: string[] = [];
   let machine: Machine | undefined;
-  let screen: Screen | undefined;
   let isBusy = false;
   let isClosed = false;
   let waiting: WindowEvent[] = [];
@@ -68,7 +70,7 @@ export function openProgram(lines: readonly string[], device: ProgramDevice): Pr
     isBusy = true;
     try {
       work();
-      if (screen) view = screen.view();
+      view = machine!.screen.view();
     } catch (cause) {
       error = failureOf(cause, machine?.line);
     }
@@ -77,31 +79,51 @@ export function openProgram(lines: readonly string[], device: ProgramDevice): Pr
   };
   const state = (): WindowState => (error ? { view, error } : { view });
 
-  /** What happened, as a program says it; undefined when it cannot happen. */
-  const read = (event: WindowEvent): string | undefined => {
-    if (event?.type === "second") return "pasa segundo";
-    if (event?.type === "resize") return "cambia ventana";
+  /** Tells the program what happened, when it can happen. */
+  const deliver = ({ screen }: Machine, event: WindowEvent) => {
+    const window = screen.seen;
+    if (!window) return;
+    const tell = (piece: Piece, name: string, data: Record<string, Value>) =>
+      machine!.answer(piece, name, Object.entries(data), limit());
+    if (event?.type === "second") {
+      window.seconds += 1;
+      return tell(window, "segundo", { segundos: window.seconds });
+    }
+    if (event?.type === "resize") {
+      const { width, height } = screen.size(window);
+      return tell(window, "redimensionar", { ancho: width, alto: height });
+    }
     if (event?.type === "key") {
       const key = typeof event.key === "string" ? keyName(event.key) : undefined;
-      return key && `${KEY_EVENT} ${key}`;
+      return key && tell(window, "tecla", { tecla: key });
     }
-    const verb = TO_A_PIECE.get(event?.type);
-    const kind = verb && screen!.usable(event.piece);
-    if (!kind) return undefined;
-    if (event.type !== "write") screen!.touch = event;
-    else if (kind === "CAMPO" && typeof event.value === "string") screen!.type(event.piece, event.value);
-    else return undefined;
-    return `${verb} ${event.piece}`;
+    const piece = screen.find(event?.piece);
+    if (!piece) return;
+    if (event.type === "write") {
+      if (piece.kind !== "Campo" || typeof event.value !== "string") return;
+      piece.written = typed(event.value);
+      return tell(piece, "escribir", { pieza: piece.name, valor: piece.written.value });
+    }
+    const name = TO_A_PIECE.get(event.type);
+    if (name) tell(piece, name, { pieza: piece.name, x: whole(event.x), y: whole(event.y) });
   };
 
   attempt(() => {
-    const program = parseWindow(readRows(lines));
-    screen = new Screen(program.window, device);
-    view = screen.view();
-    machine = new Machine(program, [], limit(), screen);
+    const rows = readRows(lines);
+    // A module that is badly written explains more than one that is missing.
+    const program = rows.some(isImport) ? parse(rows) : undefined;
+    if (!program || !opensWindow(rows)) {
+      throw new Problem(rows[0]?.line ?? 1, "window-missing", "Este programa no abre una ventana: no importa pantalla.");
+    }
+    machine = new Machine(program, [], limit(), device);
     machine.run([]);
+    const { wasOpened, madeAt } = machine.screen;
+    if (wasOpened) return;
+    const message = madeAt
+      ? "El programa terminó y esta ventana nunca se abrió: eso lo hace abrir()."
+      : "El programa terminó sin abrir ninguna ventana.";
+    throw new Problem(madeAt ?? program.imports.get("pantalla")!, "window-not-opened", message);
   });
-  if (!error) attempt(() => machine!.answer("abren ventana", limit()));
 
   return {
     get view() {
@@ -120,8 +142,8 @@ export function openProgram(lines: readonly string[], device: ProgramDevice): Pr
       // One turn for this event and one for each that can wait: a host that
       // sends another one inside each event cannot keep the program here.
       for (let turn = 0; turn <= MAX_WAITING && waiting.length > 0 && !error && !isClosed; turn += 1) {
-        const written = read(waiting.shift()!);
-        if (written) attempt(() => machine!.answer(written, limit()));
+        const next = waiting.shift()!;
+        attempt(() => deliver(machine!, next));
       }
       return state();
     },

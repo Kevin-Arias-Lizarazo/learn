@@ -1,9 +1,11 @@
 import { BUILTINS } from "./builtins.js";
 import { FOREIGN_VALUES, writtenHere } from "./foreign.js";
+import type { ErrorCode } from "./codes.js";
 import { clip, fold, Problem } from "./lexer.js";
-import { closest, CONSTANTS, didYouMean, needsParentheses, type ClassDef, type Expr, type Func, type Program, type Stmt } from "./parser.js";
-import { Callable, describe, fromText, Instance, Store, storeNames, type Value } from "./values.js";
-import { COLOURS, DEVICE, type Screen } from "./window.js";
+import { isModule, Module, notImported } from "./modules.js";
+import { CONSTANTS, type ClassDef, type Expr, type Func, type Link, type Program, type Stmt } from "./parser.js";
+import { Callable, describe, fromText, Instance, Json, Native, Store, storeNames, type Value } from "./values.js";
+import { PIECES, Screen, type Piece, type ProgramDevice } from "./window.js";
 
 const MAX_STEPS = 100_000;
 /** Parts of the lines done, elements copied and letters joined: keeps each step short. */
@@ -26,6 +28,8 @@ interface Scope {
   /** Names of SIEMPRE, worked out each time they are read. */
   formulas?: Map<string, Expr>;
   self?: Instance;
+  /** Names of its USA, that are the ones of the program. */
+  uses?: ReadonlySet<string>;
   /** Where a function without a name was written. */
   outer?: Scope;
 }
@@ -39,12 +43,20 @@ export interface Limit {
   now: () => number;
 }
 
+/** What stopped a program, with its line counted from 1. */
+export interface Failure {
+  line: number;
+  code: ErrorCode;
+  message: string;
+}
+
 /** What to tell about anything that stopped a program. */
-export function failureOf(cause: unknown, line = 1): { line: number; message: string } {
-  if (cause instanceof Problem) return { line: cause.line, message: cause.message };
+export function failureOf(cause: unknown, line = 1): Failure {
+  if (cause instanceof Problem) return { line: cause.line, code: cause.code, message: cause.message };
   // A RangeError is the stack of this computer, smaller than usual. Anything else would be
   // a mistake of the engine or of its host; the learner still gets an answer.
-  return { line, message: cause instanceof RangeError ? DEEP : "No se pudo seguir con esta línea." };
+  if (cause instanceof RangeError) return { line, code: "too-deep", message: DEEP };
+  return { line, code: "line-failed", message: "No se pudo seguir con esta línea." };
 }
 
 /** A name that is only different in capitals or accents. */
@@ -52,6 +64,14 @@ const twin = (name: string, names: Iterable<string>) => [...names].find((other) 
 const MIND = "las mayúsculas y los acentos cuentan.";
 
 const count = (amount: number, one: string) => `${amount} ${one}${amount === 1 ? "" : "s"}`;
+
+/** The device of a program that nobody sees. */
+export const HERE: ProgramDevice = {
+  now: () => new Date(),
+  random: Math.random,
+  size: () => undefined,
+  position: () => undefined
+};
 
 /** Runs a program step by step; anything that goes wrong is a Problem. */
 export class Machine {
@@ -73,8 +93,8 @@ export class Machine {
   private readonly tables = new Map<string, { columns: string[]; rows: Value[][] }>();
   /** The names that the lines out of any function share. */
   private readonly main: Scope = { vars: new Map() };
-  /** The pieces whose text comes from a SIEMPRE. */
-  private readonly kept = new Map<string, { line: number; value: Expr }>();
+  private readonly modules: ReadonlyMap<string, Module>;
+  readonly screen: Screen;
   /** Work done since what is kept was measured. */
   private grown = 0;
 
@@ -82,8 +102,11 @@ export class Machine {
     private readonly program: Program,
     private readonly inputs: readonly string[],
     private limit: Limit,
-    private readonly screen?: Screen
-  ) {}
+    device: ProgramDevice = HERE
+  ) {
+    this.modules = new Map([...program.imports.keys()].map((name) => [name, new Module(name)]));
+    this.screen = new Screen(device);
+  }
 
   run(events: readonly string[]): void {
     for (const def of this.program.objects) {
@@ -93,33 +116,28 @@ export class Machine {
     }
     this.block(this.program.main, this.main);
     for (const event of events) {
-      if (!this.react(event)) this.fail(`No hay un CUANDO para "${clip(event)}".`);
+      const handlers = this.program.handlers.filter((handler) => handler.event === event);
+      if (handlers.length === 0) this.fail("event-without-reaction", `No hay un CUANDO para "${clip(event)}".`);
+      for (const { body } of handlers) this.block(body, this.main);
     }
     this.settle();
   }
 
-  /** One event of a program that goes on listening, with all the limits from the beginning. */
-  answer(event: string, limit: Limit): void {
+  /** Something that happened to a piece of a program that goes on listening, with all the limits from the beginning. */
+  answer(piece: Piece, event: string, data: readonly (readonly [string, Value])[], limit: Limit): void {
     this.limit = limit;
     this.steps = this.work = 0;
-    this.react(event);
+    for (const listener of piece.heard(this, event)) {
+      // One of the functions before may have taken it out.
+      if (!piece.heard(this, event).includes(listener)) continue;
+      this.line = listener.line;
+      listener.call.run([new Json(data)]);
+    }
     this.settle();
   }
 
-  private react(event: string): boolean {
-    const handlers = this.program.handlers.filter((handler) => handler.event === event);
-    for (const { body } of handlers) this.block(body, this.main);
-    return handlers.length > 0;
-  }
-
-  /** Leaves everything ready to be seen. */
+  /** Looks at how much the program keeps, which cannot grow faster than the work. */
   private settle(): void {
-    if (!this.screen) return;
-    for (const [name, { line, value }] of this.kept) {
-      this.line = line;
-      this.screen.write(this, name, this.value(value, this.main));
-    }
-    // What is kept cannot grow faster than the work.
     this.grown += this.work;
     if (this.grown < MAX_KEPT) return;
     this.grown = 0;
@@ -129,7 +147,11 @@ export class Machine {
   /** Goes over everything that the program can still reach. */
   private measure(): void {
     const seen = new Set<unknown>();
-    const pending: Iterator<Value | undefined>[] = [this.main.vars.values(), this.objects.values()];
+    const pending: Iterator<Value | undefined>[] = [
+      this.main.vars.values(),
+      this.objects.values(),
+      this.screen.windows()[Symbol.iterator]()
+    ];
     let kept = 0;
     for (let next = pending.at(-1); next; next = pending.at(-1)) {
       const { done, value } = next.next();
@@ -138,15 +160,19 @@ export class Machine {
         continue;
       }
       kept += 1;
-      if (kept > MAX_KEPT) this.fail("El programa guarda demasiadas cosas: vaciá alguna lista.");
+      if (kept > MAX_KEPT) this.fail("keeps-too-much", "El programa guarda demasiadas cosas: vaciá alguna lista.");
       const isLongText = typeof value === "string" && value.length > 100;
       if ((typeof value !== "object" && !isLongText) || value === null || seen.has(value)) continue;
       seen.add(value);
       // An empty one takes room too.
       if (typeof value === "object") kept += Array.isArray(value) ? 5 : 20;
-      if (typeof value === "string") kept += value.length >> 3;
+      if (value instanceof Native) {
+        const { values, size } = value.keeps();
+        kept += size;
+        pending.push(values[Symbol.iterator]());
+      } else if (typeof value === "string") kept += value.length >> 3;
       else if (Array.isArray(value)) pending.push(value.values());
-      else if (value instanceof Instance) pending.push(value.data.values());
+      else if (value instanceof Instance || value instanceof Json) pending.push(value.data.values());
       else if (value instanceof Store) pending.push(value.items.values(), value.entries.keys(), value.entries.values());
       else if (value.remembers) pending.push(value.remembers()[Symbol.iterator]());
     }
@@ -156,12 +182,12 @@ export class Machine {
   // What goes wrong
   // -------------------------------------------------------------------------
 
-  fail(message: string, line = this.line): never {
-    throw new Problem(line, message);
+  fail(code: ErrorCode, message: string, line = this.line): never {
+    throw new Problem(line, code, message);
   }
 
   expected(wanted: string, value: Value): never {
-    this.fail(`Acá hace falta ${wanted} y llegó ${describe(value)}.`);
+    this.fail("wrong-type", `Acá hace falta ${wanted} y llegó ${describe(value)}.`);
   }
 
   private step(): void {
@@ -191,13 +217,13 @@ export class Machine {
 
   private endless(): never {
     const worst = this.worstLoop();
-    if (worst) this.fail("El programa no termina: revisá la condición del MIENTRAS.", worst.line);
-    this.fail("El programa no termina a tiempo: da demasiados pasos.");
+    if (worst) this.fail("endless-loop", "El programa no termina: revisá la condición del MIENTRAS.", worst.line);
+    this.fail("too-many-steps", "El programa no termina a tiempo: da demasiados pasos.");
   }
 
   private deeper(): void {
     this.depth += 1;
-    if (this.depth > MAX_DEPTH) this.fail(DEEP);
+    if (this.depth > MAX_DEPTH) this.fail("too-deep", DEEP);
   }
 
   number(value: Value): number {
@@ -209,18 +235,18 @@ export class Machine {
   }
 
   finite(value: number): number {
-    return Number.isFinite(value) ? value : this.fail("El número es demasiado grande.");
+    return Number.isFinite(value) ? value : this.fail("number-too-big", "El número es demasiado grande.");
   }
 
   /** Turns a position, counted from 1, into an index. */
   place(position: Value, last: number, name: string, size = last): number {
     const value = this.number(position);
     if (Number.isInteger(value) && value >= 1 && value <= last) return value - 1;
-    this.fail(`La posición ${show(value)} está fuera de rango: ${clip(name)} tiene ${count(size, "elemento")}.`);
+    this.fail("position-out", `La posición ${show(value)} está fuera de rango: ${clip(name)} tiene ${count(size, "elemento")}.`);
   }
 
   private text(value: string): string {
-    if (value.length > MAX_TEXT) this.fail("El texto pasa los 10.000 caracteres.");
+    if (value.length > MAX_TEXT) this.fail("text-too-long", "El texto pasa los 10.000 caracteres.");
     this.spend(value.length >> 3);
     return value;
   }
@@ -232,38 +258,62 @@ export class Machine {
   print(text: string): void {
     if (this.output.length === MAX_PRINTED) {
       const worst = this.worstLoop();
-      if (worst) this.fail("El programa muestra más de 500 líneas: revisá la condición del MIENTRAS.", worst.line);
-      this.fail("El programa muestra más de 500 líneas: puede que no termine.");
+      if (worst) this.fail("prints-too-much", "El programa muestra más de 500 líneas: revisá la condición del MIENTRAS.", worst.line);
+      this.fail("prints-too-much", "El programa muestra más de 500 líneas: puede que no termine.");
     }
     this.output.push(text);
   }
 
   /** A value as ESCRIBIR shows it. */
   show(value: Value): string {
-    if (!Array.isArray(value)) return this.showOne(value);
+    if (!Array.isArray(value) && !(value instanceof Json)) return this.showOne(value);
     let text = "";
     const add = (piece: string) => {
       text += piece;
       if (text.length > MAX_TEXT) this.text(text);
     };
-    const walk = (list: Value[], inside: number) => {
-      if (inside > MAX_LISTS_INSIDE) this.fail("La lista tiene demasiadas listas adentro para mostrarla.");
-      add("[");
-      list.forEach((item, index) => {
+    /** Inside a JSON everything is written as JSON. */
+    const walk = (item: Value, inside: number, inJson: boolean) => {
+      const isJson = item instanceof Json;
+      if (!isJson && !Array.isArray(item)) return add(inJson ? this.jsonOne(item) : this.showOne(item));
+      if (inside > MAX_LISTS_INSIDE) {
+        this.fail(
+          "too-nested-to-show",
+          isJson || inJson
+            ? "Hay demasiadas listas o JSON uno adentro de otro para mostrarlos."
+            : "La lista tiene demasiadas listas adentro para mostrarla."
+        );
+      }
+      if (isJson && item.data.size === 0) return add("{}");
+      add(isJson ? "{ " : "[");
+      let index = 0;
+      for (const [name, one] of item instanceof Json ? item.data : item.entries()) {
         this.spend(1);
         if (index > 0) add(", ");
-        if (Array.isArray(item)) walk(item, inside + 1);
-        else add(this.showOne(item));
-      });
-      add("]");
+        index += 1;
+        if (isJson) add(`${JSON.stringify(name)}: `);
+        walk(one, inside + 1, isJson || inJson);
+      }
+      add(isJson ? " }" : "]");
     };
-    walk(value, 0);
+    walk(value, 0, false);
     return this.text(text);
   }
 
-  private showOne(value: Exclude<Value, Value[]>): string {
-    if (value instanceof Callable) this.fail("Una función no se puede mostrar: hay que llamarla.");
-    if (value instanceof Store) this.fail(`No se puede mostrar ${storeNames([value.kind])} de una vez.`);
+  private jsonOne(value: Value): string {
+    if (typeof value === "string") {
+      this.spend(value.length >> 3);
+      return JSON.stringify(value);
+    }
+    if (typeof value === "boolean" || value === null) return String(value);
+    if (typeof value === "number") return this.showOne(value);
+    this.fail("json-not-data", `En un JSON van datos, y ahí adentro hay ${describe(value)}.`);
+  }
+
+  private showOne(value: Exclude<Value, Value[] | Json>): string {
+    if (value instanceof Native) return value.show(this);
+    if (value instanceof Callable) this.fail("value-not-shown", "Una función no se puede mostrar: hay que llamarla.");
+    if (value instanceof Store) this.fail("value-not-shown", `No se puede mostrar ${storeNames([value.kind])} de una vez.`);
     if (value instanceof Instance) return `un objeto ${value.def.name}`;
     if (typeof value === "number") this.spend(isLong(value) ? 12 : 2);
     return show(value);
@@ -294,7 +344,7 @@ export class Machine {
     switch (statement.kind) {
       case "assign":
         if (isOwnParam(statement, scope)) {
-          this.fail(`${clip(nameOf(statement.value))} es a la vez el dato que llega y el del objeto: ponele otro nombre al que llega.`);
+          this.fail("parameter-hides", `${clip(nameOf(statement.value))} es a la vez el dato que llega y el del objeto: ponele otro nombre al que llega.`);
         }
         this.assign(statement.target, this.value(statement.value, scope), scope);
         return undefined;
@@ -309,7 +359,7 @@ export class Machine {
       }
       case "read": {
         const written = this.inputs[this.read];
-        if (written === undefined) this.fail("LEER no tiene más datos: el programa ya los leyó todos.");
+        if (written === undefined) this.fail("read-no-data", "LEER no tiene más datos: el programa ya los leyó todos.");
         this.read += 1;
         this.assign(statement.target, fromText(written), scope);
         return undefined;
@@ -333,7 +383,7 @@ export class Machine {
         const from = this.number(this.value(statement.from, scope));
         const to = this.number(this.value(statement.to, scope));
         const by = statement.by ? this.number(this.value(statement.by, scope)) : 1;
-        if (by === 0) this.fail("El PASO de un PARA no puede ser 0.");
+        if (by === 0) this.fail("step-zero", "El PASO de un PARA no puede ser 0.");
         for (let value = from; by > 0 ? value <= to : value >= to; value += by) {
           this.step();
           this.keep(statement.name, value, scope);
@@ -349,11 +399,7 @@ export class Machine {
         this.evaluate(statement.call, scope);
         return undefined;
       case "formula":
-        if (this.screen?.has(statement.name)) {
-          if (scope !== this.main) this.fail("El SIEMPRE de una pieza va afuera de las funciones.");
-          this.kept.set(statement.name, statement);
-        }
-        (scope.formulas ??= new Map()).set(statement.name, statement.value);
+        (this.home(statement.name, scope).formulas ??= new Map()).set(statement.name, statement.value);
         this.name(statement.name, scope);
         return undefined;
       case "table":
@@ -366,11 +412,11 @@ export class Machine {
         });
         return undefined;
       case "query": {
-        const table = this.tables.get(statement.table) ?? this.fail(`La tabla ${clip(statement.table)} no existe.`);
+        const table = this.tables.get(statement.table) ?? this.fail("table-unknown", `La tabla ${clip(statement.table)} no existe.`);
         this.spend(statement.columns.length * table.columns.length);
         const shown = statement.columns.map((column) => {
           const at = table.columns.indexOf(column);
-          return at < 0 ? this.fail(`La tabla ${clip(statement.table)} no tiene la columna ${clip(column)}.`) : at;
+          return at < 0 ? this.fail("column-unknown", `La tabla ${clip(statement.table)} no tiene la columna ${clip(column)}.`) : at;
         });
         for (const row of table.rows) {
           const vars = new Map(table.columns.map((column, index) => [column, row[index]!]));
@@ -392,20 +438,43 @@ export class Machine {
     if (last.kind === "index") {
       if (!Array.isArray(owner)) this.expected("una lista", owner);
       owner[this.place(this.value(last.at, scope), owner.length, nameOf(holder))] = value;
-    } else this.field(owner, last.name, scope).data.set(last.name, value);
+    } else if (owner instanceof Json) owner.data.set(last.name, this.portable(last.name, value));
+    else if (owner instanceof Native) owner.set(this, last.name, value);
+    else {
+      this.field(owner, last.name, scope).data.set(last.name, value);
+      if (value instanceof Native) value.savedAs(last.name);
+    }
+  }
+
+  /** A value that can be part of a JSON: data, and not what the program can do with it. */
+  private portable(name: string, value: Value): Value {
+    const pending = [value];
+    const seen = new Set<Value>();
+    for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+      this.spend(1);
+      if (typeof next !== "object" || next === null || next instanceof Json || seen.has(next)) continue;
+      seen.add(next);
+      if (!Array.isArray(next)) this.fail("json-not-data", `En un JSON van datos, y "${clip(name)}" tiene ${describe(next)}.`);
+      this.spend(next.length >> 3);
+      for (const item of next) pending.push(item);
+    }
+    return value;
+  }
+
+  /** Where a name lives: here or, when its function says USA, in the program. */
+  private home(name: string, scope: Scope): Scope {
+    return scope.uses?.has(name) ? this.main : scope;
   }
 
   /** Keeps a value under a name: a field of the object, if it has one like that, or a variable. */
-  private keep(name: string, value: Value, scope: Scope): void {
-    const isOwn = scope.vars.has(name);
-    const isField = !isOwn && scope.self?.data.has(name);
-    const isPiece = !isOwn && !isField && this.screen?.has(name);
-    if (scope.formulas?.has(name) || (isPiece && this.kept.has(name))) {
-      this.fail(`El valor de ${clip(name)} sale solo de su SIEMPRE: no se puede cambiar.`);
+  private keep(name: string, value: Value, from: Scope): void {
+    const scope = this.home(name, from);
+    if (scope.formulas?.has(name)) {
+      this.fail("value-from-always", `El valor de ${clip(name)} sale solo de su SIEMPRE: no se puede cambiar.`);
     }
-    if (isField) scope.self!.data.set(name, value);
-    else if (isPiece) this.screen!.write(this, name, value);
+    if (!scope.vars.has(name) && scope.self?.data.has(name)) scope.self.data.set(name, value);
     else scope.vars.set(name, value);
+    if (value instanceof Native) value.savedAs(name);
   }
 
   // -------------------------------------------------------------------------
@@ -414,7 +483,7 @@ export class Machine {
 
   private value(expr: Expr, scope: Scope): Value {
     const value = this.evaluate(expr, scope);
-    return value === undefined ? this.fail(`${clip(nameOf(expr))} no devuelve ningún valor.`) : value;
+    return value === undefined ? this.fail("no-result", `${clip(nameOf(expr))} no devuelve ningún valor.`) : value;
   }
 
   private evaluate(expr: Expr, scope: Scope): Value | undefined {
@@ -430,7 +499,7 @@ export class Machine {
       case "name":
         return this.name(expr.name, scope, expr.folded);
       case "self":
-        return scope.self ?? this.fail("ESTE solo vale adentro de una clase.");
+        return scope.self ?? this.fail("self-outside", "ESTE solo vale adentro de una clase.");
       case "list":
         this.spend(4);
         return expr.items.map((item) => this.value(item, scope));
@@ -442,10 +511,13 @@ export class Machine {
         return this.chain(expr, scope);
       case "call":
         return this.call(expr, scope);
-      case "device":
-        return this.device(expr, scope);
-      case "new":
-        return this.create(expr.name, this.values(expr.args, scope));
+      case "json":
+        this.spend(20);
+        return new Json(expr.entries.map(([name, item]) => [name, this.portable(name, this.value(item, scope))]));
+      case "new": {
+        const args = this.values(expr.args, scope);
+        return expr.module ? this.modules.get(expr.module)!.make(this, expr.name, args) : this.create(expr.name, args);
+      }
       case "path":
         return this.path(expr, scope);
       case "lambda":
@@ -456,7 +528,7 @@ export class Machine {
             const vars = new Map(expr.params.map((name, index) => [name, args[index]!]));
             return this.value(expr.body, { vars, outer: scope, self: scope.self });
           });
-        }, () => reachable(scope));
+        }, expr.params.length, undefined, () => reachable(scope));
     }
   }
 
@@ -492,7 +564,7 @@ export class Machine {
     const [a, b] = [this.number(left), this.number(right)];
     if (op === "-") return this.finite(a - b);
     if (op === "*") return this.finite(a * b);
-    if (b === 0) this.fail("No se puede dividir por cero.");
+    if (b === 0) this.fail("divide-by-zero", "No se puede dividir por cero.");
     // The rest of a very big number takes many turns.
     if (op === "MOD" && isLong(a)) this.spend(20);
     if (op === "MOD") return a % b;
@@ -509,7 +581,7 @@ export class Machine {
     return op === "<" ? a < b : op === ">" ? a > b : op === "<=" ? a <= b : a >= b;
   }
 
-  /** Lists are the same when they have the same; anything else, when it is that one. */
+  /** Lists and JSON are the same when they have the same; anything else, when it is that one. */
   private same(left: Value, right: Value): boolean {
     const pending: [Value, Value][] = [[left, right]];
     /** Pairs already being compared: a list may be inside itself. */
@@ -518,11 +590,22 @@ export class Machine {
       const [a, b] = pair;
       this.spend(typeof a === "string" ? 1 + (a.length >> 5) : 1);
       if (a === b) continue;
-      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      const areJson = a instanceof Json && b instanceof Json && a.data.size === b.data.size;
+      if (!areJson && (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length)) return false;
       this.spend(10);
       const others = seen.get(a) ?? new Set();
       if (others.has(b)) continue;
       seen.set(a, others.add(b));
+      if (areJson) {
+        for (const [name, one] of a.data) {
+          this.spend(1);
+          const other = b.data.get(name);
+          if (other === undefined) return false;
+          pending.push([one, other]);
+        }
+        continue;
+      }
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
       // Last ones first, so that the first ones are looked at first.
       for (let at = a.length - 1; at >= 0; at -= 1) {
         this.spend(1);
@@ -533,18 +616,37 @@ export class Machine {
   }
 
   private path({ base, links }: Extract<Expr, { kind: "path" }>, scope: Scope): Value | undefined {
+    const isMember = base.kind === "name" && links[0]!.kind !== "index" && isModule(base.name) && !this.modules.has(base.name);
+    if (isMember && !this.main.vars.has(base.name) && this.find(base.name, scope) === undefined) {
+      this.fail("module-not-imported", notImported(base.name));
+    }
     let value: Value | undefined = this.value(base, scope);
     let name = nameOf(base);
     for (const link of links) {
       this.spend(1);
-      if (value === undefined) this.fail(`${clip(name)} no devuelve ningún valor.`);
+      if (value === undefined) this.fail("no-result", `${clip(name)} no devuelve ningún valor.`);
       if (link.kind === "index") {
         if (!Array.isArray(value)) this.expected("una lista", value);
         value = value[this.place(this.value(link.at, scope), value.length, name)];
         name = "la lista";
         continue;
       }
+      const owner = name;
       name = link.name;
+      if (value instanceof Native) {
+        if (link.kind === "field") value = value.get(this, name);
+        else {
+          this.calledTooSoon(link);
+          value = value.call(this, name, this.values(link.args, scope));
+        }
+        continue;
+      }
+      if (link.kind === "field" && value instanceof Json) {
+        const json = value;
+        value = json.data.get(name);
+        if (value === undefined) this.lacks(json, owner, name);
+        continue;
+      }
       if (link.kind === "field") {
         value =
           this.field(value, link.name, scope).data.get(link.name) ??
@@ -558,46 +660,50 @@ export class Machine {
     return value;
   }
 
+  private lacks({ data }: Json, owner: string, name: string): never {
+    const names = [...data.keys()].slice(0, 10).map(clip).join(", ");
+    this.fail("json-lacks", `${clip(owner)} no trae ${clip(name)}: ${names ? `trae ${names}` : "está vacío"}.`);
+  }
+
+  /** `boton.cuando("tocar", saludar())` calls the function instead of registering it. */
+  private calledTooSoon({ name, args }: Extract<Link, { kind: "action" }>): void {
+    const given = args[1];
+    if ((name !== "cuando" && name !== "olvidar") || given?.kind !== "call" || given.args.length > 0) return;
+    if (this.program.functions.get(given.name)?.params.length !== 1) return;
+    const called = clip(given.name);
+    this.fail("listener-called", `${called}() llama a la función en este momento: en ${name} va su nombre solo, ${called}.`);
+  }
+
   /** The value of a field that has NADA, or the failure when it has nothing yet. */
   private empty(owner: Instance, name: string): null {
-    return owner.data.get(name) === null ? null : this.fail(`El dato ${clip(name)} todavía no tiene valor.`);
+    return owner.data.get(name) === null ? null : this.fail("field-empty", `El dato ${clip(name)} todavía no tiene valor.`);
   }
 
   /** The object of a field that can be used from here. */
   private field(owner: Value, name: string, scope: Scope): Instance {
     if (!(owner instanceof Instance)) this.expected("un objeto", owner);
     if (!owner.data.has(name)) this.unknownMember(owner.def.name, "no tiene", name, owner.data.keys());
-    if (owner.def.secrets.has(name) && scope.self !== owner) this.fail(`El dato ${clip(name)} es privado: solo se usa adentro de su clase.`);
+    if (owner.def.secrets.has(name) && scope.self !== owner) this.fail("private", `El dato ${clip(name)} es privado: solo se usa adentro de su clase.`);
     return owner;
   }
 
   private unknownMember(owner: string, lacks: string, name: string, names: Iterable<string>): never {
     const other = twin(name, names);
-    this.fail(`${clip(owner)} ${lacks} ${clip(name)}${other ? `, pero sí ${clip(other)}: ${MIND}` : "."}`);
+    this.fail("member-unknown", `${clip(owner)} ${lacks} ${clip(name)}${other ? `, pero sí ${clip(other)}: ${MIND}` : "."}`);
   }
 
   /** Why a name means nothing here. */
   private unknownName(name: string, scope: Scope): never {
-    const names = [
-      ...(scope.self?.data.keys() ?? []),
-      ...this.objects.keys(),
-      ...this.program.functions.keys(),
-      ...(this.screen?.names() ?? [])
-    ];
+    const names = [...(scope.self?.data.keys() ?? []), ...this.objects.keys(), ...this.program.functions.keys()];
     for (let at: Scope | undefined = scope; at; at = at.outer) names.push(...at.vars.keys(), ...(at.formulas?.keys() ?? []));
     const other = twin(name, names);
-    if (other) this.fail(`El nombre ${clip(name)} no está definido, pero existe ${clip(other)}: ${MIND}`);
+    if (other) this.fail("name-unknown", `El nombre ${clip(name)} no está definido, pero existe ${clip(other)}: ${MIND}`);
     const here = FOREIGN_VALUES.get(fold(name));
-    if (here) this.fail(writtenHere(name, here));
-    if (this.screen) {
-      const ofDevice = DEVICE.get(fold(name));
-      if (ofDevice) this.fail(needsParentheses(name, ofDevice.usage));
-      const colour = COLOURS.find((one) => fold(one) === fold(name));
-      if (colour) this.fail(`El color va entre comillas: "${colour}".`);
-    }
+    if (here) this.fail("foreign-word", writtenHere(name, here));
     // Shown at once or with a capital letter, it is likely a text.
     const isText = this.printing === this.line || name[0] !== name[0]!.toLowerCase();
     this.fail(
+      "name-unknown",
       isText
         ? `El nombre ${clip(name)} no está definido: guardá antes un valor o, si es un texto, escribilo entre comillas.`
         : `El nombre ${clip(name)} no está definido: guardá un valor antes de usarlo.`
@@ -605,35 +711,35 @@ export class Machine {
   }
 
   private name(name: string, scope: Scope, folded = ""): Value {
+    const value = this.find(name, scope, folded);
+    return value === undefined ? this.unknownName(name, scope) : value;
+  }
+
+  /** What a name is worth, or undefined when it means nothing here. */
+  private find(name: string, scope: Scope, folded = ""): Value | undefined {
     for (let at: Scope | undefined = scope; at; at = at.outer) {
       this.spend(1);
-      const formula = at.formulas?.get(name);
-      if (formula) return this.inside(() => this.value(formula, scope));
-      const value = at.vars.get(name);
+      const home = this.home(name, at);
+      const formula = home.formulas?.get(name);
+      if (formula) return this.inside(() => this.value(formula, home === at ? scope : home));
+      const value = home.vars.get(name);
       if (value !== undefined) return value;
     }
     if (scope.self?.data.has(name)) return scope.self.data.get(name) ?? this.empty(scope.self, name);
-    const object = this.objects.get(name);
+    const object = this.objects.get(name) ?? this.modules.get(name);
     if (object) return object;
-    if (this.screen?.has(name)) {
-      const kept = this.kept.get(name);
-      return kept ? this.inside(() => this.value(kept.value, this.main)) : this.screen.read(this, name);
-    }
     const func = this.program.functions.get(name);
-    if (func) return new Callable((args) => this.invoke(func, args));
+    if (func) return new Callable((args) => this.invoke(func, args), func.params.length, func);
     const constant = CONSTANTS.get(folded);
     if (constant !== undefined) return constant;
-    if (scope.self && folded === "ESTE") return scope.self;
-    this.unknownName(name, scope);
+    return folded === "ESTE" ? scope.self : undefined;
   }
 
   private call({ name, folded, args }: Extract<Expr, { kind: "call" }>, scope: Scope): Value | undefined {
-    // `PINTA(hoja, ...)`: the name is what is wrong, not that a LIENZO has no text.
-    if (this.screen && !this.isCallable(name, folded, scope)) this.unknownCall("función", name, this.program.functions.keys());
     const values = this.values(args, scope);
     for (let at: Scope | undefined = scope; at; at = at.outer) {
       this.spend(1);
-      const local = at.vars.get(name);
+      const local = this.home(name, at).vars.get(name);
       if (local instanceof Callable) return local.run(values);
     }
     const field = scope.self?.data.get(name);
@@ -647,26 +753,16 @@ export class Machine {
     return run(this, values);
   }
 
-  private isCallable(name: string, folded: string, scope: Scope): boolean {
-    if (this.program.functions.has(name) || BUILTINS.has(folded)) return true;
-    for (let at: Scope | undefined = scope; at; at = at.outer) if (at.vars.get(name) instanceof Callable) return true;
-    return scope.self?.data.get(name) instanceof Callable;
-  }
-
-  private device({ name, piece, args }: Extract<Expr, { kind: "device" }>, scope: Scope): Value | undefined {
-    const { takes, run } = DEVICE.get(name)!;
-    const own = piece === undefined ? 0 : 1;
-    if (args.length !== takes) this.mismatch(name, takes + own, args.length + own);
-    return run(this, this.screen!, this.values(args, scope), this.screen!.piece(piece ?? ""));
-  }
-
   private unknownCall(what: "función" | "clase", name: string, names: Iterable<string>): never {
     const other = twin(name, names);
-    if (other) this.fail(`La ${what} ${clip(name)} no existe, pero existe ${clip(other)}: ${MIND}`);
+    const code = what === "clase" ? "class-unknown" : "function-unknown";
+    if (other) this.fail(code, `La ${what} ${clip(name)} no existe, pero existe ${clip(other)}: ${MIND}`);
     const here = FOREIGN_VALUES.get(fold(name));
-    if (here) this.fail(writtenHere(name, here));
-    const close = this.screen && what === "función" ? closest(name, [...this.program.functions.keys(), ...DEVICE.keys()]) : "";
-    this.fail(`La ${what} ${clip(name)} no existe.${didYouMean(close)}`);
+    if (here) this.fail("foreign-word", writtenHere(name, here));
+    if (what === "clase" && this.modules.has("pantalla") && PIECES.some((kind) => kind === name)) {
+      this.fail(code, `La clase ${name} no existe; la del módulo es pantalla.${name}.`);
+    }
+    this.fail(code, `La ${what} ${clip(name)} no existe.`);
   }
 
   /** Runs the lines of a function or an action with its own names. */
@@ -674,14 +770,14 @@ export class Machine {
     this.match(func.name, func.params, args);
     return this.inside(() => {
       const vars = new Map(func.params.map((name, index) => [name, args[index]!]));
-      return this.block(func.body, { vars, self });
+      return this.block(func.body, { vars, self, uses: func.uses });
     });
   }
 
   /** One call more, which comes back to this line. */
   private inside<T>(run: () => T): T {
     this.calls += 1;
-    if (this.calls > MAX_CALLS) this.fail(DEEP);
+    if (this.calls > MAX_CALLS) this.fail("too-deep", DEEP);
     this.step();
     const { line } = this;
     const value = run();
@@ -694,8 +790,8 @@ export class Machine {
     if (params.length !== args.length) this.mismatch(name, params.length, args.length);
   }
 
-  private mismatch(name: string, takes: number, given: number): never {
-    this.fail(`La cantidad de datos no coincide: ${clip(name)} recibe ${takes} y le pasaste ${given}.`);
+  mismatch(name: string, takes: number, given: number): never {
+    this.fail("data-count", `La cantidad de datos no coincide: ${clip(name)} recibe ${takes} y le pasaste ${given}.`);
   }
 
   // -------------------------------------------------------------------------
@@ -708,7 +804,7 @@ export class Machine {
     for (const { fields, contract } of family) this.spend(20 + fields.length + (contract?.actions.length ?? 0));
     for (const { contract } of family) {
       const missing = contract?.actions.find((action) => !def.actions.has(action));
-      if (missing) this.fail(`${clip(name)} no cumple ${clip(contract!.name)}: falta ${clip(missing)}.`);
+      if (missing) this.fail("contract-unfulfilled", `${clip(name)} no cumple ${clip(contract!.name)}: falta ${clip(missing)}.`);
     }
     const made = new Instance(def);
     for (const item of [...family].reverse()) this.fill(made, item, { vars: new Map() });
@@ -756,7 +852,7 @@ const isLong = (value: number) => !Number.isInteger(value) || Math.abs(value) > 
 
 /** How a message calls what a part of a line stands for. */
 function nameOf(expr: Expr): string {
-  if (expr.kind === "name" || expr.kind === "call" || expr.kind === "device") return expr.name;
+  if (expr.kind === "name" || expr.kind === "call") return expr.name;
   if (expr.kind !== "path") return "la lista";
   const last = expr.links.at(-1)!;
   return last.kind === "index" ? "la lista" : last.name;

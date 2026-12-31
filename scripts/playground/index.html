@@ -43,6 +43,7 @@
     #live { height: 440px; }
     .window { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 100%; padding: 16px; overflow: auto; scrollbar-gutter: stable; border-radius: 12px; color: #0d1326; background: #f2f4fb; font-size: 18px; }
     .window:focus-visible { outline: 2px solid #4ce0ff; outline-offset: 2px; }
+    .window.closed::before { content: "La ventana está cerrada."; }
     .piece { flex: none; max-width: 100%; touch-action: none; user-select: none; overflow-wrap: anywhere; white-space: pre-wrap; }
     .moved { position: absolute; }
     .texto { border-radius: 6px; }

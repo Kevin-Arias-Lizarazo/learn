@@ -1,6 +1,6 @@
 import { clip } from "./lexer.js";
 import type { Machine } from "./machine.js";
-import { Callable, describe, Store, storeNames, type StoreKind, type Value } from "./values.js";
+import { Callable, describe, Json, Store, storeNames, type StoreKind, type Value } from "./values.js";
 
 /** The functions that the language brings, by name. */
 export interface Builtin {
@@ -29,11 +29,11 @@ function functionOf(machine: Machine, value: Value): Callable {
 /** What a function given as a value answers. */
 function answer(machine: Machine, call: Callable, args: Value[]): Value {
   const value = call.run(args);
-  return value === undefined ? machine.fail("Esa función no devuelve ningún valor.") : value;
+  return value === undefined ? machine.fail("no-result", "Esa función no devuelve ningún valor.") : value;
 }
 
 function room(machine: Machine, size: number, what = "La lista"): void {
-  if (size > MAX_ITEMS) machine.fail(`${what} pasa los 10.000 elementos.`);
+  if (size > MAX_ITEMS) machine.fail("list-too-long", `${what} pasa los 10.000 elementos.`);
 }
 
 /** Moves every element in the worst case. */
@@ -45,7 +45,7 @@ function shifted(machine: Machine, items: Value[]): Value[] {
 /** The last or the first of a stack or a queue, which cannot be empty. */
 function taken(machine: Machine, value: Value, kind: "pila" | "cola"): Value[] {
   const { items } = storeOf(machine, value, kind);
-  return items.length > 0 ? items : machine.fail(`La ${kind} está vacía.`);
+  return items.length > 0 ? items : machine.fail("empty", `La ${kind} está vacía.`);
 }
 
 function newStore(machine: Machine, kind: StoreKind, ...items: Value[]): Store {
@@ -89,7 +89,7 @@ export const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
       min: 1,
       run: (machine, [size]) => {
         const length = machine.number(size!);
-        if (!Number.isInteger(length) || length < 0) machine.fail("El tamaño de un VECTOR es un número entero desde 0.");
+        if (!Number.isInteger(length) || length < 0) machine.fail("whole-number", "El tamaño de un VECTOR es un número entero desde 0.");
         room(machine, length);
         machine.spend(length);
         return Array.from({ length }, () => 0);
@@ -140,7 +140,7 @@ export const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
       min: 1,
       run: (machine, [list]) => {
         const items = listOf(machine, list!);
-        return items.length > 0 ? items[0] : machine.fail("La lista está vacía.");
+        return items.length > 0 ? items[0] : machine.fail("empty", "La lista está vacía.");
       }
     }
   ],
@@ -250,7 +250,7 @@ export const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
       min: 2,
       run: (machine, [map, key]) => {
         const { entries } = storeOf(machine, map!, "mapa");
-        return entries.has(key!) ? entries.get(key!) : machine.fail(`La clave ${keyText(key!)} no está en el mapa.`);
+        return entries.has(key!) ? entries.get(key!) : machine.fail("key-missing", `La clave ${keyText(key!)} no está en el mapa.`);
       }
     }
   ],
@@ -259,20 +259,29 @@ export const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
     {
       min: 1,
       run: (machine, [map]) => {
-        const { entries } = storeOf(machine, map!, "mapa");
+        const entries = map instanceof Json ? map.data : storeOf(machine, map!, "mapa").entries;
         machine.spend(entries.size);
         return [...entries.keys()];
       }
     }
   ],
-  ["TIENE", { min: 2, run: (machine, [store, value]) => storeOf(machine, store!, "mapa", "conjunto").entries.has(value!) }],
+  [
+    "TIENE",
+    {
+      min: 2,
+      run: (machine, [store, value]) => {
+        const entries: ReadonlyMap<Value, Value> = store instanceof Json ? store.data : storeOf(machine, store!, "mapa", "conjunto").entries;
+        return entries.has(value!);
+      }
+    }
+  ],
   [
     "BORRAR",
     {
       min: 2,
       run: (machine, [store, value]) => {
         const target = storeOf(machine, store!, "mapa", "conjunto");
-        if (!target.entries.delete(value!)) machine.fail(`No está ${keyText(value!)} para borrarlo.`);
+        if (!target.entries.delete(value!)) machine.fail("key-missing", `No está ${keyText(value!)} para borrarlo.`);
         return undefined;
       }
     }

@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { fold, MAX_CHARS, MAX_LINES, Problem, readRows } from "./lexer.js";
 import { isLogic, parseLogic, runLogic } from "./logic.js";
-import { failureOf, Machine, MAX_MS, type Limit } from "./machine.js";
-import { isWindowRow, parse, type Program } from "./parser.js";
+import type { ErrorCode } from "./codes.js";
+import { failureOf, HERE, Machine, MAX_MS, type Limit } from "./machine.js";
+import { isImport, opensWindow, parse, type Program } from "./parser.js";
+import type { ProgramDevice } from "./window.js";
 
 /**
  * The language that the course teaches. It runs what anybody writes: it never
@@ -30,6 +32,8 @@ export const ProgramRun = z.object({ output: z.array(z.string()), error: Program
 export type ProgramRun = z.infer<typeof ProgramRun>;
 
 export interface ProgramTrace extends ProgramRun {
+  /** Which kind of mistake the error is. */
+  code?: ErrorCode;
   comparisons: number;
   /** Words of the language that the program uses as such, in capitals and without accents. */
   used: Set<string>;
@@ -40,6 +44,8 @@ export interface TraceOptions extends Partial<Limit> {
   events?: readonly string[];
   /** Accepts lines without INICIO and FIN, as the ones on some cards. */
   fragment?: boolean;
+  /** Where the modules take their data from. */
+  device?: Partial<ProgramDevice>;
 }
 
 /** The lines of a text, whatever they end with. */
@@ -54,14 +60,18 @@ export function runPseudocode(lines: readonly string[], inputs: readonly string[
 export function tracePseudocode(
   lines: readonly string[],
   inputs: readonly string[] = [],
-  { events = [], fragment = false, now = Date.now, deadline = now() + MAX_MS }: TraceOptions = {}
+  { events = [], fragment = false, device, now = Date.now, deadline = now() + MAX_MS }: TraceOptions = {}
 ): ProgramTrace {
   let used = new Set<string>();
   let machine: Machine | undefined;
   let error: ProgramError | undefined;
+  let code: ErrorCode | undefined;
   try {
     const rows = readRows(lines);
-    if (!rows.some(isWindowRow) && isLogic(rows)) {
+    if (opensWindow(rows)) {
+      throw new Problem(rows.find(isImport)!.line, "window-elsewhere", 'Este programa abre una ventana: se mira con "Ver".');
+    }
+    if (isLogic(rows)) {
       const logic = parseLogic(rows);
       used = logic.used;
       machine = new Machine(EMPTY, inputs, { deadline, now });
@@ -69,14 +79,15 @@ export function tracePseudocode(
     } else {
       const program = parse(rows, fragment);
       used = program.used;
-      if (program.window) throw new Problem(program.window.line, 'Este programa tiene una VENTANA: se mira con "Ver".');
-      machine = new Machine(program, inputs, { deadline, now });
+      machine = new Machine(program, inputs, { deadline, now }, { ...HERE, ...device });
       machine.run(events);
     }
   } catch (cause) {
-    error = failureOf(cause, machine?.line);
+    const { line, message, code: kind } = failureOf(cause, machine?.line);
+    error = { line, message };
+    code = kind;
   }
-  return { output: machine?.output ?? [], ...(error ? { error } : {}), comparisons: machine?.comparisons ?? 0, used };
+  return { output: machine?.output ?? [], ...(error && { error, code }), comparisons: machine?.comparisons ?? 0, used };
 }
 
 const EMPTY: Program = {
@@ -84,6 +95,7 @@ const EMPTY: Program = {
   classes: new Map(),
   objects: [],
   handlers: [],
+  imports: new Map(),
   main: [],
   used: new Set()
 };
