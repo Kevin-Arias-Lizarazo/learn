@@ -15,7 +15,8 @@ import {
   getXp,
   lessonUnlocked,
   getStageProgress,
-  rememberOpened
+  rememberOpened,
+  findExercise
 } from "./learning.js";
 import {
   answerExamQuestion,
@@ -32,6 +33,9 @@ import {
   ExamCreateResponse,
   ExamScope,
   EXAM_QUESTION_COUNT,
+  programLines,
+  RunRequest,
+  runPseudocode,
   pathLessons,
   partialExamCoveredTopics,
   partialExamQuestionCount
@@ -178,6 +182,27 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     return reply.send({ ...result, xp: prev + result.xpEarned });
   });
 
+  // Tries a program with the data of its example; nothing is graded or stored.
+  app.post(
+    "/exercises/:exerciseId/run",
+    {
+      // A body that cannot be read or is too big is not a program either.
+      errorHandler: (error, _req, reply) =>
+        error.statusCode ? reply.code(400).send({ error: "invalid code" }) : reply.send(error)
+    },
+    async (req, reply) => {
+      const { exerciseId } = req.params as { exerciseId: string };
+      const found = findExercise(material.path, exerciseId);
+      if (found?.exercise.kind !== "write_code") return reply.code(404).send({ error: "exercise not found" });
+      if (lessonUnlocked(progress.db, material.path, found.lesson.id) !== true) {
+        return reply.code(403).send({ error: "lesson locked" });
+      }
+      const body = RunRequest.safeParse(req.body);
+      if (!body.success) return reply.code(400).send({ error: "invalid code" });
+      return runPseudocode(programLines(body.data.code), found.exercise.tests[0]!.inputs);
+    }
+  );
+
   app.post("/lessons/:lessonId/complete", async (req, reply) => {
     const { lessonId } = req.params as { lessonId: string };
     const lesson = pathLessons(material.path).find((l) => l.id === lessonId);
@@ -208,7 +233,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
     if (!graded) return reply.code(404).send({ error: "concept not in review queue" });
     const updated = applyReviewAttempt(progress.db, body.data.concept, graded.correct, new Date());
     if (!updated) return reply.code(404).send({ error: "concept not in review queue" });
-    return { ok: true, correct: graded.correct };
+    return { ok: true, ...graded };
   });
 
   app.post("/stages/:stageId/exam", async (req, reply) => {

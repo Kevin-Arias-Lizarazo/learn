@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkProgram, ProgramCode, ProgramFailure, ProgramTest } from "./pseudocode/index.js";
 
 /**
  * Content schema: how the learning material is structured.
@@ -80,16 +81,47 @@ export const PredictOutputExercise = z.object({
 });
 export type PredictOutputExercise = z.infer<typeof PredictOutputExercise>;
 
-export const Exercise = z.discriminatedUnion("kind", [
-  MultipleChoiceExercise,
-  FillBlankExercise,
-  OrderStepsExercise,
-  PredictOutputExercise
-]);
+/** Write a program, checked by what it does. */
+export const WriteCodeExercise = z.object({
+  kind: z.literal("write_code"),
+  id: z.string().min(1),
+  prompt: z.string().min(1),
+  /** Lines the editor starts with. */
+  starter: z.array(z.string()).min(1).optional(),
+  /** Words of the language the program has to use, such as PARA. */
+  mustUse: z.array(z.string().min(1)).min(1).optional(),
+  /** Words of the language the program must not use. */
+  avoid: z.array(z.string().min(1)).min(1).optional(),
+  /** The first one is shown as an example; the others stay in the server. */
+  tests: z.array(ProgramTest).min(1).max(5),
+  /** One way to do it, shown after grading. */
+  solution: z.array(z.string()).min(1).max(30),
+  explanation: z.string().min(1),
+  concept: z.string().min(1),
+  requires: z.array(z.string().min(1))
+});
+export type WriteCodeExercise = z.infer<typeof WriteCodeExercise>;
+
+export const Exercise = z
+  .discriminatedUnion("kind", [
+    MultipleChoiceExercise,
+    FillBlankExercise,
+    OrderStepsExercise,
+    PredictOutputExercise,
+    WriteCodeExercise
+  ])
+  .superRefine((exercise, ctx) => {
+    if (exercise.kind !== "write_code") return;
+    const refuse = (message: string) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Exercise "${exercise.id}": ${message}` });
+    const failure = checkProgram(exercise.solution, exercise);
+    if (failure) refuse(`the solution is not right: ${JSON.stringify(failure)}`);
+    if (exercise.starter && !checkProgram(exercise.starter, exercise)) refuse("the starter is already right");
+  });
 export type Exercise = z.infer<typeof Exercise>;
 
-/** The four kinds, in a fixed order for tests and UI mapping. */
-export const EXERCISE_KINDS = ["mc", "fill_blank", "order_steps", "predict_output"] as const;
+/** The five kinds, in a fixed order for tests and UI mapping. */
+export const EXERCISE_KINDS = ["mc", "fill_blank", "order_steps", "predict_output", "write_code"] as const;
 export type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 
 // ---------------------------------------------------------------------------
@@ -591,12 +623,20 @@ export const Answer = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("mc"), exerciseId: z.string(), selectedIndex: z.number().int().nonnegative() }),
   z.object({ kind: z.literal("fill_blank"), exerciseId: z.string(), selectedIndices: z.array(z.number().int().nonnegative()) }),
   z.object({ kind: z.literal("order_steps"), exerciseId: z.string(), steps: z.array(z.string().min(1)) }),
-  z.object({ kind: z.literal("predict_output"), exerciseId: z.string(), output: z.string() })
+  z.object({ kind: z.literal("predict_output"), exerciseId: z.string(), output: z.string() }),
+  z.object({ kind: z.literal("write_code"), exerciseId: z.string(), code: ProgramCode })
 ]);
 export type Answer = z.infer<typeof Answer>;
 
+/** What the grade of a program adds: one way to do it and, when it is wrong, why. */
+export const ProgramGrade = z.object({
+  solution: z.array(z.string()).optional(),
+  failure: ProgramFailure.optional()
+});
+export type ProgramGrade = z.infer<typeof ProgramGrade>;
+
 /** Server-side grading result for one exercise. */
-export const GradeResult = z.object({
+export const GradeResult = ProgramGrade.extend({
   exerciseId: z.string(),
   correct: z.boolean(),
   /** Always present, even when wrong: how the app teaches. */

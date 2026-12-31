@@ -48,6 +48,7 @@ function correctAnswerFor(exercise: Exercise): Record<string, unknown> {
     return { selectedIndices: exercise.blanks.map((b) => b.correctIndex) };
   }
   if (exercise.kind === "order_steps") return { steps: exercise.steps };
+  if (exercise.kind === "write_code") return { code: exercise.solution.join("\n") };
   return { output: exercise.acceptedOutputs[0] };
 }
 
@@ -65,6 +66,7 @@ function wrongAnswerFor(exercise: Exercise): Record<string, unknown> {
   if (exercise.kind === "order_steps") {
     return { steps: [...exercise.steps].reverse() };
   }
+  if (exercise.kind === "write_code") return { code: "INICIO\nFIN" };
   return { output: "__wrong_output__" };
 }
 
@@ -184,7 +186,7 @@ describe("health and path", () => {
     const res = await app.inject({ method: "GET", url: "/path" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.contentVersion).toBe("0.13.0");
+    expect(body.contentVersion).toBe("0.14.0");
     expect(body.xp).toBe(0);
     expect(body.stages).toHaveLength(LEARN_PATH.stages.length);
     expect(body.stages.map((s: { stageId: string }) => s.stageId)).toEqual(

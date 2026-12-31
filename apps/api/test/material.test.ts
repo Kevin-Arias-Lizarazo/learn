@@ -136,6 +136,7 @@ function answerFor(exercise: Exercise) {
   if (exercise.kind === "mc") return { selectedIndex: exercise.correctIndex };
   if (exercise.kind === "fill_blank") return { selectedIndices: exercise.blanks.map((blank) => blank.correctIndex) };
   if (exercise.kind === "order_steps") return { steps: exercise.steps };
+  if (exercise.kind === "write_code") return { code: exercise.solution.join("\n") };
   return { output: exercise.acceptedOutputs[0] };
 }
 

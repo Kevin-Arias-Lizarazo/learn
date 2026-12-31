@@ -32,8 +32,8 @@ import {
 
 /** Client exam question: answer fields and every teaching hint stripped. */
 export function toExamQuestion(exercise: Exercise): ExamQuestion {
-  const { explanation: _explanation, concept: _concept, ...rest } = stripExercise(exercise);
-  return ExamQuestion.parse(rest);
+  // The schema of each kind leaves out what a question does not have.
+  return ExamQuestion.parse(stripExercise(exercise));
 }
 
 /**

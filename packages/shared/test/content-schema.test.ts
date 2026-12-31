@@ -37,9 +37,73 @@ const mc = {
   requires: []
 };
 
+const writeCode = {
+  kind: "write_code" as const,
+  id: "w1",
+  prompt: "Mostrá los números del 1 al que se lee.",
+  starter: ["INICIO", "  LEER n", "FIN"],
+  mustUse: ["PARA"],
+  tests: [
+    { inputs: ["2"], output: ["1", "2"] },
+    { inputs: ["0"], output: [] }
+  ],
+  solution: ["INICIO", "  LEER n", "  PARA i <- 1 HASTA n HACER", "    ESCRIBIR i", "  FIN PARA", "FIN"],
+  explanation: "PARA repite una vez por número.",
+  concept: "para-bucle",
+  requires: []
+};
+
+describe("write_code", () => {
+  it("accepts an exercise with and without what is optional", () => {
+    expect(Exercise.parse(writeCode)).toEqual(writeCode);
+    const { starter: _starter, mustUse: _mustUse, ...bare } = writeCode;
+    expect(Exercise.parse(bare)).toEqual(bare);
+    expect(Exercise.parse({ ...writeCode, avoid: ["MIENTRAS"] })).toEqual({ ...writeCode, avoid: ["MIENTRAS"] });
+    const longest = { ...bare, solution: [...bare.solution, ...Array(24).fill("")] };
+    expect(Exercise.parse(longest)).toEqual(longest);
+  });
+
+  const wrong: [name: string, change: object, message: RegExp][] = [
+    ["a solution that fails", { solution: ["INICIO", "  LEER n", "  ESCRIBIR", "FIN"] }, /w1.*"line":3.*ESCRIBIR necesita/],
+    ["a solution that shows something else", { solution: [...writeCode.solution.slice(0, 3), "    ESCRIBIR i + 1", ...writeCode.solution.slice(4)] }, /w1.*expected/],
+    ["a solution right only for the first data", { solution: ["INICIO", "  LEER n", "  PARA i <- 1 HASTA 2 HACER", "    ESCRIBIR i", "  FIN PARA", "FIN"] }, /w1.*"inputs":\["0"\]/],
+    ["a solution without a word it asks for", { mustUse: ["PARA", "MIENTRAS"] }, /w1.*MIENTRAS/],
+    ["a solution with a word it forbids", { avoid: ["SI", "PARA"] }, /w1.*forbidden.*PARA/],
+    ["a starter that is already right", { starter: writeCode.solution }, /w1.*starter/],
+    ["a solution of 31 lines", { solution: [...writeCode.solution, ...Array(25).fill("")] }, /30/],
+    ["no tests", { tests: [] }, /1/],
+    ["six tests", { tests: Array(6).fill(writeCode.tests[0]) }, /5/]
+  ];
+  it.each(wrong)("refuses %s", (_name, change, message) => {
+    const result = Exercise.safeParse({ ...writeCode, ...change });
+    expect(result.error?.issues.map((issue) => issue.message).join()).toMatch(message);
+  });
+
+  it("checks it inside a whole path too", () => {
+    const path = (exercise: object) => ({
+      id: "p", title: "p", version: "1.0.0",
+      stages: [{ id: "s", title: "s", description: "s", topics: [{ id: "t", title: "t", description: "t", lessons: [
+        { id: "l", title: "l", summary: "l", difficulty: 1, cards: [{ title: "c", text: "c", teaches: ["para-bucle"] }], exercises: [exercise] }
+      ] }] }]
+    });
+    expect(Path.safeParse(path(writeCode)).success).toBe(true);
+    expect(Path.safeParse(path({ ...writeCode, starter: writeCode.solution })).success).toBe(false);
+  });
+
+  it("limits the code of an answer", () => {
+    const parse = (code: unknown) => Answer.safeParse({ kind: "write_code", exerciseId: "w1", code }).success;
+    expect(parse("INICIO\nFIN")).toBe(true);
+    expect(parse("a".repeat(8000))).toBe(true);
+    expect(parse("a".repeat(8001))).toBe(false);
+    expect(parse("\n".repeat(199))).toBe(true);
+    expect(parse("\n".repeat(200))).toBe(false);
+    expect(parse(["INICIO"])).toBe(false);
+  });
+});
+
 describe("content schema", () => {
-  it("accepts the four exercise kinds", () => {
-    expect(EXERCISE_KINDS).toEqual(["mc", "fill_blank", "order_steps", "predict_output"]);
+  it("accepts the five exercise kinds", () => {
+    expect(EXERCISE_KINDS).toEqual(["mc", "fill_blank", "order_steps", "predict_output", "write_code"]);
   });
 
   it("validates a minimal lesson with all four exercise kinds", () => {

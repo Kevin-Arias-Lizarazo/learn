@@ -5,15 +5,19 @@ import {
   FillBlankExercise,
   OrderStepsExercise,
   PredictOutputExercise,
+  WriteCodeExercise,
+  ProgramGrade,
   PlannedStage,
   LESSON_SOUNDSCAPES,
   LessonCard,
 } from "./content-schema.js";
 import { SceneSource } from "./material.js";
+import { ProgramCode, ProgramRun, ProgramTest } from "./pseudocode/index.js";
 
 /**
  * Mobile <-> API protocol. Shapes the app sends and receives.
- * The API never sends `correctIndex`, `correctOrder` or accepted outputs:
+ * The API never sends `correctIndex`, `correctOrder`, accepted outputs or
+ * the solution and the other tests of a program:
  * grading happens server-side in `POST /lessons/:id/attempts` and
  * `POST /review/attempts`.
  */
@@ -28,6 +32,15 @@ const ClientPredictOutputExercise = PredictOutputExercise.omit({
   requires: true
 });
 const ClientOrderStepsExercise = OrderStepsExercise.omit({ requires: true }); // steps arrive shuffled
+/** Only what is needed to write it; the same in an exam. */
+const ClientWriteCodeExercise = WriteCodeExercise.pick({
+  kind: true,
+  id: true,
+  prompt: true,
+  starter: true,
+  mustUse: true,
+  avoid: true
+}).extend({ example: ProgramTest });
 
 /** Card as the client sees it: no `teaches`, and maybe a drawing newer than the build. */
 export const ClientLessonCard = LessonCard.omit({ teaches: true }).extend({
@@ -39,7 +52,8 @@ export const ClientExercise = z.discriminatedUnion("kind", [
   ClientMcExercise,
   ClientFillBlankExercise,
   ClientOrderStepsExercise,
-  ClientPredictOutputExercise
+  ClientPredictOutputExercise,
+  ClientWriteCodeExercise
 ]);
 export type ClientExercise = z.infer<typeof ClientExercise>;
 
@@ -56,7 +70,8 @@ export const ExamQuestion = z.discriminatedUnion("kind", [
   ExamMcExercise,
   ExamFillBlankExercise,
   ExamOrderStepsExercise,
-  ExamPredictOutputExercise
+  ExamPredictOutputExercise,
+  ClientWriteCodeExercise
 ]);
 export type ExamQuestion = z.infer<typeof ExamQuestion>;
 
@@ -161,13 +176,23 @@ export const AttemptRequest = z.object({
 });
 export type AttemptRequest = z.infer<typeof AttemptRequest>;
 
-export const AttemptResponse = z.object({
+export const AttemptResponse = ProgramGrade.extend({
   exerciseId: z.string(),
   correct: z.boolean(),
   explanation: z.string(),
   xpEarned: z.number().int().nonnegative()
 });
 export type AttemptResponse = z.infer<typeof AttemptResponse>;
+
+// ---------------------------------------------------------------------------
+// POST /exercises/:id/run -> try a program with the data of its example
+// ---------------------------------------------------------------------------
+
+export const RunRequest = z.object({ code: ProgramCode });
+export type RunRequest = z.infer<typeof RunRequest>;
+
+export const RunResponse = ProgramRun;
+export type RunResponse = z.infer<typeof RunResponse>;
 
 // ---------------------------------------------------------------------------
 // POST /lessons/:id/complete -> close a full lesson run
@@ -215,6 +240,9 @@ export const ReviewAttemptRequest = z.object({
   answer: z.unknown()
 });
 export type ReviewAttemptRequest = z.infer<typeof ReviewAttemptRequest>;
+
+export const ReviewAttemptResponse = ProgramGrade.extend({ ok: z.boolean(), correct: z.boolean() });
+export type ReviewAttemptResponse = z.infer<typeof ReviewAttemptResponse>;
 
 // ---------------------------------------------------------------------------
 // Section exam: POST /stages/:id/exam, GET /exams/:examId,

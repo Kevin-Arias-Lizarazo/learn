@@ -23,6 +23,9 @@ import {
   stageLessons,
   pathLessons,
   EXAM_QUESTION_COUNT,
+  checkProgram,
+  programLines,
+  ProgramGrade,
   examMaxMistakes,
   LESSON_PASSING_THRESHOLD
 } from "@learn/shared";
@@ -41,6 +44,18 @@ export function stripExercise(exercise: Exercise): ClientExercise {
   if (exercise.kind === "predict_output") {
     const { acceptedOutputs: _acceptedOutputs, requires: _requires, ...rest } = exercise;
     return rest;
+  }
+  if (exercise.kind === "write_code") {
+    const { id, kind, prompt, starter, mustUse, avoid, tests } = exercise;
+    return {
+      id,
+      kind,
+      prompt,
+      ...(starter && { starter }),
+      ...(mustUse && { mustUse }),
+      ...(avoid && { avoid }),
+      example: tests[0]!
+    };
   }
   // order_steps: the stored order IS the answer; send shuffled steps and
   // never serve them already in the correct order.
@@ -124,6 +139,14 @@ export function examQuestionCount(path: MaterialPath, stageId: string): number {
 // Grading
 // ---------------------------------------------------------------------------
 
+/** Whether an answer is right; the grade of a program also tells why not. */
+export function checkAnswer(exercise: Exercise, answer: Answer): { correct: boolean } & ProgramGrade {
+  if (exercise.kind !== "write_code") return { correct: isAnswerCorrect(exercise, answer) };
+  if (answer.kind !== "write_code") return { correct: false };
+  const failure = checkProgram(programLines(answer.code), exercise);
+  return { correct: !failure, solution: exercise.solution, ...(failure && { failure }) };
+}
+
 /** Pure correctness check for one exercise against a typed answer. */
 export function isAnswerCorrect(
   exercise: Exercise,
@@ -154,6 +177,8 @@ export function isAnswerCorrect(
           (accepted) => accepted.trim().toLowerCase() === answer.output.trim().toLowerCase()
         )
       );
+    case "write_code":
+      return checkAnswer(exercise, answer).correct;
   }
 }
 
@@ -168,6 +193,8 @@ export function correctAnswer(exercise: Exercise): object {
       return { steps: exercise.steps };
     case "predict_output":
       return { output: exercise.acceptedOutputs[0] };
+    case "write_code":
+      return { code: exercise.solution.join("\n") };
   }
 }
 
@@ -189,7 +216,7 @@ export function gradeAnswer(
   const { exercise } = found;
   const answer = parseAnswer(exercise, rawAnswer);
   if (!answer) return null;
-  const correct = isAnswerCorrect(exercise, answer);
+  const { correct, ...grade } = checkAnswer(exercise, answer);
 
   // Attempts bookkeeping (first-attempt detection for XP).
   const attemptRow = db
@@ -235,7 +262,7 @@ export function gradeAnswer(
     stateSet(db, runXpKey, String(Number(stateGet(db, runXpKey) ?? 0) + xp));
   }
 
-  return { exerciseId, correct, explanation: exercise.explanation, concept: exercise.concept, xpEarned: xp };
+  return { exerciseId, correct, explanation: exercise.explanation, concept: exercise.concept, xpEarned: xp, ...grade };
 }
 
 // ---------------------------------------------------------------------------
@@ -587,7 +614,7 @@ export function gradeReviewAttempt(
   exerciseId: string,
   rawAnswer: unknown,
   now: Date
-): { correct: boolean } | null {
+): ({ correct: boolean } & ProgramGrade) | null {
   const queued = db
     .prepare("SELECT concept, level, due_at FROM review_queue WHERE user_id = ? AND concept = ?")
     .get(USER, concept) as { concept: string; level: number; due_at: string } | undefined;
@@ -598,7 +625,7 @@ export function gradeReviewAttempt(
   if (!exercise) return null;
   const answer = parseAnswer(exercise, rawAnswer);
   if (!answer) return null;
-  return { correct: isAnswerCorrect(exercise, answer) };
+  return checkAnswer(exercise, answer);
 }
 
 export function applyReviewAttempt(db: Db, concept: string, correct: boolean, now: Date): boolean {
