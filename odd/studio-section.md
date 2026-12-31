@@ -1,4 +1,6 @@
-# Sección "Interfaces": plan para aprobar
+# Sección "Interfaces": plan aprobado
+
+Aprobado con las recomendaciones: va después de Patrones y el Estudio libre está abierto desde el principio; los choques no llevan nota; `numeros.es_numero(valor)` dice si un texto es un número; la piedra mascota se corrige una vez y después queda libre; el examen lleva pocas ventanas y cortas. El texto gris de un Campo es `pista`, y lo escrito, `valor`.
 
 Los programas de este plan, los errores citados y el proyecto final se probaron con el motor, con hora, azar y tamaño fijos.
 
