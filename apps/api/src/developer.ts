@@ -8,7 +8,8 @@ import {
   stageLessons,
   type DeveloperResponse,
   type MaterialLesson,
-  type MaterialPath
+  type MaterialPath,
+  type MaterialStage
 } from "@learn/shared";
 import { clearDb, createDb, type Db } from "./db.js";
 import { isDeveloperCode } from "./developer-code.js";
@@ -16,6 +17,7 @@ import {
   completeLesson,
   correctAnswer,
   getPath,
+  getStageProgress,
   gradeAnswer,
   rememberOpened,
   stateGet,
@@ -137,11 +139,18 @@ export function openDeveloper(options: DeveloperOptions) {
         if (!test) return reply.code(403).send({ error: "locked" });
         const body = DeveloperGoRequest.safeParse(req.body);
         if (!body.success) return reply.code(400).send({ error: "invalid body" });
-        const { lessonId } = body.data;
-        if (!pathLessons(material.path).some((lesson) => lesson.id === lessonId)) {
-          return reply.code(404).send({ error: "lesson not found" });
+        if ("lessonId" in body.data) {
+          const { lessonId } = body.data;
+          if (!pathLessons(material.path).some((lesson) => lesson.id === lessonId)) {
+            return reply.code(404).send({ error: "lesson not found" });
+          }
+          goTo(test, material.path, lessonId, now());
+        } else {
+          const { stageId } = body.data;
+          const stage = material.path.stages.find((item) => item.id === stageId);
+          if (!stage) return reply.code(404).send({ error: "stage not found" });
+          finishStage(test, material.path, stage, now());
         }
-        goTo(test, material.path, lessonId, now());
         testing = true;
         return state();
       });
@@ -158,8 +167,8 @@ export function openDeveloper(options: DeveloperOptions) {
   };
 }
 
-/** Every phase that has to be completed for this one to be the next to play, in order. */
-function lessonsBefore(path: MaterialPath, lessonId: string): MaterialLesson[] {
+/** Every phase of the sections that this one needs, in order. */
+function lessonsNeeded(path: MaterialPath, stage: MaterialStage): MaterialLesson[] {
   const byId = new Map(path.stages.map((stage) => [stage.id, stage]));
   const needed = new Set<string>();
   const need = (stageId: string) => {
@@ -169,29 +178,16 @@ function lessonsBefore(path: MaterialPath, lessonId: string): MaterialLesson[] {
       needed.add(id);
     }
   };
-  const stage = path.stages.find((item) => stageLessons(item).some((lesson) => lesson.id === lessonId))!;
   need(stage.id);
-  const own = stageLessons(stage);
-  return [
-    ...[...needed].flatMap((id) => stageLessons(byId.get(id)!)),
-    ...own.slice(0, own.findIndex((lesson) => lesson.id === lessonId))
-  ];
+  return [...needed].flatMap((id) => stageLessons(byId.get(id)!));
 }
 
-/** Starts the test progress again and plays it perfectly up to a phase; all or nothing. */
+/** Leaves a phase as the next one to play. */
 function goTo(db: Db, path: MaterialPath, lessonId: string, now: Date): void {
-  db.transaction(() => {
-    clearDb(db);
-    // As in a new progress, before anything is played.
-    rememberOpened(db, path);
-    for (const lesson of lessonsBefore(path, lessonId)) {
-      for (const exercise of lesson.exercises) {
-        touchStreak(db, now);
-        gradeAnswer(db, path, exercise.id, correctAnswer(exercise), now);
-      }
-      completeLesson(db, path, lesson.id, now);
-    }
-
+  const stage = path.stages.find((item) => stageLessons(item).some((lesson) => lesson.id === lessonId))!;
+  const own = stageLessons(stage);
+  const before = own.slice(0, own.findIndex((lesson) => lesson.id === lessonId));
+  playAgain(db, path, [...lessonsNeeded(path, stage), ...before], now, () => {
     for (const { lessons } of getPath(db, path).stages) {
       const index = lessons.findIndex((lesson) => lesson.lessonId === lessonId);
       if (index < 0) continue;
@@ -200,6 +196,31 @@ function goTo(db: Db, path: MaterialPath, lessonId: string, now: Date): void {
         throw new Error(`Could not go to ${lessonId}`);
       }
     }
+  });
+}
+
+/** Leaves a whole section completed. */
+function finishStage(db: Db, path: MaterialPath, stage: MaterialStage, now: Date): void {
+  playAgain(db, path, [...lessonsNeeded(path, stage), ...stageLessons(stage)], now, () => {
+    const { completedLessons, totalLessons } = getStageProgress(db, path, stage.id)!;
+    if (completedLessons < totalLessons) throw new Error(`Could not finish ${stage.id}`);
+  });
+}
+
+/** Starts the test progress again and plays these phases perfectly; all or nothing. */
+function playAgain(db: Db, path: MaterialPath, lessons: MaterialLesson[], now: Date, verify: () => void): void {
+  db.transaction(() => {
+    clearDb(db);
+    // As in a new progress, before anything is played.
+    rememberOpened(db, path);
+    for (const lesson of lessons) {
+      for (const exercise of lesson.exercises) {
+        touchStreak(db, now);
+        gradeAnswer(db, path, exercise.id, correctAnswer(exercise), now);
+      }
+      completeLesson(db, path, lesson.id, now);
+    }
+    verify();
     stateSet(db, TESTING_KEY, "1");
   })();
 }

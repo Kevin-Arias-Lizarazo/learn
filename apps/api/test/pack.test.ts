@@ -121,6 +121,35 @@ describe("material pack script", () => {
     expect(readdirSync(out)).toEqual(["before.txt"]);
   });
 
+  it("refuses to lose a published project and accepts a publication from before them", async () => {
+    const withProjects = (version: string, ...ids: string[]) => ({
+      ...pathOf(version),
+      projects: ids.map((id) => ({
+        id,
+        stageId: LEARN_PATH.stages[0]!.id,
+        title: "Eco",
+        statement: ["Mostrá lo que leas."],
+        tests: ["1", "2"].map((n) => ({ inputs: [n], output: [n] })),
+        solution: ["INICIO", "LEER n", "ESCRIBIR n", "FIN"],
+        requires: []
+      }))
+    });
+    const [first, second, out] = [newFolder(), newFolder(), newFolder()].map((dir) => join(dir, "a")) as [string, string, string];
+    await pack({ path: pathOf("98.0.0"), url: await serve(newFolder()), out: first });
+    const file = join(first, "material-98.0.0.json");
+    const old = json(first, "material-98.0.0.json");
+    delete old.path.projects;
+    writeFileSync(file, JSON.stringify(old));
+    await pack({ path: withProjects("98.1.0", "eco-1", "eco-2"), url: await serve(first), out: second });
+    expect(json(second, "material-98.1.0.json").path.projects).toHaveLength(2);
+
+    const url = await serve(second);
+    await expect(pack({ path: withProjects("98.2.0", "eco-1"), url, out })).rejects.toThrow("eco-2");
+    expect(existsSync(out)).toBe(false);
+    await pack({ path: withProjects("98.2.0", "eco-3", "eco-2", "eco-1"), url, out });
+    expect(json(out, "latest.json").version).toBe("98.2.0");
+  });
+
   it("asks for the notes and the app version on the command line", async () => {
     const script = join(import.meta.dirname, "../../../scripts/pack-material.mjs");
     const { code, stderr } = await new Promise<{ code: unknown; stderr: string }>((done) =>

@@ -64,6 +64,13 @@ function prepare(db: Database.Database): void {
       finished_at TEXT,
       PRIMARY KEY (user_id, exam_id)
     );
+    CREATE TABLE IF NOT EXISTS projects (
+      user_id TEXT NOT NULL DEFAULT 'local',
+      project_id TEXT NOT NULL,
+      code TEXT NOT NULL,
+      completed_at TEXT,
+      PRIMARY KEY (user_id, project_id)
+    );
     CREATE INDEX IF NOT EXISTS exam_attempts_stage
       ON exam_attempts (user_id, stage_id);
   `);

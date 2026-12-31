@@ -344,14 +344,15 @@ function hasOpenExamAttempt(db: Db, stageId: string): boolean {
 /** Key of what the learner already had open; see `rememberOpened`. */
 const OPENED_KEY = "opened";
 
-function openedIds(db: Db): Set<string> {
+export function openedIds(db: Db): Set<string> {
   return new Set(JSON.parse(stateGet(db, OPENED_KEY) ?? "[]") as string[]);
 }
 
 /**
- * Saves every section, topic and phase that is open, so new material never
- * closes it. Called whenever something can open: when the material in use
- * changes and when phases are completed.
+ * Saves every section, topic, phase and project that is open, so new material
+ * never closes it. A project opens when its section is finished. Called whenever
+ * something can open: when the material in use changes and when phases are
+ * completed.
  */
 export function rememberOpened(db: Db, path: MaterialPath): void {
   const opened = openedIds(db);
@@ -362,6 +363,10 @@ export function rememberOpened(db: Db, path: MaterialPath): void {
       for (const lesson of topic.lessons) {
         if (lesson.unlocked) opened.add(`lesson:${lesson.lessonId}`);
       }
+    }
+    if (stage.completedLessons < stage.totalLessons) continue;
+    for (const project of path.projects) {
+      if (project.stageId === stage.stageId) opened.add(`project:${project.id}`);
     }
   }
   stateSet(db, OPENED_KEY, JSON.stringify([...opened]));

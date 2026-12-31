@@ -12,7 +12,7 @@ import {
   LessonCard,
 } from "./content-schema.js";
 import { SceneSource } from "./material.js";
-import { ProgramCode, ProgramRun, ProgramTest } from "./pseudocode/index.js";
+import { PROGRAM_MAX_CHARS, ProgramCode, ProgramFailure, ProgramRun, ProgramTest } from "./pseudocode/index.js";
 
 /**
  * Mobile <-> API protocol. Shapes the app sends and receives.
@@ -195,6 +195,60 @@ export const RunResponse = ProgramRun;
 export type RunResponse = z.infer<typeof RunResponse>;
 
 // ---------------------------------------------------------------------------
+// Projects: GET /projects, GET /projects/:id, PUT /projects/:id/code,
+// POST /projects/:id/{run,check}; trying one is as trying an exercise
+// ---------------------------------------------------------------------------
+
+export const ProjectSummary = z.object({
+  id: z.string(),
+  title: z.string(),
+  stageId: z.string(),
+  stageTitle: z.string(),
+  unlocked: z.boolean(),
+  /** There is something written. */
+  started: z.boolean(),
+  completed: z.boolean()
+});
+export type ProjectSummary = z.infer<typeof ProjectSummary>;
+
+export const ProjectsResponse = z.object({ projects: z.array(ProjectSummary) });
+export type ProjectsResponse = z.infer<typeof ProjectsResponse>;
+
+export const ProjectResponse = z.object({
+  id: z.string(),
+  title: z.string(),
+  stageTitle: z.string(),
+  statement: z.array(z.string()),
+  mustUse: z.array(z.string()).optional(),
+  avoid: z.array(z.string()).optional(),
+  example: ProgramTest,
+  /** What was saved. */
+  code: z.string(),
+  completed: z.boolean(),
+  /** Only when it is completed. */
+  solution: z.array(z.string()).optional()
+});
+export type ProjectResponse = z.infer<typeof ProjectResponse>;
+
+/** Any text is kept, also one that cannot run. */
+export const ProjectCodeRequest = z.object({ code: z.string().max(PROGRAM_MAX_CHARS) });
+export type ProjectCodeRequest = z.infer<typeof ProjectCodeRequest>;
+
+export const ProjectCheckResponse = z.object({
+  correct: z.boolean(),
+  passed: z.number().int().nonnegative(),
+  total: z.number().int().positive(),
+  /** Of the first test that fails. */
+  failure: ProgramFailure.optional(),
+  /** Only the first time that it is right. */
+  xpEarned: z.number().int().nonnegative(),
+  xp: z.number().int().nonnegative(),
+  /** Only when the project is completed. */
+  solution: z.array(z.string()).optional()
+});
+export type ProjectCheckResponse = z.infer<typeof ProjectCheckResponse>;
+
+// ---------------------------------------------------------------------------
 // POST /lessons/:id/complete -> close a full lesson run
 // ---------------------------------------------------------------------------
 
@@ -343,7 +397,8 @@ export const DeveloperResponse = z.object({
 });
 export type DeveloperResponse = z.infer<typeof DeveloperResponse>;
 
-export const DeveloperGoRequest = z.object({ lessonId: z.string() });
+/** Up to a phase, or to the end of a section. */
+export const DeveloperGoRequest = z.union([z.object({ lessonId: z.string() }), z.object({ stageId: z.string() })]);
 export type DeveloperGoRequest = z.infer<typeof DeveloperGoRequest>;
 
 export const DeveloperProgressRequest = z.object({ testing: z.boolean() });

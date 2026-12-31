@@ -42,6 +42,7 @@ import {
 } from "@learn/shared";
 import { openDeveloper } from "./developer.js";
 import { openMaterial } from "./material.js";
+import { addProjectRoutes, codeRoute } from "./projects.js";
 
 export interface BuildOptions {
   dbPath: string;
@@ -100,7 +101,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   app.addHook("onRequest", async (_req, reply) => {
     // CORS for the Expo dev client / web preview.
     reply.header("Access-Control-Allow-Origin", "*");
-    reply.header("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+    reply.header("Access-Control-Allow-Methods", "GET,POST,PUT,OPTIONS");
     reply.header("Access-Control-Allow-Headers", "content-type");
   });
   app.options("/*", async (_req, reply) => reply.send({}));
@@ -108,6 +109,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   app.get("/health", async () => ({ ok: true }));
 
   progress.addRoutes(app);
+  addProjectRoutes(app, progress, material);
 
   app.get("/material", async () => material.state());
 
@@ -185,11 +187,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   // Tries a program with the data of its example; nothing is graded or stored.
   app.post(
     "/exercises/:exerciseId/run",
-    {
-      // A body that cannot be read or is too big is not a program either.
-      errorHandler: (error, _req, reply) =>
-        error.statusCode ? reply.code(400).send({ error: "invalid code" }) : reply.send(error)
-    },
+    codeRoute,
     async (req, reply) => {
       const { exerciseId } = req.params as { exerciseId: string };
       const found = findExercise(material.path, exerciseId);

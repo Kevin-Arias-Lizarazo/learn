@@ -33,8 +33,11 @@ async function published(url, file) {
   return answer.json();
 }
 
-const idsOf = (path) =>
-  pathLessons(path).flatMap((lesson) => [lesson.id, ...lesson.exercises.map((exercise) => exercise.id)]);
+/** What a new version cannot lose; material from before the projects has no list of them. */
+const idsOf = (path) => [
+  ...pathLessons(path).flatMap((lesson) => [lesson.id, ...lesson.exercises.map((exercise) => exercise.id)]),
+  ...(path.projects ?? []).map((project) => project.id)
+];
 
 export async function packMaterial({ path, scenes, minApp, notes, date, url, imagesDir, out }) {
   const { version } = path;
@@ -50,7 +53,7 @@ export async function packMaterial({ path, scenes, minApp, notes, date, url, ima
     if (!old || !list) throw new Error("La publicación actual está incompleta");
     const ids = new Set(idsOf(path));
     const lost = idsOf(old.path).filter((id) => !ids.has(id));
-    if (lost.length > 0) throw new Error(`Faltan fases o ejercicios ya publicados: ${lost.join(", ")}`);
+    if (lost.length > 0) throw new Error(`Faltan fases, ejercicios o proyectos ya publicados: ${lost.join(", ")}`);
     versions = list;
   }
 

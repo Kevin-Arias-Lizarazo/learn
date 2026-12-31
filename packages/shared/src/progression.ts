@@ -12,6 +12,8 @@ export const XP_PER_EXERCISE_RETRY = 3;
 
 /** Section exam rules: 40 questions sampled evenly over topics. */
 export const EXAM_QUESTION_COUNT = 40;
+/** Fixed XP reward for solving a project, given once per project. */
+export const PROJECT_XP = 100;
 /** Fixed XP reward for passing a section exam, given once per section. */
 export const EXAM_PASS_XP = 200;
 /** Partial exam: 10 questions per covered topic, capped at 40. */

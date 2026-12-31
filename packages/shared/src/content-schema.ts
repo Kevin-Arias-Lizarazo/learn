@@ -364,6 +364,32 @@ export const Topic = z.object({
 });
 export type Topic = z.infer<typeof Topic>;
 
+/** One problem to solve with a whole program, with almost no help. */
+export const Project = z
+  .object({
+    id: z.string().min(1),
+    /** It opens when this section is finished. */
+    stageId: z.string().min(1),
+    title: z.string().min(1),
+    /** Paragraphs. */
+    statement: z.array(z.string().min(1)).min(1),
+    mustUse: z.array(z.string().min(1)).min(1).optional(),
+    avoid: z.array(z.string().min(1)).min(1).optional(),
+    /** The first one is shown as an example; the others stay in the server. */
+    tests: z.array(ProgramTest).min(2).max(6),
+    /** One way to do it, never shown before it is solved. */
+    solution: z.array(z.string()).min(1).max(60),
+    requires: z.array(z.string().min(1))
+  })
+  .superRefine((project, ctx) => {
+    const refuse = (message: string) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Project "${project.id}": ${message}` });
+    const failure = checkProgram(project.solution, project);
+    if (failure) refuse(`the solution is not right: ${JSON.stringify(failure)}`);
+    if (!checkProgram(["INICIO", "FIN"], project)) refuse("an empty program is already right");
+  });
+export type Project = z.infer<typeof Project>;
+
 export const Stage = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -436,6 +462,30 @@ export function validateStageGraph(
   for (const stage of stages) visit(stage.id, []);
 }
 
+/** Concepts that the cards of a section and of every section it depends on teach; the graph has to be valid. */
+function taughtWithDependencies(
+  stages: ReadonlyArray<{
+    id: string;
+    dependsOn: readonly string[];
+    topics: ReadonlyArray<{ lessons: ReadonlyArray<{ cards?: ReadonlyArray<{ teaches: readonly string[] }> }> }>;
+  }>
+): (stageId: string) => Set<string> {
+  const byId = new Map(stages.map((stage) => [stage.id, stage]));
+  const known = new Map<string, Set<string>>();
+  const taughtBy = (stageId: string): Set<string> => {
+    const cached = known.get(stageId);
+    if (cached) return cached;
+    const stage = byId.get(stageId)!;
+    const taught = new Set(stageLessons(stage).flatMap((lesson) => (lesson.cards ?? []).flatMap((card) => card.teaches)));
+    for (const dep of stage.dependsOn) {
+      for (const concept of taughtBy(dep)) taught.add(concept);
+    }
+    known.set(stageId, taught);
+    return taught;
+  };
+  return taughtBy;
+}
+
 /**
  * Validate that every exercise concept and requirement is taught by a card
  * in the same lesson or earlier, along stages in dependency order and lessons
@@ -461,31 +511,7 @@ export function validateLearningOrder(
 ): void {
   validateStageGraph(stages);
   const byId = new Map(stages.map((stage) => [stage.id, stage]));
-
-  const ownTaught = new Map<string, Set<string>>();
-  for (const stage of stages) {
-    const taught = new Set<string>();
-    for (const topic of stage.topics) {
-      for (const lesson of topic.lessons) {
-        for (const card of lesson.cards ?? []) {
-          for (const concept of card.teaches) taught.add(concept);
-        }
-      }
-    }
-    ownTaught.set(stage.id, taught);
-  }
-
-  const closureTaught = new Map<string, Set<string>>();
-  const taughtWithDependencies = (stageId: string): Set<string> => {
-    const cached = closureTaught.get(stageId);
-    if (cached) return cached;
-    const taught = new Set(ownTaught.get(stageId) ?? []);
-    for (const dep of byId.get(stageId)?.dependsOn ?? []) {
-      for (const concept of taughtWithDependencies(dep)) taught.add(concept);
-    }
-    closureTaught.set(stageId, taught);
-    return taught;
-  };
+  const taughtBy = taughtWithDependencies(stages);
 
   const order: string[] = [];
   const visited = new Set<string>();
@@ -501,7 +527,7 @@ export function validateLearningOrder(
     const stage = byId.get(stageId)!;
     const taught = new Set<string>();
     for (const dep of stage.dependsOn) {
-      for (const concept of taughtWithDependencies(dep)) taught.add(concept);
+      for (const concept of taughtBy(dep)) taught.add(concept);
     }
     for (const topic of stage.topics) {
       for (const lesson of topic.lessons) {
@@ -582,16 +608,38 @@ export function validateDifficultyOrder(
   }
 }
 
+/**
+ * Validate that every project has its own id, a section that exists and only
+ * asks for what that section and the ones it depends on teach.
+ */
+function validateProjects(stages: Parameters<typeof validateLearningOrder>[0], projects: readonly Project[]): void {
+  // Its problems are told once, by the check of the sections.
+  if (projects.length === 0) return;
+  validateStageGraph(stages);
+  const taughtBy = taughtWithDependencies(stages);
+  const stageIds = new Set(stages.map((stage) => stage.id));
+  const ids = new Set(pathLessons({ stages }).flatMap((lesson) => [lesson.id, ...lesson.exercises.map((exercise) => exercise.id)]));
+  for (const { id, stageId, requires } of projects) {
+    if (ids.has(id)) throw new Error(`Duplicate project id: ${id}`);
+    ids.add(id);
+    if (!stageIds.has(stageId)) throw new Error(`Project "${id}" is in the unknown stage "${stageId}"`);
+    const missing = requires.find((concept) => !taughtBy(stageId).has(concept));
+    if (missing !== undefined) throw new Error(`Project "${id}" uses concept "${missing}" that its section does not teach`);
+  }
+}
+
+type CheckedStages = Parameters<typeof validateLearningOrder>[0] &
+  Parameters<typeof validateContentIds>[0] &
+  Parameters<typeof validateDifficultyOrder>[0];
+
 /** Everything a path has to fulfil beyond its shape, as schema issues. */
-export function checkPath(
-  path: { stages: Parameters<typeof validateLearningOrder>[0] & Parameters<typeof validateContentIds>[0] & Parameters<typeof validateDifficultyOrder>[0] },
-  ctx: z.RefinementCtx
-): void {
+export function checkPath(path: { stages: CheckedStages; projects: readonly Project[] }, ctx: z.RefinementCtx): void {
   for (const validate of [
     validateStageGraph,
     validateContentIds,
     validateLearningOrder,
-    validateDifficultyOrder
+    validateDifficultyOrder,
+    (stages: CheckedStages) => validateProjects(stages, path.projects)
   ]) {
     try {
       validate(path.stages);
@@ -609,7 +657,9 @@ export const Path = z
     id: z.string().min(1),
     title: z.string().min(1),
     version: z.string().min(1),
-    stages: z.array(Stage).min(1)
+    stages: z.array(Stage).min(1),
+    /** Any number in each section; older material has none. */
+    projects: z.array(Project).default([])
   })
   .superRefine(checkPath);
 export type Path = z.infer<typeof Path>;

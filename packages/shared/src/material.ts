@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkPath, ImageName, Lesson, LessonCard, Stage, Topic } from "./content-schema.js";
+import { checkPath, ImageName, Lesson, LessonCard, Project, Stage, Topic } from "./content-schema.js";
 
 /**
  * Published material: the path and its drawings as data, so a build that is
@@ -83,7 +83,8 @@ const MaterialPath = z
     id: z.string().min(1),
     title: z.string().min(1),
     version: MaterialVersion,
-    stages: z.array(MaterialStage).min(1)
+    stages: z.array(MaterialStage).min(1),
+    projects: z.array(Project).default([])
   })
   .superRefine(checkPath);
 export type MaterialPath = z.infer<typeof MaterialPath>;

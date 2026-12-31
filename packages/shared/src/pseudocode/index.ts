@@ -108,26 +108,50 @@ export const ProgramFailure = z.union([
 ]);
 export type ProgramFailure = z.infer<typeof ProgramFailure>;
 
+/** What a program has to do and the words it has to use or avoid. */
+export interface ProgramRules {
+  tests: readonly ProgramTest[];
+  mustUse?: readonly string[];
+  avoid?: readonly string[];
+}
+
 /** Checks a program by what it does; undefined when it is right. All the tests share the time of one run. */
 export function checkProgram(
   lines: readonly string[],
-  {
-    tests,
-    mustUse = [],
-    avoid = []
-  }: { tests: readonly ProgramTest[]; mustUse?: readonly string[]; avoid?: readonly string[] },
+  rules: ProgramRules,
   now: () => number = Date.now
 ): ProgramFailure | undefined {
   const deadline = now() + MAX_MS;
   let used = new Set<string>();
-  for (const { inputs, output } of tests) {
-    const run = tracePseudocode(lines, inputs, { deadline, now });
-    if (run.error) return run.error;
-    if (run.output.length !== output.length || output.some((line, at) => line.trimEnd() !== run.output[at]!.trimEnd())) {
-      return { inputs, expected: output, got: run.output };
-    }
+  for (const test of rules.tests) {
+    const run = tracePseudocode(lines, test.inputs, { deadline, now });
+    const failure = testFailure(test, run);
+    if (failure) return failure;
     used = run.used;
   }
+  return wordFailure(used, rules);
+}
+
+/** Same as `checkProgram`, but it goes on after a failure to count every test that passes. */
+export function checkAllTests(
+  lines: readonly string[],
+  rules: ProgramRules
+): { correct: boolean; passed: number; total: number; failure?: ProgramFailure } {
+  const deadline = Date.now() + MAX_MS;
+  const runs = rules.tests.map((test) => tracePseudocode(lines, test.inputs, { deadline }));
+  const failures = rules.tests.flatMap((test, at) => testFailure(test, runs[at]!) ?? []);
+  const failure = failures[0] ?? wordFailure(runs[0]!.used, rules);
+  const total = rules.tests.length;
+  return { correct: !failure, passed: total - failures.length, total, ...(failure && { failure }) };
+}
+
+function testFailure({ inputs, output }: ProgramTest, run: ProgramRun): ProgramFailure | undefined {
+  if (run.error) return run.error;
+  const same = run.output.length === output.length && output.every((line, at) => line.trimEnd() === run.output[at]!.trimEnd());
+  return same ? undefined : { inputs, expected: output, got: run.output };
+}
+
+function wordFailure(used: Set<string>, { mustUse = [], avoid = [] }: ProgramRules): ProgramFailure | undefined {
   const missing = mustUse.find((word) => !used.has(fold(word)));
   if (missing !== undefined) return { missing };
   const forbidden = avoid.find((word) => used.has(fold(word)));
