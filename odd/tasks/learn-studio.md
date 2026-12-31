@@ -1,4 +1,4 @@
-# learn-studio — make your own small apps with blocks and pseudocode (definition, not approved yet)
+# learn-studio — make your own small apps with blocks and pseudocode 
 
 A place to create: windows with real pieces of each system, programs made with blocks and pseudocode together, that can listen to what happens and ask the device for data.
 
@@ -9,6 +9,9 @@ A place to create: windows with real pieces of each system, programs made with b
 - **S3** (user): "este es compilado, lo que nos inidica que no podemos recibir directamente la api de reactnative [...] creo que esto es vital que quede bien definido"
 - **S4** (user): "algo tipo scratch pero un poquito mas trabajado y que evidentemente permita una interfaz para meter scripts o funciones escritas en pseudo codigo"
 - **S5** (user): "listeners que recuperen variables que no esten en el codigo, ejemplo que si oprime el boton pueda del sistema traerse una variable ejemplo hora, otras variables, que pueda traerse posiciones en pantalla etc, basicamente un pseudo codigo bien hecho y pensado para 'tontos en tema ui'"
+
+- **S6** (user): "es mas para el tema de los listeners que en los lenguajes suele ser todo un complique agregar listeners a botones, mover objetos, borrar lo que se a pintado, listener de redimencionado y asi"
+- **S7** (user): "un boton de ver para que puedan ver en pantalla completa lo que se hizo, o bueno casi completa porque como seria una vista seguiria teniendo la barra de navegacion porque seguiria dentro de la aplicacion"
 
 ## Definition
 
@@ -22,10 +25,13 @@ A place to create: windows with real pieces of each system, programs made with b
 | `BOTON sumar "Sumar"` | button | Button | native touchable |
 | `CAMPO nombre "Tu nombre"` | input | TextBox | EditText |
 | `DIBUJO cara "🙂"` | span | Label | TextView |
+| `LIENZO hoja` | canvas | PictureBox | svg |
+
+On a `LIENZO`: `PINTAR(hoja, x, y, "rojo")` leaves a dot, `LINEA(hoja, x1, y1, x2, y2, "rojo")` a line, `LIMPIAR(hoja)` erases everything. Positions count from its own corner.
 
 The name is a variable: assigning changes what is seen, reading a `CAMPO` gives what was written. `SIEMPRE` (already taught) keeps a text up to date by itself.
 
-**Events**: the `CUANDO ... HACER` that the course teaches. `tocan sumar`, `escriben nombre`, `acercan sumar` (pointer over it; on a phone, a touch near it), `pasa segundo`, `abren ventana`, `aprietan "a"` (only with a keyboard).
+**Events**: the `CUANDO ... HACER` that the course teaches. `tocan sumar`, `escriben nombre`, `acercan sumar` (pointer over it; on a phone, a touch near it), `pasa segundo`, `abren ventana`, `aprietan a` (only with a keyboard; names for the special ones: `flecha_arriba`, `espacio`, `enter`…), `arrastran hoja` (pressed and moving, on any piece), `cambia ventana` (its size).
 
 **Data of the device**, only to read: `HORA()`, `MINUTO()`, `SEGUNDO()`, `DIA()`, `MES()`, `AZAR(1, 6)`, `ANCHO()`, `ALTO()` of the window, `TOQUE_X()`, `TOQUE_Y()` of the last touch, `POSICION_X(sumar)`, `POSICION_Y(sumar)`, `DISPOSITIVO()`. Nothing that needs a permission (place, camera, contacts, files). In a test they have fixed values, so an exercise can be checked.
 
@@ -36,6 +42,8 @@ The name is a variable: assigning changes what is seen, reading a `CAMPO` gives 
 **Engine.** From "runs and ends" to "stays listening": it starts, shows the window and answers events one at a time. Each event has the limits of today (steps, size, time); one that goes over them stops the program with its line, without closing the app. Events that arrive meanwhile wait, at most 50. It runs in the device of the learner, never in the server.
 
 **Windows window.** Only from the PC build: a fixed program of `System.Windows.Forms` that receives the description as data. Text of the learner is never turned into code of the system.
+
+**"Ver" (S7).** A button that leaves only what was made, in the whole view, under a bar of the app with "← Volver" and the title of its window. It starts again from the beginning; coming back stops it.
 
 **Projects of the learner** are saved on the device by themselves, with a name. Sharing is out of the first version.
 
@@ -48,6 +56,16 @@ The name is a variable: assigning changes what is seen, reading a `CAMPO` gives 
 5. Section "Interfaces" with silly projects: counter, dice, guess the number, traffic light, a shy button that runs away
 6. Scenes: characters that move and collide, on the same engine
 
+## Stage 1, binding
+
+- `packages/shared/src/pseudocode/session.ts`: `openProgram(lines, device)` -> `{ view, output, error?, send(event), close() }`. Nothing asynchronous inside: the host sends the events (`{ type: "touch", piece, x, y }`, `"write"`, `"near"`, `"drag"`, `"key"`, `"second"`, `"resize"`) and each `send` returns the new `view` and `error?`. `view` is plain data: `{ title, pieces: [{ id, type, text, value?, x?, y?, hidden, colour?, marks? }] }`, with no function nor object of the engine. `device` gives the data (`now`, `random`, size, touch, position of a piece, name) as functions of the host.
+- A program with `VENTANA` needs no `INICIO`; if it has one, it runs before `abren ventana`. The variables of the program and the names of the pieces are shared by every `CUANDO`. Functions and classes work as always. `LEER` in a window says to use a `CAMPO`. `runPseudocode` with a `VENTANA` says that it is seen with "Ver".
+- Limits: those of today for each event; 100 pieces, 5,000 marks on a canvas (the oldest go), 2,000 characters per text. After an error the session takes no more events.
+- Messages as in the engine: one sentence, voseo, what is wrong and how it is written: piece without name, repeated name, piece outside VENTANA, event that does not exist (with the nearest), event of a piece that is not there, colour that does not exist (with the list), `HORA` without parentheses, saving a value in a function of the device.
+- Colours: rojo, naranja, amarillo, verde, celeste, azul, violeta, rosa, marrón, gris, negro, blanco.
+- Playground: a group "Ventanas" with five examples (contador, dado, adivinar el número, semáforo, el botón tímido) and one of drawing; a live view beside the editor that starts again with "Probar" and a "Ver" button (S7). The translator to HTML is its own file, `scripts/playground/window.ts`, and only uses `view` and `send`. Real elements: `button`, `input`, `p`, `canvas`. The text of the learner always enters as text, never as HTML.
+- Everything the course and the exercises run today gives the same result.
+
 ## Open
 
 - Name of the place: "Estudio" is a proposal.
@@ -56,3 +74,4 @@ The name is a variable: assigning changes what is seen, reading a `CAMPO` gives 
 ## Log
 
 - **L1** (user): the texts of S1 to S5, in five messages.
+- **L2** (user): S6 and S7, starting with "claro", after the definition: approved with those additions. Applications first, scenes later on the same engine.
