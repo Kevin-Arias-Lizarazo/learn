@@ -29,6 +29,15 @@ export const EDITOR_KEYS: readonly { label: string; text: string; name: string }
   { label: "⇥", text: INDENT, name: "Sangría" }
 ];
 
+/** Also those of a JSON, which no exercise asks for. */
+export const STUDIO_KEYS: typeof EDITOR_KEYS = [
+  ...EDITOR_KEYS,
+  { label: "{", text: "{ ", name: "Abrir llave" },
+  { label: "}", text: " }", name: "Cerrar llave" },
+  { label: ":", text: ": ", name: "Dos puntos" },
+  { label: ".", text: ".", name: "Punto" }
+];
+
 const BLOCK =
   /^(INICIO|SI|MIENTRAS|PARA|FUNCION|CLASE|ACCION|CONSTRUIR|CONTRATO|OBJETO|CUANDO|TABLA)(?![A-Z0-9_])(?!\s*(<-|←|=|\[|\.))/;
 
@@ -59,6 +68,18 @@ export function textAfterTyping(before: string, after: string, selection: Select
   const indent = indentAfter(before.slice(0, place.start).split("\n").at(-1)!);
   const next = place.start + 1;
   return indent ? insertAt(after, { start: next, end: next }, indent) : { text: after };
+}
+
+/** As `insertAt`, or nothing when it would not fit whole. */
+export function insertWithin(text: string, selection: Selection, piece: string, limit = Infinity) {
+  const next = insertAt(text, selection, piece);
+  return next.text.length > limit ? undefined : next;
+}
+
+/** As `textAfterTyping`, without the indentation when it would not fit. */
+export function typedWithin(before: string, after: string, selection: Selection, limit = Infinity) {
+  const typed = textAfterTyping(before, after, selection);
+  return typed.text.length > limit ? { text: after } : typed;
 }
 
 /** Line, counted from 1, and column of a position. */

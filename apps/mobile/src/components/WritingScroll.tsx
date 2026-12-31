@@ -18,30 +18,25 @@ interface Props {
   children: ReactNode;
   contentContainerStyle?: StyleProp<ViewStyle>;
   scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
+  /** The signs of the row of keys. */
+  signs?: typeof EDITOR_KEYS;
 }
 
 /** On the web a touch would take the focus from the editor before the key works. */
 const keepFocus = Platform.OS === "web" ? { onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault() } : {};
 
-/** Content of a screen where one can write: the keyboard never covers it. */
-export function WritingScroll({ children, contentContainerStyle, scrollRef }: Props) {
-  const ownRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const scroll = scrollRef ?? ownRef;
-  const root = useRef<React.ComponentRef<typeof View>>(null);
-  const frame = useRef<React.ComponentRef<typeof View>>(null);
-  const offset = useRef(0);
-  const followed = useRef<Parameters<Writing["follow"]>[0]>(null);
+/** How much of a view the keyboard covers; its `onLayout` has to measure it again. */
+export function useCovered(root: React.RefObject<React.ComponentRef<typeof View> | null>) {
   /** Where the keyboard starts, from the top of the window. */
   const keyboardTop = useRef<number | null>(null);
   const [covered, setCovered] = useState(0);
-  const [onKey, setHandler] = useState<OnKey | null>(null);
 
   const measureCovered = useCallback(() => {
     root.current?.measureInWindow((_x, y, _width, height) => {
       const top = keyboardTop.current;
       setCovered(top === null ? 0 : Math.max(0, Math.round(y + height - top)));
     });
-  }, []);
+  }, [root]);
 
   useEffect(() => {
     const move = (top: number | null) => {
@@ -67,6 +62,20 @@ export function WritingScroll({ children, contentContainerStyle, scrollRef }: Pr
       hidden.remove();
     };
   }, [measureCovered]);
+
+  return { covered, measureCovered };
+}
+
+/** Content of a screen where one can write: the keyboard never covers it. */
+export function WritingScroll({ children, contentContainerStyle, scrollRef, signs = EDITOR_KEYS }: Props) {
+  const ownRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scroll = scrollRef ?? ownRef;
+  const root = useRef<React.ComponentRef<typeof View>>(null);
+  const frame = useRef<React.ComponentRef<typeof View>>(null);
+  const offset = useRef(0);
+  const followed = useRef<Parameters<Writing["follow"]>[0]>(null);
+  const { covered, measureCovered } = useCovered(root);
+  const [onKey, setHandler] = useState<OnKey | null>(null);
 
   const showFollowed = useCallback(() => {
     const line = followed.current;
@@ -117,7 +126,7 @@ export function WritingScroll({ children, contentContainerStyle, scrollRef }: Pr
               keyboardShouldPersistTaps="always"
               contentContainerStyle={styles.keysContent}
             >
-              {EDITOR_KEYS.map(({ label, text, name }) => (
+              {signs.map(({ label, text, name }) => (
                 <Pressable
                   key={label}
                   onPress={() => onKey(text)}

@@ -5,13 +5,13 @@ import { ApiError } from "../../api";
 import {
   failureBlocks,
   INDENT,
-  insertAt,
+  insertWithin,
   lineAt,
   markedLine,
   MIN_LINES,
   shownLines,
   tabLeaves,
-  textAfterTyping,
+  typedWithin,
   type Selection
 } from "../../logic/codeEditor";
 import { CODE_CHAR_RATIO } from "../../logic/codeLayout";
@@ -28,9 +28,11 @@ interface Props {
   /** Tries the program without grading it; without it there is no button. */
   onRun?: (code: string) => Promise<RunResponse>;
   /** What to say when it cannot be tried because it is locked. */
-  lockedMessage: string;
+  lockedMessage?: string;
   /** Why the program as it is now is wrong: its line is marked. */
   failure?: ProgramFailure;
+  /** The most characters it takes. */
+  maxLength?: number;
 }
 
 const LINE = typography.code.lineHeight;
@@ -41,7 +43,7 @@ const isWeb = Platform.OS === "web";
 const webInput = { whiteSpace: "pre", overflow: "hidden", outlineStyle: "none" } as unknown as TextStyle;
 
 /** A small editor for a program, with a button to try it. */
-export function ProgramEditor({ value, onChange, disabled = false, onRun, lockedMessage, failure }: Props) {
+export function ProgramEditor({ value, onChange, disabled = false, onRun, lockedMessage, failure, maxLength }: Props) {
   const writing = useContext(WritingContext);
   const editor = useRef<React.ComponentRef<typeof View>>(null);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -91,8 +93,8 @@ export function ProgramEditor({ value, onChange, disabled = false, onRun, locked
   };
 
   const insert = (piece: string) => {
-    const next = insertAt(text.current, cursor(), piece);
-    change(next.text, next.cursor);
+    const next = insertWithin(text.current, cursor(), piece, maxLength);
+    if (next) change(next.text, next.cursor);
     input.current?.focus();
   };
   const insertRef = useRef(insert);
@@ -133,7 +135,7 @@ export function ProgramEditor({ value, onChange, disabled = false, onRun, locked
       setRun(null);
       setMarked(undefined);
       setRunError(
-        error instanceof ApiError && error.status === 403
+        lockedMessage && error instanceof ApiError && error.status === 403
           ? lockedMessage
           : "No se pudo probar. Revisá la conexión y probá de nuevo."
       );
@@ -172,9 +174,10 @@ export function ProgramEditor({ value, onChange, disabled = false, onRun, locked
               scrollEnabled={false}
               editable={!disabled}
               value={value}
+              maxLength={maxLength}
               selection={moved}
               onChangeText={(next) => {
-                const typed = textAfterTyping(text.current, next, cursor());
+                const typed = typedWithin(text.current, next, cursor(), maxLength);
                 change(typed.text, typed.cursor);
               }}
               onSelectionChange={(event) => {

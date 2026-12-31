@@ -446,6 +446,7 @@ export default function PathScreen({ navigation, route }: Props) {
         }
         projects={solvedCount(projects)}
         onOpenProjects={() => navigateAway(() => navigation.navigate("Projects"))}
+        onOpenStudio={() => navigateAway(() => navigation.navigate("Studio"))}
         onOpenDeveloper={showsDeveloper(developer) ? openDeveloper : undefined}
       />
       <TopicSheet
