@@ -22,6 +22,7 @@ interface Props {
   /** How many projects are solved; only when the material has any. */
   projects?: string;
   onOpenProjects: () => void;
+  onOpenStudio: () => void;
   /** Only when this build has the developer mode. */
   onOpenDeveloper?: () => void;
 }
@@ -61,6 +62,7 @@ export function QuickMenu({
   onOpenExam,
   projects,
   onOpenProjects,
+  onOpenStudio,
   onOpenDeveloper
 }: Props) {
   const exam = examMenuDetail(stage);
@@ -89,6 +91,7 @@ export function QuickMenu({
           }}
         />
         {projects ? <MenuRow title="Proyectos" detail={projects} onPress={onOpenProjects} /> : null}
+        <MenuRow title="Estudio" detail="Hacé tus propias ventanas, con botones y dibujos." onPress={onOpenStudio} />
         <View style={styles.soundBlock}>
           <SoundPicker />
         </View>

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   EDITOR_KEYS,
+  insertWithin,
+  STUDIO_KEYS,
+  typedWithin,
   failureBlocks,
   indentAfter,
   insertAt,
@@ -96,6 +99,27 @@ describe("the row of keys", () => {
     }
     expect(EDITOR_KEYS[0]!.text).toBe("<-");
     expect(EDITOR_KEYS.at(-1)!.text).toBe("  ");
+  });
+
+  it("has the signs of a JSON only in the studio, after the others", () => {
+    expect(STUDIO_KEYS.slice(0, EDITOR_KEYS.length)).toEqual(EDITOR_KEYS);
+    expect(STUDIO_KEYS.slice(EDITOR_KEYS.length).map((key) => key.label)).toEqual(["{", "}", ":", "."]);
+    expect(new Set(STUDIO_KEYS.map((key) => key.label)).size).toBe(STUDIO_KEYS.length);
+  });
+});
+
+describe("a text with a limit", () => {
+  const at = (place: number) => ({ start: place, end: place });
+
+  it("takes a sign only when all of it fits, and never loses the end", () => {
+    expect(insertWithin("abc", at(1), "<-", 5)).toEqual({ text: "a<-bc", cursor: 3 });
+    expect(insertWithin("abc", at(1), "<-", 4)).toBeUndefined();
+    expect(insertWithin("abc", at(1), "<-")).toEqual({ text: "a<-bc", cursor: 3 });
+  });
+
+  it("leaves out the indentation that does not fit", () => {
+    expect(typedWithin("INICIO", "INICIO\n", at(6), 9)).toEqual({ text: "INICIO\n  ", cursor: 9 });
+    expect(typedWithin("INICIO", "INICIO\n", at(6), 8)).toEqual({ text: "INICIO\n" });
   });
 });
 

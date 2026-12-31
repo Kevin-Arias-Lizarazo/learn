@@ -16,6 +16,9 @@ import DeveloperScreen from "./src/screens/DeveloperScreen";
 import ProjectScreen from "./src/screens/ProjectScreen";
 import ProjectsScreen from "./src/screens/ProjectsScreen";
 import ReviewScreen from "./src/screens/ReviewScreen";
+import StudioScreen from "./src/screens/StudioScreen";
+import CreationScreen from "./src/screens/CreationScreen";
+import CreationViewScreen from "./src/screens/CreationViewScreen";
 import WelcomeScreen from "./src/screens/WelcomeScreen";
 import ExamScreen from "./src/screens/ExamScreen";
 import RoadmapScreen from "./src/screens/RoadmapScreen";
@@ -31,6 +34,10 @@ export type RootStackParamList = {
   Roadmap: undefined;
   Projects: undefined;
   Project: { projectId: string };
+  Studio: undefined;
+  Creation: { id: string };
+  /** Only what a creation opens. */
+  CreationView: { id: string };
   Developer: undefined;
   /** Development only. */
   Gallery: { visual?: string } | undefined;
@@ -61,6 +68,9 @@ export const linking: LinkingOptions<RootStackParamList> = {
         path: "proyecto/:projectId",
         parse: { projectId: String }
       },
+      Studio: "estudio",
+      Creation: { path: "estudio/:id", parse: { id: String } },
+      CreationView: { path: "estudio/:id/ver", parse: { id: String } },
       Developer: "desarrollador",
       ...(__DEV__ ? { Gallery: "dibujos/:visual?" } : {})
     }
@@ -158,6 +168,9 @@ export default function App() {
               component={ProjectScreen}
               options={{ title: "Proyecto", headerShown: false }}
             />
+            <Stack.Screen name="Studio" component={StudioScreen} options={{ title: "Estudio", headerShown: false }} />
+            <Stack.Screen name="Creation" component={CreationScreen} options={{ title: "Creación", headerShown: false }} />
+            <Stack.Screen name="CreationView" component={CreationViewScreen} options={{ title: "Ver", headerShown: false }} />
             <Stack.Screen
               name="Developer"
               component={DeveloperScreen}
