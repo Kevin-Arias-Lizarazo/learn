@@ -42,6 +42,7 @@ import {
 } from "@learn/shared";
 import { openDeveloper } from "./developer.js";
 import { openMaterial } from "./material.js";
+import { addNativeWindowRoutes, type NativeWindow } from "./native-window.js";
 import { addProjectRoutes, codeRoute } from "./projects.js";
 
 export interface BuildOptions {
@@ -58,6 +59,8 @@ export interface BuildOptions {
   developerKey?: string;
   /** Developer mode unlocked without a code, only for this run. */
   developerUnlocked?: boolean;
+  /** Opens the programs in a window of this computer; only for a server that is used from it. */
+  nativeWindow?: NativeWindow;
   /** Clock of the developer mode. */
   now?: () => Date;
 }
@@ -110,6 +113,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   progress.addRoutes(app);
   addProjectRoutes(app, progress, material);
+  if (options.nativeWindow) addNativeWindowRoutes(app, options.nativeWindow);
 
   app.get("/material", async () => material.state());
 

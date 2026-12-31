@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { createNativeWindow } from "./native-window.js";
 import { buildApp } from "./server.js";
 
 /**
@@ -39,6 +40,7 @@ if (await alreadyRunning()) {
     dbPath,
     webDir: join(import.meta.dirname, "web"),
     materialDir: join(dirname(dbPath), "material"),
+    nativeWindow: createNativeWindow({ script: join(import.meta.dirname, "window.ps1") }),
     // Written into the build by the packaging script.
     developerKey: process.env.LEARN_DEVELOPER_KEY,
     ...(materialUrl === "off" ? {} : { materialUrl })
