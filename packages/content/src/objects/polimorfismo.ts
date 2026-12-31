@@ -624,6 +624,57 @@ export const polimorfismo: Topic = {
             "asignacion",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "obj-polimorfismo-5-e4",
+          prompt: "Escribí las clases Cuadrado y Rectangulo. Las dos tienen area(): la primera recibe un lado; la segunda, base y altura.",
+          starter: [
+            "INICIO",
+            "  LEER n",
+            "  formas <- [NUEVO Cuadrado(n), NUEVO Rectangulo(n, 2)]",
+            "  PARA i <- 1 HASTA 2 HACER",
+            "    ESCRIBIR formas[i].area()",
+            "  FIN PARA",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "CONSTRUIR"],
+          tests: [
+            { inputs: ["3"], output: ["9", "6"] },
+            { inputs: ["5"], output: ["25", "10"] }
+          ],
+          solution: [
+            "CLASE Cuadrado",
+            "  lado",
+            "  CONSTRUIR(l)",
+            "    lado <- l",
+            "  FIN CONSTRUIR",
+            "  ACCION area()",
+            "    RETORNAR lado * lado",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Rectangulo",
+            "  base",
+            "  altura",
+            "  CONSTRUIR(b, a)",
+            "    base <- b",
+            "    altura <- a",
+            "  FIN CONSTRUIR",
+            "  ACCION area()",
+            "    RETORNAR base * altura",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER n",
+            "  formas <- [NUEVO Cuadrado(n), NUEVO Rectangulo(n, 2)]",
+            "  PARA i <- 1 HASTA 2 HACER",
+            "    ESCRIBIR formas[i].area()",
+            "  FIN PARA",
+            "FIN"
+          ],
+          explanation: "El bucle pide area() sin preguntar qué forma es. El error típico es ponerles nombres distintos a las acciones.",
+          concept: "polimorfismo",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "retornar", "listas", "posicion-lista", "expresiones-aritmeticas", "clase-molde", "instancia", "constructor"]
         }
       ]
     }

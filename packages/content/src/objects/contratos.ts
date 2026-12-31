@@ -597,6 +597,44 @@ export const contratos: Topic = {
             "asignacion",
             "retornar"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "obj-contratos-5-e4",
+          prompt: "Escribí la clase Efectivo, que cumple el contrato Pago: pagar(monto) devuelve monto menos 5 de descuento.",
+          starter: [
+            "CONTRATO Pago",
+            "  ACCION pagar(monto)",
+            "FIN CONTRATO",
+            "INICIO",
+            "  LEER monto",
+            "  p <- NUEVO Efectivo()",
+            "  ESCRIBIR p.pagar(monto)",
+            "FIN"
+          ],
+          mustUse: ["CUMPLE"],
+          tests: [
+            { inputs: ["100"], output: ["95"] },
+            { inputs: ["5"], output: ["0"] }
+          ],
+          solution: [
+            "CONTRATO Pago",
+            "  ACCION pagar(monto)",
+            "FIN CONTRATO",
+            "CLASE Efectivo CUMPLE Pago",
+            "  ACCION pagar(monto)",
+            "    RETORNAR monto - 5",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER monto",
+            "  p <- NUEVO Efectivo()",
+            "  ESCRIBIR p.pagar(monto)",
+            "FIN"
+          ],
+          explanation: "CUMPLE promete tener las acciones del contrato, con el mismo nombre. El error típico es confundirlo con HEREDA, que trae código ya hecho.",
+          concept: "cumplir-contrato",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "retornar", "expresiones-aritmeticas", "clase-molde", "instancia", "mensaje"]
         }
       ]
     }

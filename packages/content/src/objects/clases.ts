@@ -549,6 +549,30 @@ export const clases: Topic = {
           explanation: "Los corchetes eligen un objeto y el punto, uno de sus datos. El error típico es confundir la posición con el valor del dato.",
           concept: "lista-objetos",
           requires: ["posicion-lista"]
+        },
+        {
+          kind: "write_code",
+          id: "obj-clases-5-e4",
+          prompt: "Escribí la clase Planta, con altura en 0. Creá una en la variable rosa, leé un número, guardalo en su altura y mostrala.",
+          mustUse: ["CLASE", "NUEVO"],
+          tests: [
+            { inputs: ["12"], output: ["12"] },
+            { inputs: ["40"], output: ["40"] }
+          ],
+          solution: [
+            "CLASE Planta",
+            "  altura <- 0",
+            "FIN CLASE",
+            "INICIO",
+            "  rosa <- NUEVO Planta()",
+            "  LEER h",
+            "  rosa.altura <- h",
+            "  ESCRIBIR rosa.altura",
+            "FIN"
+          ],
+          explanation: "La clase es el molde, y NUEVO crea el objeto. El error típico es escribir Planta.altura, que le habla al molde y no a la rosa.",
+          concept: "clase-molde",
+          requires: ["mensaje", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "instancia"]
         }
       ]
     }

@@ -531,6 +531,41 @@ export const componerFunc: Topic = {
             "comparaciones",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "func-componer-5-e4",
+          prompt: "Escribí limpiar(n), que devuelve 0 si n es negativo y si no, n. Y escribí doble(n). Mostrá el doble del número limpio.",
+          starter: [
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR doble(limpiar(n))",
+            "FIN"
+          ],
+          mustUse: ["FUNCION"],
+          tests: [
+            { inputs: ["6"], output: ["12"] },
+            { inputs: ["-4"], output: ["0"] },
+            { inputs: ["0"], output: ["0"] }
+          ],
+          solution: [
+            "FUNCION limpiar(n)",
+            "  SI n < 0 ENTONCES",
+            "    RETORNAR 0",
+            "  FIN SI",
+            "  RETORNAR n",
+            "FIN FUNCION",
+            "FUNCION doble(n)",
+            "  RETORNAR n * 2",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR doble(limpiar(n))",
+            "FIN"
+          ],
+          explanation: "Cada función hace una sola cosa, y lo que sale de una entra en la otra. El error típico es olvidar el RETORNAR n del final.",
+          concept: "componer-funciones",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "condicion-si", "operadores-logicos", "funcion", "fin-funcion", "retornar", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

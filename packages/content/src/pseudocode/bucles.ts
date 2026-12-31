@@ -624,6 +624,27 @@ export const bucles: Topic = {
             "estructura-algoritmo",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-bucles-5-e5",
+          prompt: "Leé un número n. Mostrá los números del 1 al n, uno por línea.",
+          tests: [
+            { inputs: ["4"], output: ["1", "2", "3", "4"] },
+            { inputs: ["1"], output: ["1"] },
+            { inputs: ["6"], output: ["1", "2", "3", "4", "5", "6"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER n",
+            "  PARA i <- 1 HASTA n HACER",
+            "    ESCRIBIR i",
+            "  FIN PARA",
+            "FIN"
+          ],
+          explanation: "El bucle va de 1 hasta n, y en cada vuelta muestra por dónde va. El error típico es mostrar n en vez de i y repetir siempre el mismo número.",
+          concept: "para-bucle",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion"]
         }
       ]
     }

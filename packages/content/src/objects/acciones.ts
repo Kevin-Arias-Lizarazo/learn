@@ -606,6 +606,44 @@ export const acciones: Topic = {
             "retornar",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "obj-acciones-5-e4",
+          prompt: "Escribí la clase Termo: litros empieza en 1. La acción cargar(cuanto) suma litros y la acción cuanto() los devuelve.",
+          starter: [
+            "INICIO",
+            "  t <- NUEVO Termo()",
+            "  LEER agua",
+            "  t.cargar(agua)",
+            "  ESCRIBIR t.cuanto()",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "RETORNAR"],
+          tests: [
+            { inputs: ["2"], output: ["3"] },
+            { inputs: ["0"], output: ["1"] }
+          ],
+          solution: [
+            "CLASE Termo",
+            "  litros <- 1",
+            "  ACCION cargar(cuanto)",
+            "    litros <- litros + cuanto",
+            "  FIN ACCION",
+            "  ACCION cuanto()",
+            "    RETORNAR litros",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  t <- NUEVO Termo()",
+            "  LEER agua",
+            "  t.cargar(agua)",
+            "  ESCRIBIR t.cuanto()",
+            "FIN"
+          ],
+          explanation: "Una acción cambia el dato y la otra solo lo cuenta. El error típico es usar ESCRIBIR en cuanto(), que muestra pero no devuelve.",
+          concept: "accion-devuelve",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "retornar", "expresiones-aritmeticas", "clase-molde", "instancia", "mensaje"]
         }
       ]
     }

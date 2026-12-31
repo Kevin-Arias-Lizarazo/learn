@@ -546,6 +546,38 @@ export const pensar: Topic = {
             "longitud-lista",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "func-pensar-5-e5",
+          prompt: "Escribí la función totalGrandes(ventas), que suma solo las ventas mayores que 100. Sin bucles.",
+          starter: [
+            "INICIO",
+            "  LEER v",
+            "  ESCRIBIR totalGrandes([v, 50, 200])",
+            "  ESCRIBIR totalGrandes([10])",
+            "FIN"
+          ],
+          mustUse: ["FILTRAR", "REDUCIR"],
+          avoid: ["PARA", "MIENTRAS"],
+          tests: [
+            { inputs: ["300"], output: ["500", "0"] },
+            { inputs: ["100"], output: ["200", "0"] }
+          ],
+          solution: [
+            "FUNCION totalGrandes(ventas)",
+            "  grandes <- FILTRAR(ventas, (v) -> v > 100)",
+            "  RETORNAR REDUCIR(grandes, (t, v) -> t + v, 0)",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER v",
+            "  ESCRIBIR totalGrandes([v, 50, 200])",
+            "  ESCRIBIR totalGrandes([10])",
+            "FIN"
+          ],
+          explanation: "Filtrar y sumar son dos pasos separados. El error típico es no pensar en la lista sin grandes: arrancar en 0 ya lo resuelve.",
+          concept: "disenar-funcional",
+          requires: ["filtrar-lista", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "funcion", "fin-funcion", "retornar", "listas", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

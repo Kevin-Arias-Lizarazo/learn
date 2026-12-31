@@ -520,6 +520,40 @@ export const estructurado: Topic = {
             "comparaciones",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "para-estructurado-5-e4",
+          prompt: "Escribí la función precioFinal(precio, socio): si socio es \"sí\", devuelve la mitad; si no, el precio entero.",
+          starter: [
+            "INICIO",
+            "  LEER precio",
+            "  LEER socio",
+            "  ESCRIBIR precioFinal(precio, socio)",
+            "FIN"
+          ],
+          mustUse: ["FUNCION", "RETORNAR"],
+          tests: [
+            { inputs: ["80", "sí"], output: ["40"] },
+            { inputs: ["80", "no"], output: ["80"] },
+            { inputs: ["10", "sí"], output: ["5"] }
+          ],
+          solution: [
+            "FUNCION precioFinal(precio, socio)",
+            "  SI socio == \"sí\" ENTONCES",
+            "    RETORNAR precio / 2",
+            "  FIN SI",
+            "  RETORNAR precio",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER precio",
+            "  LEER socio",
+            "  ESCRIBIR precioFinal(precio, socio)",
+            "FIN"
+          ],
+          explanation: "La regla vive en una sola función, y el resto solo la llama. El error típico es escribir los parámetros en otro orden que la llamada.",
+          concept: "partir-en-funciones",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "condicion-si", "funcion", "fin-funcion", "retornar", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

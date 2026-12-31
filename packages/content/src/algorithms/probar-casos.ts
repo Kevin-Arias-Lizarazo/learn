@@ -490,6 +490,29 @@ export const probarCasos: Topic = {
             "condicion-si",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-casos-5-e4",
+          prompt: "Un ascensor aguanta hasta 300 kilos. Leé el peso y mostrá Sube o Demasiado peso. Pensá qué pasa justo en 300.",
+          tests: [
+            { inputs: ["250"], output: ["Sube"] },
+            { inputs: ["300"], output: ["Sube"] },
+            { inputs: ["301"], output: ["Demasiado peso"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER peso",
+            "  SI peso <= 300 ENTONCES",
+            "    ESCRIBIR \"Sube\"",
+            "  SI NO",
+            "    ESCRIBIR \"Demasiado peso\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          explanation: "\"Hasta 300\" incluye al 300, por eso va <=. El error típico es probar solo con 250 y 400, y no ver el borde.",
+          concept: "caso-borde",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "condicion-si", "comparaciones"]
         }
       ]
     }

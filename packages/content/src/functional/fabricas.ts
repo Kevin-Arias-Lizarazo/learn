@@ -533,6 +533,38 @@ export const fabricas: Topic = {
             "retornar",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "func-fabricas-5-e4",
+          prompt: "Escribí la función multiplicador(k), que devuelve una función que multiplica por k.",
+          starter: [
+            "INICIO",
+            "  LEER k",
+            "  f <- multiplicador(k)",
+            "  ESCRIBIR f(10)",
+            "  ESCRIBIR f(3)",
+            "FIN"
+          ],
+          mustUse: ["FUNCION"],
+          tests: [
+            { inputs: ["2"], output: ["20", "6"] },
+            { inputs: ["5"], output: ["50", "15"] }
+          ],
+          solution: [
+            "FUNCION multiplicador(k)",
+            "  RETORNAR (n) -> n * k",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER k",
+            "  f <- multiplicador(k)",
+            "  ESCRIBIR f(10)",
+            "  ESCRIBIR f(3)",
+            "FIN"
+          ],
+          explanation: "La función que sale recuerda el k con el que se fabricó. El error típico es devolver una cuenta ya hecha en vez de una función.",
+          concept: "clausura",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "funcion", "fin-funcion", "retornar", "expresiones-aritmeticas"]
         }
       ]
     }

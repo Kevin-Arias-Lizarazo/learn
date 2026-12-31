@@ -145,7 +145,7 @@ describe("pseudocódigo: estructura de la sección", () => {
         expect(card.text.trim().split(/\s+/).length, `${lesson.id}: ${card.title}`).toBeLessThanOrEqual(40);
       }
       expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.filter((e) => e.kind !== "write_code").length, lesson.id).toBeLessThanOrEqual(4);
       const wholeLesson = JSON.stringify(lesson);
       expect(wholeLesson, `${lesson.id} no muestra un ejemplo completo`).toMatch(/\bINICIO\b/);
       expect(wholeLesson, `${lesson.id} no muestra un ejemplo completo`).toMatch(/\bFIN\b/);

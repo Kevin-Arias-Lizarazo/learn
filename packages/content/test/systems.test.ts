@@ -30,6 +30,7 @@ function exerciseTexts(exercise: Exercise): string[] {
   }
   if (exercise.kind === "order_steps") texts.push(...exercise.steps);
   if (exercise.kind === "predict_output") texts.push(...exercise.code);
+  if (exercise.kind === "write_code") texts.push(...(exercise.starter ?? []), ...exercise.solution);
   return texts;
 }
 

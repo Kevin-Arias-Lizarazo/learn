@@ -476,6 +476,34 @@ export const reducir: Topic = {
             "listas",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "func-reducir-5-e4",
+          prompt: "Usá REDUCIR para multiplicar todos los números de la lista y mostrá el resultado.",
+          starter: [
+            "INICIO",
+            "  LEER x",
+            "  l <- [2, 3, x]",
+            "FIN"
+          ],
+          mustUse: ["REDUCIR"],
+          avoid: ["PARA", "MIENTRAS"],
+          tests: [
+            { inputs: ["4"], output: ["24"] },
+            { inputs: ["1"], output: ["6"] },
+            { inputs: ["0"], output: ["0"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER x",
+            "  l <- [2, 3, x]",
+            "  ESCRIBIR REDUCIR(l, (a, n) -> a * n, 1)",
+            "FIN"
+          ],
+          explanation: "Al multiplicar se arranca en 1, que no cambia nada. El error típico es arrancar en 0, y todo da 0.",
+          concept: "reducir",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "listas", "expresiones-aritmeticas"]
         }
       ]
     }

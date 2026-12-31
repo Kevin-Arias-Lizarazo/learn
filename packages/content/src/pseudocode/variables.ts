@@ -482,6 +482,25 @@ export const variables: Topic = {
             "total todavía no tiene valor cuando se ejecuta ESCRIBIR, así que el programa falla en esa línea. El error típico es mover la asignación después de la salida.",
           concept: "repaso-variables",
           requires: ["variables", "asignacion", "estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-variables-5-e8",
+          prompt: "Guardá 8 en la variable ancho y 3 en la variable alto. Después mostrá ancho y, en otra línea, alto.",
+          tests: [
+            { inputs: [], output: ["8", "3"] }
+          ],
+          solution: [
+            "INICIO",
+            "  ancho <- 8",
+            "  alto <- 3",
+            "  ESCRIBIR ancho",
+            "  ESCRIBIR alto",
+            "FIN"
+          ],
+          explanation: "La flecha guarda el valor en la variable, y ESCRIBIR muestra lo que hay adentro. El error típico es escribir \"ancho\" entre comillas, que muestra la palabra.",
+          concept: "asignacion",
+          requires: ["estructura-algoritmo", "escribir-salida"]
         }
       ]
     }

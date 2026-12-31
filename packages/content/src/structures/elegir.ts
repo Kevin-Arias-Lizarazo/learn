@@ -477,6 +477,36 @@ export const elegir: Topic = {
             "asignacion",
             "longitud-lista"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "estr-elegir-5-e5",
+          prompt: "Leé cuántos pedidos hay y después cada cliente. Atendé en orden, pero a cada cliente una sola vez. Mostrá a quién atendés.",
+          mustUse: ["COLA", "CONJUNTO"],
+          tests: [
+            { inputs: ["4", "Ana", "Leo", "Ana", "Eva"], output: ["Ana", "Leo", "Eva"] },
+            { inputs: ["2", "Leo", "Leo"], output: ["Leo"] }
+          ],
+          solution: [
+            "INICIO",
+            "  fila <- COLA()",
+            "  vistos <- CONJUNTO()",
+            "  LEER cantidad",
+            "  PARA i <- 1 HASTA cantidad HACER",
+            "    LEER nombre",
+            "    SI NO TIENE(vistos, nombre) ENTONCES",
+            "      AGREGAR(vistos, nombre)",
+            "      ENCOLAR(fila, nombre)",
+            "    FIN SI",
+            "  FIN PARA",
+            "  MIENTRAS NO VACIA(fila) HACER",
+            "    ESCRIBIR DESENCOLAR(fila)",
+            "  FIN MIENTRAS",
+            "FIN"
+          ],
+          explanation: "El conjunto recuerda a quién ya anotaste, y la cola cuida el orden. El error típico es usar solo el conjunto, que no promete ningún orden.",
+          concept: "combinar-estructuras",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "mientras-bucle", "para-bucle", "operadores-logicos"]
         }
       ]
     }

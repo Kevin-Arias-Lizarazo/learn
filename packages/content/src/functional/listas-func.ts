@@ -531,6 +531,34 @@ export const listasFunc: Topic = {
             "transformar-lista",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "func-listas-5-e4",
+          prompt: "Quedate con los precios menores que 100, sumale 10 de envío a cada uno y mostrá la lista. No uses bucles.",
+          starter: [
+            "INICIO",
+            "  LEER x",
+            "  precios <- [95, 300, x]",
+            "FIN"
+          ],
+          mustUse: ["FILTRAR", "TRANSFORMAR"],
+          avoid: ["PARA", "MIENTRAS"],
+          tests: [
+            { inputs: ["40"], output: ["[105, 50]"] },
+            { inputs: ["100"], output: ["[105]"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER x",
+            "  precios <- [95, 300, x]",
+            "  baratos <- FILTRAR(precios, (p) -> p < 100)",
+            "  ESCRIBIR TRANSFORMAR(baratos, (p) -> p + 10)",
+            "FIN"
+          ],
+          explanation: "Primero se filtra y después se suma. El error típico es sumar antes: el de 95 pasa a 105 y queda afuera.",
+          concept: "orden-pasos",
+          requires: ["transformar-lista", "filtrar-lista", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "listas", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

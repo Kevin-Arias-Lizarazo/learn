@@ -498,6 +498,37 @@ export const puras: Topic = {
           explanation: "La entrada y la salida quedan a la vista. El error típico es dejar el cambio de afuera y agregarle un RETORNAR.",
           concept: "hacer-pura",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "func-puras-5-e4",
+          prompt: "Escribí la función pura conPropina(cuenta, porcentaje), que devuelve la cuenta más ese porcentaje.",
+          starter: [
+            "INICIO",
+            "  LEER cuenta",
+            "  LEER porcentaje",
+            "  ESCRIBIR conPropina(cuenta, porcentaje)",
+            "FIN"
+          ],
+          mustUse: ["FUNCION", "RETORNAR"],
+          tests: [
+            { inputs: ["200", "10"], output: ["220"] },
+            { inputs: ["100", "0"], output: ["100"] },
+            { inputs: ["50", "20"], output: ["60"] }
+          ],
+          solution: [
+            "FUNCION conPropina(cuenta, porcentaje)",
+            "  RETORNAR cuenta + cuenta * porcentaje / 100",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER cuenta",
+            "  LEER porcentaje",
+            "  ESCRIBIR conPropina(cuenta, porcentaje)",
+            "FIN"
+          ],
+          explanation: "Todo lo que usa le llega por parámetro, y solo devuelve. El error típico es leer el porcentaje adentro: ya no sería pura.",
+          concept: "hacer-pura",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "funcion", "fin-funcion", "retornar", "expresiones-aritmeticas"]
         }
       ]
     }

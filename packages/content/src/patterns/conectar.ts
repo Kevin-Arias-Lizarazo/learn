@@ -513,6 +513,52 @@ export const patConectar: Topic = {
           explanation: "Ofrece una entrada simple. El error típico es usar los dos nombres como si fueran lo mismo.",
           concept: "adaptador-o-fachada",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "pat-conectar-5-e4",
+          prompt: "Viejo guarda en gramos con guardarGramos(g). Escribí Adaptador, que recibe uno y ofrece guardar(kilos), pasándolos a gramos.",
+          starter: [
+            "CLASE Viejo",
+            "  ACCION guardarGramos(g)",
+            "    RETORNAR g + \" gramos\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER k",
+            "  a <- NUEVO Adaptador(NUEVO Viejo())",
+            "  ESCRIBIR a.guardar(k)",
+            "FIN"
+          ],
+          mustUse: ["CONSTRUIR"],
+          tests: [
+            { inputs: ["2"], output: ["2000 gramos"] },
+            { inputs: ["5"], output: ["5000 gramos"] }
+          ],
+          solution: [
+            "CLASE Viejo",
+            "  ACCION guardarGramos(g)",
+            "    RETORNAR g + \" gramos\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Adaptador",
+            "  viejo",
+            "  CONSTRUIR(v)",
+            "    viejo <- v",
+            "  FIN CONSTRUIR",
+            "  ACCION guardar(kilos)",
+            "    RETORNAR viejo.guardarGramos(kilos * 1000)",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER k",
+            "  a <- NUEVO Adaptador(NUEVO Viejo())",
+            "  ESCRIBIR a.guardar(k)",
+            "FIN"
+          ],
+          explanation: "Hacia afuera habla en kilos, y por dentro traduce. El error típico es cambiar la clase Viejo, que puede no ser tuya.",
+          concept: "adaptador-codigo",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "retornar", "parentesis-precedencia", "expresiones-aritmeticas", "clase-molde", "instancia", "constructor", "mensaje"]
         }
       ]
     }

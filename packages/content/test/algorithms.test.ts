@@ -215,7 +215,7 @@ describe("bases de algoritmos: estructura de la sección", () => {
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
       expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.filter((e) => e.kind !== "write_code").length, lesson.id).toBeLessThanOrEqual(4);
       for (const card of lesson.cards!) {
         expect(card.teaches.length, `${lesson.id}: ${card.title}`).toBeGreaterThan(0);
         expect(card.visual, `${lesson.id}: ${card.title}`).toBeDefined();
@@ -555,7 +555,8 @@ describe("bases de algoritmos: estructura de la sección", () => {
       "fill_blank",
       "mc",
       "order_steps",
-      "predict_output"
+      "predict_output",
+      "write_code"
     ]);
     const counts = Object.fromEntries(
       ["mc", "fill_blank", "order_steps", "predict_output"].map((kind) => [

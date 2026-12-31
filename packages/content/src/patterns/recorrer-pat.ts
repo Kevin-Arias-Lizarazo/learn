@@ -619,6 +619,66 @@ export const patRecorrer: Topic = {
           explanation: "Pasa de uno a otro hasta que alguien responde. El error típico es preguntarles a todos y quedarse con varias respuestas.",
           concept: "elegir-recorrido",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "pat-recorrer-5-e4",
+          prompt: "Archivo ya está. Escribí la clase Carpeta: recibe una lista de cosas y su peso() es la suma del peso() de cada una.",
+          starter: [
+            "CLASE Archivo",
+            "  kb",
+            "  CONSTRUIR(k)",
+            "    kb <- k",
+            "  FIN CONSTRUIR",
+            "  ACCION peso()",
+            "    RETORNAR kb",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER k",
+            "  a <- NUEVO Archivo(k)",
+            "  c <- NUEVO Carpeta([NUEVO Carpeta([a, a]), a])",
+            "  ESCRIBIR c.peso()",
+            "FIN"
+          ],
+          mustUse: ["CONSTRUIR"],
+          tests: [
+            { inputs: ["3"], output: ["9"] },
+            { inputs: ["10"], output: ["30"] }
+          ],
+          solution: [
+            "CLASE Archivo",
+            "  kb",
+            "  CONSTRUIR(k)",
+            "    kb <- k",
+            "  FIN CONSTRUIR",
+            "  ACCION peso()",
+            "    RETORNAR kb",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Carpeta",
+            "  cosas",
+            "  CONSTRUIR(c)",
+            "    cosas <- c",
+            "  FIN CONSTRUIR",
+            "  ACCION peso()",
+            "    t <- 0",
+            "    PARA i <- 1 HASTA LONGITUD(cosas) HACER",
+            "      t <- t + cosas[i].peso()",
+            "    FIN PARA",
+            "    RETORNAR t",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER k",
+            "  a <- NUEVO Archivo(k)",
+            "  c <- NUEVO Carpeta([NUEVO Carpeta([a, a]), a])",
+            "  ESCRIBIR c.peso()",
+            "FIN"
+          ],
+          explanation: "Una carpeta trata igual a un archivo y a otra carpeta. El error típico es contar cosas en vez de sumar sus pesos.",
+          concept: "compuesto",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "retornar", "listas", "posicion-lista", "longitud-lista", "expresiones-aritmeticas", "objeto", "clase-molde", "instancia", "constructor", "mensaje"]
         }
       ]
     }

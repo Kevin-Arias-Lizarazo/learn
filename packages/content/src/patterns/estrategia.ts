@@ -604,6 +604,65 @@ export const patEstrategia: Topic = {
           explanation: "Cada forma vive en su clase. El error típico es creer que ordenar siempre achica el código.",
           concept: "estrategia-cuando",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "pat-estrategia-5-e4",
+          prompt: "Escribí dos estrategias de precio, Normal y Mitad, con la acción cobrar(p). La caja ya usa la que le den.",
+          starter: [
+            "CLASE Caja",
+            "  regla",
+            "  CONSTRUIR(r)",
+            "    regla <- r",
+            "  FIN CONSTRUIR",
+            "  ACCION total(p)",
+            "    RETORNAR regla.cobrar(p)",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER p",
+            "  a <- NUEVO Caja(NUEVO Normal())",
+            "  b <- NUEVO Caja(NUEVO Mitad())",
+            "  ESCRIBIR a.total(p)",
+            "  ESCRIBIR b.total(p)",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "ACCION"],
+          tests: [
+            { inputs: ["80"], output: ["80", "40"] },
+            { inputs: ["10"], output: ["10", "5"] }
+          ],
+          solution: [
+            "CLASE Normal",
+            "  ACCION cobrar(p)",
+            "    RETORNAR p",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Mitad",
+            "  ACCION cobrar(p)",
+            "    RETORNAR p / 2",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Caja",
+            "  regla",
+            "  CONSTRUIR(r)",
+            "    regla <- r",
+            "  FIN CONSTRUIR",
+            "  ACCION total(p)",
+            "    RETORNAR regla.cobrar(p)",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER p",
+            "  a <- NUEVO Caja(NUEVO Normal())",
+            "  b <- NUEVO Caja(NUEVO Mitad())",
+            "  ESCRIBIR a.total(p)",
+            "  ESCRIBIR b.total(p)",
+            "FIN"
+          ],
+          explanation: "Las dos responden al mismo pedido, por eso la caja no cambia. El error típico es darles nombres distintos a las acciones.",
+          concept: "estrategia-codigo",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "retornar", "expresiones-aritmeticas", "clase-molde", "instancia", "constructor", "mensaje"]
         }
       ]
     }

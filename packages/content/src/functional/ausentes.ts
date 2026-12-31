@@ -563,6 +563,43 @@ export const ausentes: Topic = {
           explanation: "La decisión está en un solo lugar. El error típico es creer que los errores desaparecen: solo quedan ordenados.",
           concept: "encadenar-fallos",
           requires: ["condicion-si"]
+        },
+        {
+          kind: "write_code",
+          id: "func-ausentes-5-e4",
+          prompt: "Escribí la función dividir(a, b): si b es 0 devuelve [\"error\", \"no se puede\"]; si no, [\"ok\", a / b].",
+          starter: [
+            "INICIO",
+            "  LEER a",
+            "  LEER b",
+            "  r <- dividir(a, b)",
+            "  ESCRIBIR r[1]",
+            "  ESCRIBIR r[2]",
+            "FIN"
+          ],
+          mustUse: ["FUNCION"],
+          tests: [
+            { inputs: ["10", "2"], output: ["ok", "5"] },
+            { inputs: ["8", "0"], output: ["error", "no se puede"] }
+          ],
+          solution: [
+            "FUNCION dividir(a, b)",
+            "  SI b == 0 ENTONCES",
+            "    RETORNAR [\"error\", \"no se puede\"]",
+            "  FIN SI",
+            "  RETORNAR [\"ok\", a / b]",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER a",
+            "  LEER b",
+            "  r <- dividir(a, b)",
+            "  ESCRIBIR r[1]",
+            "  ESCRIBIR r[2]",
+            "FIN"
+          ],
+          explanation: "Quien llama siempre recibe una respuesta con la misma forma. El error típico es dividir primero y preguntar después.",
+          concept: "resultado-o-error",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "funcion", "fin-funcion", "retornar", "listas", "posicion-lista", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

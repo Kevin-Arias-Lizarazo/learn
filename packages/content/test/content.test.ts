@@ -108,7 +108,7 @@ describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
     expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
-    expect(CONTENT_VERSION).toBe("0.13.0");
+    expect(CONTENT_VERSION).toBe("0.14.0");
   });
 
   it("puts each section after the ones it needs", () => {
@@ -255,6 +255,20 @@ describe("seed content", () => {
     expect([...allKinds].sort()).toEqual([...EXERCISE_KINDS].sort());
   });
 
+  it("asks to write a program at the end of the topics with code, once per topic", () => {
+    const written = (id: string) =>
+      LEARN_PATH.stages.find((s) => s.id === id)!.topics.map((topic) =>
+        topic.lessons.map((lesson) => lesson.exercises.findIndex((e) => e.kind === "write_code")).join()
+      );
+    const total = { pseudocode: 10, algorithms: 10, structures: 9, paradigms: 3, objects: 10, functional: 10, patterns: 9 };
+    for (const [name, count] of Object.entries(total)) {
+      const topics = written(`stage-${name}`).filter((places) => places !== "-1,-1,-1,-1,-1");
+      expect(topics, name).toHaveLength(count);
+      // Only in the last phase, after its other exercises.
+      for (const places of topics) expect(places, name).toMatch(/^-1,-1,-1,-1,[34]$/);
+    }
+  });
+
   it("every exercise has a unique id across the whole path", () => {
     const ids = pathLessons(LEARN_PATH).flatMap((lesson) => lesson.exercises.map((e) => e.id));
     expect(new Set(ids).size).toBe(ids.length);
@@ -292,7 +306,7 @@ describe("seed content", () => {
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
       expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.filter((e) => e.kind !== "write_code").length, lesson.id).toBeLessThanOrEqual(4);
       expect(LESSON_SOUNDSCAPES).toContain(lesson.soundscape);
       for (const card of lesson.cards!) {
         expect(card.title.trim().length).toBeGreaterThan(0);
@@ -317,7 +331,7 @@ describe("seed content", () => {
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
       expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.filter((e) => e.kind !== "write_code").length, lesson.id).toBeLessThanOrEqual(4);
       expect(LESSON_SOUNDSCAPES).toContain(lesson.soundscape);
       for (const card of lesson.cards!) {
         expect(card.title.trim().length).toBeGreaterThan(0);
@@ -342,7 +356,7 @@ describe("seed content", () => {
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
       expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.filter((e) => e.kind !== "write_code").length, lesson.id).toBeLessThanOrEqual(4);
       expect(LESSON_SOUNDSCAPES).toContain(lesson.soundscape);
       for (const card of lesson.cards!) {
         expect(card.title.trim().length).toBeGreaterThan(0);
@@ -363,7 +377,7 @@ describe("seed content", () => {
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
       expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.filter((e) => e.kind !== "write_code").length, lesson.id).toBeLessThanOrEqual(4);
       expect(LESSON_SOUNDSCAPES).toContain(lesson.soundscape);
       for (const card of lesson.cards!) {
         expect(card.title.trim().length).toBeGreaterThan(0);

@@ -645,6 +645,37 @@ export const buscarLineal: Topic = {
             "busqueda-lineal",
             "recorrido-lista"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-lineal-5-e4",
+          prompt: "Leé un nombre y mostrá en qué posición de la lista está. Si no está, mostrá 0.",
+          starter: [
+            "INICIO",
+            "  fila <- [\"Ana\", \"Leo\", \"Eva\", \"Tomi\"]",
+            "FIN"
+          ],
+          tests: [
+            { inputs: ["Eva"], output: ["3"] },
+            { inputs: ["Ana"], output: ["1"] },
+            { inputs: ["Luz"], output: ["0"] }
+          ],
+          solution: [
+            "INICIO",
+            "  fila <- [\"Ana\", \"Leo\", \"Eva\", \"Tomi\"]",
+            "  LEER buscado",
+            "  pos <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(fila) HACER",
+            "    SI fila[i] == buscado ENTONCES",
+            "      pos <- i",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          explanation: "pos arranca en 0 y solo cambia si aparece el nombre. El error típico es mostrar 0 adentro del bucle cada vez que uno no coincide.",
+          concept: "busqueda-lineal",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "para-bucle", "listas", "posicion-lista", "longitud-lista", "comparaciones"]
         }
       ]
     }

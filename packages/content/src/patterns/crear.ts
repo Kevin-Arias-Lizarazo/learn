@@ -687,6 +687,59 @@ export const patCrear: Topic = {
           explanation: "Hay una sola lista con dos dueños. El error típico es creer que copiar el objeto copia todo lo que tiene adentro.",
           concept: "copiar-objeto",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "pat-crear-5-e4",
+          prompt: "Las clases ya están. Escribí la función fabricar(tipo): si es \"mar\" devuelve un Barco nuevo; si no, un Camion nuevo.",
+          starter: [
+            "CLASE Barco",
+            "  ACCION ir()",
+            "    RETORNAR \"navega\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Camion",
+            "  ACCION ir()",
+            "    RETORNAR \"rueda\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER tipo",
+            "  t <- fabricar(tipo)",
+            "  ESCRIBIR t.ir()",
+            "FIN"
+          ],
+          mustUse: ["FUNCION", "NUEVO"],
+          tests: [
+            { inputs: ["mar"], output: ["navega"] },
+            { inputs: ["ruta"], output: ["rueda"] }
+          ],
+          solution: [
+            "CLASE Barco",
+            "  ACCION ir()",
+            "    RETORNAR \"navega\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Camion",
+            "  ACCION ir()",
+            "    RETORNAR \"rueda\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "FUNCION fabricar(tipo)",
+            "  SI tipo == \"mar\" ENTONCES",
+            "    RETORNAR NUEVO Barco()",
+            "  FIN SI",
+            "  RETORNAR NUEVO Camion()",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER tipo",
+            "  t <- fabricar(tipo)",
+            "  ESCRIBIR t.ir()",
+            "FIN"
+          ],
+          explanation: "La decisión de qué crear queda en un solo lugar. El error típico es devolver \"Barco\", que es un texto y no sabe ir().",
+          concept: "fabrica-elige",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "funcion", "fin-funcion", "retornar", "comparaciones", "clase-molde", "instancia", "mensaje"]
         }
       ]
     }

@@ -536,6 +536,26 @@ export const operadores: Topic = {
             "operadores-logicos",
             "parentesis-precedencia"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-operadores-5-e6",
+          prompt: "Leé el precio de una entrada y después cuántas se compran. Mostrá el total sumando 10 de envío.",
+          tests: [
+            { inputs: ["50", "2"], output: ["110"] },
+            { inputs: ["30", "4"], output: ["130"] },
+            { inputs: ["7", "1"], output: ["17"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER precio",
+            "  LEER cantidad",
+            "  ESCRIBIR precio * cantidad + 10",
+            "FIN"
+          ],
+          explanation: "Primero se multiplica y después se suma el envío, una sola vez. El error típico es agrupar la cantidad con el envío y multiplicar de más.",
+          concept: "expresiones-aritmeticas",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada"]
         }
       ]
     }

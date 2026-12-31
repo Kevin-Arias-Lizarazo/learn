@@ -493,6 +493,64 @@ export const patCombinar: Topic = {
             "retornar",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "pat-combinar-5-e5",
+          prompt: "Escribí la clase Pedido: recibe una regla y un oyente. cerrar(p) aplica la regla con aplicar(p) y le pasa el resultado a enterarse.",
+          starter: [
+            "CLASE Promo",
+            "  ACCION aplicar(p)",
+            "    RETORNAR p - 10",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Cocina",
+            "  ACCION enterarse(t)",
+            "    ESCRIBIR \"cobrar \", t",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER p",
+            "  x <- NUEVO Pedido(NUEVO Promo(), NUEVO Cocina())",
+            "  x.cerrar(p)",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "CONSTRUIR"],
+          tests: [
+            { inputs: ["100"], output: ["cobrar 90"] },
+            { inputs: ["25"], output: ["cobrar 15"] }
+          ],
+          solution: [
+            "CLASE Promo",
+            "  ACCION aplicar(p)",
+            "    RETORNAR p - 10",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Cocina",
+            "  ACCION enterarse(t)",
+            "    ESCRIBIR \"cobrar \", t",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Pedido",
+            "  regla",
+            "  oyente",
+            "  CONSTRUIR(r, o)",
+            "    regla <- r",
+            "    oyente <- o",
+            "  FIN CONSTRUIR",
+            "  ACCION cerrar(p)",
+            "    oyente.enterarse(regla.aplicar(p))",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER p",
+            "  x <- NUEVO Pedido(NUEVO Promo(), NUEVO Cocina())",
+            "  x.cerrar(p)",
+            "FIN"
+          ],
+          explanation: "El pedido no sabe qué promo es ni quién escucha. El error típico es calcular el descuento adentro de Pedido.",
+          concept: "combinar-patrones",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "retornar", "expresiones-aritmeticas", "clase-molde", "instancia", "constructor", "mensaje"]
         }
       ]
     }

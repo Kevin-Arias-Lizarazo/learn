@@ -626,6 +626,38 @@ export const recorrerLista: Topic = {
             "recorrido-lista",
             "sumar-lista"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-recorrer-5-e4",
+          prompt: "La primera temperatura se lee y las otras ya están. Mostrá la más alta de la lista.",
+          starter: [
+            "INICIO",
+            "  LEER x",
+            "  temp <- [x, 21, 34, 19]",
+            "FIN"
+          ],
+          tests: [
+            { inputs: ["15"], output: ["34"] },
+            { inputs: ["40"], output: ["40"] },
+            { inputs: ["34"], output: ["34"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER x",
+            "  temp <- [x, 21, 34, 19]",
+            "  mayor <- temp[1]",
+            "  PARA i <- 2 HASTA LONGITUD(temp) HACER",
+            "    SI temp[i] > mayor ENTONCES",
+            "      mayor <- temp[i]",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR mayor",
+            "FIN"
+          ],
+          explanation: "Se arranca con la primera y se cambia cada vez que aparece una mayor. El error típico es mostrar adentro del bucle, que imprime varias.",
+          concept: "maximo-lista",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "para-bucle", "listas", "posicion-lista", "longitud-lista", "comparaciones"]
         }
       ]
     }

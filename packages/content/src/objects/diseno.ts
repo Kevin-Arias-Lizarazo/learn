@@ -632,6 +632,49 @@ export const diseno: Topic = {
             "asignacion",
             "retornar"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "obj-diseno-5-e5",
+          prompt: "Escribí la clase Cine con lugares privados, que recibe al construirse. vender() resta uno y devuelve Vendida, o devuelve Agotada si no quedan.",
+          starter: [
+            "INICIO",
+            "  LEER lugares",
+            "  c <- NUEVO Cine(lugares)",
+            "  ESCRIBIR c.vender()",
+            "  ESCRIBIR c.vender()",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "PRIVADO"],
+          tests: [
+            { inputs: ["1"], output: ["Vendida", "Agotada"] },
+            { inputs: ["2"], output: ["Vendida", "Vendida"] },
+            { inputs: ["0"], output: ["Agotada", "Agotada"] }
+          ],
+          solution: [
+            "CLASE Cine",
+            "  PRIVADO libres",
+            "  CONSTRUIR(l)",
+            "    libres <- l",
+            "  FIN CONSTRUIR",
+            "  ACCION vender()",
+            "    SI libres == 0 ENTONCES",
+            "      RETORNAR \"Agotada\"",
+            "    FIN SI",
+            "    libres <- libres - 1",
+            "    RETORNAR \"Vendida\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER lugares",
+            "  c <- NUEVO Cine(lugares)",
+            "  ESCRIBIR c.vender()",
+            "  ESCRIBIR c.vender()",
+            "FIN"
+          ],
+          explanation: "El cine cuida sus lugares y contesta qué pasó. El error típico es restar antes de preguntar y vender un lugar que no existe.",
+          concept: "disenar-clases",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "retornar", "comparaciones", "expresiones-aritmeticas", "clase-molde", "instancia", "constructor", "mensaje"]
         }
       ]
     }

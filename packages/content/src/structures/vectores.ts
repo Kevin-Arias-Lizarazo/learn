@@ -483,6 +483,37 @@ export const vectores: Topic = {
           explanation: "Por cada una de las 6 filas se miran 5 columnas. El error típico es sumar 6 y 5 en vez de multiplicar.",
           concept: "recorrer-matriz",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "estr-vectores-5-e4",
+          prompt: "La tabla tiene las ventas de 2 locales en 3 días; la última se lee. Leé después el número de un local y mostrá cuánto vendió en total.",
+          starter: [
+            "INICIO",
+            "  LEER ultima",
+            "  ventas <- [[5, 7, 2], [4, 4, ultima]]",
+            "FIN"
+          ],
+          tests: [
+            { inputs: ["9", "1"], output: ["14"] },
+            { inputs: ["9", "2"], output: ["17"] },
+            { inputs: ["20", "2"], output: ["28"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER ultima",
+            "  ventas <- [[5, 7, 2], [4, 4, ultima]]",
+            "  LEER local",
+            "  total <- 0",
+            "  PARA d <- 1 HASTA 3 HACER",
+            "    total <- total + ventas[local][d]",
+            "  FIN PARA",
+            "  ESCRIBIR total",
+            "FIN"
+          ],
+          explanation: "La primera posición elige la fila y la segunda, el día. El error típico es escribirlas al revés y salirse de la tabla.",
+          concept: "recorrer-matriz",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "listas", "posicion-lista", "expresiones-aritmeticas"]
         }
       ]
     }

@@ -528,6 +528,44 @@ export const recursionFunc: Topic = {
             "comparaciones",
             "posicion-lista"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "func-recursion-5-e4",
+          prompt: "Escribí la función grandes(l), que devuelve cuántos números de la lista son mayores que 10. Hacelo con recursión: mirá el primero y seguí con el resto.",
+          starter: [
+            "INICIO",
+            "  LEER a",
+            "  ESCRIBIR grandes([a, 5, 30])",
+            "  ESCRIBIR grandes([])",
+            "FIN"
+          ],
+          mustUse: ["PRIMERO", "RESTO"],
+          avoid: ["PARA", "MIENTRAS", "FILTRAR", "REDUCIR"],
+          tests: [
+            { inputs: ["20"], output: ["2", "0"] },
+            { inputs: ["1"], output: ["1", "0"] },
+            { inputs: ["10"], output: ["1", "0"] }
+          ],
+          solution: [
+            "FUNCION grandes(l)",
+            "  SI LONGITUD(l) == 0 ENTONCES",
+            "    RETORNAR 0",
+            "  FIN SI",
+            "  SI PRIMERO(l) > 10 ENTONCES",
+            "    RETORNAR 1 + grandes(RESTO(l))",
+            "  FIN SI",
+            "  RETORNAR grandes(RESTO(l))",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER a",
+            "  ESCRIBIR grandes([a, 5, 30])",
+            "  ESCRIBIR grandes([])",
+            "FIN"
+          ],
+          explanation: "Se resuelve el primero y se le pide lo demás a la misma función, hasta que la lista queda vacía. El error típico es olvidar el caso de la lista vacía y pedir su primero.",
+          concept: "recursion-lista",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "condicion-si", "funcion", "fin-funcion", "retornar", "listas", "longitud-lista", "recursion", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

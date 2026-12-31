@@ -711,6 +711,35 @@ export const funciones: Topic = {
             "estructura-algoritmo",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-funciones-5-e5",
+          prompt: "Escribí la función triple(n), que devuelve n multiplicado por 3. El programa principal ya la usa.",
+          starter: [
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR triple(n)",
+            "FIN"
+          ],
+          mustUse: ["FUNCION", "RETORNAR"],
+          tests: [
+            { inputs: ["4"], output: ["12"] },
+            { inputs: ["0"], output: ["0"] },
+            { inputs: ["10"], output: ["30"] }
+          ],
+          solution: [
+            "FUNCION triple(n)",
+            "  RETORNAR n * 3",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR triple(n)",
+            "FIN"
+          ],
+          explanation: "RETORNAR devuelve el resultado a quien llamó. El error típico es usar ESCRIBIR adentro: lo muestra, pero no devuelve nada.",
+          concept: "funcion",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "fin-funcion", "retornar", "expresiones-aritmeticas"]
         }
       ]
     }

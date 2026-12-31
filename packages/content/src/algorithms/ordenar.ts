@@ -626,6 +626,32 @@ export const ordenar: Topic = {
             "Un caso con repetidos explora otra situación normal del ordenamiento y suele revelar errores. El error típico es probar solo valores distintos y dar el algoritmo por bueno.",
           concept: "uso-orden",
           requires: ["caso-normal", "caso-borde", "ordenar-lista", "listas"]
+        },
+        {
+          kind: "write_code",
+          id: "algo-ordenar-5-e4",
+          prompt: "Leé dos números y mostralos de menor a mayor, uno por línea. Si están al revés, intercambialos con una variable auxiliar.",
+          tests: [
+            { inputs: ["9", "4"], output: ["4", "9"] },
+            { inputs: ["2", "6"], output: ["2", "6"] },
+            { inputs: ["5", "5"], output: ["5", "5"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER a",
+            "  LEER b",
+            "  SI a > b ENTONCES",
+            "    aux <- a",
+            "    a <- b",
+            "    b <- aux",
+            "  FIN SI",
+            "  ESCRIBIR a",
+            "  ESCRIBIR b",
+            "FIN"
+          ],
+          explanation: "aux guarda el primer valor antes de pisarlo. El error típico es hacer a <- b y b <- a, y quedarse con dos números iguales.",
+          concept: "variables-auxiliares",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "comparaciones"]
         }
       ]
     }

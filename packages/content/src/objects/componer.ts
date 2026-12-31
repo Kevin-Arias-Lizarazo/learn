@@ -674,6 +674,60 @@ export const componer: Topic = {
           explanation: "Se reemplaza una pieza y el personaje sigue siendo el mismo. El error típico es hacer una clase por cada combinación.",
           concept: "composicion-flexible",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "obj-componer-5-e4",
+          prompt: "La clase Motor ya está. Escribí la clase Auto, que recibe un motor al construirse y tiene la acción arrancar(), que devuelve lo que diga su motor.",
+          starter: [
+            "CLASE Motor",
+            "  ruido",
+            "  CONSTRUIR(r)",
+            "    ruido <- r",
+            "  FIN CONSTRUIR",
+            "  ACCION encender()",
+            "    RETORNAR ruido",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER ruido",
+            "  a <- NUEVO Auto(NUEVO Motor(ruido))",
+            "  ESCRIBIR a.arrancar()",
+            "FIN"
+          ],
+          mustUse: ["CONSTRUIR"],
+          tests: [
+            { inputs: ["brum"], output: ["brum"] },
+            { inputs: ["zzz"], output: ["zzz"] }
+          ],
+          solution: [
+            "CLASE Motor",
+            "  ruido",
+            "  CONSTRUIR(r)",
+            "    ruido <- r",
+            "  FIN CONSTRUIR",
+            "  ACCION encender()",
+            "    RETORNAR ruido",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Auto",
+            "  motor",
+            "  CONSTRUIR(m)",
+            "    motor <- m",
+            "  FIN CONSTRUIR",
+            "  ACCION arrancar()",
+            "    RETORNAR motor.encender()",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER ruido",
+            "  a <- NUEVO Auto(NUEVO Motor(ruido))",
+            "  ESCRIBIR a.arrancar()",
+            "FIN"
+          ],
+          explanation: "El auto guarda su motor y le pasa el pedido. El error típico es escribir el ruido en Auto: si cambia el motor, el auto no se entera.",
+          concept: "delegar",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "retornar", "objeto", "clase-molde", "instancia", "constructor", "mensaje"]
         }
       ]
     }

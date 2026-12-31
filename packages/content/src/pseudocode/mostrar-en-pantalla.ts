@@ -400,6 +400,23 @@ export const mostrarEnPantalla: Topic = {
             "El algoritmo abre con INICIO, muestra el texto entre comillas y cierra con FIN. El error típico es poner FIN antes de la salida o no cerrar las comillas.",
           concept: "repaso-pantalla",
           requires: ["estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-mostrar-en-pantalla-5-e7",
+          prompt: "Escribí un programa que muestre el texto Turno y, en la línea de abajo, el número 25.",
+          tests: [
+            { inputs: [], output: ["Turno", "25"] }
+          ],
+          solution: [
+            "INICIO",
+            "  ESCRIBIR \"Turno\"",
+            "  ESCRIBIR 25",
+            "FIN"
+          ],
+          explanation: "El texto va entre comillas y el número va solo. El error típico es escribir Turno sin comillas: el programa lo toma como una variable.",
+          concept: "escribir-salida",
+          requires: ["estructura-algoritmo"]
         }
       ]
     }

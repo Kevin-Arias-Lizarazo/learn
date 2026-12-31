@@ -707,6 +707,30 @@ export const condicionales: Topic = {
             "comparaciones",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-condicionales-5-e5",
+          prompt: "Leé una edad. Si es 18 o más, mostrá Pasa. Si no, mostrá Espera.",
+          mustUse: ["SI"],
+          tests: [
+            { inputs: ["20"], output: ["Pasa"] },
+            { inputs: ["18"], output: ["Pasa"] },
+            { inputs: ["17"], output: ["Espera"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER edad",
+            "  SI edad >= 18 ENTONCES",
+            "    ESCRIBIR \"Pasa\"",
+            "  SI NO",
+            "    ESCRIBIR \"Espera\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          explanation: "Con >= el 18 también pasa. El error típico es usar > y dejar afuera justo a quien tiene 18.",
+          concept: "condicion-si",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "comparaciones"]
         }
       ]
     }

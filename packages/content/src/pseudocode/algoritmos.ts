@@ -448,6 +448,23 @@ export const algoritmos: Topic = {
             "Después de FIN el algoritmo ya terminó, así que ESCRIBIR Chau queda fuera de lugar. El error típico es agregar líneas debajo del cierre sin darse cuenta.",
           concept: "repaso-algoritmos",
           requires: ["estructura-algoritmo", "escribir-salida"]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-algoritmos-5-e8",
+          prompt: "Escribí un programa que muestre primero Hola y, en otra línea, Chau.",
+          tests: [
+            { inputs: [], output: ["Hola", "Chau"] }
+          ],
+          solution: [
+            "INICIO",
+            "  ESCRIBIR \"Hola\"",
+            "  ESCRIBIR \"Chau\"",
+            "FIN"
+          ],
+          explanation: "Cada ESCRIBIR muestra una línea, y todo va entre INICIO y FIN. El error típico es olvidarse las comillas del texto.",
+          concept: "estructura-algoritmo",
+          requires: ["escribir-salida"]
         }
       ]
     }

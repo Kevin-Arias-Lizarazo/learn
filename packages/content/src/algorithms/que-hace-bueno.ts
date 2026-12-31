@@ -505,6 +505,29 @@ export const queHaceBueno: Topic = {
             "expresiones-aritmeticas",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-bueno-5-e4",
+          prompt: "Leé un número y mostrá Par o Impar. Tiene que andar también con el 0.",
+          tests: [
+            { inputs: ["7"], output: ["Impar"] },
+            { inputs: ["10"], output: ["Par"] },
+            { inputs: ["0"], output: ["Par"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER n",
+            "  SI n MOD 2 == 0 ENTONCES",
+            "    ESCRIBIR \"Par\"",
+            "  SI NO",
+            "    ESCRIBIR \"Impar\"",
+            "  FIN SI",
+            "FIN"
+          ],
+          explanation: "MOD 2 da el resto de dividir por 2, y en los pares es 0. El error típico es tratar el 0 aparte, cuando la misma cuenta ya lo resuelve.",
+          concept: "algoritmo-correcto",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "condicion-si", "operador-mod", "comparaciones"]
         }
       ]
     }

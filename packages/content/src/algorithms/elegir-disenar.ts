@@ -565,6 +565,38 @@ export const elegirDisenar: Topic = {
             "caso-base",
             "caso-recursivo"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-elegir-5-e4",
+          prompt: "Leé un presupuesto. Mostrá el precio más alto de la lista que se pueda pagar, o 0 si no alcanza para ninguno.",
+          starter: [
+            "INICIO",
+            "  precios <- [80, 35, 120, 60]",
+            "FIN"
+          ],
+          tests: [
+            { inputs: ["100"], output: ["80"] },
+            { inputs: ["60"], output: ["60"] },
+            { inputs: ["20"], output: ["0"] },
+            { inputs: ["500"], output: ["120"] }
+          ],
+          solution: [
+            "INICIO",
+            "  precios <- [80, 35, 120, 60]",
+            "  LEER dinero",
+            "  mejor <- 0",
+            "  PARA i <- 1 HASTA LONGITUD(precios) HACER",
+            "    SI precios[i] <= dinero Y precios[i] > mejor ENTONCES",
+            "      mejor <- precios[i]",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR mejor",
+            "FIN"
+          ],
+          explanation: "Se recorre una vez y se guarda el mejor que entra en el presupuesto. El error típico es cortar en el primero que alcanza.",
+          concept: "disenar-algoritmo",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "para-bucle", "operadores-logicos", "listas", "posicion-lista", "longitud-lista", "comparaciones"]
         }
       ]
     }

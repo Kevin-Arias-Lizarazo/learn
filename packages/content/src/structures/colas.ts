@@ -478,6 +478,32 @@ export const colas: Topic = {
           explanation: "La y sale primero de la pila y entra primero en la cola. El error típico es creer que la cola también da vuelta el orden.",
           concept: "pila-o-cola",
           requires: ["pila", "cola", "estructura-algoritmo", "escribir-salida", "asignacion"]
+        },
+        {
+          kind: "write_code",
+          id: "estr-colas-5-e4",
+          prompt: "Leé cuántas personas llegan y después sus nombres. Atendelas en orden de llegada: por cada una mostrá Pasa y su nombre, como Pasa Ana.",
+          mustUse: ["ENCOLAR", "DESENCOLAR"],
+          tests: [
+            { inputs: ["2", "Ana", "Leo"], output: ["Pasa Ana", "Pasa Leo"] },
+            { inputs: ["1", "Eva"], output: ["Pasa Eva"] }
+          ],
+          solution: [
+            "INICIO",
+            "  fila <- COLA()",
+            "  LEER cantidad",
+            "  PARA i <- 1 HASTA cantidad HACER",
+            "    LEER nombre",
+            "    ENCOLAR(fila, nombre)",
+            "  FIN PARA",
+            "  MIENTRAS NO VACIA(fila) HACER",
+            "    ESCRIBIR \"Pasa \", DESENCOLAR(fila)",
+            "  FIN MIENTRAS",
+            "FIN"
+          ],
+          explanation: "En una cola sale primero quien llegó primero. El error típico es olvidar el espacio después de Pasa y pegarlo al nombre.",
+          concept: "atender-cola",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "mientras-bucle", "para-bucle", "operadores-logicos"]
         }
       ]
     }

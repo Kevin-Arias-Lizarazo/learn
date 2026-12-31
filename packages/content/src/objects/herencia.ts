@@ -654,6 +654,52 @@ export const herencia: Topic = {
             "asignacion",
             "retornar"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "obj-herencia-5-e4",
+          prompt: "Escribí la clase Gato, que hereda de Animal y cambia hablar() para que devuelva miau.",
+          starter: [
+            "CLASE Animal",
+            "  patas <- 4",
+            "  ACCION hablar()",
+            "    RETORNAR \"...\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  g <- NUEVO Gato()",
+            "  LEER cuantas",
+            "  g.patas <- cuantas",
+            "  ESCRIBIR \"Con \", g.patas, \" patas dice \", g.hablar()",
+            "FIN"
+          ],
+          mustUse: ["HEREDA"],
+          tests: [
+            { inputs: ["4"], output: ["Con 4 patas dice miau"] },
+            { inputs: ["3"], output: ["Con 3 patas dice miau"] }
+          ],
+          solution: [
+            "CLASE Animal",
+            "  patas <- 4",
+            "  ACCION hablar()",
+            "    RETORNAR \"...\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Gato HEREDA Animal",
+            "  ACCION hablar()",
+            "    RETORNAR \"miau\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  g <- NUEVO Gato()",
+            "  LEER cuantas",
+            "  g.patas <- cuantas",
+            "  ESCRIBIR \"Con \", g.patas, \" patas dice \", g.hablar()",
+            "FIN"
+          ],
+          explanation: "Gato recibe las patas sin escribirlas y solo cambia lo suyo. El error típico es copiar todo Animal en vez de heredar.",
+          concept: "redefinir-accion",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "retornar", "objeto", "clase-molde", "instancia", "mensaje"]
         }
       ]
     }

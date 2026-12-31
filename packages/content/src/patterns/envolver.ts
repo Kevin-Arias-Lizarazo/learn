@@ -544,6 +544,64 @@ export const patEnvolver: Topic = {
           explanation: "Puede no dejarte pasar. El error típico es confundirlos porque los dos envuelven.",
           concept: "intermediario",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "pat-envolver-5-e4",
+          prompt: "Escribí el decorador ConQueso: recibe algo con precio() y su propio precio() suma 30.",
+          starter: [
+            "CLASE Pan",
+            "  valor",
+            "  CONSTRUIR(v)",
+            "    valor <- v",
+            "  FIN CONSTRUIR",
+            "  ACCION precio()",
+            "    RETORNAR valor",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER v",
+            "  a <- NUEVO ConQueso(NUEVO Pan(v))",
+            "  b <- NUEVO ConQueso(a)",
+            "  ESCRIBIR a.precio()",
+            "  ESCRIBIR b.precio()",
+            "FIN"
+          ],
+          mustUse: ["CONSTRUIR"],
+          tests: [
+            { inputs: ["100"], output: ["130", "160"] },
+            { inputs: ["50"], output: ["80", "110"] }
+          ],
+          solution: [
+            "CLASE Pan",
+            "  valor",
+            "  CONSTRUIR(v)",
+            "    valor <- v",
+            "  FIN CONSTRUIR",
+            "  ACCION precio()",
+            "    RETORNAR valor",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE ConQueso",
+            "  base",
+            "  CONSTRUIR(b)",
+            "    base <- b",
+            "  FIN CONSTRUIR",
+            "  ACCION precio()",
+            "    RETORNAR base.precio() + 30",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER v",
+            "  a <- NUEVO ConQueso(NUEVO Pan(v))",
+            "  b <- NUEVO ConQueso(a)",
+            "  ESCRIBIR a.precio()",
+            "  ESCRIBIR b.precio()",
+            "FIN"
+          ],
+          explanation: "Le pregunta el precio a lo que envuelve, y por eso se puede repetir. El error típico es escribir un precio fijo: el doble queso costaría igual.",
+          concept: "decorador-codigo",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "retornar", "expresiones-aritmeticas", "objeto", "clase-molde", "instancia", "constructor", "mensaje"]
         }
       ]
     }

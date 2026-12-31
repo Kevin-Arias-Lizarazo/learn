@@ -532,6 +532,33 @@ export const listasDinamicas: Topic = {
           explanation: "Una lista nueva no mueve posiciones mientras recorrés. El error típico es quitar hacia adelante y saltearse alguno.",
           concept: "quitar-recorriendo",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "estr-listas-5-e4",
+          prompt: "Leé cuántos números vienen y después cada uno. Guardá en una lista solo los mayores que 10 y mostrá cuántos quedaron.",
+          mustUse: ["AGREGAR"],
+          tests: [
+            { inputs: ["4", "5", "20", "11", "10"], output: ["2"] },
+            { inputs: ["2", "1", "2"], output: ["0"] },
+            { inputs: ["3", "30", "40", "50"], output: ["3"] }
+          ],
+          solution: [
+            "INICIO",
+            "  grandes <- []",
+            "  LEER cantidad",
+            "  PARA i <- 1 HASTA cantidad HACER",
+            "    LEER n",
+            "    SI n > 10 ENTONCES",
+            "      AGREGAR(grandes, n)",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR LONGITUD(grandes)",
+            "FIN"
+          ],
+          explanation: "La lista arranca vacía y crece solo cuando el número cumple. El error típico es crearla adentro del bucle y vaciarla en cada vuelta.",
+          concept: "construir-lista",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "para-bucle", "listas", "longitud-lista", "comparaciones"]
         }
       ]
     }

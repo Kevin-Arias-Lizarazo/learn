@@ -742,6 +742,30 @@ export const contadoresYAcumuladores: Topic = {
             "El contador aumenta de a uno por cada aprobado y el acumulador añade la nota de cada uno. El error típico es intercambiar los roles y mezclar cantidad con total.",
           concept: "contar-acumular",
           requires: ["contador-bucle", "acumulador-bucle"]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-contadores-acumuladores-5-e5",
+          prompt: "Leé cuántos gastos hay y después cada gasto. Mostrá la suma de todos.",
+          tests: [
+            { inputs: ["3", "10", "20", "5"], output: ["35"] },
+            { inputs: ["1", "8"], output: ["8"] },
+            { inputs: ["4", "1", "1", "1", "1"], output: ["4"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER cantidad",
+            "  total <- 0",
+            "  PARA i <- 1 HASTA cantidad HACER",
+            "    LEER gasto",
+            "    total <- total + gasto",
+            "  FIN PARA",
+            "  ESCRIBIR total",
+            "FIN"
+          ],
+          explanation: "El total arranca en 0 antes del bucle y suma un gasto por vuelta. El error típico es ponerlo en 0 adentro y quedarse solo con el último gasto.",
+          concept: "acumulador-bucle",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "expresiones-aritmeticas"]
         }
       ]
     }

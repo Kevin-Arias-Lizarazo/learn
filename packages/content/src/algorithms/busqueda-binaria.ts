@@ -731,6 +731,49 @@ export const busquedaBinaria: Topic = {
             "escribir-salida",
             "busqueda-binaria"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-binaria-5-e4",
+          prompt: "La lista está ordenada. Leé un número y buscalo partiendo por la mitad. Mostrá la posición, o 0 si no está.",
+          starter: [
+            "INICIO",
+            "  datos <- [3, 8, 12, 20, 27, 31, 45]",
+            "FIN"
+          ],
+          mustUse: ["DIV"],
+          avoid: ["PARA"],
+          tests: [
+            { inputs: ["27"], output: ["5"] },
+            { inputs: ["3"], output: ["1"] },
+            { inputs: ["45"], output: ["7"] },
+            { inputs: ["10"], output: ["0"] }
+          ],
+          solution: [
+            "INICIO",
+            "  datos <- [3, 8, 12, 20, 27, 31, 45]",
+            "  LEER buscado",
+            "  inicio <- 1",
+            "  fin <- LONGITUD(datos)",
+            "  pos <- 0",
+            "  MIENTRAS inicio <= fin Y pos == 0 HACER",
+            "    medio <- (inicio + fin) DIV 2",
+            "    SI datos[medio] == buscado ENTONCES",
+            "      pos <- medio",
+            "    FIN SI",
+            "    SI datos[medio] < buscado ENTONCES",
+            "      inicio <- medio + 1",
+            "    FIN SI",
+            "    SI datos[medio] > buscado ENTONCES",
+            "      fin <- medio - 1",
+            "    FIN SI",
+            "  FIN MIENTRAS",
+            "  ESCRIBIR pos",
+            "FIN"
+          ],
+          explanation: "En cada vuelta se descarta la mitad donde no puede estar. El error típico es mover el borde a medio, sin sumar ni restar 1, y no terminar nunca.",
+          concept: "busqueda-binaria",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "mientras-bucle", "operadores-logicos", "parentesis-precedencia", "listas", "posicion-lista", "longitud-lista", "division-entera", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

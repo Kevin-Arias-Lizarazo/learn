@@ -177,6 +177,8 @@ interface GuardExercise {
   code?: readonly string[];
   codeTemplate?: readonly string[];
   steps?: readonly string[];
+  starter?: readonly string[];
+  solution?: readonly string[];
   blanks?: ReadonlyArray<{ options: readonly string[] }>;
   concept: string;
   requires: readonly string[];
@@ -202,6 +204,8 @@ function exerciseTexts(exercise: GuardExercise): string[] {
   if (exercise.code) texts.push(...exercise.code);
   if (exercise.codeTemplate) texts.push(...exercise.codeTemplate);
   if (exercise.steps) texts.push(...exercise.steps);
+  if (exercise.starter) texts.push(...exercise.starter);
+  if (exercise.solution) texts.push(...exercise.solution);
   if (exercise.blanks) {
     for (const blank of exercise.blanks) texts.push(...blank.options);
   }
@@ -449,7 +453,7 @@ describe("paradigmas: estructura de la sección", () => {
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.cards!.length, lesson.id).toBeLessThanOrEqual(4);
       expect(lesson.exercises.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.exercises.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.exercises.filter((e) => e.kind !== "write_code").length, lesson.id).toBeLessThanOrEqual(4);
       const kinds = new Set(lesson.exercises.map((exercise) => exercise.kind));
       expect(kinds.size, `${lesson.id} mezcla pocos tipos de ejercicio`).toBeGreaterThanOrEqual(2);
       for (const card of lesson.cards!) {
@@ -773,7 +777,8 @@ describe("paradigmas: estructura de la sección", () => {
       "fill_blank",
       "mc",
       "order_steps",
-      "predict_output"
+      "predict_output",
+      "write_code"
     ]);
     const counts = Object.fromEntries(
       ["mc", "fill_blank", "order_steps", "predict_output"].map((kind) => [

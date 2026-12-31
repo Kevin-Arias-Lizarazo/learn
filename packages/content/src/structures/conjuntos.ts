@@ -542,6 +542,31 @@ export const conjuntos: Topic = {
             "posicion-lista",
             "longitud-lista"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "estr-conjuntos-5-e4",
+          prompt: "Leé cuántos números de rifa hay y después cada uno. Mostrá cuántos distintos hay.",
+          mustUse: ["CONJUNTO"],
+          tests: [
+            { inputs: ["5", "7", "3", "7", "9", "3"], output: ["3"] },
+            { inputs: ["2", "4", "4"], output: ["1"] },
+            { inputs: ["3", "1", "2", "3"], output: ["3"] }
+          ],
+          solution: [
+            "INICIO",
+            "  vistos <- CONJUNTO()",
+            "  LEER cantidad",
+            "  PARA i <- 1 HASTA cantidad HACER",
+            "    LEER n",
+            "    AGREGAR(vistos, n)",
+            "  FIN PARA",
+            "  ESCRIBIR LONGITUD(vistos)",
+            "FIN"
+          ],
+          explanation: "Un conjunto no guarda dos veces lo mismo, así que su tamaño es la respuesta. El error típico es contar las vueltas del bucle.",
+          concept: "detectar-repetidos",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "longitud-lista"]
         }
       ]
     }

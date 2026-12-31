@@ -535,6 +535,36 @@ export const mapas: Topic = {
           explanation: "El mapa no promete ningún orden. El error típico es ver que una vez salió ordenado y confiar en eso.",
           concept: "recorrer-mapa",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "estr-mapas-5-e4",
+          prompt: "Leé cuántos votos hay y después cada voto. Mostrá cuántos sacó mate; si nadie lo votó, mostrá 0.",
+          mustUse: ["MAPA"],
+          tests: [
+            { inputs: ["4", "mate", "café", "mate", "té"], output: ["2"] },
+            { inputs: ["1", "café"], output: ["0"] },
+            { inputs: ["3", "mate", "mate", "mate"], output: ["3"] }
+          ],
+          solution: [
+            "INICIO",
+            "  votos <- MAPA()",
+            "  PONER(votos, \"mate\", 0)",
+            "  LEER cantidad",
+            "  PARA i <- 1 HASTA cantidad HACER",
+            "    LEER v",
+            "    SI TIENE(votos, v) ENTONCES",
+            "      PONER(votos, v, OBTENER(votos, v) + 1)",
+            "    SI NO",
+            "      PONER(votos, v, 1)",
+            "    FIN SI",
+            "  FIN PARA",
+            "  ESCRIBIR OBTENER(votos, \"mate\")",
+            "FIN"
+          ],
+          explanation: "Si la clave ya está, se suma 1; si no, se estrena con 1. El error típico es pedir OBTENER de una clave que todavía no existe.",
+          concept: "contar-mapa",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "para-bucle", "expresiones-aritmeticas"]
         }
       ]
     }

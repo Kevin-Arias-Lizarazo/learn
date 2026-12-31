@@ -552,6 +552,37 @@ export const funcional: Topic = {
           explanation: "Cada lista nueva ocupa lugar. El error típico es pensar que una ventaja viene siempre sin costo.",
           concept: "lista-intacta",
           requires: ["operadores-logicos"]
+        },
+        {
+          kind: "write_code",
+          id: "para-funcional-5-e4",
+          prompt: "Escribí la función esCaro(precio), que dice si es mayor que 50. Después usala con FILTRAR y mostrá cuántos precios caros hay.",
+          starter: [
+            "INICIO",
+            "  LEER x",
+            "  precios <- [20, 70, x, 55]",
+            "FIN"
+          ],
+          mustUse: ["FUNCION", "FILTRAR"],
+          tests: [
+            { inputs: ["90"], output: ["3"] },
+            { inputs: ["50"], output: ["2"] },
+            { inputs: ["1"], output: ["2"] }
+          ],
+          solution: [
+            "FUNCION esCaro(precio)",
+            "  RETORNAR precio > 50",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER x",
+            "  precios <- [20, 70, x, 55]",
+            "  caros <- FILTRAR(precios, esCaro)",
+            "  ESCRIBIR LONGITUD(caros)",
+            "FIN"
+          ],
+          explanation: "FILTRAR deja los elementos para los que la función da verdadero. El error típico es escribir esCaro() con paréntesis: ahí la función se pasa, no se llama.",
+          concept: "filtrar-lista",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "funcion", "fin-funcion", "retornar", "listas", "longitud-lista", "comparaciones"]
         }
       ]
     }

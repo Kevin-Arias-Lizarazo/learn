@@ -30,7 +30,7 @@ Etapas jugables (por ahora las diez). Cada etapa es una sección con un camino d
 
 Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. Las diez secciones de la hoja de ruta ya se pueden jugar (500 fases). `planned` en `GET /path` queda vacío y sirve para anunciar secciones futuras. Los `dependsOn` forman un grafo, no una línea: Estructuras de datos y Paradigmas salen de Algoritmos y se juntan en Patrones; Patrones y Requerimientos se juntan en Arquitecturas, el final del camino.
 
-Las lecciones usan 4 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos y predecir la salida. La etapa de Sistemas no usa pseudocódigo (opción múltiple, completar y ordenar); las de Pseudocódigo, Bases de algoritmos y Paradigmas cubren los cuatro.
+Las lecciones usan 5 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos, predecir la salida y escribir el programa. Este último es un editor: lo que se escribe se ejecuta con varios datos (`packages/shared/src/pseudocode`) y vale cualquier solución que dé bien. La etapa de Sistemas no usa pseudocódigo (opción múltiple, completar y ordenar); las de Pseudocódigo, Bases de algoritmos y Paradigmas cubren los cuatro.
 
 En la app, todas las lecciones arrancan con tarjetas cortas de teoría (3-4 por lección) con diagramas animados que se reproducen una vez al entrar y se pueden repetir, y cada lección declara un `soundscape` ambiental. El tema espacial, los componentes animados, el feedback con sonido/háptica silenciable y la reducción de movimiento viven en `apps/mobile/src/theme.ts`, `apps/mobile/src/components/kit` y `apps/mobile/src/feedback.ts`.
 

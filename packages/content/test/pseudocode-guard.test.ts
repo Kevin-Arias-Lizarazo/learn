@@ -87,6 +87,8 @@ interface GuardExercise {
   code?: readonly string[];
   codeTemplate?: readonly string[];
   steps?: readonly string[];
+  starter?: readonly string[];
+  solution?: readonly string[];
   blanks?: ReadonlyArray<{ options: readonly string[] }>;
   concept: string;
   requires: readonly string[];
@@ -112,6 +114,8 @@ function exerciseTexts(exercise: GuardExercise): string[] {
   if (exercise.code) texts.push(...exercise.code);
   if (exercise.codeTemplate) texts.push(...exercise.codeTemplate);
   if (exercise.steps) texts.push(...exercise.steps);
+  if (exercise.starter) texts.push(...exercise.starter);
+  if (exercise.solution) texts.push(...exercise.solution);
   if (exercise.blanks) {
     for (const blank of exercise.blanks) texts.push(...blank.options);
   }

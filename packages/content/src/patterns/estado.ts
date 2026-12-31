@@ -490,6 +490,64 @@ export const patEstado: Topic = {
           explanation: "El propio recorrido lo mueve. El error típico es decidir por la forma del código, que es la misma.",
           concept: "estado-o-estrategia",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "pat-estado-5-e4",
+          prompt: "Encendida ya está. Escribí la clase Apagada: tocar() devuelve un estado Encendida nuevo y texto() devuelve apagada.",
+          starter: [
+            "CLASE Encendida",
+            "  ACCION tocar()",
+            "    RETORNAR NUEVO Apagada()",
+            "  FIN ACCION",
+            "  ACCION texto()",
+            "    RETORNAR \"encendida\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  luz <- NUEVO Apagada()",
+            "  LEER veces",
+            "  PARA i <- 1 HASTA veces HACER",
+            "    luz <- luz.tocar()",
+            "  FIN PARA",
+            "  ESCRIBIR luz.texto()",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "NUEVO"],
+          tests: [
+            { inputs: ["1"], output: ["encendida"] },
+            { inputs: ["2"], output: ["apagada"] },
+            { inputs: ["0"], output: ["apagada"] }
+          ],
+          solution: [
+            "CLASE Encendida",
+            "  ACCION tocar()",
+            "    RETORNAR NUEVO Apagada()",
+            "  FIN ACCION",
+            "  ACCION texto()",
+            "    RETORNAR \"encendida\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Apagada",
+            "  ACCION tocar()",
+            "    RETORNAR NUEVO Encendida()",
+            "  FIN ACCION",
+            "  ACCION texto()",
+            "    RETORNAR \"apagada\"",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  luz <- NUEVO Apagada()",
+            "  LEER veces",
+            "  PARA i <- 1 HASTA veces HACER",
+            "    luz <- luz.tocar()",
+            "  FIN PARA",
+            "  ESCRIBIR luz.texto()",
+            "FIN"
+          ],
+          explanation: "Cada estado sabe cuál sigue, sin preguntar con SI. El error típico es que Apagada se devuelva a sí misma y nunca prenda.",
+          concept: "estado-codigo",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "para-bucle", "retornar", "clase-molde", "instancia", "mensaje"]
         }
       ]
     }

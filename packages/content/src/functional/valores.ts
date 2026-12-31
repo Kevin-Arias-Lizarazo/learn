@@ -546,6 +546,36 @@ export const valores: Topic = {
             "posicion-lista",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "func-valores-5-e4",
+          prompt: "Escribí la función aplicar(f, n), que llama a f con n y devuelve el resultado.",
+          starter: [
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR aplicar((x) -> x * 2, n)",
+            "  ESCRIBIR aplicar((x) -> x + 100, n)",
+            "FIN"
+          ],
+          mustUse: ["FUNCION", "RETORNAR"],
+          tests: [
+            { inputs: ["5"], output: ["10", "105"] },
+            { inputs: ["0"], output: ["0", "100"] }
+          ],
+          solution: [
+            "FUNCION aplicar(f, n)",
+            "  RETORNAR f(n)",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR aplicar((x) -> x * 2, n)",
+            "  ESCRIBIR aplicar((x) -> x + 100, n)",
+            "FIN"
+          ],
+          explanation: "f llega como un dato más y se llama con paréntesis. El error típico es devolver f sola, que entrega la función sin usarla.",
+          concept: "funcion-parametro",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "funcion", "fin-funcion", "retornar", "expresiones-aritmeticas"]
         }
       ]
     }

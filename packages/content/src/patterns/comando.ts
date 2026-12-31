@@ -575,6 +575,61 @@ export const patComando: Topic = {
           explanation: "Para volver atrás hay que haber guardado la acción. El error típico es pensarlo al final, cuando nada quedó anotado.",
           concept: "comando-cuando",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "pat-comando-5-e4",
+          prompt: "Escribí el comando Sumar: recibe la cuenta y un número. hacer() lo suma al valor de la cuenta y deshacer() lo resta.",
+          starter: [
+            "CLASE Cuenta",
+            "  valor <- 10",
+            "FIN CLASE",
+            "INICIO",
+            "  c <- NUEVO Cuenta()",
+            "  LEER n",
+            "  s <- NUEVO Sumar(c, n)",
+            "  s.hacer()",
+            "  ESCRIBIR c.valor",
+            "  s.deshacer()",
+            "  ESCRIBIR c.valor",
+            "FIN"
+          ],
+          mustUse: ["ACCION", "CONSTRUIR"],
+          tests: [
+            { inputs: ["5"], output: ["15", "10"] },
+            { inputs: ["7"], output: ["17", "10"] }
+          ],
+          solution: [
+            "CLASE Cuenta",
+            "  valor <- 10",
+            "FIN CLASE",
+            "CLASE Sumar",
+            "  cuenta",
+            "  n",
+            "  CONSTRUIR(c, x)",
+            "    cuenta <- c",
+            "    n <- x",
+            "  FIN CONSTRUIR",
+            "  ACCION hacer()",
+            "    cuenta.valor <- cuenta.valor + n",
+            "  FIN ACCION",
+            "  ACCION deshacer()",
+            "    cuenta.valor <- cuenta.valor - n",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  c <- NUEVO Cuenta()",
+            "  LEER n",
+            "  s <- NUEVO Sumar(c, n)",
+            "  s.hacer()",
+            "  ESCRIBIR c.valor",
+            "  s.deshacer()",
+            "  ESCRIBIR c.valor",
+            "FIN"
+          ],
+          explanation: "El comando guarda lo necesario para hacer y para volver atrás. El error típico es no guardar el número y no saber cuánto restar.",
+          concept: "comando-deshacer",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "expresiones-aritmeticas", "clase-molde", "instancia", "constructor", "mensaje"]
         }
       ]
     }

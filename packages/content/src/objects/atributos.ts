@@ -589,6 +589,51 @@ export const atributos: Topic = {
             "asignacion",
             "comparaciones"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "obj-atributos-5-e4",
+          prompt: "Escribí la clase Contador: valor empieza en 0 y la acción subir() le suma 1.",
+          starter: [
+            "INICIO",
+            "  a <- NUEVO Contador()",
+            "  b <- NUEVO Contador()",
+            "  LEER veces",
+            "  PARA i <- 1 HASTA veces HACER",
+            "    a.subir()",
+            "  FIN PARA",
+            "  b.subir()",
+            "  ESCRIBIR a.valor",
+            "  ESCRIBIR b.valor",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "ACCION"],
+          tests: [
+            { inputs: ["3"], output: ["3", "1"] },
+            { inputs: ["1"], output: ["1", "1"] }
+          ],
+          solution: [
+            "CLASE Contador",
+            "  valor <- 0",
+            "  ACCION subir()",
+            "    valor <- valor + 1",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  a <- NUEVO Contador()",
+            "  b <- NUEVO Contador()",
+            "  LEER veces",
+            "  PARA i <- 1 HASTA veces HACER",
+            "    a.subir()",
+            "  FIN PARA",
+            "  b.subir()",
+            "  ESCRIBIR a.valor",
+            "  ESCRIBIR b.valor",
+            "FIN"
+          ],
+          explanation: "Cada objeto lleva su propia cuenta. El error típico es olvidar FIN ACCION antes de FIN CLASE.",
+          concept: "estado-propio",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "expresiones-aritmeticas", "clase-molde", "instancia", "mensaje"]
         }
       ]
     }

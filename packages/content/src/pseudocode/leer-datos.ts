@@ -566,6 +566,27 @@ export const leerDatos: Topic = {
             "estructura-algoritmo",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-leer-datos-5-e6",
+          prompt: "Leé un nombre y después una ciudad. Mostrá primero la ciudad y, en otra línea, el nombre.",
+          mustUse: ["LEER"],
+          tests: [
+            { inputs: ["Ana", "Salta"], output: ["Salta", "Ana"] },
+            { inputs: ["Leo", "Lima"], output: ["Lima", "Leo"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER nombre",
+            "  LEER ciudad",
+            "  ESCRIBIR ciudad",
+            "  ESCRIBIR nombre",
+            "FIN"
+          ],
+          explanation: "Los datos se leen en el orden en que llegan, pero se pueden mostrar en otro. El error típico es leer primero la ciudad y terminar con los dos cambiados.",
+          concept: "leer-entrada",
+          requires: ["estructura-algoritmo", "escribir-salida"]
         }
       ]
     }

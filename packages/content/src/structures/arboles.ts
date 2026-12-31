@@ -542,6 +542,40 @@ export const arboles: Topic = {
             "asignacion",
             "longitud-lista"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "estr-arboles-5-e5",
+          prompt: "El mapa dice con quién se conecta cada lugar. Leé un lugar y mostrá sus vecinos, uno por línea.",
+          starter: [
+            "INICIO",
+            "  mapa <- MAPA()",
+            "  PONER(mapa, \"casa\", [\"plaza\", \"río\"])",
+            "  PONER(mapa, \"plaza\", [\"casa\"])",
+            "  PONER(mapa, \"río\", [\"casa\"])",
+            "FIN"
+          ],
+          mustUse: ["PARA"],
+          tests: [
+            { inputs: ["casa"], output: ["plaza", "río"] },
+            { inputs: ["río"], output: ["casa"] }
+          ],
+          solution: [
+            "INICIO",
+            "  mapa <- MAPA()",
+            "  PONER(mapa, \"casa\", [\"plaza\", \"río\"])",
+            "  PONER(mapa, \"plaza\", [\"casa\"])",
+            "  PONER(mapa, \"río\", [\"casa\"])",
+            "  LEER lugar",
+            "  vecinos <- OBTENER(mapa, lugar)",
+            "  PARA i <- 1 HASTA LONGITUD(vecinos) HACER",
+            "    ESCRIBIR vecinos[i]",
+            "  FIN PARA",
+            "FIN"
+          ],
+          explanation: "OBTENER devuelve la lista de vecinos, y después se recorre. El error típico es escribir \"lugar\" entre comillas y buscar esa palabra.",
+          concept: "recorrer-grafo",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "listas", "posicion-lista", "longitud-lista"]
         }
       ]
     }

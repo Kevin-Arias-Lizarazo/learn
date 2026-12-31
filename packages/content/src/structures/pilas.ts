@@ -498,6 +498,32 @@ export const pilas: Topic = {
             "escribir-salida",
             "asignacion"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "estr-pilas-5-e4",
+          prompt: "Leé cuántas palabras vienen y después cada una. Mostralas al revés de como llegaron, usando una pila.",
+          mustUse: ["APILAR", "DESAPILAR"],
+          tests: [
+            { inputs: ["3", "uno", "dos", "tres"], output: ["tres", "dos", "uno"] },
+            { inputs: ["1", "sol"], output: ["sol"] }
+          ],
+          solution: [
+            "INICIO",
+            "  p <- PILA()",
+            "  LEER cantidad",
+            "  PARA i <- 1 HASTA cantidad HACER",
+            "    LEER palabra",
+            "    APILAR(p, palabra)",
+            "  FIN PARA",
+            "  MIENTRAS NO VACIA(p) HACER",
+            "    ESCRIBIR DESAPILAR(p)",
+            "  FIN MIENTRAS",
+            "FIN"
+          ],
+          explanation: "Lo último que entra es lo primero que sale. El error típico es desapilar adentro del primer bucle, que las muestra en el mismo orden.",
+          concept: "invertir-pila",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "mientras-bucle", "para-bucle", "operadores-logicos"]
         }
       ]
     }

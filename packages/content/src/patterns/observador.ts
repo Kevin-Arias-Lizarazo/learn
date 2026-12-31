@@ -542,6 +542,58 @@ export const patObservador: Topic = {
           explanation: "El mensaje tiene que esperar en algún lado. El error típico es usar un observador, que solo avisa a quien está ahí en ese momento.",
           concept: "observador-canal",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "pat-observador-5-e4",
+          prompt: "Escribí la clase Canal: lista vacía, seguir(o) lo agrega a la lista y publicar(t) llama a enterarse(t) de cada uno.",
+          starter: [
+            "CLASE Fan",
+            "  ACCION enterarse(t)",
+            "    ESCRIBIR \"vi \", t",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  c <- NUEVO Canal()",
+            "  c.seguir(NUEVO Fan())",
+            "  c.seguir(NUEVO Fan())",
+            "  LEER t",
+            "  c.publicar(t)",
+            "FIN"
+          ],
+          mustUse: ["AGREGAR", "PARA"],
+          tests: [
+            { inputs: ["gol"], output: ["vi gol", "vi gol"] },
+            { inputs: ["foto"], output: ["vi foto", "vi foto"] }
+          ],
+          solution: [
+            "CLASE Fan",
+            "  ACCION enterarse(t)",
+            "    ESCRIBIR \"vi \", t",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "CLASE Canal",
+            "  lista <- []",
+            "  ACCION seguir(o)",
+            "    AGREGAR(lista, o)",
+            "  FIN ACCION",
+            "  ACCION publicar(t)",
+            "    PARA i <- 1 HASTA LONGITUD(lista) HACER",
+            "      lista[i].enterarse(t)",
+            "    FIN PARA",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  c <- NUEVO Canal()",
+            "  c.seguir(NUEVO Fan())",
+            "  c.seguir(NUEVO Fan())",
+            "  LEER t",
+            "  c.publicar(t)",
+            "FIN"
+          ],
+          explanation: "El canal solo sabe que cada uno puede enterarse. El error típico es avisar al agregarlo, y no cuando hay algo nuevo.",
+          concept: "observador-codigo",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "listas", "posicion-lista", "longitud-lista", "clase-molde", "instancia", "mensaje"]
         }
       ]
     }

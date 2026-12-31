@@ -477,6 +477,44 @@ export const enlazadas: Topic = {
             "posicion-lista",
             "longitud-lista"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "estr-enlazadas-5-e4",
+          prompt: "Hay tres vagones enlazados. Recorrelos desde el primero y mostrá el valor de cada uno.",
+          starter: [
+            "INICIO",
+            "  LEER carga",
+            "  a <- NODO(carga)",
+            "  b <- NODO(20)",
+            "  c <- NODO(30)",
+            "  ENLAZAR(a, b)",
+            "  ENLAZAR(b, c)",
+            "FIN"
+          ],
+          mustUse: ["MIENTRAS", "SIGUIENTE"],
+          tests: [
+            { inputs: ["10"], output: ["10", "20", "30"] },
+            { inputs: ["5"], output: ["5", "20", "30"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER carga",
+            "  a <- NODO(carga)",
+            "  b <- NODO(20)",
+            "  c <- NODO(30)",
+            "  ENLAZAR(a, b)",
+            "  ENLAZAR(b, c)",
+            "  actual <- a",
+            "  MIENTRAS actual != NADA HACER",
+            "    ESCRIBIR VALOR(actual)",
+            "    actual <- SIGUIENTE(actual)",
+            "  FIN MIENTRAS",
+            "FIN"
+          ],
+          explanation: "Se avanza con SIGUIENTE hasta llegar a NADA. El error típico es no avanzar y mostrar siempre el primero.",
+          concept: "recorrer-enlazada",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "mientras-bucle", "comparaciones"]
         }
       ]
     }

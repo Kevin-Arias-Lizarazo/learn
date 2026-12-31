@@ -539,6 +539,33 @@ export const listas: Topic = {
             "expresiones-aritmeticas",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-listas-5-e4",
+          prompt: "La lista tiene tres precios. Leé un precio nuevo, ponelo en la posición 2 y mostrá los tres, uno por línea.",
+          starter: [
+            "INICIO",
+            "  precios <- [10, 20, 30]",
+            "FIN"
+          ],
+          tests: [
+            { inputs: ["25"], output: ["10", "25", "30"] },
+            { inputs: ["7"], output: ["10", "7", "30"] }
+          ],
+          solution: [
+            "INICIO",
+            "  precios <- [10, 20, 30]",
+            "  LEER nuevo",
+            "  precios[2] <- nuevo",
+            "  ESCRIBIR precios[1]",
+            "  ESCRIBIR precios[2]",
+            "  ESCRIBIR precios[3]",
+            "FIN"
+          ],
+          explanation: "Los corchetes eligen la posición, y la primera es la 1. El error típico es escribir precios <- nuevo y perder la lista entera.",
+          concept: "modificar-lista",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "listas", "posicion-lista"]
         }
       ]
     }

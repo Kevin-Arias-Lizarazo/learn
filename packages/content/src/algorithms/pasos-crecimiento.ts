@@ -547,6 +547,32 @@ export const pasosCrecimiento: Topic = {
             "expresiones-aritmeticas",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-pasos-5-e4",
+          prompt: "Leé n. Mostrá cuántas vueltas en total dan dos bucles, uno adentro del otro, si cada uno va de 1 a n. Contalas con una variable.",
+          mustUse: ["PARA"],
+          tests: [
+            { inputs: ["3"], output: ["9"] },
+            { inputs: ["1"], output: ["1"] },
+            { inputs: ["5"], output: ["25"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER n",
+            "  pasos <- 0",
+            "  PARA i <- 1 HASTA n HACER",
+            "    PARA j <- 1 HASTA n HACER",
+            "      pasos <- pasos + 1",
+            "    FIN PARA",
+            "  FIN PARA",
+            "  ESCRIBIR pasos",
+            "FIN"
+          ],
+          explanation: "El de adentro da n vueltas por cada una del de afuera: n por n. El error típico es contar afuera del bucle interno y mostrar n.",
+          concept: "contar-pasos",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "para-bucle", "expresiones-aritmeticas"]
         }
       ]
     }

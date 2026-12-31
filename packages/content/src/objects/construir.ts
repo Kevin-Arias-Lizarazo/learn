@@ -622,6 +622,43 @@ export const construir: Topic = {
             "listas",
             "posicion-lista"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "obj-construir-5-e4",
+          prompt: "Escribí la clase Libro. Al construirse recibe un título y las páginas, y los guarda en titulo y paginas.",
+          starter: [
+            "INICIO",
+            "  LEER cantidad",
+            "  l <- NUEVO Libro(\"Faro\", cantidad)",
+            "  ESCRIBIR l.titulo",
+            "  ESCRIBIR l.paginas",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "CONSTRUIR"],
+          tests: [
+            { inputs: ["120"], output: ["Faro", "120"] },
+            { inputs: ["80"], output: ["Faro", "80"] }
+          ],
+          solution: [
+            "CLASE Libro",
+            "  titulo",
+            "  paginas",
+            "  CONSTRUIR(t, p)",
+            "    titulo <- t",
+            "    paginas <- p",
+            "  FIN CONSTRUIR",
+            "FIN CLASE",
+            "INICIO",
+            "  LEER cantidad",
+            "  l <- NUEVO Libro(\"Faro\", cantidad)",
+            "  ESCRIBIR l.titulo",
+            "  ESCRIBIR l.paginas",
+            "FIN"
+          ],
+          explanation: "CONSTRUIR recibe los datos y los guarda en los atributos. El error típico es darle al parámetro el mismo nombre que al atributo y guardar uno en sí mismo.",
+          concept: "constructor",
+          requires: ["mensaje", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "clase-molde", "instancia"]
         }
       ]
     }

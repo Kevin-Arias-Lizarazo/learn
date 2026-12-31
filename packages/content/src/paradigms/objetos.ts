@@ -575,6 +575,41 @@ export const objetos: Topic = {
             "para-bucle",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "para-objetos-5-e4",
+          prompt: "Escribí el objeto alcancia: empieza con total en 0 y tiene la acción guardar(monto), que lo suma.",
+          starter: [
+            "INICIO",
+            "  LEER monto",
+            "  alcancia.guardar(monto)",
+            "  alcancia.guardar(5)",
+            "  ESCRIBIR alcancia.total",
+            "FIN"
+          ],
+          mustUse: ["OBJETO", "ACCION"],
+          tests: [
+            { inputs: ["10"], output: ["15"] },
+            { inputs: ["0"], output: ["5"] }
+          ],
+          solution: [
+            "OBJETO alcancia",
+            "  total <- 0",
+            "  ACCION guardar(monto)",
+            "    total <- total + monto",
+            "  FIN ACCION",
+            "FIN OBJETO",
+            "INICIO",
+            "  LEER monto",
+            "  alcancia.guardar(monto)",
+            "  alcancia.guardar(5)",
+            "  ESCRIBIR alcancia.total",
+            "FIN"
+          ],
+          explanation: "El dato y la acción que lo cambia viven juntos. El error típico es escribir total <- monto, que pisa lo que ya había.",
+          concept: "objeto",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "expresiones-aritmeticas", "mensaje"]
         }
       ]
     }

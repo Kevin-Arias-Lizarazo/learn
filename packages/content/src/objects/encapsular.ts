@@ -625,6 +625,49 @@ export const encapsular: Topic = {
             "retornar",
             "expresiones-aritmeticas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "obj-encapsular-5-e4",
+          prompt: "Escribí la clase Tarjeta con un saldo privado que empieza en 0. cargar(m) solo suma si m es mayor que 0, y ver() devuelve el saldo.",
+          starter: [
+            "INICIO",
+            "  t <- NUEVO Tarjeta()",
+            "  LEER monto",
+            "  t.cargar(50)",
+            "  t.cargar(monto)",
+            "  ESCRIBIR t.ver()",
+            "FIN"
+          ],
+          mustUse: ["CLASE", "PRIVADO"],
+          tests: [
+            { inputs: ["20"], output: ["70"] },
+            { inputs: ["-30"], output: ["50"] },
+            { inputs: ["0"], output: ["50"] }
+          ],
+          solution: [
+            "CLASE Tarjeta",
+            "  PRIVADO saldo <- 0",
+            "  ACCION cargar(m)",
+            "    SI m > 0 ENTONCES",
+            "      saldo <- saldo + m",
+            "    FIN SI",
+            "  FIN ACCION",
+            "  ACCION ver()",
+            "    RETORNAR saldo",
+            "  FIN ACCION",
+            "FIN CLASE",
+            "INICIO",
+            "  t <- NUEVO Tarjeta()",
+            "  LEER monto",
+            "  t.cargar(50)",
+            "  t.cargar(monto)",
+            "  ESCRIBIR t.ver()",
+            "FIN"
+          ],
+          explanation: "La regla está adentro, así que nadie puede saltarla. El error típico es revisar el monto afuera y olvidarlo en otro lugar.",
+          concept: "regla-interna",
+          requires: ["objeto", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "retornar", "comparaciones", "expresiones-aritmeticas", "clase-molde", "instancia", "mensaje"]
         }
       ]
     }

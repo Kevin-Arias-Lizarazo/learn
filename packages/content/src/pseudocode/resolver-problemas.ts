@@ -648,6 +648,30 @@ export const resolverProblemas: Topic = {
             "estructura-algoritmo",
             "escribir-salida"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "pseudo-resolver-problemas-5-e5",
+          prompt: "Leé las horas de un estacionamiento. Las primeras 2 cuestan 100 en total, y cada hora extra suma 40. Mostrá cuánto se paga.",
+          tests: [
+            { inputs: ["5"], output: ["220"] },
+            { inputs: ["2"], output: ["100"] },
+            { inputs: ["1"], output: ["100"] },
+            { inputs: ["3"], output: ["140"] }
+          ],
+          solution: [
+            "INICIO",
+            "  LEER horas",
+            "  total <- 100",
+            "  SI horas > 2 ENTONCES",
+            "    total <- total + (horas - 2) * 40",
+            "  FIN SI",
+            "  ESCRIBIR total",
+            "FIN"
+          ],
+          explanation: "Se parte de 100 y solo se cobran las horas que pasan de 2. El error típico es multiplicar todas las horas por 40.",
+          concept: "dividir-problema",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "condicion-si", "parentesis-precedencia", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

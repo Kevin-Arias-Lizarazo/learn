@@ -501,6 +501,38 @@ export const inmutable: Topic = {
           explanation: "La inmutabilidad es una herramienta, no una obligación. El error típico es seguir la regla aunque los números digan otra cosa.",
           concept: "costo-copia",
           requires: []
+        },
+        {
+          kind: "write_code",
+          id: "func-inmutable-5-e4",
+          prompt: "Escribí la función subir(n), que devuelve n más 1. Usala para crear una lista nueva y mostrá la nueva y después la original.",
+          starter: [
+            "INICIO",
+            "  LEER x",
+            "  notas <- [7, x, 5]",
+            "FIN"
+          ],
+          mustUse: ["TRANSFORMAR"],
+          avoid: ["PARA", "MIENTRAS"],
+          tests: [
+            { inputs: ["8"], output: ["[8, 9, 6]", "[7, 8, 5]"] },
+            { inputs: ["1"], output: ["[8, 2, 6]", "[7, 1, 5]"] }
+          ],
+          solution: [
+            "FUNCION subir(n)",
+            "  RETORNAR n + 1",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER x",
+            "  notas <- [7, x, 5]",
+            "  nuevas <- TRANSFORMAR(notas, subir)",
+            "  ESCRIBIR nuevas",
+            "  ESCRIBIR notas",
+            "FIN"
+          ],
+          explanation: "TRANSFORMAR arma otra lista y no toca la primera. El error típico es cambiar cada posición con una flecha y perder las notas viejas.",
+          concept: "copia-cambio",
+          requires: ["transformar-lista", "estructura-algoritmo", "escribir-salida", "leer-entrada", "asignacion", "funcion", "fin-funcion", "retornar", "listas", "expresiones-aritmeticas"]
         }
       ]
     }

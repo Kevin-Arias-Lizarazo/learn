@@ -633,6 +633,39 @@ export const recursion: Topic = {
             "caso-recursivo",
             "pila-llamadas"
           ]
+        },
+        {
+          kind: "write_code",
+          id: "algo-recursion-5-e4",
+          prompt: "Escribí la función suma(n), que devuelve 1 + 2 + ... + n llamándose a sí misma. suma(0) vale 0.",
+          starter: [
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR suma(n)",
+            "FIN"
+          ],
+          mustUse: ["FUNCION", "RETORNAR"],
+          avoid: ["PARA", "MIENTRAS"],
+          tests: [
+            { inputs: ["4"], output: ["10"] },
+            { inputs: ["0"], output: ["0"] },
+            { inputs: ["10"], output: ["55"] }
+          ],
+          solution: [
+            "FUNCION suma(n)",
+            "  SI n == 0 ENTONCES",
+            "    RETORNAR 0",
+            "  FIN SI",
+            "  RETORNAR n + suma(n - 1)",
+            "FIN FUNCION",
+            "INICIO",
+            "  LEER n",
+            "  ESCRIBIR suma(n)",
+            "FIN"
+          ],
+          explanation: "El caso base corta en 0, y cada llamada resuelve uno menos. El error típico es olvidar el caso base y que nunca termine.",
+          concept: "recursion",
+          requires: ["estructura-algoritmo", "escribir-salida", "leer-entrada", "condicion-si", "funcion", "fin-funcion", "retornar", "parentesis-precedencia", "comparaciones", "expresiones-aritmeticas"]
         }
       ]
     }

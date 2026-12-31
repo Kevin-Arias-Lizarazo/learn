@@ -10,7 +10,7 @@ import { stageRequirements } from "./requirements/index.js";
 import { stageArchitecture } from "./architecture/index.js";
 import { stagePatterns } from "./patterns/index.js";
 
-export const CONTENT_VERSION = "0.13.0";
+export const CONTENT_VERSION = "0.14.0";
 
 /**
  * The learning path: single route from systems thinking to architecture.
