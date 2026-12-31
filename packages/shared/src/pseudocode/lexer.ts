@@ -10,13 +10,17 @@ export interface Token {
   text: string;
   start: number;
   end: number;
+  line: number;
 }
 
-/** A line with something written, without its comment. */
+/** A line with something written, without its comment; several ones when a JSON or a list goes on in them. */
 export interface Row {
+  /** Where it starts. */
   line: number;
   source: string;
   tokens: Token[];
+  /** Whether it has a bracket that nothing closes. */
+  isOpen?: boolean;
 }
 
 /** What stops a program, with its line. */
@@ -30,6 +34,11 @@ export class Problem {
 
 /** Words of the language are the same in lower case and with accents. */
 export const fold = (word: string) => word.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+
+/** Blocks out of any other, and those with a FIN. */
+export const TOP_BLOCKS = ["INICIO", "FUNCION", "CLASE", "CONTRATO", "OBJETO", "CUANDO"];
+export const BLOCKS = ["SI", "MIENTRAS", "PARA", "ACCION", "CONSTRUIR", "TABLA", ...TOP_BLOCKS.slice(1)];
+export const INSTRUCTIONS = [...TOP_BLOCKS, ...BLOCKS, "FIN", "ESCRIBIR", "LEER", "RETORNAR", "SIEMPRE", "MOSTRAR", "PRIVADO"];
 
 /** What the learner wrote, short enough for a message. */
 export const clip = (text: string) => (text.length > 30 ? `${text.slice(0, 30)}…` : text);
@@ -96,35 +105,62 @@ const WORD = /[A-Za-z_\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f][\w\u00c0-\u00d6\u
 export function readRows(lines: readonly string[]): Row[] {
   const rows: Row[] = [];
   let chars = 0;
-  lines.forEach((raw, index) => {
-    const line = index + 1;
-    if (line > MAX_LINES) throw new Problem(line, "program-too-long", "El programa pasa las 200 líneas.");
-    chars += raw.length + (index > 0 ? 1 : 0);
-    if (chars > MAX_CHARS) throw new Problem(line, "program-too-long", "El programa pasa los 8.000 caracteres.");
-    const source = raw.normalize("NFC");
-    const tokens = readLine(source, line);
-    if (tokens.length === 0) return;
-    const last = tokens.at(-1)!;
-    const extra = last.type === "sign" && fold(tokens[0]!.text) !== "TABLA" ? LAST_SIGNS.get(last.text) : undefined;
-    if (extra) throw new Problem(line, "line-end-sign", extra);
-    rows.push({ line, source, tokens });
-  });
+  let next = 0;
+  /** Reads one line more as part of a row. */
+  const take = (row: Row, open: Token[]) => {
+    const raw = lines[next]!;
+    next += 1;
+    if (next > MAX_LINES) throw new Problem(next, "program-too-long", "El programa pasa las 200 líneas.");
+    chars += raw.length + (next > 1 ? 1 : 0);
+    if (chars > MAX_CHARS) throw new Problem(next, "program-too-long", "El programa pasa los 8.000 caracteres.");
+    const from = row.source && `${row.source} `;
+    row.source = from + raw.normalize("NFC");
+    readLine(row, from.length, next, open);
+  };
+  while (next < lines.length) {
+    const row: Row = { line: next + 1, source: "", tokens: [] };
+    /** The brackets that are not closed yet, the last one at the end. */
+    const open: Token[] = [];
+    take(row, open);
+    const { source } = row;
+    const [size, end, read] = [row.tokens.length, next, chars];
+    while (open.length > 0 && next < lines.length && !startsInstruction(lines[next]!)) take(row, open);
+    const brace = open.find(({ text }) => text === "{");
+    if (brace) throw new Problem(brace.line, "json-unclosed", "Falta cerrar una llave: cada { tiene su }.");
+    if (open.length > 0) {
+      // The parser has the last word on a bracket, with its own line alone.
+      row.source = source;
+      row.tokens.length = size;
+      row.isOpen = true;
+      [next, chars] = [end, read];
+    }
+    const [first, last] = [row.tokens[0], row.tokens.at(-1)];
+    if (!first || !last) continue;
+    const extra = last.type === "sign" && fold(first.text) !== "TABLA" ? LAST_SIGNS.get(last.text) : undefined;
+    if (extra) throw new Problem(last.line, "line-end-sign", extra);
+    rows.push(row);
+  }
   return rows;
 }
 
-function readLine(source: string, line: number): Token[] {
-  const tokens: Token[] = [];
-  let at = 0;
+/** Whether a line can only be an instruction, so the brackets before it were never closed. */
+function startsInstruction(source: string): boolean {
+  const [, word = "", dots = "", after = ""] = /^\s*([\w\u00c0-\u024f]*)([\w\u00c0-\u024f.]*)\s*(.{0,2})/.exec(source)!;
+  if (word && (after === "<-" || after[0] === "←")) return true;
+  const isWord = !dots && [...INSTRUCTIONS, "IMPORTAR"].includes(fold(word));
+  return isWord && (word === fold(word) || /^[\w"“]/.test(after));
+}
+
+/** Adds the words of the line that starts at a position of the source of a row. */
+function readLine({ source, tokens }: Row, at: number, line: number, open: Token[]): void {
   const match = (pattern: RegExp) => {
     pattern.lastIndex = at;
     return pattern.exec(source)?.[0];
   };
   const add = (type: Token["type"], text: string, length = text.length) => {
-    tokens.push({ type, text, start: at, end: at + length });
+    tokens.push({ type, text, start: at, end: at + length, line });
     at += length;
   };
-  /** Those of a JSON that are open. */
-  let braces = 0;
   while (at < source.length) {
     const space = match(SPACE);
     if (space) {
@@ -158,15 +194,14 @@ function readLine(source: string, line: number): Token[] {
     }
     if (sign === "{") {
       if (!takesValue(tokens.at(-1))) throw new Problem(line, "braces", BRACES);
-      braces += 1;
     } else if (sign === "}") {
-      if (braces === 0) throw new Problem(line, "braces", BRACES);
-      braces -= 1;
-    }
+      if (!open.some(({ text }) => text === "{")) throw new Problem(line, "braces", BRACES);
+      // A bracket inside that was not closed is for the parser to tell.
+      while (open.pop()?.text !== "{");
+    } else if (sign === "]" && open.at(-1)?.text === "[") open.pop();
     add("sign", SAME.get(sign) ?? sign, sign.length);
+    if (sign === "{" || sign === "[") open.push(tokens.at(-1)!);
   }
-  if (braces > 0) throw new Problem(line, "json-unclosed", "Falta cerrar una llave: un JSON va entero en su línea.");
-  return tokens;
 }
 
 /** Whether a value can come after this, so a brace there opens a JSON and not a block. */

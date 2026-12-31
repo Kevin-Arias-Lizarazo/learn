@@ -123,14 +123,24 @@ export class Machine {
     this.settle();
   }
 
-  /** Something that happened to a piece of a program that goes on listening, with all the limits from the beginning. */
-  answer(piece: Piece, event: string, data: readonly (readonly [string, Value])[], limit: Limit): void {
+  /**
+   * Something that happened to a piece of a program that goes on listening, with all the limits
+   * from the beginning. `onCall` knows each function just before it is called.
+   */
+  answer(
+    piece: Piece,
+    event: string,
+    data: readonly (readonly [string, Value])[],
+    limit: Limit,
+    onCall: (name: string | null) => void
+  ): void {
     this.limit = limit;
     this.steps = this.work = 0;
     for (const listener of piece.heard(this, event)) {
       // One of the functions before may have taken it out.
       if (!piece.heard(this, event).includes(listener)) continue;
       this.line = listener.line;
+      onCall(listener.call.func?.name ?? null);
       listener.call.run([new Json(data)]);
     }
     this.settle();
@@ -502,7 +512,7 @@ export class Machine {
         return scope.self ?? this.fail("self-outside", "ESTE solo vale adentro de una clase.");
       case "list":
         this.spend(4);
-        return expr.items.map((item) => this.value(item, scope));
+        return this.each(expr.lines, expr.items, (item) => this.value(item, scope));
       case "not":
         return !this.truth(this.value(expr.of, scope));
       case "minus":
@@ -513,10 +523,12 @@ export class Machine {
         return this.call(expr, scope);
       case "json":
         this.spend(20);
-        return new Json(expr.entries.map(([name, item]) => [name, this.portable(name, this.value(item, scope))]));
+        return new Json(this.each(expr.lines, expr.entries, ([name, item]) => [name, this.portable(name, this.value(item, scope))]));
       case "new": {
         const args = this.values(expr.args, scope);
-        return expr.module ? this.modules.get(expr.module)!.make(this, expr.name, args) : this.create(expr.name, args);
+        const [given] = expr.args;
+        const lines = given?.kind === "json" ? given.lines : undefined;
+        return expr.module ? this.modules.get(expr.module)!.make(this, expr.name, args, lines) : this.create(expr.name, args);
       }
       case "path":
         return this.path(expr, scope);
@@ -530,6 +542,17 @@ export class Machine {
           });
         }, expr.params.length, undefined, () => reachable(scope));
     }
+  }
+
+  /** Does something with each part of a list or a JSON, each one in its own line. */
+  each<T, R>(lines: readonly number[] | undefined, items: Iterable<T>, work: (item: T) => R): R[] {
+    const { line } = this;
+    const done = [...items].map((item, at) => {
+      this.line = lines?.[at] ?? line;
+      return work(item);
+    });
+    this.line = line;
+    return done;
   }
 
   private values(exprs: readonly Expr[], scope: Scope): Value[] {

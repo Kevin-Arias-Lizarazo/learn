@@ -1,7 +1,7 @@
 import { BUILTINS } from "./builtins.js";
 import { FOREIGN_BEFORE, FOREIGN_KINDS, FOREIGN_PARTS, FOREIGN_STARTS, writtenHere } from "./foreign.js";
 import type { ErrorCode } from "./codes.js";
-import { clip, closest, didYouMean, fold, Problem, type Row, type Token } from "./lexer.js";
+import { BLOCKS, clip, closest, didYouMean, fold, INSTRUCTIONS, Problem, TOP_BLOCKS, type Row, type Token } from "./lexer.js";
 import { isModule, notImported, unknownModule } from "./modules.js";
 import { isAction } from "./window.js";
 
@@ -12,12 +12,13 @@ export type Expr =
   /** `folded` finds a word of the language however it was written. */
   | { kind: "name"; name: string; folded: string }
   | { kind: "self" }
-  | { kind: "list"; items: Expr[] }
+  /** `lines` has the one of each value, when it takes several. */
+  | { kind: "list"; items: Expr[]; lines?: number[] }
   | { kind: "not" | "minus"; of: Expr }
   /** Operators of the same level, from left to right. */
   | { kind: "chain"; first: Expr; rest: { op: string; right: Expr }[] }
   | { kind: "call"; name: string; folded: string; args: Expr[] }
-  | { kind: "json"; entries: [name: string, value: Expr][] }
+  | { kind: "json"; entries: [name: string, value: Expr][]; lines?: number[] }
   /** `module` when it is `NUEVO pantalla.Boton(...)`. */
   | { kind: "new"; module?: string; name: string; args: Expr[] }
   | { kind: "path"; base: Expr; links: Link[] }
@@ -76,12 +77,8 @@ export interface Program {
   used: Set<string>;
 }
 
-/** Blocks: what opens them and, after FIN, what closes them. */
 const FEMALE = ["FUNCION", "CLASE", "ACCION", "TABLA"];
-const TOP_BLOCKS = ["INICIO", "FUNCION", "CLASE", "CONTRATO", "OBJETO", "CUANDO"];
-const BLOCKS = ["SI", "MIENTRAS", "PARA", "ACCION", "CONSTRUIR", "TABLA", ...TOP_BLOCKS.slice(1)];
 const ENDS = BLOCKS.map((word) => `FIN ${word}`);
-export const INSTRUCTIONS = [...TOP_BLOCKS, ...BLOCKS, "FIN", "ESCRIBIR", "LEER", "RETORNAR", "SIEMPRE", "MOSTRAR", "PRIVADO"];
 /** In capital letters they cannot be the name of anything. */
 const RESERVED = new Set([
   ...INSTRUCTIONS, "ENTONCES", "HACER", "HASTA", "PASO", "Y", "O", "NO", "MOD", "DIV", "HEREDA", "CUMPLE", "NUEVO", "ESTE", "DE", "DONDE", "NADA"
@@ -101,6 +98,7 @@ const NO_START = "Falta INICIO: el programa empieza con esa palabra.";
 const ELSE_ALONE = "SI NO va solo en su línea: la otra condición va en un SI adentro, en la línea de abajo.";
 const QUOTES_AND_COMMAS = "Un texto va entre comillas, y las cosas que se muestran se separan con comas.";
 const ASK = "Para pedir un dato se usa LEER en su propia línea.";
+const NO_WHEN = 'En un programa con ventana se usa pieza.cuando("tocar", funcion) en lugar de CUANDO.';
 const NO_ASK = "LEER no va en un programa que abre una ventana: para pedir un dato se usa un Campo.";
 
 /** `fragment` accepts a program without INICIO, as the ones on some cards. */
@@ -180,6 +178,7 @@ class Parser {
         this.readImport();
         continue;
       }
+      if (this.windowed && head === "CUANDO") this.fail("when-in-window", NO_WHEN);
       if (head && head !== "INICIO") this.result.used.add(head);
       if (head === "INICIO") {
         if (started) this.fail("start-repeated", "INICIO va una sola vez.");
@@ -244,9 +243,17 @@ class Parser {
   // -------------------------------------------------------------------------
 
   /** What stopped the reading may be written as in another language: that explains more. */
-  private fail(code: ErrorCode, message: string, line = this.row.line): never {
-    const [realCode, realMessage] = (line === this.row.line && this.foreign()) || [code, message];
-    throw new Problem(line, realCode, realMessage);
+  private fail(code: ErrorCode, message: string, line?: number): never {
+    const here = (this.token ?? this.row.tokens.at(-1))?.line ?? this.row.line;
+    const isHere = line === undefined || line === this.row.line;
+    const foreign = isHere ? this.foreign() : undefined;
+    if (foreign) throw new Problem(here, ...foreign);
+    throw new Problem(line ?? here, code, message);
+  }
+
+  /** The line of what was read last: where something that is missing had to be. */
+  private get lineBefore(): number {
+    return this.row.tokens[this.pos - 1]!.line;
   }
 
   /** How the part where the reading stopped is written here. */
@@ -390,6 +397,7 @@ class Parser {
       }
       if (isImport(this.row) && this.row.tokens[1]) this.readImport();
       const head = this.head();
+      if (this.windowed && head === "CUANDO") this.fail("when-in-window", NO_WHEN);
       if (head && TOP_BLOCKS.includes(head)) {
         if (head === "FUNCION" && word === "CLASE") {
           this.fail("function-in-class", "Adentro de una CLASE se escribe ACCION en lugar de FUNCION; si la clase ya terminó, falta FIN CLASE.");
@@ -848,7 +856,7 @@ class Parser {
     for (;;) {
       if (this.takeSign("[")) {
         links.push({ kind: "index", at: this.expression() });
-        if (!this.takeSign("]")) this.fail("bracket-unclosed", "Falta cerrar un corchete.");
+        if (!this.takeSign("]")) this.fail("bracket-unclosed", "Falta cerrar un corchete.", this.lineBefore);
       } else if (this.takeSign(".")) {
         const name = this.name("el nombre después del punto", true);
         links.push(this.isSign("(") ? { kind: "action", name, args: this.args() } : { kind: "field", name });
@@ -857,28 +865,50 @@ class Parser {
     return links.length > 0 ? { kind: "path", base, links } : base;
   }
 
-  /** What goes between parentheses or brackets, separated by commas. */
-  private args(close = ")"): Expr[] {
+  /** What goes between parentheses, separated by commas. */
+  private args(): Expr[] {
     this.pos += 1;
     const items: Expr[] = [];
-    if (this.takeSign(close)) return items;
+    if (this.takeSign(")")) return items;
     do items.push(this.expression());
     while (this.takeSign(","));
-    if (!this.takeSign(close)) {
-      if (close === ")") this.fail("parenthesis-unclosed", "Falta cerrar un paréntesis.");
-      this.fail("bracket-unclosed", "Falta cerrar un corchete.");
-    }
+    if (!this.takeSign(")")) this.fail("parenthesis-unclosed", "Falta cerrar un paréntesis.", this.lineBefore);
     return items;
+  }
+
+  /** `[1, 2]` */
+  private list(): Expr {
+    this.pos += 1;
+    const items: Expr[] = [];
+    const lines: number[] = [];
+    if (this.takeSign("]")) return { kind: "list", items };
+    do {
+      lines.push(this.token?.line ?? this.lineBefore);
+      items.push(this.expression());
+    } while (this.takeSign(","));
+    if (!this.takeSign("]")) {
+      const line = this.lineBefore;
+      const goesOn = this.token && this.token.line > line && this.token.type !== "sign";
+      if (goesOn) this.fail("comma-missing", "Falta una coma al final de esta línea.", line);
+      this.fail("bracket-unclosed", "Falta cerrar un corchete.", line);
+    }
+    return { kind: "list", items, ...this.several(lines) };
+  }
+
+  /** The line of each value, only when it is not the one where all of it starts. */
+  private several(lines: number[]): { lines?: number[] } {
+    return lines.some((line) => line !== this.row.line) ? { lines } : {};
   }
 
   private primary(): Expr {
     const { token } = this;
+    if (!token && this.row.isOpen) this.fail("bracket-unclosed", "Falta cerrar un corchete.");
     if (!token) this.fail("value-missing", "Falta un valor al final de la línea.");
     if (token.type === "number" || token.type === "text") {
       this.pos += 1;
       return { kind: "value", value: token.type === "number" ? Number(token.text) : token.text };
     }
-    if (this.isSign("[")) return { kind: "list", items: this.args("]") };
+    if (this.isSign("[")) return this.list();
     if (this.isSign("{")) return this.json();
     if (this.isSign("(")) {
       if (this.isLambda()) {
@@ -888,7 +918,7 @@ class Parser {
       }
       this.pos += 1;
       const inner = this.expression();
-      if (!this.takeSign(")")) this.fail("parenthesis-unclosed", "Falta cerrar un paréntesis.");
+      if (!this.takeSign(")")) this.fail("parenthesis-unclosed", "Falta cerrar un paréntesis.", this.lineBefore);
       return inner;
     }
     if (this.isSign("!")) this.fail("foreign-word", writtenHere("!", "NO"));
@@ -900,6 +930,7 @@ class Parser {
   private json(): Expr {
     this.pos += 1;
     const entries = new Map<string, Expr>();
+    const lines: number[] = [];
     if (this.takeSign("}")) return { kind: "json", entries: [] };
     do {
       const { token } = this;
@@ -907,11 +938,12 @@ class Parser {
       if (token?.type !== "text") this.fail("json-form", "Cada dato de un JSON empieza con su nombre entre comillas.");
       if (entries.has(token.text)) this.fail("json-name-repeated", `El nombre "${clip(token.text)}" está dos veces en este JSON.`);
       this.pos += 1;
-      if (!this.takeSign(":")) this.fail("json-form", `Faltan los dos puntos después de "${clip(token.text)}".`);
+      if (!this.takeSign(":")) this.fail("json-form", `Faltan los dos puntos después de "${clip(token.text)}".`, token.line);
+      lines.push(this.token?.line ?? token.line);
       entries.set(token.text, this.expression());
     } while (this.takeSign(","));
-    if (!this.takeSign("}")) this.fail("json-form", "Los datos de un JSON se separan con comas.");
-    return { kind: "json", entries: [...entries] };
+    if (!this.takeSign("}")) this.fail("json-form", "Los datos de un JSON se separan con comas.", this.lineBefore);
+    return { kind: "json", entries: [...entries], ...this.several(lines) };
   }
 
   private word({ text }: Token): Expr {

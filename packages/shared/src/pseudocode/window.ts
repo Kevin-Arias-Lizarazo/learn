@@ -208,15 +208,15 @@ export class Piece extends Native {
     super(kind === "Ventana" ? "una Ventana" : `un ${kind}`);
   }
 
-  /** `NUEVO pantalla.Boton("Sumar")`, or with a JSON of its data. */
-  static make(machine: Machine, kind: PieceKind, args: Value[]): Piece {
+  /** `NUEVO pantalla.Boton("Sumar")`, or with a JSON of its data and the lines where each one is. */
+  static make(machine: Machine, kind: PieceKind, args: Value[], lines?: readonly number[]): Piece {
     if (args.length > 1) machine.mismatch(kind, 1, args.length);
     machine.spend(20);
     const piece = new Piece(kind);
     if (kind === "Ventana") machine.screen.madeAt ??= machine.line;
     const [given = ""] = args;
     if (typeof given === "string" || typeof given === "number") piece.set(machine, "texto", given);
-    else if (given instanceof Json) for (const [name, value] of given.data) piece.set(machine, name, value);
+    else if (given instanceof Json) machine.each(lines, given.data, ([name, value]) => piece.set(machine, name, value));
     else machine.expected("un texto o un JSON", given);
     return piece;
   }
@@ -295,7 +295,7 @@ function say(machine: Machine, value: Value): Said {
 }
 
 /** What a person wrote, as LEER takes it. */
-export function typed(text: string): Said {
+export function typed(text: string): Said & { value: string | number } {
   const shown = text.slice(0, MAX_PIECE_TEXT);
   const value = fromText(shown);
   return { value: typeof value === "number" && !Number.isFinite(value) ? shown : value, shown };

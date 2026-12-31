@@ -1,7 +1,6 @@
-import { clip, fold, Problem, type Row, type Token } from "./lexer.js";
+import { clip, fold, INSTRUCTIONS, Problem, type Row, type Token } from "./lexer.js";
 import { FOREIGN_STARTS } from "./foreign.js";
 import type { Machine } from "./machine.js";
-import { INSTRUCTIONS } from "./parser.js";
 
 /** Facts, rules and questions: `madre(Ana, Luz)`, `abuela(X, Z) SI ... Y ...`, `¿madre(X, Luz)?`. */
 

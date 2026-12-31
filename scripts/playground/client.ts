@@ -1,5 +1,9 @@
-import { checkProgram, programLines, runPseudocode, type ProgramTest } from "../../packages/shared/src/pseudocode/index";
-import { hasWindow, openProgram } from "../../packages/shared/src/index";
+import { checkProgram, programLines, tracePseudocode, type ProgramTest } from "../../packages/shared/src/pseudocode/index";
+import { hasWindow, openProgram, type ErrorCode } from "../../packages/shared/src/index";
+import { el, opens } from "./dom";
+import { usesListener } from "./events";
+import { errorWithHelp } from "./help";
+import { eventsPanel, type EventsPanel } from "./panel";
 import { windowOn } from "./window";
 import { WINDOWS } from "./windows";
 import {
@@ -35,17 +39,13 @@ const preview = find("preview");
 const live = find("live");
 const see = find<HTMLButtonElement>("see");
 const full = find("full");
+const liveEvents = eventsPanel(find("see-events"), find("events"));
+const fullEvents = eventsPanel(find("full-see-events"), find("full-events"));
+opens(find("ask-when"), find("when-text"));
 const items: Item[] = await (await fetch("/exercises.json")).json();
 let item: Item | undefined;
 let before = "";
 let stop = () => {};
-
-function el(tag: string, className: string, text = ""): HTMLElement {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
 
 function drawNumbers(wrong?: number) {
   numbers.replaceChildren(
@@ -55,6 +55,7 @@ function drawNumbers(wrong?: number) {
   // With the bar of the long lines, when there is one.
   editor.style.height = `${editor.scrollHeight + editor.offsetHeight - editor.clientHeight}px`;
   see.disabled = !hasWindow(programLines(editor.value));
+  find("when").hidden = !usesListener(editor.value);
 }
 
 function setText(text: string, cursor = text.length) {
@@ -63,18 +64,25 @@ function setText(text: string, cursor = text.length) {
   drawNumbers();
 }
 
-function show(title: string, tone: string, blocks: FailureBlock[]) {
+/** With the code of an error, its message is in the last block. */
+function show(title: string, tone: string, blocks: FailureBlock[], code?: ErrorCode) {
   result.replaceChildren(el("h2", tone, title));
   for (const block of blocks) {
     result.append(el("h3", "", block.title));
-    if (block.text) result.append(el("p", "", block.text));
+    if (block.text) result.append(code && block === blocks.at(-1) ? errorWithHelp(block.text, code) : el("p", "", block.text));
     if (block.lines) result.append(el("pre", "", block.lines.join("\n")));
   }
 }
 
 /** Opens the program from the beginning; only one is open at a time. */
-function openWindow(host: HTMLElement, heading: HTMLElement, onError: (message: string) => void = () => {}) {
+function openWindow(
+  host: HTMLElement,
+  heading: HTMLElement,
+  events: EventsPanel,
+  onError: (message: string, code: ErrorCode) => void = () => {}
+) {
   stop();
+  events.clear();
   let told = "";
   const tell = () => {
     const { output, error } = session;
@@ -86,8 +94,8 @@ function openWindow(host: HTMLElement, heading: HTMLElement, onError: (message: 
     show(error ? "Se cortó" : "En marcha", error ? "bad" : "good", [
       ...(output.length > 0 ? [{ title: "Mostró", lines: shownLines(output) }] : []),
       ...(error ? failureBlocks(error) : [])
-    ]);
-    if (error) onError(`Se cortó en la línea ${error.line}. ${error.message}`);
+    ], error?.code);
+    if (error) onError(`Se cortó en la línea ${error.line}. ${error.message}`, error.code);
   };
   const draw = () => {
     page.draw(session.view);
@@ -95,11 +103,14 @@ function openWindow(host: HTMLElement, heading: HTMLElement, onError: (message: 
     tell();
   };
   const page = windowOn(host, (event) => {
+    if (session.error) return;
     session.send(event);
     draw();
+    events.update(session);
   });
   const session = openProgram(programLines(editor.value), page.device);
   draw();
+  events.update(session);
   stop = () => {
     session.close();
     page.close();
@@ -111,20 +122,21 @@ const focusWindow = (host: HTMLElement) => host.querySelector<HTMLElement>(".win
 
 function tryWindow() {
   preview.hidden = false;
-  openWindow(live, find("live-title"));
+  openWindow(live, find("live-title"), liveEvents);
 }
 
 function openFull() {
   full.hidden = false;
   document.querySelector("main")!.inert = document.querySelector("header")!.inert = true;
   const problem = find("full-error");
-  problem.textContent = "";
-  openWindow(find("full-window"), find("full-title"), (message) => (problem.textContent = message));
+  problem.replaceChildren();
+  openWindow(find("full-window"), find("full-title"), fullEvents, (message, code) => problem.replaceChildren(errorWithHelp(message, code)));
   focusWindow(find("full-window"));
 }
 
 function closeFull() {
   stop();
+  liveEvents.clear();
   find("full-window").replaceChildren();
   full.hidden = true;
   document.querySelector("main")!.inert = document.querySelector("header")!.inert = false;
@@ -141,20 +153,25 @@ function run() {
   preview.hidden = true;
   const start = performance.now();
   const data = inputs.value === "" ? [] : programLines(inputs.value);
-  const { output, error } = runPseudocode(programLines(editor.value), data);
+  const { output, error, code } = tracePseudocode(programLines(editor.value), data);
   const time = `${Math.max(1, Math.round(performance.now() - start))} ms`;
   drawNumbers(error?.line);
   show(error ? `Se cortó (${time})` : `Terminó (${time})`, error ? "bad" : "good", [
     { title: "Mostró", lines: shownLines(output) },
     ...(error ? failureBlocks(error) : [])
-  ]);
+  ], code);
 }
 
 function check() {
   if (!item) return;
-  const failure = checkProgram(programLines(editor.value), item);
+  const lines = programLines(editor.value);
+  const failure = checkProgram(lines, item);
   drawNumbers(failure && "line" in failure ? failure.line : undefined);
-  if (failure) return show("Todavía no", "bad", failureBlocks(failure));
+  if (failure) {
+    const isError = "message" in failure;
+    const code = isError ? item.tests.map(({ inputs: data }) => tracePseudocode(lines, data).code).find(Boolean) : undefined;
+    return show("Todavía no", "bad", failureBlocks(failure), code);
+  }
   show("¡Correcto!", "good", [
     { title: `Pruebas pasadas: ${item.tests.length} de ${item.tests.length}` },
     { title: "Una forma de hacerlo", lines: item.solution }

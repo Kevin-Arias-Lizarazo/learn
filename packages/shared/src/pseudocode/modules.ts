@@ -93,9 +93,9 @@ export class Module extends Native {
     this.functions = functions;
   }
 
-  make(machine: Machine, name: string, args: Value[]): Piece {
+  make(machine: Machine, name: string, args: Value[], lines?: readonly number[]): Piece {
     const kind = this.pieces.find((one) => one === name);
-    if (kind) return Piece.make(machine, kind, args);
+    if (kind) return Piece.make(machine, kind, args, lines);
     machine.fail("class-unknown", `${this.name} no tiene la clase ${clip(name)}.${didYouMean(closest(name, this.pieces))}`);
   }
 

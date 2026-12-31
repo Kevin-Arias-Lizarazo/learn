@@ -1,7 +1,6 @@
 import { Problem, readRows } from "./lexer.js";
 import { failureOf, Machine, MAX_MS, type Failure } from "./machine.js";
 import { isImport, opensWindow, parse } from "./parser.js";
-import type { Value } from "./values.js";
 import { keyName, typed, whole, type Piece, type ProgramDevice, type WindowView } from "./window.js";
 
 /**
@@ -34,9 +33,31 @@ export interface WindowState {
   error?: Failure;
 }
 
+/** A function that waits for an event of a piece; without a name, null. */
+export interface RegisteredCall {
+  piece: string;
+  event: string;
+  call: string | null;
+}
+
+/** An event that the program was told about. */
+export interface Happened {
+  piece: string;
+  event: string;
+  /** What the function receives. */
+  data: Record<string, string | number | null>;
+  /** The functions that were called, in order; when it failed, the last one is the one that did. */
+  calls: (string | null)[];
+  failed: boolean;
+}
+
 export interface ProgramSession extends Readonly<WindowState> {
   /** The last lines that ESCRIBIR showed. */
   readonly output: string[];
+  /** What is registered in the window that is seen. */
+  readonly listeners: RegisteredCall[];
+  /** What happened in the last `send` that the program could answer. */
+  readonly happened: Happened[];
   send(event: WindowEvent): WindowState;
   close(): void;
 }
@@ -63,6 +84,7 @@ export function openProgram(lines: readonly string[], device: ProgramDevice): Pr
   let isBusy = false;
   let isClosed = false;
   let waiting: WindowEvent[] = [];
+  let happened: Happened[] = [];
 
   const limit = () => ({ now: Date.now, deadline: Date.now() + MAX_MS });
   /** A view is only given when everything went well: after a failure the last good one stays. */
@@ -83,8 +105,12 @@ export function openProgram(lines: readonly string[], device: ProgramDevice): Pr
   const deliver = ({ screen }: Machine, event: WindowEvent) => {
     const window = screen.seen;
     if (!window) return;
-    const tell = (piece: Piece, name: string, data: Record<string, Value>) =>
-      machine!.answer(piece, name, Object.entries(data), limit());
+    const tell = (piece: Piece, name: string, data: Happened["data"]) => {
+      const one: Happened = { piece: piece.id, event: name, data, calls: [], failed: true };
+      happened.push(one);
+      machine!.answer(piece, name, Object.entries(data), limit(), (call) => one.calls.push(call));
+      one.failed = false;
+    };
     if (event?.type === "second") {
       window.seconds += 1;
       return tell(window, "segundo", { segundos: window.seconds });
@@ -101,8 +127,9 @@ export function openProgram(lines: readonly string[], device: ProgramDevice): Pr
     if (!piece) return;
     if (event.type === "write") {
       if (piece.kind !== "Campo" || typeof event.value !== "string") return;
-      piece.written = typed(event.value);
-      return tell(piece, "escribir", { pieza: piece.name, valor: piece.written.value });
+      const written = typed(event.value);
+      piece.written = written;
+      return tell(piece, "escribir", { pieza: piece.name, valor: written.value });
     }
     const name = TO_A_PIECE.get(event.type);
     if (name) tell(piece, name, { pieza: piece.name, x: whole(event.x), y: whole(event.y) });
@@ -135,10 +162,22 @@ export function openProgram(lines: readonly string[], device: ProgramDevice): Pr
     get error() {
       return error;
     },
+    get listeners() {
+      const window = machine?.screen.seen;
+      return (window ? [window, ...window.pieces] : []).flatMap((piece) =>
+        [...piece.listeners].flatMap(([event, all]) =>
+          all.map(({ call }) => ({ piece: piece.id, event, call: call.func?.name ?? null }))
+        )
+      );
+    },
+    get happened() {
+      return happened.map((one) => ({ ...one, data: { ...one.data }, calls: [...one.calls] }));
+    },
     send(event) {
       if (isClosed || error) return state();
       if (waiting.length < MAX_WAITING) waiting.push(event);
       if (isBusy) return state();
+      happened = [];
       // One turn for this event and one for each that can wait: a host that
       // sends another one inside each event cannot keep the program here.
       for (let turn = 0; turn <= MAX_WAITING && waiting.length > 0 && !error && !isClosed; turn += 1) {

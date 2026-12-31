@@ -37,6 +37,35 @@
     .good { color: #4ade80; }
     .bad { color: #ff8fa3; }
     #result:empty { display: none; }
+    .said { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+    .said p { flex: 1 1 200px; overflow-wrap: anywhere; }
+    .why { display: inline-flex; flex: none; gap: 6px; align-items: center; }
+    .bulb { flex: none; fill: none; stroke: #ffd84d; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .why[aria-expanded="true"] .bulb { fill: #ffd84d; }
+    .help { margin-top: 12px; padding: 12px; background: #1b2450; border-left: 4px solid #ffd84d; border-radius: 8px; }
+    .help pre, #when pre { margin-top: 8px; padding: 8px 12px; background: #070b1a; border-radius: 8px; overflow-wrap: anywhere; }
+    button[aria-expanded="true"] { border-color: #4ce0ff; }
+    #when .card { display: grid; gap: 12px; margin-top: 12px; }
+    #when h3 { margin: 0; }
+    #when p { overflow-wrap: anywhere; }
+    .both { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+    .both > div { min-width: 0; }
+    .both pre { font-size: 13px; line-height: 20px; }
+    .events ul, .events ol { margin: 0; padding: 0; list-style: none; }
+    .events li { padding: 6px 8px; border-bottom: 1px solid #2e3a74; overflow-wrap: anywhere; }
+    .events li:last-child { border-bottom: 0; }
+    .events ol { height: 280px; overflow: auto; background: #1b2450; border-radius: 8px; }
+    .events ol:focus-visible { outline: 2px solid #4ce0ff; outline-offset: 2px; }
+    .events li > div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+    .events code { font: 14px/20px ui-monospace, Consolas, monospace; color: #aab6e0; }
+    .events .failed { background: #4a1f38; box-shadow: inset 4px 0 #ff8fa3; }
+    .events .failed code { color: #f5f7ff; }
+    #preview[hidden] ~ #events { display: none; }
+    .arrow, .times, .nobody, .hint { color: #aab6e0; }
+    .nobody { font-style: italic; }
+    .call { padding: 1px 8px; border-radius: 8px; background: #222c5e; }
+    .call.lit { color: #070b1a; background: #4ce0ff; }
+    @media (prefers-reduced-motion: no-preference) { .call { transition: background-color .25s, color .25s; } }
     [hidden] { display: none !important; }
     #preview { display: grid; gap: 12px; }
     #preview h2 { margin: 0; overflow-wrap: anywhere; }
@@ -56,11 +85,13 @@
     #full { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; background: #070b1a; }
     #full .bar { display: flex; gap: 12px; align-items: center; padding: 8px 12px; }
     #full .bar button { flex: none; }
-    #full .bar h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #full .bar h2 { flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #full-window { flex: 1; min-height: 0; }
     #full-window .window { border-radius: 0; }
     #full-window .window:focus-visible { outline-offset: -2px; }
-    #full-error:not(:empty) { padding: 12px; }
+    #full-foot { flex: none; max-height: 55%; overflow: auto; }
+    #full-error:not(:empty), #full-events { padding: 12px; }
+    #full-events ol { height: auto; overflow: visible; }
   </style>
 </head>
 <body>
@@ -82,24 +113,57 @@
         <button id="check">Corregir</button>
         <button id="solution">Ver una solución</button>
       </div>
+      <div id="when" hidden>
+        <button id="ask-when">¿Qué es cuando?</button>
+        <div class="card" id="when-text" hidden>
+          <p><code>boton.cuando("tocar", saludar)</code> registra una función: deja anotado a quién llamar cuando toquen el botón. El programa no se queda esperando ahí, sigue con la línea de abajo.</p>
+          <p>Ninguna línea del programa llama a <code>saludar</code>. La llama la computadora cada vez que pasa eso, y le entrega el evento: los datos de lo que pasó. Por eso va el nombre solo, sin paréntesis.</p>
+          <p>En la industria, una función registrada así se llama <em lang="en">event listener</em>. Con ese nombre la vas a encontrar en la documentación. Es el mismo ejemplo en los dos lenguajes:</p>
+          <div class="both">
+            <div>
+              <h3>Este lenguaje</h3>
+              <pre>FUNCION saludar(evento)
+  ESCRIBIR "¡Hola!"
+FIN FUNCION
+
+boton.cuando("tocar", saludar)</pre>
+            </div>
+            <div>
+              <h3>JavaScript</h3>
+              <pre>function saludar(evento) {
+  console.log("¡Hola!");
+}
+
+boton.addEventListener("click", saludar);</pre>
+            </div>
+          </div>
+          <p>Para que ya no la llame, <code>boton.olvidar("tocar", saludar)</code> borra lo anotado. En JavaScript es <code>boton.removeEventListener("click", saludar)</code>.</p>
+        </div>
+      </div>
     </section>
     <section>
       <div class="card" id="preview" hidden>
         <h2 id="live-title"></h2>
         <div id="live"></div>
+        <div class="row"><button id="see-events">Ver eventos</button></div>
       </div>
       <label id="data">Datos, uno por línea<textarea id="inputs" rows="5"></textarea></label>
       <pre id="expected"></pre>
       <div class="card" id="result" aria-live="polite"></div>
+      <div class="card events" id="events" hidden></div>
     </section>
   </main>
   <div id="full" role="dialog" aria-modal="true" aria-labelledby="full-title" hidden>
     <div class="bar">
       <button id="back">← Volver</button>
       <h2 id="full-title"></h2>
+      <button id="full-see-events">Ver eventos</button>
     </div>
     <div id="full-window"></div>
-    <p id="full-error" class="bad" role="alert"></p>
+    <div id="full-foot">
+      <div id="full-error" role="alert"></div>
+      <div class="events" id="full-events" hidden></div>
+    </div>
   </div>
   <script type="module" src="/client.js"></script>
 </body>

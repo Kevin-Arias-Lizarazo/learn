@@ -109,6 +109,7 @@ export const ERROR_CODES = [
   "piece-text-too-long",
   "too-many-pieces",
   "colour-unknown",
+  "when-in-window",
   "event-unknown",
   "event-without-reaction",
   "listener-parameters",
