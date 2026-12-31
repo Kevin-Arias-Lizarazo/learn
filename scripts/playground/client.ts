@@ -1,4 +1,7 @@
 import { checkProgram, programLines, runPseudocode, type ProgramTest } from "../../packages/shared/src/pseudocode/index";
+import { hasWindow, openProgram } from "../../packages/shared/src/index";
+import { windowOn } from "./window";
+import { WINDOWS } from "./windows";
 import {
   EDITOR_KEYS,
   INDENT,
@@ -28,9 +31,14 @@ const inputs = find<HTMLTextAreaElement>("inputs");
 const picker = find<HTMLSelectElement>("picker");
 const result = find("result");
 const numbers = find("numbers");
+const preview = find("preview");
+const live = find("live");
+const see = find<HTMLButtonElement>("see");
+const full = find("full");
 const items: Item[] = await (await fetch("/exercises.json")).json();
 let item: Item | undefined;
 let before = "";
+let stop = () => {};
 
 function el(tag: string, className: string, text = ""): HTMLElement {
   const node = document.createElement(tag);
@@ -45,6 +53,7 @@ function drawNumbers(wrong?: number) {
   );
   editor.style.height = "auto";
   editor.style.height = `${editor.scrollHeight}px`;
+  see.disabled = !hasWindow(programLines(editor.value));
 }
 
 function setText(text: string, cursor = text.length) {
@@ -62,7 +71,70 @@ function show(title: string, tone: string, blocks: FailureBlock[]) {
   }
 }
 
+/** Opens the program from the beginning; only one is open at a time. */
+function openWindow(host: HTMLElement, onError: (message: string) => void = () => {}) {
+  stop();
+  let told = "";
+  const tell = () => {
+    const { output, error } = session;
+    const news = JSON.stringify([output, error]);
+    if (news === told) return;
+    told = news;
+    drawNumbers(error?.line);
+    if (!error && output.length === 0) return result.replaceChildren();
+    show(error ? "Se cortó" : "En marcha", error ? "bad" : "good", [
+      ...(output.length > 0 ? [{ title: "Mostró", lines: shownLines(output) }] : []),
+      ...(error ? failureBlocks(error) : [])
+    ]);
+    if (error) onError(`Se cortó en la línea ${error.line}. ${error.message}`);
+  };
+  const page = windowOn(host, (event) => {
+    page.draw(session.send(event).view);
+    tell();
+  });
+  const session = openProgram(programLines(editor.value), page.device);
+  page.draw(session.view);
+  tell();
+  stop = () => {
+    session.close();
+    page.close();
+    stop = () => {};
+  };
+  return session.view.title;
+}
+
+const focusWindow = (host: HTMLElement) => host.querySelector<HTMLElement>(".window")!.focus({ preventScroll: true });
+
+function tryWindow() {
+  preview.hidden = false;
+  find("live-title").textContent = openWindow(live) || "Tu ventana";
+}
+
+function openFull() {
+  full.hidden = false;
+  document.querySelector("main")!.inert = document.querySelector("header")!.inert = true;
+  const problem = find("full-error");
+  problem.textContent = "";
+  find("full-title").textContent = openWindow(find("full-window"), (message) => (problem.textContent = message)) || "Tu ventana";
+  focusWindow(find("full-window"));
+}
+
+function closeFull() {
+  stop();
+  find("full-window").replaceChildren();
+  full.hidden = true;
+  document.querySelector("main")!.inert = document.querySelector("header")!.inert = false;
+  live.replaceChildren(el("p", "", "Está cerrada. «Probar» la abre desde el principio."));
+  see.focus();
+}
+
 function run() {
+  if (hasWindow(programLines(editor.value))) {
+    tryWindow();
+    return focusWindow(live);
+  }
+  stop();
+  preview.hidden = true;
   const start = performance.now();
   const data = inputs.value === "" ? [] : programLines(inputs.value);
   const { output, error } = runPseudocode(programLines(editor.value), data);
@@ -86,9 +158,12 @@ function check() {
 }
 
 function choose() {
+  stop();
   item = items.find((one) => one.id === picker.value);
+  const example = WINDOWS.find((one) => one.id === picker.value);
   find("prompt").textContent =
-    item?.prompt ?? "Escribí lo que quieras. Cada dato que lee el programa va en una línea de «Datos».";
+    item?.prompt ??
+    example?.prompt ?? "Escribí lo que quieras. Cada dato que lee el programa va en una línea de «Datos».";
   find("words").textContent = [
     item?.mustUse && `Usá: ${item.mustUse.join(", ")}`,
     item?.avoid && `No uses: ${item.avoid.join(", ")}`
@@ -98,8 +173,12 @@ function choose() {
   find("expected").textContent = item ? `Tiene que mostrar:\n${item.tests[0]!.output.join("\n")}` : "";
   inputs.value = item ? item.tests[0]!.inputs.join("\n") : "Ana";
   for (const id of ["check", "solution"]) find<HTMLButtonElement>(id).disabled = !item;
-  setText(item ? (item.starter ?? []).join("\n") : FREE);
+  setText(item ? (item.starter ?? []).join("\n") : (example?.code ?? FREE));
+  editor.setSelectionRange(0, 0);
   result.replaceChildren();
+  find("data").hidden = Boolean(example);
+  preview.hidden = !example;
+  if (example) tryWindow();
 }
 
 function insert(piece: string) {
@@ -132,14 +211,17 @@ for (const sign of EDITOR_KEYS) {
   button.addEventListener("click", () => insert(sign.text));
   find("signs").append(button);
 }
-for (const group of new Set(items.map((one) => one.group))) {
+const choices = [...WINDOWS.map(({ id, title }) => ({ id, title, group: "Ventanas" })), ...items];
+for (const group of new Set(choices.map((one) => one.group))) {
   const options = document.createElement("optgroup");
   options.label = group;
-  options.append(...items.filter((one) => one.group === group).map((one) => new Option(one.title, one.id)));
+  options.append(...choices.filter((one) => one.group === group).map((one) => new Option(one.title, one.id)));
   picker.append(options);
 }
 picker.addEventListener("change", choose);
 find("run").addEventListener("click", run);
+see.addEventListener("click", openFull);
+find("back").addEventListener("click", closeFull);
 find("check").addEventListener("click", check);
 find("solution").addEventListener("click", () => item && setText(item.solution.join("\n")));
 choose();

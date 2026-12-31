@@ -1,0 +1,237 @@
+import {
+  KEYS,
+  MAX_PIECE_TEXT,
+  type CanvasMark,
+  type Colour,
+  type PieceView,
+  type ProgramDevice,
+  type WindowEvent,
+  type WindowView
+} from "../../packages/shared/src/index";
+
+/**
+ * The window of a program in a page: it draws a view with real elements and
+ * says what happens to them. What the learner wrote only enters as text.
+ */
+
+/** `fill` for surfaces and drawings, `on` for what is written over it and `ink` for texts over the window. */
+const PAINT: Record<Colour, { fill: string; on: string; ink: string }> = {
+  rojo: { fill: "#d92d3a", on: "#ffffff", ink: "#b71c28" },
+  naranja: { fill: "#f58220", on: "#1b1300", ink: "#a14a00" },
+  amarillo: { fill: "#f7c600", on: "#1b1300", ink: "#7a5c00" },
+  verde: { fill: "#1b8a3f", on: "#ffffff", ink: "#146c31" },
+  celeste: { fill: "#4cc3f0", on: "#04222e", ink: "#0b6686" },
+  azul: { fill: "#2456d6", on: "#ffffff", ink: "#2456d6" },
+  violeta: { fill: "#7a3fd0", on: "#ffffff", ink: "#7a3fd0" },
+  rosa: { fill: "#f58ab8", on: "#33071a", ink: "#a82763" },
+  marrón: { fill: "#7a4a25", on: "#ffffff", ink: "#7a4a25" },
+  gris: { fill: "#9aa3b5", on: "#0d1326", ink: "#5a6376" },
+  negro: { fill: "#0d1326", on: "#ffffff", ink: "#0d1326" },
+  blanco: { fill: "#ffffff", on: "#0d1326", ink: "#ffffff" }
+};
+const TAGS = { texto: "p", boton: "button", campo: "label", dibujo: "span", lienzo: "canvas" } as const;
+const KEY_NAMES = new Map<string, string>([
+  ["ArrowUp", "flecha_arriba"],
+  ["ArrowDown", "flecha_abajo"],
+  ["ArrowLeft", "flecha_izquierda"],
+  ["ArrowRight", "flecha_derecha"],
+  [" ", "espacio"],
+  ["Enter", "enter"],
+  ["Escape", "escape"],
+  ["Backspace", "borrar"]
+] satisfies [string, (typeof KEYS)[number]][]);
+/** How near a finger is near, in pixels. */
+const NEAR = 40;
+/** What a finger moves without wanting to. */
+const TREMBLE = 4;
+
+interface Shown {
+  view: PieceView;
+  node: HTMLElement;
+}
+
+export interface PageWindow {
+  device: ProgramDevice;
+  draw: (view: WindowView) => void;
+  close: () => void;
+}
+
+export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void): PageWindow {
+  const area = document.createElement("div");
+  area.className = "window";
+  area.tabIndex = 0;
+  area.setAttribute("role", "group");
+  host.replaceChildren(area);
+  const shown = new Map<string, Shown>();
+  let last = { x: 0, y: 0 };
+  let press: { id: string; x: number; y: number; moved: boolean } | undefined;
+
+  /** From the corner of the window or, in a LIENZO, from its own. */
+  const point = ({ clientX, clientY }: MouseEvent, id: string) => {
+    const one = shown.get(id)!;
+    const isCanvas = one.view.type === "lienzo";
+    const corner = (isCanvas ? one.node : area).getBoundingClientRect();
+    last = isCanvas
+      ? { x: clientX - corner.left, y: clientY - corner.top }
+      : { x: clientX - corner.left + area.scrollLeft, y: clientY - corner.top + area.scrollTop };
+    return last;
+  };
+  const isNear = ({ clientX, clientY }: MouseEvent, node: HTMLElement, by: number) => {
+    const { left, right, top, bottom } = node.getBoundingClientRect();
+    return clientX >= left - by && clientX <= right + by && clientY >= top - by && clientY <= bottom + by;
+  };
+
+  function make({ id, type, text }: PieceView): HTMLElement {
+    const node: HTMLElement = document.createElement(TAGS[type]);
+    node.className = `piece ${type}`;
+    if (node instanceof HTMLButtonElement) node.type = "button";
+    if (type === "texto") node.setAttribute("aria-live", "polite");
+    if (type === "lienzo") {
+      node.setAttribute("role", "img");
+      node.setAttribute("aria-label", `Lienzo ${id}`);
+    }
+    if (type === "campo") {
+      const label = document.createElement("span");
+      const input = document.createElement("input");
+      label.textContent = text;
+      input.maxLength = MAX_PIECE_TEXT;
+      input.autocomplete = "off";
+      input.addEventListener("input", () => send({ type: "write", piece: id, value: input.value }));
+      node.append(label, input);
+    }
+    node.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "touch") send({ type: "near", piece: id, ...point(event, id) });
+    });
+    node.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      press = { id, x: event.clientX, y: event.clientY, moved: false };
+      // A canvas answers when it is pressed, so a line starts where the finger is.
+      if (type === "lienzo") send({ type: "touch", piece: id, ...point(event, id) });
+    });
+    if (type !== "lienzo") {
+      node.addEventListener("click", (event) => {
+        // The label of a field also clicks its field.
+        if (type === "campo" && event.target instanceof HTMLInputElement === false) return;
+        const byKeyboard = event.detail === 0;
+        const wasDragged = press?.id === id && press.moved;
+        // It may have run away while it was being pressed.
+        if (!byKeyboard && (wasDragged || !isNear(event, node, 0))) return;
+        const { left, top, width, height } = node.getBoundingClientRect();
+        const where = byKeyboard ? new MouseEvent("click", { clientX: left + width / 2, clientY: top + height / 2 }) : event;
+        send({ type: "touch", piece: id, ...point(where, id) });
+      });
+    }
+    return node;
+  }
+
+  function update({ node, view }: Shown, before?: PieceView): void {
+    const { type, text, value = "", colour, x, y, marks = [] } = view;
+    node.hidden = view.hidden;
+    if (type === "campo") {
+      const input = node.querySelector("input")!;
+      // Writing the same would move the cursor.
+      if (input.value !== value) input.value = value;
+    } else if (type !== "lienzo" && node.textContent !== text) node.textContent = text;
+    node.classList.toggle("moved", x !== undefined);
+    node.style.left = x === undefined ? "" : `${x}px`;
+    node.style.top = y === undefined ? "" : `${y}px`;
+    if (colour && colour !== before?.colour) {
+      const { fill, on, ink } = PAINT[colour];
+      if (type === "boton" || type === "lienzo") node.style.background = fill;
+      if (type === "campo") node.querySelector("input")!.style.borderColor = fill;
+      else node.style.color = type === "texto" ? ink : type === "dibujo" ? fill : on;
+      // White over a clear window would not be seen.
+      if (type === "texto" || type === "dibujo") node.style.background = colour === "blanco" ? "#0d1326" : "";
+    }
+    const drawn = before?.marks ?? [];
+    if (type === "lienzo" && (!before || drawn.length !== marks.length || drawn.at(-1) !== marks.at(-1))) {
+      paint(node as HTMLCanvasElement, marks);
+    }
+  }
+
+  area.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch") return;
+    const near = [...shown].filter(([, { node }]) => !node.hidden && isNear(event, node, NEAR));
+    for (const [id] of near) send({ type: "near", piece: id, ...point(event, id) });
+  }, true);
+  area.addEventListener("pointermove", (event) => {
+    if (!press || event.buttons === 0) return;
+    const { node, view } = shown.get(press.id)!;
+    const far = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+    if (!press.moved && view.type !== "lienzo" && far <= TREMBLE) return;
+    if (!press.moved) node.setPointerCapture(event.pointerId);
+    press.moved = true;
+    send({ type: "drag", piece: press.id, ...point(event, press.id) });
+  });
+  area.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const name = KEY_NAMES.get(event.key);
+    const key = name ?? (event.key.length === 1 ? event.key : undefined);
+    if (!key) return;
+    // What is written in a field is for the field.
+    const inField = event.target instanceof HTMLInputElement;
+    if (inField && key !== "enter" && key !== "escape") return;
+    const inButton = event.target instanceof HTMLButtonElement;
+    if (name && !inField && !(inButton && (name === "enter" || name === "espacio"))) event.preventDefault();
+    send({ type: "key", key });
+  });
+
+  const clock = setInterval(() => send({ type: "second" }), 1_000);
+  let size = "";
+  const observer = new ResizeObserver(() => {
+    const before = size;
+    size = `${area.clientWidth}x${area.clientHeight}`;
+    if (before === size) return;
+    for (const { node, view } of shown.values()) if (view.type === "lienzo") paint(node as HTMLCanvasElement, view.marks!);
+    if (before) send({ type: "resize" });
+  });
+  observer.observe(area);
+
+  return {
+    device: {
+      now: () => new Date(),
+      random: Math.random,
+      size: () => ({ width: area.clientWidth, height: area.clientHeight }),
+      touch: () => last,
+      position: (id) => {
+        const node = shown.get(id)?.node;
+        if (!node || node.hidden) return undefined;
+        const [piece, corner] = [node.getBoundingClientRect(), area.getBoundingClientRect()];
+        return { x: piece.left - corner.left + area.scrollLeft, y: piece.top - corner.top + area.scrollTop };
+      },
+      name: () => "navegador"
+    },
+    draw({ title, pieces }) {
+      area.setAttribute("aria-label", `Ventana: ${title}`);
+      for (const view of pieces) {
+        const before = shown.get(view.id);
+        const one = { view, node: before?.node ?? make(view) };
+        if (!before) area.append(one.node);
+        shown.set(view.id, one);
+        update(one, before?.view);
+      }
+    },
+    close() {
+      clearInterval(clock);
+      observer.disconnect();
+    }
+  };
+}
+
+/** Draws everything again, as sharp as the screen can. */
+function paint(canvas: HTMLCanvasElement, marks: readonly CanvasMark[]): void {
+  const { clientWidth, clientHeight } = canvas;
+  const context = canvas.getContext("2d")!;
+  canvas.width = clientWidth * devicePixelRatio;
+  canvas.height = clientHeight * devicePixelRatio;
+  context.scale(devicePixelRatio, devicePixelRatio);
+  context.lineWidth = 4;
+  context.lineCap = "round";
+  for (const { x, y, x2 = x, y2 = y, colour } of marks) {
+    context.strokeStyle = PAINT[colour].fill;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(x2, y2);
+    context.stroke();
+  }
+}

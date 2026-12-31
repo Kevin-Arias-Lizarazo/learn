@@ -1,6 +1,21 @@
 import { BUILTINS } from "./builtins.js";
 import { FOREIGN_BEFORE, FOREIGN_KINDS, FOREIGN_PARTS, FOREIGN_STARTS, writtenHere } from "./foreign.js";
 import { clip, fold, Problem, type Row, type Token } from "./lexer.js";
+import {
+  DEVICE,
+  KEY_EVENT,
+  keyName,
+  KEYS,
+  MAX_PIECE_TEXT,
+  MAX_PIECES,
+  OTHER_EVENTS,
+  PIECE_EVENTS,
+  PIECE_USAGE,
+  PIECES,
+  type PieceDef,
+  type PieceKind,
+  type WindowDef
+} from "./window.js";
 
 /** What a program says, ready to run. */
 
@@ -14,6 +29,8 @@ export type Expr =
   /** Operators of the same level, from left to right. */
   | { kind: "chain"; first: Expr; rest: { op: string; right: Expr }[] }
   | { kind: "call"; name: string; folded: string; args: Expr[] }
+  /** A function of the device; the name of its piece is not worked out as a value. */
+  | { kind: "device"; name: string; piece?: string; args: Expr[] }
   | { kind: "new"; name: string; args: Expr[] }
   | { kind: "path"; base: Expr; links: Link[] }
   | { kind: "lambda"; params: string[]; body: Expr };
@@ -61,13 +78,14 @@ export interface Program {
   /** Each OBJETO is the only one of its class. */
   objects: ClassDef[];
   handlers: { event: string; body: Stmt[] }[];
+  window?: WindowDef;
   main: Stmt[];
   /** Words of the language that the program uses as such. */
   used: Set<string>;
 }
 
 /** Blocks: what opens them and, after FIN, what closes them. */
-const FEMALE = ["FUNCION", "CLASE", "ACCION", "TABLA"];
+const FEMALE = ["FUNCION", "CLASE", "ACCION", "TABLA", "VENTANA"];
 const TOP_BLOCKS = ["INICIO", "FUNCION", "CLASE", "CONTRATO", "OBJETO", "CUANDO"];
 const BLOCKS = ["SI", "MIENTRAS", "PARA", "ACCION", "CONSTRUIR", "TABLA", ...TOP_BLOCKS.slice(1)];
 const ENDS = BLOCKS.map((word) => `FIN ${word}`);
@@ -91,11 +109,30 @@ const NO_START = "Falta INICIO: el programa empieza con esa palabra.";
 const ELSE_ALONE = "SI NO va solo en su línea: la otra condición va en un SI adentro, en la línea de abajo.";
 const QUOTES_AND_COMMAS = "Un texto va entre comillas, y las cosas que se muestran se separan con comas.";
 const ASK = "Para pedir un dato se usa LEER en su propia línea.";
+const NO_ASK = "LEER no va en un programa con VENTANA: para pedir un dato se usa un CAMPO.";
+const WINDOW_USAGE = 'VENTANA "Mi ventana"';
 
 /** `fragment` accepts a program without INICIO, as the ones on some cards. */
 export function parse(rows: Row[], fragment = false): Program {
   return new Parser(rows).program(fragment);
 }
+
+/** A program that has to have a VENTANA. */
+export function parseWindow(rows: Row[]): Program & { window: WindowDef } {
+  const program = new Parser(rows, true).program(false);
+  const { window } = program;
+  if (!window) throw new Problem(rows[0]?.line ?? 1, `Falta VENTANA: se escribe ${WINDOW_USAGE} y se cierra con FIN VENTANA.`);
+  return { ...program, window };
+}
+
+/** The words of a window are only words of the language in a program that has one. */
+export function isWindowRow({ tokens: [first, second] }: Row): boolean {
+  if (first?.type !== "word" || fold(first.text) !== "VENTANA") return false;
+  return second?.type === "text" || (first.text === "VENTANA" && second?.type === "word");
+}
+
+/** `VENTANA` alone: elsewhere it can be the name of a field. */
+export const isBareWindow = ({ tokens }: Row) => tokens.length === 1 && tokens[0]!.text === "VENTANA";
 
 interface Block {
   word: string;
@@ -115,6 +152,8 @@ class Parser {
   private readonly declared: Set<string>;
   /** Names that get a value somewhere. */
   private readonly given: Set<string>;
+  /** What can only be known at the end, when every piece was read. */
+  private readonly later: { line: number; check: () => void }[] = [];
   private readonly contracts = new Map<string, { name: string; actions: string[] }>();
   private readonly result: Program = {
     functions: new Map(),
@@ -125,7 +164,10 @@ class Parser {
     used: new Set()
   };
 
-  constructor(private readonly rows: Row[]) {
+  constructor(
+    private readonly rows: Row[],
+    private readonly windowed = rows.some(isWindowRow)
+  ) {
     this.row = rows[0] ?? { line: 1, source: "", tokens: [] };
     this.declared = new Set(
       rows.flatMap(({ tokens: [first, second] }) =>
@@ -144,7 +186,7 @@ class Parser {
     let started = false;
     let finished = false;
     // Tables and reactions are complete without INICIO.
-    const free = this.rows.some(
+    const free = this.windowed || this.rows.some(
       ({ tokens: [first, second] }) =>
         first?.type === "word" && second?.type === "word" && ["TABLA", "MOSTRAR", "CUANDO"].includes(fold(first.text))
     );
@@ -170,6 +212,7 @@ class Parser {
       else if (head === "CONTRATO") this.readContract();
       else if (head === "OBJETO") this.readObject();
       else if (head === "CUANDO") result.handlers.push(this.readHandler());
+      else if (head === "VENTANA") this.readWindow();
       else {
         const end = this.closing();
         if (end === "FIN" && !free) this.fail(NO_START, outside || line);
@@ -181,6 +224,7 @@ class Parser {
     if (!free && (started ? outside > 0 : !fragment)) {
       this.fail(NO_START, outside || this.row.line);
     }
+    if (result.window) for (const { check } of this.later.sort((a, b) => a.line - b.line)) check();
     return result;
   }
 
@@ -279,6 +323,7 @@ class Parser {
     const [first, second] = this.row.tokens;
     if (first?.type !== "word") return undefined;
     const word = fold(first.text);
+    if (this.windowed && (isWindowRow(this.row) || isBareWindow(this.row))) return word;
     if (!INSTRUCTIONS.includes(word)) return undefined;
     if (word === first.text || !second) return word;
     if (this.isSign("<-", second) || this.isSign("=", second)) return undefined;
@@ -292,7 +337,9 @@ class Parser {
     const [first, second] = this.row.tokens;
     if (first?.type !== "word" || this.row.tokens.length > 2) return undefined;
     const text = [first, second].flatMap((token) => (token ? [fold(token.text)] : [])).join(" ");
-    return text === "FIN" || text === "SI NO" || ENDS.includes(text) ? text : undefined;
+    return text === "FIN" || text === "SI NO" || ENDS.includes(text) || (this.windowed && text === "FIN VENTANA")
+      ? text
+      : undefined;
   }
 
   private strayEnd(end: string): never {
@@ -332,7 +379,7 @@ class Parser {
         this.strayEnd(end);
       }
       const head = this.head();
-      if (head && TOP_BLOCKS.includes(head)) {
+      if (head && (TOP_BLOCKS.includes(head) || head === "VENTANA")) {
         if (head === "FUNCION" && word === "CLASE") {
           this.fail("Adentro de una CLASE se escribe ACCION en lugar de FUNCION; si la clase ya terminó, falta FIN CLASE.");
         }
@@ -340,7 +387,7 @@ class Parser {
           this.fail("Adentro de un OBJETO se escribe ACCION en lugar de FUNCION; si el objeto ya terminó, falta FIN OBJETO.");
         }
         if (this.open[0]!.word !== "INICIO") this.unclosed(own);
-        this.fail(head === "INICIO" ? "INICIO va una sola vez." : `${head} va antes de INICIO.`);
+        this.fail(head === "INICIO" ? "INICIO va una sola vez." : `${head} va ${this.windowed ? "afuera" : "antes"} de INICIO.`);
       }
       if (head) this.result.used.add(head);
       read();
@@ -379,6 +426,7 @@ class Parser {
     const { token } = this;
     if (token?.type !== "word") this.fail(`Falta ${what}.`);
     if (RESERVED.has(token.text)) this.fail(`${token.text} es una palabra del lenguaje: elegí otro nombre.`);
+    if (this.windowed && DEVICE.has(token.text)) this.fail(`${token.text} es una función del dispositivo: elegí otro nombre.`);
     this.pos += 1;
     return token.text;
   }
@@ -486,7 +534,130 @@ class Parser {
     const event = tokens.length > 2 ? source.slice(tokens[1]!.start, tokens.at(-2)!.end) : "";
     this.header("HACER", "CUANDO");
     if (!event) this.fail("Falta decir qué pasa en este CUANDO.");
-    return { event, body: this.block("CUANDO", line) };
+    const known = this.windowed ? this.windowEvent(event, tokens.slice(1, -1)) : event;
+    return { event: known, body: this.block("CUANDO", line) };
+  }
+
+  // -------------------------------------------------------------------------
+  // Windows
+  // -------------------------------------------------------------------------
+
+  private readWindow(): void {
+    const { line } = this.row;
+    if (this.result.window) this.fail("VENTANA va una sola vez.");
+    this.pos = 1;
+    const title = this.quoted("el título de esta VENTANA", WINDOW_USAGE);
+    const pieces: PieceDef[] = [];
+    this.result.window = { line, title, pieces };
+    this.lines("VENTANA", line, () => {
+      const piece = this.piece();
+      if (pieces.some(({ name }) => name === piece.name)) {
+        this.fail(`Ya hay una pieza que se llama ${clip(piece.name)}: elegí otro nombre.`);
+      }
+      if (pieces.length === MAX_PIECES) this.fail(`Una VENTANA tiene hasta ${MAX_PIECES} piezas.`);
+      pieces.push(piece);
+    });
+  }
+
+  /** The last thing of a line: a text of the window. */
+  private quoted(what: string, usage: string): string {
+    const { token } = this;
+    if (token?.type !== "text") this.fail(`Falta ${what} entre comillas: se escribe ${usage}.`);
+    if (token.text.length > MAX_PIECE_TEXT) this.fail("El texto pasa los 2.000 caracteres.");
+    this.pos += 1;
+    this.lineEnd();
+    return token.text;
+  }
+
+  private piece(): PieceDef {
+    const { line, tokens } = this.row;
+    const kind = PIECES.find((word) => this.isWord(word, tokens[0]));
+    if (!kind) {
+      const close = closest(tokens[0]!.text, PIECES);
+      this.fail(`Adentro de una VENTANA solo van piezas: ${PIECES.slice(0, -1).join(", ")} o LIENZO.${didYouMean(close)}`);
+    }
+    this.result.used.add(kind);
+    this.pos = 1;
+    if (this.token?.type !== "word") this.fail(`Falta el nombre de este ${kind}: se escribe ${PIECE_USAGE[kind]}.`);
+    const name = this.name("el nombre");
+    const broken = this.brokenName(1);
+    if (broken) this.failName(broken);
+    this.later.push({
+      line,
+      check: () => {
+        if (!this.result.objects.some((object) => object.name === name)) return;
+        throw new Problem(line, `Ya hay un OBJETO que se llama ${clip(name)}: elegí otro nombre.`);
+      }
+    });
+    if (kind !== "LIENZO") return { line, name, kind, text: this.quoted(`el texto de este ${kind}`, PIECE_USAGE[kind]) };
+    this.lineEnd();
+    return { line, name, kind, text: "" };
+  }
+
+  /** Checks, once every piece was read, that this one is there and can do what is asked. */
+  private mention(name: string, by: string, wanted?: PieceKind): void {
+    const { line } = this.row;
+    const check = () => {
+      const { pieces } = this.result.window!;
+      const piece = pieces.find((one) => one.name === name);
+      if (!piece) {
+        const close = closest(name, pieces.map((one) => one.name), 40);
+        throw new Problem(line, `No hay una pieza que se llame ${clip(name)}.${didYouMean(close)}`);
+      }
+      if (wanted && piece.kind !== wanted) {
+        throw new Problem(line, `${by} solo funciona con un ${wanted}, y ${clip(name)} es un ${piece.kind}.`);
+      }
+    };
+    this.later.push({ line, check });
+  }
+
+  /** An event of the catalog, always written in the same way. */
+  private windowEvent(written: string, words: Token[]): string {
+    const [first, second] = words;
+    const verbs = [...PIECE_EVENTS.keys(), KEY_EVENT];
+    const verb = verbs.find((word) => this.isWord(fold(word), first));
+    if (!verb) {
+      const plain = words.map(({ text }) => text).join(" ");
+      const other = OTHER_EVENTS.find((event) => fold(event) === fold(plain));
+      if (other) return other;
+      const near = closest(first!.text, verbs);
+      const [start] = OTHER_EVENTS.filter((event) => fold(event.split(" ")[0]!) === fold(first!.text));
+      const close = near ? [near, ...words.slice(1).map(({ text }) => text)].join(" ") : closest(plain, OTHER_EVENTS, 20) || start;
+      if (close) this.fail(`No existe el evento "${clip(written)}".${didYouMean(clip(close))}`);
+      this.fail(
+        `No existe el evento "${clip(written)}": los que hay son ${[...verbs, ...OTHER_EVENTS.slice(0, -1)].join(", ")} y ${OTHER_EVENTS.at(-1)}.`
+      );
+    }
+    if (words[2]) this.fail(`Sobra "${clip(words[2].text)}" en esta línea.`);
+    if (verb === KEY_EVENT) {
+      const key = second && keyName(second.text);
+      if (key) return `${verb} ${key}`;
+      const close = second && closest(second.text, KEYS, 20);
+      const keys = `va una letra, un número o ${KEYS.slice(0, -1).join(", ")} o ${KEYS.at(-1)}.`;
+      if (!second) this.fail(`Falta la tecla después de ${verb}: ${keys}`);
+      this.fail(`No conozco la tecla "${clip(second.text)}"${close ? `.${didYouMean(close)}` : `: ${keys}`}`);
+    }
+    if (second?.type !== "word") this.fail(`Falta el nombre de la pieza después de ${verb}.`);
+    this.mention(second.text, verb, PIECE_EVENTS.get(verb));
+    return `${verb} ${second.text}`;
+  }
+
+  /** `HORA()` or `MOVER(sumar, 1, 2)`; undefined when this word is not of the device. */
+  private deviceCall(text: string, folded: string): Expr | undefined {
+    const found = this.windowed && !this.declared.has(text) ? DEVICE.get(folded) : undefined;
+    if (!found) return undefined;
+    const { usage, piece } = found;
+    if (!this.isSign("(")) {
+      // In lower case it can be a variable: only the program running knows.
+      return text === folded ? this.fail(needsParentheses(text, usage)) : undefined;
+    }
+    this.result.used.add(folded);
+    const args = this.args();
+    if (!piece) return { kind: "device", name: folded, args };
+    const [first, ...rest] = args;
+    if (first?.kind !== "name") this.fail(`Primero va el nombre de una pieza, sin comillas: se escribe ${usage}.`);
+    this.mention(first.name, folded, piece === "any" ? undefined : piece);
+    return { kind: "device", name: folded, piece: first.name, args: rest };
   }
 
   // -------------------------------------------------------------------------
@@ -512,6 +683,7 @@ class Parser {
         return { kind: "print", line, args };
       }
       case "LEER": {
+        if (this.windowed) this.fail(NO_ASK);
         if (!this.token) this.fail("Falta el nombre donde LEER guarda el dato.");
         const target = this.postfix();
         const broken = target.kind === "name" ? this.brokenName(1) : undefined;
@@ -595,6 +767,13 @@ class Parser {
       if (this.isSign("<-", second)) this.name("el nombre");
       this.unknown();
     }
+    const kind = PIECES.find((word) => this.isWord(word, first));
+    if (kind && second?.type === "word" && (tokens[2]?.type === "text" || (this.windowed && !tokens[2]))) {
+      this.fail(`${kind} va adentro de una VENTANA, antes de FIN VENTANA.`);
+    }
+    const isKeep = this.isSign("<-", second) || (this.isSign("(", second) && tokens.some((token) => this.isSign("<-", token)));
+    const device = this.windowed && isKeep ? DEVICE.get(first!.text) : undefined;
+    if (device) this.fail(`${first!.text} es del dispositivo: se lee con ${device.usage} y no se le puede guardar un valor.`);
     this.otherLanguage(first!, second);
     const broken = this.brokenName(0);
     const isKept = (at: number) => this.isSign("<-", tokens[at]) || this.isSign("=", tokens[at]) || this.isSign(":=", tokens[at]);
@@ -604,7 +783,7 @@ class Parser {
     }
     if (second?.type !== "sign") this.unknown();
     const target = this.postfix();
-    const isCall = target.kind === "call" || (target.kind === "path" && target.links.at(-1)!.kind === "action");
+    const isCall = target.kind === "call" || target.kind === "device" || (target.kind === "path" && target.links.at(-1)!.kind === "action");
     if (this.isSign("<-") || (this.isSign("=") && isCall)) {
       if (!isPlace(target)) this.fail("Antes de <- va el nombre donde se guarda el valor.");
       this.pos += 1;
@@ -668,16 +847,9 @@ class Parser {
     const isEnd = this.isWord("FIN", first) && second?.type === "word";
     const written = isEnd ? `${first!.text} ${second.text}` : first!.text;
     const plain = fold(written).replace(" ", "");
-    let close = "";
-    let best = plain.length > 4 ? 3 : 2;
-    if (plain.length > 1 && plain.length <= 14) {
-      for (const word of [...INSTRUCTIONS, "SI NO", ...ENDS]) {
-        const distance = changes(plain, word.replace(" ", ""));
-        if (distance < best) [best, close] = [distance, word];
-      }
-    }
-    if (isEnd && close && best === 0) this.fail(`Sobra "${clip(this.row.tokens[2]!.text)}" en esta línea.`);
-    this.fail(`No conozco la instrucción "${clip(written)}".${close && ` ¿Quisiste escribir ${close}?`}`);
+    const close = closest(written, [...INSTRUCTIONS, "SI NO", ...ENDS, ...(this.windowed ? ["VENTANA", "FIN VENTANA"] : [])]);
+    if (isEnd && close.replace(" ", "") === plain) this.fail(`Sobra "${clip(this.row.tokens[2]!.text)}" en esta línea.`);
+    this.fail(`No conozco la instrucción "${clip(written)}".${didYouMean(close)}`);
   }
 
   // -------------------------------------------------------------------------
@@ -815,9 +987,11 @@ class Parser {
       return { kind: "value", value: CONSTANTS.get(folded)! };
     }
     const asks = ["LEER", "INPUT", "READ"].includes(folded) && (text === "LEER" || this.isSign("(", next));
-    if (asks && !this.declared.has(text) && !this.given.has(text)) this.fail(ASK);
+    if (asks && !this.declared.has(text) && !this.given.has(text)) this.fail(this.windowed ? NO_ASK : ASK);
     if (RESERVED.has(text)) this.fail(`Falta un valor antes de ${text}.`);
     this.pos += 1;
+    const device = this.deviceCall(text, folded);
+    if (device) return device;
     if (!this.isSign("(")) return { kind: "name", name: text, folded };
     if (!this.declared.has(text) && BUILTINS.has(folded)) this.result.used.add(folded);
     return { kind: "call", name: text, folded, args: this.args() };
@@ -841,6 +1015,23 @@ const isPlace = (expr: Expr) =>
   expr.kind === "name" || (expr.kind === "path" && expr.links.at(-1)!.kind !== "action");
 
 const newClass = (name: string): ClassDef => ({ name, fields: [], actions: new Map(), secrets: new Set() });
+
+export const didYouMean = (close: string | undefined) => (close ? ` ¿Quisiste escribir ${close}?` : "");
+export const needsParentheses = (name: string, usage: string) =>
+  `${fold(name)} es una función del dispositivo: se escribe ${usage}.`;
+
+/** The one that is written almost like a word, or nothing. */
+export function closest(written: string, words: Iterable<string>, longest = 14): string {
+  const plain = fold(written).replace(" ", "");
+  let close = "";
+  let best = plain.length > 4 ? 3 : 2;
+  if (plain.length < 2 || plain.length > longest) return close;
+  for (const word of words) {
+    const distance = changes(plain, fold(word).replace(" ", ""));
+    if (distance < best) [best, close] = [distance, word];
+  }
+  return close;
+}
 
 /** Letters to add, remove or change to turn a word into another. */
 function changes(a: string, b: string): number {

@@ -34,8 +34,16 @@ export class Instance {
 
 /** A function used as a value, with or without a name. */
 export class Callable {
-  constructor(readonly run: (args: Value[]) => Value | undefined) {}
+  /** `remembers` are the values it can still reach, to know how much a program keeps. */
+  constructor(
+    readonly run: (args: Value[]) => Value | undefined,
+    readonly remembers?: () => Iterable<Value | undefined>
+  ) {}
 }
+
+/** What somebody wrote: a number when it looks like one. */
+export const fromText = (text: string): string | number =>
+  /^-?\d+(?:\.\d+)?$/.test(text.trim()) ? Number(text) : text;
 
 export function describe(value: Value): string {
   if (value === null) return "NADA";

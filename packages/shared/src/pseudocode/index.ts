@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { fold, MAX_CHARS, MAX_LINES, Problem, readRows } from "./lexer.js";
 import { isLogic, parseLogic, runLogic } from "./logic.js";
-import { DEEP, Machine, MAX_MS, type Limit } from "./machine.js";
-import { parse, type Program } from "./parser.js";
+import { failureOf, Machine, MAX_MS, type Limit } from "./machine.js";
+import { isWindowRow, parse, type Program } from "./parser.js";
 
 /**
  * The language that the course teaches. It runs what anybody writes: it never
@@ -61,7 +61,7 @@ export function tracePseudocode(
   let error: ProgramError | undefined;
   try {
     const rows = readRows(lines);
-    if (isLogic(rows)) {
+    if (!rows.some(isWindowRow) && isLogic(rows)) {
       const logic = parseLogic(rows);
       used = logic.used;
       machine = new Machine(EMPTY, inputs, { deadline, now });
@@ -69,16 +69,12 @@ export function tracePseudocode(
     } else {
       const program = parse(rows, fragment);
       used = program.used;
+      if (program.window) throw new Problem(program.window.line, 'Este programa tiene una VENTANA: se mira con "Ver".');
       machine = new Machine(program, inputs, { deadline, now });
       machine.run(events);
     }
   } catch (cause) {
-    // A RangeError is the stack of this computer, smaller than usual. Anything else would be
-    // a mistake of the engine; the learner still gets an answer.
-    error =
-      cause instanceof Problem
-        ? { line: cause.line, message: cause.message }
-        : { line: machine?.line ?? 1, message: cause instanceof RangeError ? DEEP : "No se pudo seguir con esta línea." };
+    error = failureOf(cause, machine?.line);
   }
   return { output: machine?.output ?? [], ...(error ? { error } : {}), comparisons: machine?.comparisons ?? 0, used };
 }

@@ -37,6 +37,29 @@
     .good { color: #4ade80; }
     .bad { color: #ff8fa3; }
     #result:empty { display: none; }
+    [hidden] { display: none !important; }
+    #preview { display: grid; gap: 12px; }
+    #preview h2 { margin: 0; overflow-wrap: anywhere; }
+    #live { height: 440px; }
+    .window { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 100%; padding: 16px; overflow: auto; scrollbar-gutter: stable; border-radius: 12px; color: #0d1326; background: #f2f4fb; font-size: 18px; }
+    .window:focus-visible { outline: 2px solid #4ce0ff; outline-offset: 2px; }
+    .piece { flex: none; max-width: 100%; touch-action: none; user-select: none; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .moved { position: absolute; }
+    .texto { border-radius: 6px; }
+    .dibujo { font-size: 64px; line-height: 1.1; }
+    .boton { min-width: 120px; min-height: 48px; color: #ffffff; background: #3a3f8f; border: 2px solid #0d132633; font-weight: 700; }
+    .campo { width: 100%; max-width: 320px; font-size: 15px; color: #3b4562; }
+    .campo input { width: 100%; min-height: 48px; padding: 8px 12px; font: 18px/1.4 system-ui, sans-serif; color: #0d1326; background: #ffffff; border: 2px solid #7f8dbd; border-radius: 12px; }
+    .campo input:focus-visible, .window button:focus-visible { outline: 3px solid #2456d6; outline-offset: 2px; }
+    .lienzo { width: 100%; height: 240px; background: #ffffff; border-radius: 12px; box-shadow: 0 0 0 1px #7f8dbd; cursor: crosshair; }
+    #full { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; background: #070b1a; }
+    #full .bar { display: flex; gap: 12px; align-items: center; padding: 8px 12px; }
+    #full .bar button { flex: none; }
+    #full .bar h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #full-window { flex: 1; min-height: 0; }
+    #full-window .window { border-radius: 0; }
+    #full-window .window:focus-visible { outline-offset: -2px; }
+    #full-error:not(:empty) { padding: 12px; }
   </style>
 </head>
 <body>
@@ -54,16 +77,29 @@
       <div class="row" id="signs"></div>
       <div class="row">
         <button id="run" title="Ctrl + Enter">Probar</button>
+        <button id="see" title="La ventana, casi en toda la pantalla">Ver</button>
         <button id="check">Corregir</button>
         <button id="solution">Ver una solución</button>
       </div>
     </section>
     <section>
-      <label>Datos, uno por línea<textarea id="inputs" rows="5"></textarea></label>
+      <div class="card" id="preview" hidden>
+        <h2 id="live-title"></h2>
+        <div id="live"></div>
+      </div>
+      <label id="data">Datos, uno por línea<textarea id="inputs" rows="5"></textarea></label>
       <pre id="expected"></pre>
       <div class="card" id="result" aria-live="polite"></div>
     </section>
   </main>
+  <div id="full" role="dialog" aria-modal="true" aria-labelledby="full-title" hidden>
+    <div class="bar">
+      <button id="back">← Volver</button>
+      <h2 id="full-title"></h2>
+    </div>
+    <div id="full-window"></div>
+    <p id="full-error" class="bad" role="alert"></p>
+  </div>
   <script type="module" src="/client.js"></script>
 </body>
 </html>
