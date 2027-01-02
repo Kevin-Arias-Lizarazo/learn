@@ -32,6 +32,11 @@ const windows: NativeWindow[] = [];
 afterEach(async () => {
   for (const window of windows.splice(0)) await window.close();
 });
+function inFront() {
+  const native = createNativeWindow({ script });
+  windows.push(native);
+  return native;
+}
 function real(...args: string[]) {
   const native = createNativeWindow({ script, args: ["-Quiet", ...args] });
   windows.push(native);
@@ -97,6 +102,105 @@ sumar.cuando("tocar", tocado)`
       expect(seen[name]!.name, name).toBe(text);
     }
     expect(seen.campo!.value).toBe(texts.a);
+  }, 60_000);
+
+  // These two need the keyboard, or to be seen as a person sees them: they come to the front.
+  it("gives the keys to the program until a piece is chosen with Tab", async () => {
+    const native = inFront();
+    await native.open(
+      program(
+        { empezar: 'Boton("Empezar")', campo: 'Campo("Nombre")', otro: 'Boton("Otro")' },
+        `FUNCION tecla(evento)
+  ESCRIBIR evento.tecla
+FIN FUNCION
+FUNCION tocado(evento) USA empezar
+  ESCRIBIR "toca " + evento.pieza
+  empezar.visible <- FALSO
+FIN FUNCION
+FUNCION escrito(evento)
+  ESCRIBIR "escribe " + evento.valor
+FIN FUNCION
+ventana.cuando("tecla", tecla)
+empezar.cuando("tocar", tocado)
+otro.cuando("tocar", tocado)
+campo.cuando("escribir", escrito)`
+      )
+    );
+    const keys = [" ", "{ENTER}", "a", "{UP}"].map((key) => `key:${key}`);
+    await use(...keys, "again:", "key: ", "key:{TAB}", "key:{ENTER}", "key: ", "key:{TAB}", "key:b", "key:{ENTER}", "key:{ESC}", "key:{UP}");
+    expect(native.status().output).toEqual([
+      "espacio", "enter", "a", "flecha_arriba",
+      "espacio",
+      "enter", "toca empezar",
+      // The button that had the keys is gone, and no other piece takes them.
+      "espacio",
+      "escribe b", "enter", "escape"
+    ]);
+  }, 60_000);
+
+  it("announces a text that changes and the error that stops the program", async () => {
+    const native = inFront();
+    await native.open(
+      program(
+        { aviso: 'Texto("Cero")', fijo: 'Texto("Fijo")', sumar: 'Boton("Sumar")', romper: 'Boton("Romper")' },
+        `FUNCION tocado(evento) USA aviso
+  aviso.texto <- "Uno"
+FIN FUNCION
+FUNCION roto(evento)
+  ESCRIBIR 1 / 0
+FIN FUNCION
+sumar.cuando("tocar", tocado)
+romper.cuando("tocar", roto)`
+      )
+    );
+    const seen = await use("listen:", "press:Sumar", "press:Sumar", "press:Romper");
+    const announced = Object.values(seen).filter((one) => one.type === "live").map((one) => one.name);
+    expect(announced).toEqual(["Uno", expect.stringMatching(/^Línea \d+: No se puede dividir/)]);
+  }, 60_000);
+
+  it("gives a Dibujo and a Campo about the size they have in a page", async () => {
+    const native = real("-Scale", "1");
+    await native.open(
+      program(
+        { cara: 'Dibujo("⚅")', campo: 'Campo("Nombre")' },
+        `FUNCION medir(evento) USA cara, campo
+  ESCRIBIR [cara.ancho, cara.alto, campo.alto]
+FIN FUNCION
+ventana.cuando("segundo", medir)`
+      )
+    );
+    await vi.waitFor(() => expect(native.status().output).not.toEqual([]), 5_000);
+    const [width, height, field] = JSON.parse(native.status().output[0]!);
+    expect(Math.abs(width - 48)).toBeLessThanOrEqual(8);
+    expect([height, field]).toEqual([70, 75]);
+  }, 60_000);
+
+  it("does not take seconds with very long words in narrow pieces", async () => {
+    const native = real();
+    const narrow = Object.fromEntries(Array.from({ length: 10 }, (_, at) => [`t${at}`, 'Texto({ "texto": largo, "ancho": 20 })']));
+    // 10 letters, by 5, by 4 and by 10.
+    const long = [5, 4, 10].map((times) => `largo <- ${Array(times).fill("largo").join(" + ")}`);
+    const code = program(narrow).replace("\n", `\nlargo <- "abcdefghij"\n${long.join("\n")}\n`);
+    const time = async (program: string) => {
+      const started = performance.now();
+      expect(await native.open(program)).toMatchObject({ open: true });
+      return performance.now() - started;
+    };
+    // Most of it is the start of Windows PowerShell, slower when the computer is busy.
+    const short = await time(code.replaceAll(/^largo <- largo.*$/gm, ""));
+    expect((await time(code)) - short).toBeLessThan(2_500);
+  }, 60_000);
+
+  it("says that it goes because nothing answered", async () => {
+    const child = spawn("powershell.exe", powershell(script, "-Quiet"), { windowsHide: true, stdio: ["pipe", "pipe", "inherit"] });
+    let said = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk) => (said += chunk));
+    try {
+      expect((await once(child, "close"))[0]).toBe(0);
+      expect(JSON.parse(said.trim().split("\n").at(-1)!)).toEqual({ type: "closed", silent: true });
+    } finally {
+      child.kill();
+    }
   }, 60_000);
 
   it("gives a program the same measures at any scale", async () => {

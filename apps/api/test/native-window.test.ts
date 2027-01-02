@@ -166,6 +166,38 @@ ventana.cuando("redimensionar", ver)`)
     expect(host().view.pieces[1].value).toBe(`${nasty}"; calc\n`);
   });
 
+  it("shows what no window can show as \ufffd, without cutting the text", async () => {
+    const { native, host } = setup();
+    await native.open(program(`aviso.texto <- "a\0b\ud83dc\udc4dd 👍"\ncampo.valor <- "x\0y"`));
+    expect(host().view.pieces[0].text).toBe("a\ufffdb\ufffdc\ufffdd 👍");
+    expect(host().view.pieces[1].value).toBe("x\ufffdy");
+  });
+
+  it("keeps the last writing of each field when too many events wait", async () => {
+    const { native, host } = setup();
+    await native.open(
+      program(`otro <- NUEVO pantalla.Campo("Otro")
+ventana.agregar(otro)
+FUNCION ver(evento)
+  ESCRIBIR evento.pieza + "=" + evento.valor
+FIN FUNCION
+campo.cuando("escribir", ver)
+otro.cuando("escribir", ver)`)
+    );
+    for (let n = 1; n <= 60; n += 1) host().say({ type: "second", n });
+    for (let n = 61; n <= 1_000; n += 1) host().say({ type: "write", n, piece: n % 2 ? "campo" : "otro", value: `v${n}` });
+    await vi.waitFor(() => expect(host().told.at(-1).seen).toBe(1_000));
+    expect(native.status().output).toEqual(["campo=v999", "otro=v1000"]);
+    expect(host().view.pieces.map((piece: any) => piece.value)).toEqual([undefined, "v999", undefined, "v1000"]);
+  });
+
+  it("tells why when the window closes because nothing answered", async () => {
+    const { native, host } = setup();
+    await native.open(COUNTER);
+    host().say({ type: "closed", silent: true });
+    expect(native.status()).toMatchObject({ open: false, error: { message: expect.stringMatching(/respuesta/) } });
+  });
+
   it("tells an error of the program, keeps the last good view and stays open", async () => {
     const { native, host } = setup();
     await native.open(COUNTER.replace("  ESCRIBIR evento", "  ESCRIBIR 1 / 0"));
@@ -357,6 +389,24 @@ describe("the routes of the native window", () => {
     const build = readFileSync(join(import.meta.dirname, "../src/desktop.ts"), "utf8");
     expect(build).toContain("nativeWindow:");
     expect(build).not.toMatch(/windowPages|sourceWindow|LEARN_NATIVE_WINDOW/);
+  });
+
+  it("leaves nothing in the cache nor readable by another page", async () => {
+    const { native } = setup();
+    const app = await serve(native);
+    const plain = { host: own.host };
+    for (const method of ["GET", "POST", "DELETE"] as const) {
+      const ask = (headers: Record<string, string>) => app.inject({ method, url, headers, ...(method === "POST" && { payload: { code: COUNTER } }) });
+      const accepted = await ask(own);
+      expect(accepted.headers).toMatchObject({ "cache-control": "no-store", "access-control-allow-origin": own.origin, vary: "Origin" });
+      const answers = [await ask(plain), await ask({ ...own, origin: "http://localhost:8081" })];
+      expect(answers.map((answer) => answer.statusCode)).toEqual([200, 403]);
+      for (const { headers } of answers) {
+        expect(headers["cache-control"]).toBe("no-store");
+        expect(headers["access-control-allow-origin"]).toBeUndefined();
+      }
+    }
+    expect((await app.inject({ url: "/health" })).headers["access-control-allow-origin"]).toBe("*");
   });
 
   it("closes the window with the server", async () => {
