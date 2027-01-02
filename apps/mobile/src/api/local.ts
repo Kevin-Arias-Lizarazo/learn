@@ -60,7 +60,7 @@ import {
   type StageProgress,
   type TopicProgress
 } from "@learn/shared";
-import { LEARN_PATH, PLANNED_STAGES } from "../../../../packages/content/src/index";
+import { LEARN_PATH, PLANNED_STAGES } from "@learn/content";
 import { ApiError } from "./errors";
 import {
   PROGRESS_KEY,
