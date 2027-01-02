@@ -5,7 +5,7 @@ import { WritingContext } from "../components/WritingScroll";
 import { PAINT, reachOf, sameRun, type RunState } from "./drawing";
 import type { LiveProgram, Stage } from "./live";
 import { INK, Piece, type PagePoint, type PieceHost, type PieceNodes } from "./Piece";
-import { createTouches, keyOf, type Box, type Target } from "./touches";
+import { createTouches, isIn, keyOf, type Box, type Target } from "./touches";
 
 interface Props {
   live: LiveProgram;
@@ -16,6 +16,12 @@ interface Props {
 const isWeb = Platform.OS === "web";
 const PAD = 16;
 const CLOSED: WindowView = { id: "", open: false, title: "", pieces: [] };
+
+/** The fingers that an event is about; a mouse is always the same one. */
+const fingersOf = ({ changedTouches, pageX, pageY }: GestureResponderEvent["nativeEvent"]) =>
+  changedTouches?.length
+    ? changedTouches.map((one) => ({ pageX: one.pageX, pageY: one.pageY, finger: Number(one.identifier) }))
+    : [{ pageX, pageY, finger: 0 }];
 
 /** Where something is on the screen, now. */
 export const boxOf = (node: unknown): Box => (node as { getBoundingClientRect: () => Box }).getBoundingClientRect();
@@ -35,7 +41,9 @@ export function ProgramWindow({ live, onRun }: Props) {
   const field = useRef<string | undefined>(undefined);
   const told = useRef<RunState | null>(null);
   const [view, setView] = useState<WindowView>(live.session?.view ?? CLOSED);
-  const [pressed, setPressed] = useState<string | undefined>();
+  const [pressed, setPressed] = useState<readonly string[]>([]);
+  /** The last touch that was asked about: it is told again when it starts. */
+  const asked = useRef<unknown>(undefined);
   const [reach, setReach] = useState(0);
   const latest = useRef({ onRun, writing });
   latest.current = { onRun, writing };
@@ -168,7 +176,23 @@ export function ProgramWindow({ live, onRun }: Props) {
 
   const letGo = () => {
     touches.cancel();
-    setPressed(undefined);
+    setPressed([]);
+  };
+  const startAll = (nativeEvent: GestureResponderEvent["nativeEvent"]) => {
+    asked.current = nativeEvent;
+    const isFinger = (nativeEvent as { type?: string }).type !== "mousedown";
+    const frame = boxOf(area.current);
+    // With a finger already here, those that touch another part of the screen also arrive.
+    const own = fingersOf(nativeEvent).filter(({ pageX, pageY }) => isIn({ x: pageX, y: pageY }, frame));
+    return own.map((one) => touches.start(place(one), isFinger, one.finger)).some(Boolean);
+  };
+  const liftAll = (nativeEvent: GestureResponderEvent["nativeEvent"]) => {
+    for (const one of fingersOf(nativeEvent)) {
+      const id = touches.end(place(one), one.finger);
+      // The label of a field is also a way to it.
+      if (id !== undefined) nodes.get(id)?.field?.focus();
+    }
+    setPressed(touches.holds());
   };
   const paint = view.colour && PAINT[view.colour];
 
@@ -201,27 +225,34 @@ export function ProgramWindow({ live, onRun }: Props) {
           collapsable={false}
           onLayout={measureReach}
           style={[windowStyles.content, { minHeight: reach }]}
-          onStartShouldSetResponderCapture={({ nativeEvent }) =>
-            touches.start(place(nativeEvent), (nativeEvent as { type?: string }).type !== "mousedown")
-          }
+          onStartShouldSetResponderCapture={({ nativeEvent }) => startAll(nativeEvent)}
           // The answer says whether the views of the phone have to let go of the finger.
           onResponderGrant={() => {
             setPressed(touches.holds());
-            return touches.holds() !== undefined;
+            return touches.holds().length > 0;
+          }}
+          // Nobody is asked about a second finger: it only starts.
+          onResponderStart={({ nativeEvent }) => {
+            if (nativeEvent !== asked.current) startAll(nativeEvent);
+            setPressed(touches.holds());
           }}
           // Only from the window itself can a finger scroll.
-          onResponderTerminationRequest={() => touches.holds() === undefined}
-          onResponderMove={({ nativeEvent }: GestureResponderEvent) => touches.move(place(nativeEvent))}
-          onResponderRelease={({ nativeEvent }: GestureResponderEvent) => {
-            const id = touches.end(place(nativeEvent));
-            setPressed(undefined);
-            // The label of a field is also a way to it.
-            if (id !== undefined) nodes.get(id)?.field?.focus();
+          onResponderTerminationRequest={() => touches.holds().length === 0}
+          onResponderMove={({ nativeEvent }) => {
+            for (const one of fingersOf(nativeEvent)) touches.move(place(one), one.finger);
+          }}
+          // One of several; of the last one it is said below whether it was released or taken away.
+          onResponderEnd={({ nativeEvent }) => {
+            if (nativeEvent.touches.length > 0 && (nativeEvent as { type?: string }).type !== "touchcancel") liftAll(nativeEvent);
+          }}
+          onResponderRelease={({ nativeEvent }) => {
+            liftAll(nativeEvent);
+            letGo();
           }}
           onResponderTerminate={letGo}
         >
           {view.pieces.map((piece) => (
-            <Piece key={piece.id} view={piece} ink={paint?.on} pressed={pressed === piece.id} host={host} />
+            <Piece key={piece.id} view={piece} ink={paint?.on} pressed={pressed.includes(piece.id)} host={host} />
           ))}
           {session.current && !view.open ? <Text style={windowStyles.closed}>La ventana está cerrada.</Text> : null}
         </View>

@@ -45,17 +45,55 @@ export const sameRun = (a: RunState, b: RunState) =>
 /** Marks drawn together, so adding one does not draw all of them again. */
 const TOGETHER = 200;
 
-/** The marks as lines of one colour each. */
-export function strokes(marks: readonly CanvasMark[]): { colour: Colour; path: string }[] {
-  const all: { colour: Colour; path: string; count: number }[] = [];
-  for (const { x, y, x2, y2, colour } of marks) {
-    let last = all.at(-1);
-    if (last?.colour !== colour || last.count === TOGETHER) all.push((last = { colour, path: "", count: 0 }));
-    // A line without length is not drawn by every platform.
-    last.path += `M${x} ${y}L${x2 === undefined || (x2 === x && y2 === y) ? `${x + 0.01} ${y}` : `${x2} ${y2}`}`;
-    last.count += 1;
-  }
-  return all.map(({ colour, path }) => ({ colour, path }));
+export interface StrokeView {
+  /** The same one while it is the same stroke. */
+  key: number;
+  colour: Colour;
+  path: string;
+}
+
+// A line without length is not drawn by every platform.
+const lineOf = ({ x, y, x2, y2 }: CanvasMark) =>
+  `M${x} ${y}L${x2 === undefined || (x2 === x && y2 === y) ? `${x + 0.01} ${y}` : `${x2} ${y2}`}`;
+
+/**
+ * The marks of a canvas as lines of one colour each. It remembers the ones of before: when
+ * the canvas is full and the oldest leave, only the first line and the last one change.
+ */
+export function createStrokes(): (marks: readonly CanvasMark[]) => StrokeView[] {
+  let all: (StrokeView & { lines: string[] })[] = [];
+  let before: readonly CanvasMark[] = [];
+  let last = 0;
+
+  /** How many of the oldest left; all of them when it is another drawing. */
+  const gone = (marks: readonly CanvasMark[]) => {
+    const count = marks.length === 0 ? -1 : before.indexOf(marks[0]!);
+    return count >= 0 && marks[before.length - count - 1] === before.at(-1) ? count : before.length;
+  };
+
+  return (marks) => {
+    let leaving = gone(marks);
+    const stayed = before.length - leaving;
+    const next: typeof all = [];
+    for (const stroke of all) {
+      const out = Math.min(leaving, stroke.lines.length);
+      leaving -= out;
+      if (out === stroke.lines.length) continue;
+      const lines = out === 0 ? stroke.lines : stroke.lines.slice(out);
+      next.push(out === 0 ? stroke : { ...stroke, lines, path: lines.join("") });
+    }
+    for (const mark of marks.slice(stayed)) {
+      const { colour } = mark;
+      const line = lineOf(mark);
+      const end = next.at(-1);
+      if (end?.colour === colour && end.lines.length < TOGETHER) {
+        next[next.length - 1] = { ...end, lines: [...end.lines, line], path: end.path + line };
+      } else next.push({ key: (last += 1), colour, lines: [line], path: line });
+    }
+    all = next;
+    before = marks;
+    return all;
+  };
 }
 
 /** How low the pieces that were moved get: they do not make the window grow by themselves. */

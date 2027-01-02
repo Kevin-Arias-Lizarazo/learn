@@ -1,47 +1,57 @@
-import React, { useContext, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { MAX_TITLE, cleanTitle, sizeLabel, type Creation } from "../../studio/creations";
+import React, { useEffect, useRef, useState, type Ref } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { sizeLabel } from "../../studio/creations";
+import type { Listed } from "../../studio/desk";
 import { colors, radii, spacing, typography } from "../../theme";
 import { Pressable3D } from "../kit/Pressable3D";
-import { WritingContext } from "../WritingScroll";
+import { focusOn } from "./focusOn";
+import { TitleEditor } from "./TitleEditor";
 
 interface Props {
-  creation: Creation;
+  creation: Listed;
+  /** What happened with what was asked to it. */
+  news?: { text: string; isProblem: boolean };
+  openRef?: Ref<React.ComponentRef<typeof View>>;
   onOpen: () => void;
-  onRename: (title: string) => void;
+  /** Rejects when it could not be changed. */
+  onRename: (title: string) => Promise<void>;
   onDuplicate: () => void;
   onDelete: () => void;
 }
 
 /** One creation of the list, with what can be done with it. */
-export function CreationCard({ creation, onOpen, onRename, onDuplicate, onDelete }: Props) {
-  const writing = useContext(WritingContext);
-  const card = useRef<React.ComponentRef<typeof View>>(null);
+export function CreationCard({ creation, news, openRef, onOpen, onRename, onDuplicate, onDelete }: Props) {
+  const options = useRef<React.ComponentRef<typeof View>>(null);
+  const cancel = useRef<React.ComponentRef<typeof View>>(null);
   const [mode, setMode] = useState<"closed" | "actions" | "rename" | "delete">("closed");
-  const [draft, setDraft] = useState("");
-  const { title, code } = creation;
-  const close = () => setMode("closed");
-
-  const rename = () => {
-    if (cleanTitle(draft) === "") return;
-    onRename(draft);
-    close();
+  const { title, code, isUnsaved } = creation;
+  /** What was pressed is not there any more: the focus goes back to where it started. */
+  const close = () => {
+    setMode("closed");
+    focusOn(options.current);
   };
+  // The answer that changes nothing.
+  useEffect(() => {
+    if (mode === "delete") focusOn(cancel.current);
+  }, [mode]);
 
   return (
-    <View ref={card} collapsable={false} style={styles.card}>
+    <View style={styles.card}>
       <View style={styles.row}>
         <Pressable
+          ref={openRef}
           onPress={onOpen}
           focusable
           accessibilityRole="button"
-          accessibilityLabel={`Abrir ${title}. ${sizeLabel(code)}`}
+          accessibilityLabel={`Abrir ${title}. ${sizeLabel(code)}${isUnsaved ? ". Sin guardar" : ""}`}
           style={({ pressed }) => [styles.open, pressed && styles.pressed]}
         >
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.detail}>{sizeLabel(code)}</Text>
+          {isUnsaved ? <Text style={styles.unsaved}>Sin guardar: abrila para probar de nuevo</Text> : null}
         </Pressable>
         <Pressable
+          ref={options}
           onPress={() => setMode(mode === "closed" ? "actions" : "closed")}
           focusable
           accessibilityRole="button"
@@ -58,10 +68,7 @@ export function CreationCard({ creation, onOpen, onRename, onDuplicate, onDelete
           <Pressable3D
             label="Cambiar nombre"
             variant="secondary"
-            onPress={() => {
-              setDraft(title);
-              setMode("rename");
-            }}
+            onPress={() => setMode("rename")}
           />
           <Pressable3D
             label="Duplicar"
@@ -75,25 +82,7 @@ export function CreationCard({ creation, onOpen, onRename, onDuplicate, onDelete
         </View>
       ) : null}
       {mode === "rename" ? (
-        <View style={styles.under}>
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            maxLength={MAX_TITLE}
-            autoFocus
-            selectTextOnFocus
-            returnKeyType="done"
-            onSubmitEditing={rename}
-            onFocus={() => card.current && writing?.follow({ editor: card.current, top: 0, height: 190 })}
-            onBlur={() => writing?.follow(null)}
-            accessibilityLabel="Nombre de la creación"
-            style={styles.input}
-          />
-          <View style={styles.actions}>
-            <Pressable3D label="Guardar" onPress={rename} disabled={cleanTitle(draft) === ""} />
-            <Pressable3D label="Cancelar" variant="secondary" onPress={close} />
-          </View>
-        </View>
+        <TitleEditor title={title} onRename={onRename} onClose={close} />
       ) : null}
       {mode === "delete" ? (
         <View style={styles.under}>
@@ -102,10 +91,13 @@ export function CreationCard({ creation, onOpen, onRename, onDuplicate, onDelete
           </Text>
           <View style={styles.actions}>
             <Pressable3D label="Sí, borrar" variant="secondary" onPress={onDelete} textStyle={styles.danger} />
-            <Pressable3D label="Cancelar" variant="secondary" onPress={close} />
+            <Pressable3D ref={cancel} label="Cancelar" variant="secondary" onPress={close} />
           </View>
         </View>
       ) : null}
+      <View role="alert" accessibilityLiveRegion="polite">
+        {news ? <Text style={[styles.news, news.isProblem && styles.danger]}>{news.text}</Text> : null}
+      </View>
     </View>
   );
 }
@@ -128,17 +120,7 @@ const styles = StyleSheet.create({
   under: { gap: spacing.md },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.lg },
   danger: { color: colors.danger },
-  question: { ...typography.body, color: colors.text, paddingHorizontal: spacing.md },
-  input: {
-    ...typography.body,
-    minHeight: 48,
-    marginHorizontal: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    color: colors.text,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1.5,
-    borderColor: colors.accent
-  }
+  unsaved: { ...typography.caption, color: colors.warning },
+  news: { ...typography.caption, color: colors.success, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
+  question: { ...typography.body, color: colors.text, paddingHorizontal: spacing.md }
 });

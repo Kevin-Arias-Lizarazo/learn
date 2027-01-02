@@ -404,7 +404,7 @@ export default function LessonScreen({ route, navigation }: Props) {
         <Text style={styles.errorText}>{loadError ?? "Error desconocido"}</Text>
         <Pressable3D
           label="Volver al camino"
-          onPress={() => navigation.goBack()}
+          onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.replace("Path", {}))}
           style={styles.errorButton}
         />
       </View>

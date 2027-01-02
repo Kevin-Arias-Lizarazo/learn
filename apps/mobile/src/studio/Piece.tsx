@@ -1,8 +1,8 @@
-import React, { memo } from "react";
+import React, { memo, useRef } from "react";
 import { Platform, Pressable, StyleSheet, Text, TextInput, View, type ViewProps, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { MAX_PIECE_TEXT, type PieceView } from "@learn/shared";
-import { PAINT, samePiece, strokes } from "./drawing";
+import { MAX_PIECE_TEXT, type CanvasMark, type PieceView } from "@learn/shared";
+import { PAINT, createStrokes, samePiece } from "./drawing";
 
 /** Where something happened on the screen. */
 export interface PagePoint {
@@ -115,17 +115,25 @@ export const Piece = memo(
             />
           </>
         ) : (
-          <Svg width="100%" height="100%" pointerEvents="none">
-            {strokes(view.marks ?? []).map(({ colour: own, path }, at) => (
-              <Stroke key={at} path={path} colour={PAINT[own].fill} />
-            ))}
-          </Svg>
+          <Drawing marks={view.marks ?? []} />
         )}
       </View>
     );
   },
   (a, b) => a.ink === b.ink && a.pressed === b.pressed && samePiece(a.view, b.view)
 );
+
+function Drawing({ marks }: { marks: readonly CanvasMark[] }) {
+  const strokes = useRef<ReturnType<typeof createStrokes> | null>(null);
+  strokes.current ??= createStrokes();
+  return (
+    <Svg width="100%" height="100%" pointerEvents="none">
+      {strokes.current(marks).map(({ key, colour, path }) => (
+        <Stroke key={key} path={path} colour={PAINT[colour].fill} />
+      ))}
+    </Svg>
+  );
+}
 
 const Stroke = memo(function Stroke({ path, colour }: { path: string; colour: string }) {
   return <Path d={path} stroke={colour} strokeWidth={4} strokeLinecap="round" fill="none" />;

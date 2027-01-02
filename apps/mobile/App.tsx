@@ -6,6 +6,7 @@ import {
   NavigationContainer,
   DarkTheme,
   createNavigationContainerRef,
+  getStateFromPath,
   type LinkingOptions
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -23,7 +24,9 @@ import WelcomeScreen from "./src/screens/WelcomeScreen";
 import ExamScreen from "./src/screens/ExamScreen";
 import RoadmapScreen from "./src/screens/RoadmapScreen";
 import { markUserGesture, useAudioRuntime } from "./src/audio/service";
+import { wholePath } from "./src/logic/address";
 import { ACTIVE_EXAM_KEY, parseActiveExam } from "./src/logic/exam";
+import type { Address } from "./src/studio/desk";
 import { colors } from "./src/theme";
 
 export type RootStackParamList = {
@@ -35,9 +38,10 @@ export type RootStackParamList = {
   Projects: undefined;
   Project: { projectId: string };
   Studio: undefined;
-  Creation: { id: string };
+  /** `nueva` is one that is not kept yet, which can start from an example. */
+  Creation: Address;
   /** Only what a creation opens. */
-  CreationView: { id: string };
+  CreationView: Address;
   Developer: undefined;
   /** Development only. */
   Gallery: { visual?: string } | undefined;
@@ -50,6 +54,7 @@ const navigationRef = createNavigationContainerRef<RootStackParamList>();
 /** Web paths for the learner flow; Exam is intentionally absent so it cannot be deep-linked. */
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [],
+  getStateFromPath: (path, options) => getStateFromPath(wholePath(path), options),
   config: {
     screens: {
       Welcome: "",

@@ -1,31 +1,34 @@
-import { useCallback, useEffect, useState } from "react";
-import { savesDone } from "../logic/autosave";
-import type { Creation } from "./creations";
-import { studio } from "./studio";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import type { Address, Work } from "./desk";
+import { desk } from "./studio";
 
-/** A creation of this device; undefined while it is read. */
-export function useCreation(id: string) {
-  const [read, setRead] = useState<{ id: string; creation?: Creation; error?: string } | null>(null);
-  const load = useCallback(() => {
+const nothing = () => () => undefined;
+
+/** An open creation, as it is now; undefined while it is read. */
+export function useCreation({ id, example }: Address) {
+  const [read, setRead] = useState<{ asked: string; work?: Work; error?: string } | null>(null);
+  const asked = `${id} ${example ?? ""}`;
+  const held = read?.work;
+  const shown = useSyncExternalStore(held?.subscribe ?? nothing, () => held?.get());
+  // Once it changed, it has another address and is still the same one.
+  const isOwn = read !== null && (read.asked === asked || read.work?.answersTo(id) === true);
+
+  useEffect(() => {
+    if (isOwn) return;
     let left = false;
-    setRead(null);
-    // What was written last has to arrive before it is read again.
-    savesDone()
-      .then(() => studio.read(id))
-      .then(
-        (creation) => {
-          if (!left) setRead(creation ? { id, creation } : { id, error: "Esta creación no está en este dispositivo, o está dañada." });
-        },
-        () => {
-          if (!left) setRead({ id, error: "No se pudo leer esta creación." });
-        }
-      );
+    desk.open({ id, example }).then(
+      (work) => {
+        if (!left) setRead(work ? { asked, work } : { asked, error: "Esta creación no está en este dispositivo, o está dañada." });
+      },
+      () => {
+        if (!left) setRead({ asked, error: "No se pudo leer esta creación." });
+      }
+    );
     return () => {
       left = true;
     };
-  }, [id]);
-  useEffect(load, [load]);
-  // Never the one of before.
-  const own = read?.id === id ? read : null;
-  return { creation: own?.creation, error: own?.error };
+  }, [asked, isOwn]);
+
+  const retry = useCallback(() => setRead(null), []);
+  return isOwn && read ? { work: read.work, shown, error: read.error, retry } : { retry };
 }

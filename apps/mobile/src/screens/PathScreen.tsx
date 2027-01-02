@@ -354,6 +354,13 @@ export default function PathScreen({ navigation, route }: Props) {
           onPress={() => void loadInitial()}
           style={styles.retryButton}
         />
+        <Pressable3D
+          label="Ir al Estudio"
+          variant="secondary"
+          onPress={() => navigation.navigate("Studio")}
+          style={styles.retryButton}
+          accessibilityHint="Funciona sin conexión"
+        />
       </View>
     );
   }

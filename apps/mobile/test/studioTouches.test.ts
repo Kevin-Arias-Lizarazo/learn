@@ -32,7 +32,7 @@ describe("touching a piece", () => {
   it("is sent when it is released, from the corner of the window", () => {
     expect(touches.start({ x: 50, y: 120 }, false)).toBe(true);
     expect(sent).toEqual([]);
-    expect(touches.holds()).toBe("sumar");
+    expect(touches.holds()).toEqual(["sumar"]);
     expect(touches.end({ x: 52, y: 121 })).toBe("sumar");
     expect(sent).toEqual([{ type: "touch", piece: "sumar", x: 52, y: 121 }]);
   });
@@ -53,7 +53,7 @@ describe("touching a piece", () => {
 
   it("goes to the window where there is no piece", () => {
     touches.start({ x: 300, y: 200 }, false);
-    expect(touches.holds()).toBeUndefined();
+    expect(touches.holds()).toEqual([]);
     touches.end({ x: 300, y: 200 });
     expect(sent).toEqual([{ type: "touch", piece: "ventana", x: 300, y: 200 }]);
   });
@@ -61,7 +61,7 @@ describe("touching a piece", () => {
   it("is not sent when the system takes the finger away", () => {
     touches.start({ x: 50, y: 120 }, false);
     touches.cancel();
-    expect(touches.holds()).toBeUndefined();
+    expect(touches.holds()).toEqual([]);
     expect(touches.end({ x: 50, y: 120 })).toBeUndefined();
     expect(sent).toEqual([]);
   });
@@ -86,16 +86,79 @@ describe("touching a piece", () => {
   it("leaves the place where one writes to the keyboard, but not its label", () => {
     pieces = [{ ...target("nombre", "campo", 16, 16, 300, 74), field: { left: 16, top: 42, width: 300, height: 48 } }];
     expect(touches.start({ x: 40, y: 60 }, false)).toBe(false);
-    expect(touches.holds()).toBeUndefined();
+    expect(touches.holds()).toEqual([]);
     expect(touches.start({ x: 40, y: 20 }, false)).toBe(true);
     expect(touches.end({ x: 40, y: 20 })).toBe("nombre");
   });
 
-  it("ignores a second finger", () => {
-    touches.start({ x: 50, y: 120 }, true);
-    const before = sent.length;
-    expect(touches.start({ x: 60, y: 400 }, true)).toBe(false);
-    expect(sent).toHaveLength(before);
+});
+
+describe("more than one finger", () => {
+  const touched = () => types().filter((one) => one.startsWith("touch"));
+  beforeEach(() => {
+    pieces = [target("a", "boton", 0, 0, 100, 48), target("b", "boton", 200, 0, 100, 48), pieces[2]!];
+  });
+
+  it("touches the second button before the first one is released", () => {
+    touches.start({ x: 50, y: 20 }, true, 0);
+    touches.start({ x: 250, y: 20 }, true, 1);
+    expect(touches.holds()).toEqual(["a", "b"]);
+    expect(touches.end({ x: 50, y: 20 }, 0)).toBe("a");
+    expect(touches.holds()).toEqual(["b"]);
+    expect(touches.end({ x: 250, y: 20 }, 1)).toBe("b");
+    expect(touched()).toEqual(["touch a", "touch b"]);
+  });
+
+  it("loses none of the touches of two thumbs that take turns", () => {
+    let down = 0;
+    for (let count = 0; count < 20; count += 1) {
+      const [finger, x] = count % 2 ? [1, 250] : [0, 50];
+      touches.start({ x, y: 20 }, true, finger);
+      if (count > 0) touches.end({ x: x === 50 ? 250 : 50, y: 20 }, 1 - finger);
+      down += 1;
+    }
+    touches.end({ x: 250, y: 20 }, 1);
+    expect(touched()).toHaveLength(down);
+  });
+
+  it("touches a button while another one rests on the background", () => {
+    touches.start({ x: 150, y: 200 }, true, 0);
+    touches.start({ x: 50, y: 20 }, true, 1);
+    touches.move({ x: 150, y: 200 }, 0);
+    expect(touches.end({ x: 50, y: 20 }, 1)).toBe("a");
+    expect(touched()).toEqual(["touch a"]);
+  });
+
+  it("drags with each one on its own", () => {
+    touches.start({ x: 50, y: 20 }, true, 0);
+    touches.start({ x: 250, y: 20 }, true, 1);
+    touches.move({ x: 250, y: 60 }, 1);
+    expect(types().at(-1)).toBe("drag b");
+    expect(touches.end({ x: 50, y: 20 }, 0)).toBe("a");
+    expect(touches.end({ x: 250, y: 60 }, 1)).toBeUndefined();
+  });
+
+  it("draws with only one in each Lienzo, or its lines would jump from one to the other", () => {
+    touches.start({ x: 50, y: 320 }, true, 0);
+    expect(touches.start({ x: 200, y: 400 }, true, 1)).toBe(false);
+    touches.move({ x: 210, y: 400 }, 1);
+    touches.end({ x: 50, y: 320 }, 0);
+    expect(touched()).toEqual(["touch hoja"]);
+    expect(types()).not.toContain("drag hoja");
+  });
+
+  it("does not drag with the one that did not move", () => {
+    touches.start({ x: 50, y: 320 }, true, 0);
+    touches.move({ x: 50, y: 320 }, 0);
+    expect(types()).not.toContain("drag hoja");
+  });
+
+  it("lets go of all of them when the system takes them", () => {
+    touches.start({ x: 50, y: 20 }, true, 0);
+    touches.start({ x: 250, y: 20 }, true, 1);
+    touches.cancel();
+    expect(touches.holds()).toEqual([]);
+    expect(touches.end({ x: 50, y: 20 }, 0)).toBeUndefined();
   });
 });
 

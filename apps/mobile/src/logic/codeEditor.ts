@@ -95,12 +95,19 @@ export function lineAt(text: string, position: number): { line: number; column: 
 /** Tab writes in the field, unless Escape was pressed before it or it goes backwards. */
 export const tabLeaves = ({ afterEscape, shift }: { afterEscape: boolean; shift: boolean }) => afterEscape || shift;
 
+const cutLine = (line: string) => (line.length > MAX_WIDTH ? `${line.slice(0, MAX_WIDTH)}…` : line);
+
+/** The last lines of a program that goes on writing. */
+export function lastLines(lines: readonly string[]): string[] {
+  const before = lines.length - MAX_SHOWN;
+  const shown = lines.slice(-MAX_SHOWN).map(cutLine);
+  return before > 0 ? [`… ${before} ${before === 1 ? "línea" : "líneas"} antes`, ...shown] : shown;
+}
+
 /** Lines of a result, short enough for a phone. */
 export function shownLines(lines: readonly string[]): string[] {
   if (lines.length === 0) return ["(nada)"];
-  const shown = lines
-    .slice(0, MAX_SHOWN)
-    .map((line) => (line.length > MAX_WIDTH ? `${line.slice(0, MAX_WIDTH)}…` : line));
+  const shown = lines.slice(0, MAX_SHOWN).map(cutLine);
   const left = lines.length - MAX_SHOWN;
   return left > 0 ? [...shown, `… y ${left} ${left === 1 ? "línea" : "líneas"} más`] : shown;
 }

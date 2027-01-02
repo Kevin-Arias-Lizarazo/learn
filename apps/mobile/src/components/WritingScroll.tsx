@@ -20,6 +20,8 @@ interface Props {
   scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
   /** The signs of the row of keys. */
   signs?: typeof EDITOR_KEYS;
+  /** Always in sight, over the row of keys. */
+  footer?: ReactNode;
 }
 
 /** On the web a touch would take the focus from the editor before the key works. */
@@ -67,7 +69,7 @@ export function useCovered(root: React.RefObject<React.ComponentRef<typeof View>
 }
 
 /** Content of a screen where one can write: the keyboard never covers it. */
-export function WritingScroll({ children, contentContainerStyle, scrollRef, signs = EDITOR_KEYS }: Props) {
+export function WritingScroll({ children, contentContainerStyle, scrollRef, signs = EDITOR_KEYS, footer }: Props) {
   const ownRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scroll = scrollRef ?? ownRef;
   const root = useRef<React.ComponentRef<typeof View>>(null);
@@ -76,6 +78,12 @@ export function WritingScroll({ children, contentContainerStyle, scrollRef, sign
   const followed = useRef<Parameters<Writing["follow"]>[0]>(null);
   const { covered, measureCovered } = useCovered(root);
   const [onKey, setHandler] = useState<OnKey | null>(null);
+  const keys = useRef({ width: 0, shown: 0 });
+  const [hidesKeys, setHidesKeys] = useState(false);
+  const measureKeys = (size: Partial<typeof keys.current>) => {
+    Object.assign(keys.current, size);
+    setHidesKeys(keys.current.shown > 0 && keys.current.width > keys.current.shown + 1);
+  };
 
   const showFollowed = useCallback(() => {
     const line = followed.current;
@@ -118,10 +126,14 @@ export function WritingScroll({ children, contentContainerStyle, scrollRef, sign
             {children}
           </ScrollView>
         </View>
+        {footer}
         {onKey ? (
           <View style={styles.keys} {...keepFocus}>
             <ScrollView
               horizontal
+              style={styles.keysRow}
+              onLayout={({ nativeEvent }) => measureKeys({ shown: nativeEvent.layout.width })}
+              onContentSizeChange={(width) => measureKeys({ width })}
               showsHorizontalScrollIndicator={false}
               keyboardShouldPersistTaps="always"
               contentContainerStyle={styles.keysContent}
@@ -138,6 +150,11 @@ export function WritingScroll({ children, contentContainerStyle, scrollRef, sign
                 </Pressable>
               ))}
             </ScrollView>
+            {hidesKeys ? (
+              <Text aria-hidden importantForAccessibility="no" style={styles.slides}>
+                ‹ ›
+              </Text>
+            ) : null}
           </View>
         ) : null}
       </View>
@@ -148,9 +165,19 @@ export function WritingScroll({ children, contentContainerStyle, scrollRef, sign
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   keys: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border
+  },
+  keysRow: { flex: 1, minWidth: 0 },
+  slides: {
+    ...typography.bodyStrong,
+    color: colors.textMuted,
+    paddingHorizontal: spacing.sm,
+    borderLeftWidth: 1,
+    borderLeftColor: colors.border
   },
   keysContent: {
     flexGrow: 1,

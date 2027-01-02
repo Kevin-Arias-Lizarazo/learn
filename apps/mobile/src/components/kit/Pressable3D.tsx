@@ -38,6 +38,8 @@ interface Props {
   /** Selected state; a springy pulse plays when it becomes true. */
   selected?: boolean;
   testID?: string;
+  /** To give it the focus. */
+  ref?: React.Ref<React.ComponentRef<typeof View>>;
 }
 
 /** Chunky 3D press button: face translates onto a darker edge while pressed. */
@@ -53,7 +55,8 @@ export function Pressable3D({
   accessibilityHint,
   accessibilityState,
   selected = false,
-  testID
+  testID,
+  ref
 }: Props) {
   const reduced = useReducedMotion();
   const pressed = useSharedValue(0);
@@ -110,6 +113,7 @@ export function Pressable3D({
 
   return (
     <Pressable
+      ref={ref}
       testID={testID}
       onPress={onPress}
       onPressIn={() => {
