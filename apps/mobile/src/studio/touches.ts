@@ -45,14 +45,15 @@ const FINGER = 44;
 /** A browser says "click" this soon after a touch, at most. */
 const CLICK_MS = 400;
 
-const isIn = ({ x, y }: Point, { left, top, width, height }: Box, across = 0, down = across) =>
+export const isIn = ({ x, y }: Point, { left, top, width, height }: Box, across = 0, down = across) =>
   x >= left - across && x <= left + width + across && y >= top - down && y <= top + height + down;
 /** The same, with room for a finger around a small piece. */
 const isTouched = (point: Point, box: Box, isFinger: boolean) =>
   isIn(point, box, ...(isFinger ? ([(FINGER - box.width) / 2, (FINGER - box.height) / 2] as const).map((room) => Math.max(0, room)) : []));
 
 export function createTouches({ window, pieces, send, now }: Stage) {
-  let press: { id: string; type?: Target["type"]; from: Point; isFinger: boolean; moved: boolean } | undefined;
+  /** What each finger is pressing; the mouse is the finger 0. */
+  const presses = new Map<number, { id: string; type?: Target["type"]; from: Point; last: Point; isFinger: boolean; moved: boolean }>();
   let endedAt = -Infinity;
 
   const tell = (type: "touch" | "near" | "drag", { x, y }: Point, target?: Target) => {
@@ -63,9 +64,8 @@ export function createTouches({ window, pieces, send, now }: Stage) {
   const find = (id: string) => pieces().find((one) => one.id === id);
 
   return {
-    /** False when it is not for the window: writing in a field, or another finger. */
-    start(point: Point, isFinger: boolean): boolean {
-      if (press) return false;
+    /** False when it is not for the window: writing in a field, or a second finger over a canvas. */
+    start(point: Point, isFinger: boolean, finger = 0): boolean {
       const all = pieces();
       if (isFinger) {
         tell("near", point);
@@ -75,13 +75,17 @@ export function createTouches({ window, pieces, send, now }: Stage) {
       const target =
         onTop.find(({ box }) => isIn(point, box)) ?? onTop.find(({ box }) => isTouched(point, box, isFinger));
       if (target?.field && isIn(point, target.field)) return false;
-      press = { id: target?.id ?? window(), type: target?.type, from: point, isFinger, moved: false };
+      if (target?.type === "lienzo" && [...presses.values()].some(({ id }) => id === target.id)) return false;
+      presses.set(finger, { id: target?.id ?? window(), type: target?.type, from: point, last: point, isFinger, moved: false });
       // A canvas answers when it is pressed, so a line starts where the finger is.
       if (target?.type === "lienzo") tell("touch", point, target);
       return true;
     },
-    move(point: Point): void {
-      if (!press) return;
+    move(point: Point, finger = 0): void {
+      const press = presses.get(finger);
+      // A phone tells about all the fingers when one of them moves.
+      if (!press || (press.last.x === point.x && press.last.y === point.y)) return;
+      press.last = point;
       const { id, type, from, isFinger } = press;
       const far = Math.hypot(point.x - from.x, point.y - from.y);
       if (!press.moved && type !== "lienzo" && far <= TREMBLE[isFinger ? "finger" : "mouse"]) return;
@@ -91,9 +95,9 @@ export function createTouches({ window, pieces, send, now }: Stage) {
       if (!type || target) tell("drag", point, target);
     },
     /** The piece that was touched, if any. */
-    end(point: Point): string | undefined {
-      const ended = press;
-      press = undefined;
+    end(point: Point, finger = 0): string | undefined {
+      const ended = presses.get(finger);
+      presses.delete(finger);
       endedAt = now();
       if (!ended || ended.moved || ended.type === "lienzo") return undefined;
       if (!ended.type) return tell("touch", point), undefined;
@@ -103,14 +107,15 @@ export function createTouches({ window, pieces, send, now }: Stage) {
       tell("touch", point, target);
       return target.id;
     },
+    /** The system took the fingers away. */
     cancel(): void {
-      press = undefined;
+      presses.clear();
     },
-    /** The piece that is being pressed. */
-    holds: () => (press?.type ? press.id : undefined),
+    /** The pieces that are being pressed. */
+    holds: () => [...presses.values()].flatMap(({ id, type }) => (type ? [id] : [])),
     /** The pointer of a mouse is over it. */
     over(id: string, point: Point): void {
-      if (!press) tell("near", point, find(id));
+      if (presses.size === 0) tell("near", point, find(id));
     },
     /** Pressed with a keyboard or a screen reader or, with a point, in the field of a Campo. */
     press(id: string, point?: Point): void {

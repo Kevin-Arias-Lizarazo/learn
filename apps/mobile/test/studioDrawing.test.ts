@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COLOURS, openProgram, programLines, type CanvasMark, type PieceView } from "@learn/shared";
-import { PAINT, reachOf, samePiece, sameRun, strokes } from "../src/studio/drawing";
+import { PAINT, reachOf, createStrokes, samePiece, sameRun } from "../src/studio/drawing";
 import { EXAMPLES } from "../src/studio/examples";
 
 const device = {
@@ -56,6 +56,30 @@ describe("what a program says", () => {
 });
 
 describe("the strokes of a canvas", () => {
+  const strokes = (marks: CanvasMark[]) => createStrokes()(marks).map(({ colour, path }) => ({ colour, path }));
+
+  it("draws again only a few when the canvas is full and the oldest leave", () => {
+    const all = Array.from({ length: 6_000 }, (_, at) => mark(at, at % 1_000 < 500 ? "azul" : "rojo"));
+    const draw = createStrokes();
+    const before = draw(all.slice(0, 5_000));
+    for (let count = 1; count <= 1_000; count += 1) {
+      const last = new Map(before.map(({ key, path }) => [key, path]));
+      const now = draw(all.slice(count, 5_000 + count));
+      expect(now.filter(({ key, path }) => last.get(key) !== path).length).toBeLessThanOrEqual(2);
+      before.splice(0, before.length, ...now);
+    }
+    // And it is still the same drawing.
+    expect(before.map(({ path }) => path).join("")).toBe(strokes(all.slice(1_000)).map(({ path }) => path).join(""));
+  });
+
+  it("starts again when it was cleaned or it is another drawing", () => {
+    const draw = createStrokes();
+    draw([mark(1), mark(2)]);
+    expect(draw([])).toEqual([]);
+    expect(draw([mark(7)]).map(({ path }) => path)).toEqual(["M7 1L8 2"]);
+    expect(draw([mark(8), mark(9)]).map(({ path }) => path)).toEqual(["M8 1L9 2M9 1L10 2"]);
+  });
+
   it("joins the marks of one colour that go together", () => {
     const all = strokes([mark(1), mark(2), mark(3, "rojo"), mark(4)]);
     expect(all.map(({ colour }) => colour)).toEqual(["azul", "rojo", "azul"]);

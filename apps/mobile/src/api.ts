@@ -80,7 +80,7 @@ export const api = {
     request<DeveloperResponse>("/developer/go", { method: "POST", body: JSON.stringify({ stageId }) }),
   setTestProgress: (testing: boolean) =>
     request<DeveloperResponse>("/developer/progress", { method: "POST", body: JSON.stringify({ testing }) }),
-  getLesson: (lessonId: string) => request<LessonResponse>(`/lessons/${lessonId}`),
+  getLesson: (lessonId: string) => request<LessonResponse>(`/lessons/${encodeURIComponent(lessonId)}`),
   submitAttempt: (lessonId: string, exerciseId: string, answer: unknown) =>
     request<AttemptResponse>(`/lessons/${lessonId}/attempts`, {
       method: "POST",
@@ -90,7 +90,7 @@ export const api = {
   runProgram: (exerciseId: string, code: string) =>
     request<RunResponse>(`/exercises/${exerciseId}/run`, { method: "POST", body: JSON.stringify({ code }) }),
   getProjects: () => request<ProjectsResponse>("/projects"),
-  getProject: (id: string) => request<ProjectResponse>(`/projects/${id}`),
+  getProject: (id: string) => request<ProjectResponse>(`/projects/${encodeURIComponent(id)}`),
   /** It arrives even if the page is being closed. */
   saveProject: (id: string, code: string) =>
     request<{ ok: boolean }>(`/projects/${id}/code`, { method: "PUT", body: JSON.stringify({ code }), keepalive: true }),

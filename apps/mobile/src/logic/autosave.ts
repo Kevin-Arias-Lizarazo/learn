@@ -1,8 +1,8 @@
 /** Saves a text by itself, some time after the last key. */
 
-const DELAY_MS = 800;
+export const DELAY_MS = 800;
 /** Between tries while there is no connection. */
-const RETRY_MS = 5000;
+export const RETRY_MS = 5000;
 
 /** `pending` is anything not sent yet, also right after opening. */
 export type SaveState = "pending" | "saved" | "failed";

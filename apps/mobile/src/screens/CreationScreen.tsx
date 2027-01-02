@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Keyboard, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { useIsFocused } from "@react-navigation/native";
+import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useIsFocused, usePreventRemove, type NavigationAction } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { hasWindow, PROGRAM_MAX_CHARS, programLines } from "@learn/shared";
 import type { RootStackParamList } from "../../App";
@@ -11,16 +11,22 @@ import { ProgramBlocks } from "../components/exercises/ProgramFeedback";
 import { Fold } from "../components/Fold";
 import { Pressable3D, Starfield } from "../components/kit";
 import { ExampleList } from "../components/studio/ExampleList";
+import { focusOn } from "../components/studio/focusOn";
+import { LeaveCreationDialog } from "../components/studio/LeaveCreationDialog";
 import { ProgramData } from "../components/studio/ProgramData";
+import { ProgramProblem } from "../components/studio/ProgramProblem";
+import { SaveBar } from "../components/studio/SaveBar";
+import { TitleEditor } from "../components/studio/TitleEditor";
 import { WindowsWindow } from "../components/studio/WindowsWindow";
 import { WritingScroll } from "../components/WritingScroll";
-import { createAutosave, saveLabel, type Autosave, type SaveState } from "../logic/autosave";
+import { saveLabel } from "../logic/autosave";
 import { failureBlocks, shownLines, STUDIO_KEYS } from "../logic/codeEditor";
 import { isProgramReady } from "../logic/completeness";
-import { asksData, dataLines, roomLabel, type Creation } from "../studio/creations";
+import { asksData, dataLines, roomLabel } from "../studio/creations";
+import type { Address, Work, WorkState } from "../studio/desk";
 import { lend, lent, LiveProgram } from "../studio/live";
 import { ProgramWindow } from "../studio/ProgramWindow";
-import { studio } from "../studio/studio";
+import { desk } from "../studio/studio";
 import { useCreation } from "../studio/useCreation";
 import { useTrial } from "../studio/useTrial";
 import { colors, radii, screenBottom, spacing, typography } from "../theme";
@@ -30,17 +36,22 @@ type Props = NativeStackScreenProps<RootStackParamList, "Creation">;
 /** From this width the window goes beside the editor. */
 const WIDE = 900;
 
-/** What is saved by itself, as one text. */
-const pack = ({ code, data }: Pick<Creation, "code" | "data">) => JSON.stringify({ code, data });
-
 /** Where a creation is written and tried. */
 export default function CreationScreen({ route, navigation }: Props) {
-  const { creation, error } = useCreation(route.params.id);
+  const { work, shown, error } = useCreation(route.params);
   const goBack = () => {
     if (navigation.canGoBack()) navigation.goBack();
     else navigation.replace("Studio");
   };
-  if (creation) return <Workshop key={creation.id} creation={creation} navigation={navigation} onBack={goBack} />;
+  // From its first change it has its own address, and another one if it had to be kept apart.
+  const ownId = shown && !shown.isBlank ? shown.id : undefined;
+  useEffect(() => {
+    if (ownId !== undefined && ownId !== route.params.id) navigation.setParams({ id: ownId, example: undefined });
+  }, [ownId, route.params.id, navigation]);
+
+  if (work && shown) {
+    return <Workshop key={work.key} work={work} shown={shown} address={route.params} navigation={navigation} onBack={goBack} />;
+  }
   return (
     <View style={styles.root}>
       <Starfield />
@@ -61,56 +72,53 @@ export default function CreationScreen({ route, navigation }: Props) {
   );
 }
 
-function Workshop({ creation, navigation, onBack }: { creation: Creation; navigation: Props["navigation"]; onBack: () => void }) {
-  const { id } = creation;
+interface WorkshopProps {
+  work: Work;
+  shown: WorkState;
+  address: Address;
+  navigation: Props["navigation"];
+  onBack: () => void;
+}
+
+function Workshop({ work, shown, address, navigation, onBack }: WorkshopProps) {
+  const { title, code, data, save } = shown;
   const wide = useWindowDimensions().width >= WIDE;
   const isSeen = useIsFocused();
-  const [code, setCode] = useState(creation.code);
-  const [data, setData] = useState(creation.data);
-  const [saveState, setSaveState] = useState<SaveState>("pending");
+  const [isNaming, setIsNaming] = useState(false);
   const trial = useTrial();
   const { live, run } = trial;
-  const saver = useRef<Autosave | null>(null);
-  const isSaved = useRef(true);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const nameButton = useRef<React.ComponentRef<typeof View>>(null);
   const resultTop = useRef(0);
 
+  useEffect(
+    () => () => {
+      lend(work.key, undefined);
+      void work.flush();
+    },
+    [work]
+  );
+
+  /** How the screen was being left when it had to ask. */
+  const [leaving, setLeaving] = useState<NavigationAction | null>(null);
+  const [isLeaving, setIsLeaving] = useState(false);
+  usePreventRemove(save === "failed" && !isLeaving, ({ data: { action } }) => setLeaving(action));
   useEffect(() => {
-    let left = false;
-    const own = createAutosave(
-      (text) => studio.change(id, JSON.parse(text)),
-      pack(creation),
-      (state) => {
-        isSaved.current = state !== "failed";
-        if (!left) setSaveState(state);
-      },
-      // It is already on the device: there is no other place to keep it.
-      () => undefined
-    );
-    saver.current = own;
-    // Also when the app goes to the background or the page is closed.
-    const app = AppState.addEventListener("change", (state) => {
-      if (state !== "active") void own.flush();
-    });
-    return () => {
-      left = true;
-      app.remove();
-      own.close();
-    };
-  }, [id, creation]);
-  useEffect(() => () => lend(id, undefined), [id]);
+    if (isLeaving && leaving) navigation.dispatch(leaving);
+  }, [isLeaving, leaving, navigation]);
+  const goBack = async () => {
+    // With the last key too, so it is known whether it has to ask.
+    await work.flush();
+    onBack();
+  };
 
   const lines = useMemo(() => programLines(code), [code]);
   const opensWindow = useMemo(() => hasWindow(lines), [lines]);
   const isReady = isProgramReady(code);
 
-  const write = (next: string) => {
-    setCode(next);
-    saver.current?.change(pack({ code: next, data }));
-  };
-  const writeData = (next: string) => {
-    setData(next);
-    saver.current?.change(pack({ code, data: next }));
+  const closeName = () => {
+    setIsNaming(false);
+    focusOn(nameButton.current);
   };
 
   const tryIt = () => {
@@ -120,20 +128,18 @@ function Workshop({ creation, navigation, onBack }: { creation: Creation; naviga
     if (!wide) setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, resultTop.current - spacing.sm), animated: false }), 50);
   };
 
-  const openFull = async () => {
+  const openFull = () => {
     Keyboard.dismiss();
-    await saver.current?.flush();
-    // The header already says when it could not be saved.
-    if (!isSaved.current) return;
-    const shown = live?.code === code && live.isGoing ? live : new LiveProgram(code);
-    lend(id, shown);
-    if (shown !== live) trial.stop();
-    navigation.navigate("CreationView", { id });
+    void work.flush();
+    const next = live?.code === code && live.isGoing ? live : new LiveProgram(code);
+    lend(work.key, next);
+    if (next !== live) trial.stop();
+    navigation.navigate("CreationView", address);
   };
   // What was started there goes on here; before, it would have started with the size of this one.
   useEffect(() => {
-    const shown = isSeen && lent(id);
-    if (shown && shown !== live) trial.follow(shown);
+    const next = isSeen && lent(work.key);
+    if (next && next !== live) trial.follow(next);
   }, [isSeen]);
 
   const room = roomLabel(code);
@@ -151,97 +157,115 @@ function Workshop({ creation, navigation, onBack }: { creation: Creation; naviga
             <Text style={styles.note}>«Probar» la abre acá, desde el principio.</Text>
           </View>
         )}
+        <ProgramProblem error={failure} />
       </View>
     </View>
   ) : null;
-  const said = (
-    <View accessibilityLiveRegion="polite">
-      {run && (run.output.length > 0 || (!live && !failure)) ? (
-        <ProgramBlocks blocks={[{ title: "Tu programa mostró", lines: shownLines(run.output) }]} />
-      ) : null}
+  const result = (
+    <View
+      onLayout={({ nativeEvent }) => {
+        resultTop.current = nativeEvent.layout.y;
+      }}
+    >
+      {preview ?? (
+        <View role="alert" accessibilityLiveRegion="assertive">
+          {failure ? <ProgramBlocks blocks={failureBlocks(failure)} /> : null}
+        </View>
+      )}
+      {wide && !preview && !run ? <Text style={styles.note}>Acá se ve lo que hace tu programa cuando lo probás.</Text> : null}
+      <View accessibilityLiveRegion="polite">
+        {run && (run.output.length > 0 || (!live && !failure)) ? (
+          <ProgramBlocks blocks={[{ title: "Tu programa mostró", lines: shownLines(run.output) }]} />
+        ) : null}
+      </View>
     </View>
   );
+  // Any other way of writing the same program goes here: it only needs the text, how to change it and its failure.
   const editor = (
-    <>
-      {code.trim() === "" ? (
-        <View style={styles.start}>
-          <Fold title="Empezar desde un ejemplo">
-            <ExampleList onPick={(example) => write(example.code)} />
-          </Fold>
-        </View>
-      ) : null}
-      <ProgramEditor
-        value={code}
-        onChange={write}
-        maxLength={PROGRAM_MAX_CHARS}
-        failure={run?.code === code ? failure : undefined}
+    <ProgramEditor
+      value={code}
+      onChange={(next) => work.write({ code: next })}
+      maxLength={PROGRAM_MAX_CHARS}
+      failure={run?.code === code ? failure : undefined}
+    />
+  );
+  const actions = (
+    <View style={styles.footer}>
+      <Pressable3D label="Probar" onPress={tryIt} disabled={!isReady} style={styles.button} accessibilityHint="Corre tu programa desde el principio" />
+      <Pressable3D
+        label="Ver"
+        variant="secondary"
+        onPress={openFull}
+        disabled={!isReady || !opensWindow}
+        style={styles.button}
+        accessibilityHint="Muestra solo tu ventana, en toda la pantalla"
       />
-      {room ? (
-        <Text accessibilityLiveRegion="polite" style={styles.room}>
-          {room}
-        </Text>
-      ) : null}
-      {!opensWindow && asksData(code) ? <ProgramData value={data} onChange={writeData} /> : null}
-      <View style={styles.buttons}>
-        <Pressable3D label="Probar" onPress={tryIt} disabled={!isReady} style={styles.button} accessibilityHint="Corre tu programa desde el principio" />
-        <Pressable3D
-          label="Ver"
-          variant="secondary"
-          onPress={() => void openFull()}
-          disabled={!isReady || !opensWindow}
-          style={styles.button}
-          accessibilityHint="Muestra solo tu ventana, en toda la pantalla"
-        />
-      </View>
-      {isReady && !opensWindow ? <Text style={styles.hint}>«Ver» es para los programas que abren una ventana.</Text> : null}
-      {isReady && opensWindow ? (
-        <View style={styles.native}>
-          <WindowsWindow code={code} />
-        </View>
-      ) : null}
-      <View
-        role="alert"
-        accessibilityLiveRegion="assertive"
-        onLayout={({ nativeEvent }) => {
-          resultTop.current = nativeEvent.layout.y;
-        }}
-      >
-        {failure ? <ProgramBlocks blocks={failureBlocks(failure)} /> : null}
-      </View>
-    </>
+    </View>
   );
 
   return (
     <View style={styles.root} onTouchStart={markUserGesture}>
       <Starfield />
-      <BackHeader title={creation.title} onBack={onBack}>
-        {saveState === "pending" ? null : (
-          <Text accessibilityLiveRegion="polite" style={saveState === "saved" ? styles.saved : styles.notSaved}>
-            {saveLabel(saveState)}
+      <BackHeader title={title} onBack={() => void goBack()}>
+        <View style={styles.news}>
+          <Pressable
+            ref={nameButton}
+            onPress={() => setIsNaming(!isNaming)}
+            focusable
+            accessibilityRole="button"
+            accessibilityLabel="Cambiar nombre"
+            accessibilityState={{ expanded: isNaming }}
+            aria-expanded={isNaming}
+            hitSlop={8}
+            style={({ pressed }) => [styles.name, pressed && styles.pressed]}
+          >
+            <Text style={styles.nameText}>Cambiar nombre</Text>
+          </Pressable>
+          <Text accessibilityLiveRegion="polite" style={save === "saved" ? styles.saved : styles.notSaved}>
+            {saveLabel(save)}
           </Text>
-        )}
-      </BackHeader>
-      {wide ? (
-        <View style={styles.columns}>
-          <View style={styles.fill}>
-            <WritingScroll scrollRef={scroll} signs={STUDIO_KEYS} contentContainerStyle={styles.content}>
-              {editor}
-            </WritingScroll>
-          </View>
-          <View style={styles.fill}>
-            <WritingScroll contentContainerStyle={styles.content}>
-              {preview ?? <Text style={styles.note}>Acá se ve lo que hace tu programa cuando lo probás.</Text>}
-              {said}
-            </WritingScroll>
-          </View>
         </View>
-      ) : (
-        <WritingScroll scrollRef={scroll} signs={STUDIO_KEYS} contentContainerStyle={styles.content}>
-          {editor}
-          {preview}
-          {said}
-        </WritingScroll>
-      )}
+      </BackHeader>
+      {isNaming ? (
+        <View style={styles.naming}>
+          <TitleEditor title={title} onRename={(next) => desk.rename(work.get().id, next)} onClose={closeName} />
+        </View>
+      ) : null}
+      <SaveBar work={work} shown={shown} />
+      {/* The editor is always in the same place, so a wider window does not take the cursor out of it. */}
+      <View style={styles.columns}>
+        <View style={styles.fill}>
+          <WritingScroll scrollRef={scroll} signs={STUDIO_KEYS} footer={actions} contentContainerStyle={styles.content}>
+            {code.trim() === "" ? (
+              <View style={styles.start}>
+                <Fold title="Empezar desde un ejemplo">
+                  <ExampleList onPick={({ id }) => void desk.startFrom(work, id)} />
+                </Fold>
+              </View>
+            ) : null}
+            {editor}
+            {room ? (
+              <Text accessibilityLiveRegion="polite" style={styles.room}>
+                {room}
+              </Text>
+            ) : null}
+            {!opensWindow && asksData(code) ? <ProgramData value={data} onChange={(next) => work.write({ data: next })} /> : null}
+            {isReady && !opensWindow ? <Text style={styles.hint}>«Ver» es para los programas que abren una ventana.</Text> : null}
+            {isReady && opensWindow ? (
+              <View style={styles.native}>
+                <WindowsWindow code={code} />
+              </View>
+            ) : null}
+            {wide ? null : result}
+          </WritingScroll>
+        </View>
+        {wide ? (
+          <View style={styles.fill}>
+            <WritingScroll contentContainerStyle={styles.content}>{result}</WritingScroll>
+          </View>
+        ) : null}
+      </View>
+      <LeaveCreationDialog visible={leaving !== null && !isLeaving} onStay={() => setLeaving(null)} onLeave={() => setIsLeaving(true)} />
     </View>
   );
 }
@@ -254,12 +278,26 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: screenBottom },
   error: { ...typography.body, color: colors.danger, textAlign: "center" },
   note: { ...typography.body, color: colors.textMuted },
+  news: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: spacing.md },
+  name: { minHeight: 32, justifyContent: "center" },
+  pressed: { opacity: 0.7 },
+  nameText: { ...typography.caption, color: colors.accent, textDecorationLine: "underline" },
+  naming: { width: "100%", maxWidth: 560, paddingTop: spacing.md },
   saved: { ...typography.caption, color: colors.success },
   notSaved: { ...typography.caption, color: colors.warning },
   start: { marginBottom: spacing.sm },
   room: { ...typography.caption, color: colors.warning, marginTop: spacing.sm },
   native: { marginTop: spacing.md },
-  buttons: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md },
+  footer: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+    backgroundColor: colors.bgGlow,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSoft
+  },
   button: { flex: 1 },
   hint: { ...typography.caption, color: colors.textDim, marginTop: spacing.sm },
   preview: { marginTop: spacing.lg, gap: spacing.sm },
