@@ -2,7 +2,7 @@ import type { PieceKind } from "../pseudocode/window.js";
 import { freshName, type Edition } from "./edit.js";
 import { dataOf, slotsOf, type Value } from "./read.js";
 import { blockAt, blocksOf, namesOf, type Block, type Goes } from "./tree.js";
-import { EVENTS, MODULES, PIECE_WORDS, type Family } from "./words.js";
+import { ATTRIBUTES, EVENTS, MODULES, PIECE_WORDS, type Family } from "./words.js";
 
 /** Every block that can be added to a program, as the text that it writes. */
 export interface Entry {
@@ -43,7 +43,7 @@ export function catalogOf({ text, scripts }: Edition, at = ""): Entry[] {
   const pieceOf = (...kinds: readonly PieceKind[]) => [...pieces].filter(([, kind]) => kinds.includes(kind)).at(-1)?.[0];
   const window = pieceOf("Ventana") ?? "ventana";
   const piece = pieceOf("Boton") ?? pieceOf("Texto", "Campo", "Dibujo", "Lienzo") ?? "boton";
-  const [sheet, field, label] = [pieceOf("Lienzo") ?? "hoja", pieceOf("Campo") ?? "campo", pieceOf("Texto") ?? piece];
+  const [sheet, field, label] = [pieceOf("Lienzo") ?? "hoja", pieceOf("Campo") ?? "campo", pieceOf("Texto") ?? pieceOf(...ATTRIBUTES.get("texto")!.of) ?? "texto"];
   const plain = [...shared].filter((name) => !pieces.has(name));
   const one = plain.at(-1) ?? "dato";
 
@@ -60,6 +60,7 @@ export function catalogOf({ text, scripts }: Edition, at = ""): Entry[] {
   code("pantalla", "close", "cerrar la ventana", "terminar", `${window}.cerrar()`);
   code("pantalla", "move", "mover una pieza", "posición lugar", `${piece}.mover(100, 100)`);
   code("pantalla", "set-text", "cambiar el texto de una pieza", "decir mostrar escribir", `${label}.texto <- "Hola"`);
+  code("pantalla", "set-hint", "cambiar la pista de un campo", "ayuda ejemplo", `${field}.pista <- "Tu nombre"`);
   code("pantalla", "set-colour", "cambiar el color de una pieza", "pintar", `${piece}.color <- "rojo"`);
   code("pantalla", "hide", "esconder o mostrar una pieza", "visible visibilidad aparecer desaparecer", `${piece}.visible <- falso`);
   code("pantalla", "dot", "pintar un punto en el lienzo", "dibujar", `${sheet}.punto(10, 10, "azul")`);
@@ -76,14 +77,15 @@ export function catalogOf({ text, scripts }: Edition, at = ""): Entry[] {
   const [reaction] = functions.keys();
   code("eventos", "forget", "olvidar: dejar de escuchar", "sacar", `${piece}.olvidar("tocar", ${reaction ?? "saludar"})`);
   add("eventos", "listen", "registrar una función que ya está", "cuando suelto listener", { code: `${piece}.cuando("tocar", ${reaction ?? "saludar"})`, isMore: true });
-  add("eventos", "when", "CUANDO algo pasa", "reacción curso", { code: "CUANDO algo pasa HACER\nFIN CUANDO", goes: "definition", isMore: true });
+  // With a window the language has only the other way.
+  if (!imports.has("pantalla")) add("eventos", "when", "CUANDO algo pasa", "reacción curso", { code: "CUANDO algo pasa HACER\nFIN CUANDO", goes: "definition", isMore: true });
 
   for (const { name, data } of eventAround({ text, scripts }, at)) {
     for (const one of data) value("dispositivo", `event:${one}`, `${one} del evento`, "dato", `${name}.${one}`);
   }
   for (const [module, all] of MODULES) {
-    for (const [name, { slots, says, also = "" }] of all) {
-      value("dispositivo", `${module}:${name}`, says, `${module} ${name} ${also}`, `${module}.${name}(${slots.map(([, sample]) => sample).join(", ")})`);
+    for (const [name, { slots, says, also = "", family = "dispositivo" }] of all) {
+      value(family, `${module}:${name}`, says, `${module} ${name} ${also}`, `${module}.${name}(${slots.map(([, sample, isOwn]) => (isOwn ? one : sample)).join(", ")})`);
     }
   }
   for (const name of ["ancho", "alto"]) value("dispositivo", `window:${name}`, `el ${name} de la ventana`, "tamaño", `${window}.${name}`);
@@ -102,6 +104,9 @@ export function catalogOf({ text, scripts }: Edition, at = ""): Entry[] {
   code("repetir", "for", "repetir contando", "para veces bucle", "PARA i <- 1 HASTA 10 HACER\nFIN PARA");
   code("repetir", "while", "repetir mientras", "por siempre bucle", `MIENTRAS ${one} < 10 HACER\nFIN MIENTRAS`);
 
+  code("repetir", "each", "repetir para cada elemento", "recorrer todos lista datos json mapa bucle", `PARA CADA elemento EN ${one} HACER\nFIN PARA`);
+  code("repetir", "each-two", "recorrer con clave y valor", "cada todos posición datos json mapa lista bucle", `PARA CADA clave, valor EN ${one} HACER\nFIN PARA`);
+
   code("datos", "keep", "guardar en una variable nueva", "crear dato contador", `${fresh("dato")} <- 0`);
   code("datos", "change", "sumar 1 a una variable", "cambiar contador puntos", `${one} <- ${one} + 1`);
   for (const name of plain) value("datos", `variable:${name}`, `la variable ${name}`, "", name);
@@ -113,11 +118,12 @@ export function catalogOf({ text, scripts }: Edition, at = ""): Entry[] {
   add("datos", "take-item", "quitar de una lista", "sacar borrar", { code: `QUITAR(${one}, 1)`, value: `QUITAR(${one}, 1)` });
   value("datos", "json", "datos con nombre (JSON)", "", '{ "nombre": "Ana", "edad": 7 }');
   value("datos", "json-field", "un dato de un JSON", "", `${one}.nombre`);
-  value("datos", "has", "¿tiene ese dato?", "", `TIENE(${one}, "nombre")`);
-  value("datos", "keys", "los nombres de los datos", "claves", `CLAVES(${one})`);
+  value("datos", "has", "¿un mapa tiene esa clave?", "datos", `TIENE(${one}, "nombre")`);
+  value("datos", "keys", "las claves de un mapa", "nombres datos", `CLAVES(${one})`);
   value("datos", "map", "mapa", "diccionario", "MAPA()");
   code("datos", "map-put", "poner en un mapa", "", `PONER(${one}, "clave", 0)`);
   value("datos", "map-get", "obtener de un mapa", "", `OBTENER(${one}, "clave")`);
+  value("datos", "map-json", "el JSON de un mapa", "datos convertir obtener_json", `${one}.obtener_json()`);
   value("datos", "stack", "pila", "", "PILA()");
   code("datos", "stack-put", "apilar", "", `APILAR(${one}, 0)`);
   value("datos", "stack-take", "desapilar", "", `DESAPILAR(${one})`);

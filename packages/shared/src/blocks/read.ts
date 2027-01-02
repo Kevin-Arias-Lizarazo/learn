@@ -1,4 +1,5 @@
 import { fold, type Token } from "../pseudocode/lexer.js";
+import { moduleNamed } from "../pseudocode/modules.js";
 import { COLOURS, PIECES, type PieceKind } from "../pseudocode/window.js";
 import { ACTIONS, ATTRIBUTES, attributesOf, BUILTIN_WORDS, EVENTS, eventsOf, MODULES, PIECE_WORDS, type Family } from "./words.js";
 
@@ -144,6 +145,7 @@ export class LineReader {
       case "MIENTRAS":
         return { kind: "while", family: "repetir", parts: [word, this.slot(this.expression(), "condition"), this.take("HACER")] };
       case "PARA": {
+        if (this.is("CADA") && this.tokens[2]?.type !== "sign") return this.each(word);
         const parts: Part[] = [word, this.word("name")];
         this.take("<-");
         parts.push("desde", this.slot(this.expression(), "value"), this.take("HASTA"), this.slot(this.expression(), "value"));
@@ -186,6 +188,19 @@ export class LineReader {
       }
     }
     return this.plain();
+  }
+
+  /** `PARA CADA clave, valor EN dato HACER` */
+  private each(word: string): Header {
+    const each = `${word} ${this.take("CADA")}`;
+    const names = this.list(() => this.word("name"));
+    const [first, second] = names;
+    // Without the second one, the first would mean another thing.
+    delete names.at(-1)!.drop;
+    if (second) [first!.label, second.label] = ["clave", "valor"];
+    const parts: Part[] = [each, ...names, this.take("EN"), this.slot(this.expression(), "value"), this.take("HACER")];
+    const name = first!.value.text === "clave" ? "posicion" : "clave";
+    return { kind: "each", family: "repetir", parts, ...(!second && { grows: { line: this.line, at: first!.start, text: `${name}, ` } }) };
   }
 
   /** `x <- 1` or a call. */
@@ -445,16 +460,17 @@ export class LineReader {
 
   private action(of: Read, name: string, base: (more?: Partial<Slot>) => Slot): Read {
     const { pieces, classes, functions } = this.scope;
-    const module = of.kind === "name" && this.isModule(of.text) ? MODULES.get(of.text)?.get(name) : undefined;
+    const module = of.kind === "name" && this.isModule(of.text) ? MODULES.get(moduleNamed(of.text))?.get(name) : undefined;
     if (module) {
       const { slots, end } = this.args(module.slots.map(([label]) => label));
-      return this.made("module", "dispositivo", "value", of.start, end, [`${of.text} ${name}`, ...slots]);
+      return this.made("module", module.family ?? "dispositivo", module.gives ?? "value", of.start, end, [`${of.text} ${name}`, ...slots]);
     }
     const known = ACTIONS.get(name);
     const kind = of.kind === "name" ? pieces.get(of.text) : undefined;
     const isPiece = known !== undefined && (kind !== undefined || name === "cuando" || name === "olvidar");
     const mine = [...classes.values()].find(({ actions }) => actions.has(name))?.actions.get(name);
     const { slots, end } = this.args(isPiece ? known.slots : mine);
+    if (!isPiece && name === "obtener_json" && !mine && slots.length === 0) return this.made("call", "datos", "value", of.start, end, ["el JSON de", base()]);
     if (!isPiece) return this.made("call", "funciones", "any", of.start, end, [base(), ".", name, ...slots]);
     for (const slot of slots) {
       if (slot.label === "color") slot.options = COLOUR_TEXTS;
@@ -477,7 +493,7 @@ export class LineReader {
 
   /** A variable with the name of a module is a variable. */
   private isModule(name: string): boolean {
-    return MODULES.has(name) && (this.scope.imports.has(name) || !this.scope.shared.has(name));
+    return MODULES.has(moduleNamed(name)) && (this.scope.imports.has(moduleNamed(name)) || !this.scope.shared.has(name));
   }
 
   /** What goes between parentheses or brackets, from the sign that opens. */

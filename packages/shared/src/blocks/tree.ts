@@ -2,6 +2,7 @@ import { FOREIGN_STARTS } from "../pseudocode/foreign.js";
 import { fold, INSTRUCTIONS, Problem, readRows, type Row, type Token } from "../pseudocode/lexer.js";
 import { isLogic, parseLogic } from "../pseudocode/logic.js";
 import { isImport, opensWindow, parse } from "../pseudocode/parser.js";
+import { moduleNamed } from "../pseudocode/modules.js";
 import { PIECES } from "../pseudocode/window.js";
 import { dataOf, LineReader, slotsOf, type Grow, type Names, type Part, type Scope, type Slot } from "./read.js";
 import { MODULES, type Family } from "./words.js";
@@ -236,7 +237,7 @@ function namesIn(lines: readonly Line[]): Names {
     if (end === "CLASE" || end === "OBJETO") owner = undefined;
     if (end) continue;
     const { head } = line;
-    if (head === "IMPORTAR" && second) names.imports.add(second.text);
+    if (head === "IMPORTAR" && second) names.imports.add(moduleNamed(second.text));
     else if (head === "FUNCION" && second) {
       current = { answers: false };
       names.functions.set(second.text, Object.assign(current, { params: paramsOf(tokens) }));
@@ -250,7 +251,10 @@ function namesIn(lines: readonly Line[]): Names {
       inFunction = true;
     } else if (head === "RETORNAR" && current && inFunction) current.answers = true;
     else if (!inFunction && !owner) {
-      if (head === "PARA" || head === "SIEMPRE" || (head === "LEER" && !third)) names.shared.add(second?.text ?? "");
+      if (head === "PARA" && isWord(second, "CADA") && third?.type !== "sign") {
+        const end = tokens.findIndex((token, at) => at > 2 && isWord(token, "EN"));
+        for (const { type, text } of tokens.slice(2, end < 0 ? 3 : end)) if (type === "word") names.shared.add(text);
+      } else if (head === "PARA" || head === "SIEMPRE" || (head === "LEER" && !third)) names.shared.add(second?.text ?? "");
       else if (!head && isSign(second, "<-")) names.shared.add(first!.text);
     }
     const [, , make, module, dot, kind] = tokens;
@@ -306,9 +310,9 @@ function findProblem(text: string, isFragment: boolean): Problem | undefined {
 }
 
 function missingImports(rows: readonly Row[]): string[] {
-  const here = new Set(rows.filter(isImport).map(({ tokens }) => tokens[1]?.text));
+  const here = new Set(rows.filter(isImport).map(({ tokens }) => moduleNamed(tokens[1]?.text ?? "")));
   const used = rows.flatMap(({ tokens }) =>
-    tokens.flatMap(({ text }, at) => (isWord(tokens[at - 1], "NUEVO") && isSign(tokens[at + 1], ".") && MODULES.has(text) ? [text] : []))
+    tokens.flatMap(({ text }, at) => (isWord(tokens[at - 1], "NUEVO") && isSign(tokens[at + 1], ".") && MODULES.has(moduleNamed(text)) ? [moduleNamed(text)] : []))
   );
   return [...new Set(used)].filter((name) => !here.has(name)).map((name) => `IMPORTAR ${name}`);
 }
@@ -515,9 +519,9 @@ class Builder {
     const { imports, shared } = this.names;
     const found = tokens.find(
       ({ type, text }, at) =>
-        type === "word" && MODULES.has(text) && !imports.has(text) && !shared.has(text) && isSign(tokens[at + 1], ".") && !isSign(tokens[at - 1], ".")
+        type === "word" && MODULES.has(moduleNamed(text)) && !imports.has(moduleNamed(text)) && !shared.has(text) && isSign(tokens[at + 1], ".") && !isSign(tokens[at - 1], ".")
     );
-    return found?.text;
+    return found && moduleNamed(found.text);
   }
 }
 

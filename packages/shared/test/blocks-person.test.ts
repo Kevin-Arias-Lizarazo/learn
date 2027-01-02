@@ -329,7 +329,7 @@ describe("the words of the blocks", () => {
 
   it("put what is hardly needed under «más»", () => {
     const more = Blocks.catalogOf(Blocks.startOf(shy)).filter(({ isMore }) => isMore).map(({ id }) => id);
-    expect(more).toEqual(["listen", "when"]);
+    expect(more).toEqual(["listen"]);
     expect(entry(Blocks.startOf(""), "piece-Ventana").name).toBe("Ventana nueva");
   });
 });
@@ -374,5 +374,61 @@ describe("the programs of the course", () => {
     const whole = programs.filter((text) => everyOf(Blocks.startOf(text)).every(({ kind }) => !["script", "unknown", "logic"].includes(kind)));
     expect(programs.length).toBeGreaterThanOrEqual(768);
     expect(whole.length).toBeGreaterThanOrEqual(758);
+  });
+});
+
+describe("the new language", () => {
+  const first = (text: string, line = 0) => see(Blocks.startOf(text))[line]!;
+
+  it("gives a Campo its pista and its valor, and no texto", () => {
+    const text = 'IMPORTAR pantalla\nc <- NUEVO pantalla.Campo("a")\nc.pista <- "b"';
+    const block = first(text, 2);
+    expect(Blocks.sentence(block.parts)).toBe("cambiar la pista de c a b");
+    const options = Blocks.slotAt(block, "0.1")!.options!;
+    expect(options).toEqual(expect.arrayContaining(["pista", "valor"]));
+    expect(options).not.toContain("texto");
+    const codes = Blocks.catalogOf(Blocks.startOf(text)).map(({ code, value }) => code ?? value ?? "");
+    expect(codes.some((one) => one.startsWith("c.pista <-"))).toBe(true);
+    expect(codes.filter((one) => one.includes("c.texto"))).toEqual([]);
+  });
+
+  it("has the modules json and numeros, also when JSON is in capitals", () => {
+    const start = Blocks.startOf('d <- { "a": 1 }\nSI json.tiene(d, "a") ENTONCES\nFIN SI');
+    expect(first(start.text, 1).needs).toBe("json");
+    const ready = Blocks.importModule(start, "json");
+    for (const id of ["json:claves", "json:valores", "json:cantidad", "json:obtener", "json:tiene"]) expect(entry(ready, id)).toMatchObject({ family: "datos", value: expect.stringContaining("(d") });
+    const asked = Blocks.fill(Blocks.startOf("SI VERDADERO ENTONCES\nFIN SI"), { path: "0", slot: "0" }, 'numeros.es_numero("7")');
+    expect(asked.text).toContain('SI numeros.es_numero("7") ENTONCES');
+    const capitals = see(Blocks.startOf('IMPORTAR JSON\nx <- JSON.claves({ "a": 1 })'));
+    expect([capitals[1]!.needs, Blocks.slotsOf(capitals[1]!.parts)[1]!.value.kind]).toEqual([undefined, "module"]);
+  });
+
+  it("goes over data with PARA CADA, a block with its body and one or two names", () => {
+    const text = "l <- [1]\nPARA CADA x EN l HACER\n  ESCRIBIR x\nFIN PARA";
+    const each = first(text, 1);
+    expect([each.kind, each.family, each.bodies[0]!.blocks.length]).toEqual(["each", "repetir", 1]);
+    expect(Blocks.sentence(each.parts)).toBe("PARA CADA x EN l HACER");
+    const two = Blocks.grow(Blocks.startOf(text), "1");
+    expect(two.text).toContain("PARA CADA clave, x EN l HACER");
+    expect(Blocks.drop(two, "1", "0").text).toBe(text);
+    expect(tracePseudocode(two.text.split("\n"), [], { fragment: true }).output).toEqual(["1"]);
+    expect(Blocks.catalogOf(Blocks.startOf(text)).filter(({ id }) => id.startsWith("variable:")).map(({ value }) => value)).toEqual(["l", "x"]);
+    for (const id of ["each", "each-two"]) expect(Blocks.insert(Blocks.startOf(text), top(1), entry(Blocks.startOf(text), id).code!).problem).toBeUndefined();
+    expect(first("PARA cada <- 1 HASTA 2 HACER\nFIN PARA").kind).toBe("for");
+  });
+
+  it("makes a JSON from a map", () => {
+    const start = Blocks.startOf("m <- MAPA()\nx <- 0");
+    const made = Blocks.add(start, entry(start, "map-json"), { path: "1", slot: "1" });
+    expect(made.text).toMatch(/x <- \w+\.obtener_json\(\)$/);
+    expect(Blocks.sentence(first("x <- m.obtener_json()").parts)).toBe("guardar en x el valor el JSON de m");
+  });
+
+  it("is found with the words that people use", () => {
+    const all = Blocks.catalogOf(Blocks.startOf(""));
+    const ids = (query: string) => Blocks.searchEntries(all, query).found.map(({ id }) => id);
+    for (const query of ["recorrer", "cada", "datos"]) expect(ids(query)).toEqual(expect.arrayContaining(["each", "each-two"]));
+    expect(ids("datos")).toEqual(expect.arrayContaining(["json", "json:claves", "map-json"]));
+    expect(ids("numero")).toContain("numeros:es_numero");
   });
 });

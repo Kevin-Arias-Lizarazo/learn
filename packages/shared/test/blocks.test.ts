@@ -4,7 +4,7 @@ import { WINDOWS } from "../../../scripts/playground/windows.js";
 import { allBlocks, blocksOf, slotsOf, textOf, type Block, type Slot } from "../src/blocks/index.js";
 import { namesOf, readProblem } from "../src/blocks/tree.js";
 import { ACTIONS, ATTRIBUTES, BUILTIN_WORDS, EVENTS, MODULES } from "../src/blocks/words.js";
-import { openProgram, tracePseudocode } from "../src/index.js";
+import { MODULE_CATALOG, openProgram, tracePseudocode } from "../src/index.js";
 import { BUILTINS } from "../src/pseudocode/builtins.js";
 import { readRows } from "../src/pseudocode/lexer.js";
 import { parse } from "../src/pseudocode/parser.js";
@@ -236,7 +236,7 @@ describe("what a program needs", () => {
 describe("the catalog of words", () => {
   const device = { now: () => new Date(), random: () => 0, size: () => ({ width: 9, height: 9 }), position: () => ({ x: 0, y: 0 }) };
   const open = (line: string, kind: string) =>
-    openProgram(["IMPORTAR pantalla", "IMPORTAR azar", "IMPORTAR reloj", `v <- NUEVO pantalla.Ventana("v")`, "v.abrir()", `p <- NUEVO pantalla.${kind}("p")`, "FUNCION f(e)", "FIN FUNCION", line], device).error;
+    openProgram(["IMPORTAR pantalla", "IMPORTAR azar", "IMPORTAR reloj", "IMPORTAR json", "IMPORTAR numeros", `v <- NUEVO pantalla.Ventana("v")`, "v.abrir()", `p <- NUEVO pantalla.${kind}("p")`, "FUNCION f(e)", "FIN FUNCION", line], device).error;
 
   it("is the one of the engine", () => {
     expect([...BUILTIN_WORDS.keys()]).toEqual([...BUILTINS.keys()]);
@@ -250,6 +250,7 @@ describe("the catalog of words", () => {
         expect(code !== "member-unknown" && code !== "data-count", `${kind} ${name} ${code}`).toBe(of.includes(kind));
       }
     }
+    expect([...MODULES].map(([name, functions]) => [name, [...functions.keys()]])).toEqual(MODULE_CATALOG.map(({ name, functions }) => [name, functions.map((one) => one.name)]));
     for (const [module, functions] of MODULES) {
       for (const [name, { slots }] of functions) {
         expect(open(`ESCRIBIR ${module}.${name}(${slots.map(([, sample]) => sample).join(", ")})`, "Texto")).toBeUndefined();
@@ -260,7 +261,7 @@ describe("the catalog of words", () => {
   it("gives each event the data that the engine sends", () => {
     for (const [event, { of, data }] of EVENTS) {
       const kind = of[0]!;
-      const code = ["IMPORTAR pantalla", 'v <- NUEVO pantalla.Ventana("v")', ...(kind === "Ventana" ? ["p <- v"] : [`p <- NUEVO pantalla.${kind}("p")`, "v.agregar(p)"]), "FUNCION f(e)", "  ESCRIBIR CLAVES(e)", "FIN FUNCION", `p.cuando("${event}", f)`, "v.abrir()"];
+      const code = ["IMPORTAR pantalla", "IMPORTAR json", 'v <- NUEVO pantalla.Ventana("v")', ...(kind === "Ventana" ? ["p <- v"] : [`p <- NUEVO pantalla.${kind}("p")`, "v.agregar(p)"]), "FUNCION f(e)", "  ESCRIBIR json.claves(e)", "FIN FUNCION", `p.cuando("${event}", f)`, "v.abrir()"];
       const session = openProgram(code, device);
       const piece = kind === "Ventana" ? session.view.id : session.view.pieces[0]!.id;
       const sent = { tocar: "touch", acercar: "near", arrastrar: "drag", escribir: "write", tecla: "key", redimensionar: "resize", segundo: "second" }[event]!;
