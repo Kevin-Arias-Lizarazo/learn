@@ -415,7 +415,7 @@ export const moverseYEsconderse: Topic = {
           correctIndex: 0,
           explanation: "antes guardó un número, y ese número no se entera de la mudanza. El error típico es creer que queda atado a la pieza.",
           concept: "guardar-posicion",
-          requires: ["mover-pieza", "asignacion"]
+          requires: ["mensaje", "mover-pieza", "asignacion"]
         }
       ]
     },
@@ -619,7 +619,7 @@ export const moverseYEsconderse: Topic = {
           correctIndex: 0,
           explanation: "Si sale una x muy grande, el botón empieza adentro y termina afuera. El error típico es olvidar que la pieza también ocupa lugar.",
           concept: "saltar-al-azar",
-          requires: ["modulo-azar", "bordes-ventana"]
+          requires: ["mensaje", "modulo-azar", "azar-entre", "bordes-ventana"]
         },
         {
           kind: "order_steps",
@@ -684,6 +684,7 @@ export const moverseYEsconderse: Topic = {
             "mover-pieza",
             "bordes-ventana",
             "modulo-azar",
+            "azar-entre",
             "expresiones-aritmeticas",
             "parentesis-precedencia"
           ]

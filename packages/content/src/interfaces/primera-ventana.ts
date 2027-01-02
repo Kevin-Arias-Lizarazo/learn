@@ -114,7 +114,7 @@ export const ventanaPrimera: Topic = {
           correctIndex: 0,
           explanation: "El texto que recibe una Ventana es su título. El error típico es buscarlo adentro, donde van las piezas.",
           concept: "pieza-ventana",
-          requires: ["asignacion", "instancia"]
+          requires: ["mensaje", "asignacion", "instancia"]
         }
       ]
     },

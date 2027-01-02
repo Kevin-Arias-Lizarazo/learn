@@ -25,6 +25,12 @@ export const SceneEvent = z.discriminatedUnion("type", [
 ]);
 export type SceneEvent = z.infer<typeof SceneEvent>;
 
+/** How far a mark can be from where it is asked for, when nothing is said. */
+export const MARK_WITHIN = 5;
+/** A place of a Lienzo, from its corner, where some mark has to pass. */
+const MarkPlace = z.object({ x: z.number(), y: z.number(), within: z.number().positive().max(100).optional() }).strict();
+export type MarkPlace = z.infer<typeof MarkPlace>;
+
 /** Attributes of a piece or of the window; only the ones that matter. */
 const SeenThing = z
   .object({
@@ -39,6 +45,8 @@ const SeenThing = z
     y: z.number(),
     /** How many dots and lines a Lienzo has. */
     marks: z.number().int().nonnegative(),
+    /** Each place where a dot or a line has to be; in what was seen, the nearest one to each. */
+    marksAt: z.array(MarkPlace).max(20),
     // Of the window
     title: z.string(),
     open: z.boolean(),
@@ -58,6 +66,7 @@ const Seen = z.record(Ref, SeenThing).superRefine((seen, ctx) => {
   for (const [ref, thing] of Object.entries(seen)) {
     const names = Object.keys(thing);
     if (names.length === 0) refuse(`${ref} has nothing to look at`);
+    if (thing.marksAt?.length === 0) refuse(`${ref} has no place for its marks`);
     const alien = names.find((name) => (ref === WINDOW ? !OF_WINDOW.includes(name) : ONLY_OF_WINDOW.includes(name)));
     if (alien) refuse(`${ref} has no ${alien}`);
   }
@@ -166,10 +175,11 @@ function clauses(things: Seen, say: (ref: string, thing: SeenThing) => string[])
 
 const place = ({ x, y }: SeenThing) => [...(x === undefined ? [] : [`x ${x}`]), ...(y === undefined ? [] : [`y ${y}`])].join(", ");
 const hasPlace = ({ x, y }: SeenThing) => x !== undefined || y !== undefined;
+const places = (all: MarkPlace[]) => list(all.map((one) => `en ${place(one)}`));
 const marksOf = (marks: number) => `${marks} ${marks === 1 ? "trazo" : "trazos"}`;
 
 function asked(ref: string, thing: SeenThing): string[] {
-  const { type, text, value, color, visible, marks, title, open, output } = thing;
+  const { type, text, value, color, visible, marks, marksAt, title, open, output } = thing;
   const has = [
     type && `ser un ${KIND[type]}`,
     text !== undefined && (text === "" ? "quedar sin texto" : `decir ${quoted(text)}`),
@@ -179,7 +189,8 @@ function asked(ref: string, thing: SeenThing): string[] {
     visible && "verse",
     open !== undefined && `estar ${open ? "abierta" : "cerrada"}`,
     hasPlace(thing) && `estar en ${place(thing)}`,
-    marks !== undefined && (marks === 0 ? "quedar sin trazos" : `tener ${marksOf(marks)}`)
+    marks !== undefined && (marks === 0 ? "quedar sin trazos" : `tener ${marksOf(marks)}`),
+    marksAt && `tener un trazo cerca, ${places(marksAt)}`
   ].filter((one) => typeof one === "string");
   const all = [...(has.length > 0 ? [`tiene que ${list(has)}`] : []), ...(visible === false ? ["no tiene que verse"] : [])];
   return [
@@ -199,7 +210,8 @@ function seen(ref: string, wanted: SeenThing, got: SeenThing | undefined): strin
     wanted.visible !== undefined && (got.visible ? "se ve" : "no se ve"),
     wanted.open !== undefined && `está ${got.open ? "abierta" : "cerrada"}`,
     hasPlace(got) && `está en ${place(got)}`,
-    wanted.marks !== undefined && (got.marks ? `tiene ${marksOf(got.marks)}` : "no tiene trazos")
+    wanted.marks !== undefined && (got.marks ? `tiene ${marksOf(got.marks)}` : "no tiene trazos"),
+    wanted.marksAt && (got.marksAt?.length ? `tiene el trazo más cercano ${places(got.marksAt)}` : "no tiene trazos")
   ].filter((one) => typeof one === "string");
   return [
     ...(has.length > 0 ? [`${nameOf(ref)} ${list(has)}`] : []),

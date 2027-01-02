@@ -281,7 +281,7 @@ export const queTraeElEvento: Topic = {
           acceptedOutputs: ["sapo en 9"],
           explanation: "El evento es un dato común, y se puede armar a mano para probar una función. El error típico es leer el primer número, que es x.",
           concept: "evento-datos",
-          requires: ["evento-pieza", "json", "funcion", "fin-funcion", "estructura-algoritmo", "escribir-salida", "llamada-funcion"]
+          requires: ["mensaje", "evento-pieza", "json", "funcion", "fin-funcion", "estructura-algoritmo", "escribir-salida", "llamada-funcion"]
         }
       ]
     },
@@ -498,7 +498,7 @@ export const queTraeElEvento: Topic = {
           correctIndex: 1,
           explanation: "El evento se va cuando la función termina, y lo de afuera queda. El error típico es buscar evento en una función que recibió otro.",
           concept: "guardar-del-evento",
-          requires: ["evento-datos", "recibir-evento", "usa", "estado-entre-toques", "registrar-funcion"]
+          requires: ["mensaje", "evento-datos", "recibir-evento", "usa", "estado-entre-toques", "registrar-funcion"]
         },
         {
           kind: "write_code",

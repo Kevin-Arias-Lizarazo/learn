@@ -29,7 +29,7 @@ export const reqLevantar: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 406,
+      difficulty: 456,
       exercises: [
         {
           kind: "mc",
@@ -100,7 +100,7 @@ export const reqLevantar: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 407,
+      difficulty: 457,
       exercises: [
         {
           kind: "mc",
@@ -190,7 +190,7 @@ export const reqLevantar: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 408,
+      difficulty: 458,
       exercises: [
         {
           kind: "mc",
@@ -276,7 +276,7 @@ export const reqLevantar: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 409,
+      difficulty: 459,
       exercises: [
         {
           kind: "mc",
@@ -347,7 +347,7 @@ export const reqLevantar: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 410,
+      difficulty: 460,
       exercises: [
         {
           kind: "mc",

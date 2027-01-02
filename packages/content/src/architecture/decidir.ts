@@ -29,7 +29,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 496,
+      difficulty: 546,
       exercises: [
         {
           kind: "mc",
@@ -108,7 +108,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 497,
+      difficulty: 547,
       exercises: [
         {
           kind: "mc",
@@ -184,7 +184,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 498,
+      difficulty: 548,
       exercises: [
         {
           kind: "mc",
@@ -270,7 +270,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 499,
+      difficulty: 549,
       exercises: [
         {
           kind: "mc",
@@ -374,7 +374,7 @@ export const decidir: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 500,
+      difficulty: 550,
       exercises: [
         {
           kind: "mc",

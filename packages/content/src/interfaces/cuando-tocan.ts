@@ -98,7 +98,7 @@ export const cuandoTocan: Topic = {
           correctIndex: 1,
           explanation: "Registrar deja la función lista y nada más. El error típico es creer que corre una vez al pasar por esa línea.",
           concept: "registrar-funcion",
-          requires: []
+          requires: ["mensaje"]
         },
         {
           kind: "fill_blank",
@@ -188,7 +188,7 @@ export const cuandoTocan: Topic = {
           correctIndex: 2,
           explanation: "La función tiene que tener un lugar para el evento, aunque no lo use. El error típico es tocar la línea de cuando, que está bien.",
           concept: "recibir-evento",
-          requires: ["registrar-funcion", "funcion", "parametros"]
+          requires: ["mensaje", "registrar-funcion", "funcion", "parametros"]
         },
         {
           kind: "fill_blank",
@@ -300,7 +300,7 @@ export const cuandoTocan: Topic = {
           ],
           explanation: "Primero se anota, y la función corre recién con el toque. El error típico es poner el canto antes de que alguien toque.",
           concept: "registrar-no-es-llamar",
-          requires: ["registrar-funcion", "recibir-evento", "abrir-ventana"]
+          requires: ["mensaje", "registrar-funcion", "recibir-evento", "abrir-ventana"]
         },
         {
           kind: "fill_blank",
@@ -356,7 +356,7 @@ export const cuandoTocan: Topic = {
           correctIndex: 3,
           explanation: "Con paréntesis correría en ese momento, antes de que alguien toque. El error típico es creer que se sacan porque no recibe datos: recibe el evento.",
           concept: "registrar-no-es-llamar",
-          requires: ["registrar-funcion", "recibir-evento", "funcion-valor"]
+          requires: ["mensaje", "registrar-funcion", "recibir-evento", "funcion-valor"]
         }
       ]
     },
@@ -441,7 +441,7 @@ export const cuandoTocan: Topic = {
           correctIndex: 2,
           explanation: "Son las mismas tres partes en el mismo orden: quién, qué evento y qué función. El error típico es sumarle paréntesis a la función.",
           concept: "listener",
-          requires: ["registrar-funcion", "registrar-no-es-llamar", "eventos-de-pieza"]
+          requires: ["mensaje", "registrar-funcion", "registrar-no-es-llamar", "eventos-de-pieza"]
         },
         {
           kind: "mc",
@@ -558,7 +558,7 @@ export const cuandoTocan: Topic = {
           correctIndex: 3,
           explanation: "Las dos se registraron en el botón verde, y el rojo quedó sin ninguna. El error típico es copiar la línea y olvidarse de cambiar el botón.",
           concept: "una-funcion-por-boton",
-          requires: ["registrar-funcion"]
+          requires: ["mensaje", "registrar-funcion"]
         },
         {
           kind: "write_code",

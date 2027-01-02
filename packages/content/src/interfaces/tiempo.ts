@@ -133,7 +133,7 @@ export const elTiempoPasa: Topic = {
           correctIndex: 0,
           explanation: "La cuenta empieza cuando se abre la ventana. El error típico es confundirla con la hora.",
           concept: "evento-segundo",
-          requires: ["registrar-funcion", "evento-datos"]
+          requires: ["mensaje", "registrar-funcion", "evento-datos"]
         }
       ]
     },
@@ -396,7 +396,7 @@ export const elTiempoPasa: Topic = {
           correctIndex: 3,
           explanation: "La hora del día la da el módulo reloj. El error típico es usar evento.segundos, que solo sabe cuánto hace que se abrió la ventana.",
           concept: "modulo-reloj",
-          requires: ["evento-segundo", "evento-datos"]
+          requires: ["mensaje", "evento-segundo", "evento-datos"]
         },
         {
           kind: "mc",
@@ -411,7 +411,7 @@ export const elTiempoPasa: Topic = {
           correctIndex: 0,
           explanation: "Un minuto son 60 segundos, y la cuenta sigue: 60 más 15. El error típico es pensar en el reloj, que sí vuelve a 0 en cada minuto.",
           concept: "evento-segundo",
-          requires: ["evento-datos", "expresiones-aritmeticas"]
+          requires: ["mensaje", "evento-datos", "expresiones-aritmeticas"]
         }
       ]
     },
@@ -473,7 +473,7 @@ export const elTiempoPasa: Topic = {
           correctIndex: 2,
           explanation: "La vuelta entera dura 4 más 1 más 3, y los restos van de 0 a 7. El error típico es poner el último resto en lugar de la cantidad.",
           concept: "vuelta-con-mod",
-          requires: ["operador-mod", "evento-segundo", "evento-datos"]
+          requires: ["mensaje", "operador-mod", "evento-segundo", "evento-datos"]
         },
         {
           kind: "predict_output",
@@ -536,7 +536,7 @@ export const elTiempoPasa: Topic = {
           correctIndex: 1,
           explanation: "El primer evento trae 1, y el primero que da resto 0 es el 4. El error típico es olvidar que al abrir todavía no corrió la función.",
           concept: "vuelta-con-mod",
-          requires: ["operador-mod", "evento-segundo", "evento-datos", "registrar-funcion"]
+          requires: ["mensaje", "operador-mod", "evento-segundo", "evento-datos", "registrar-funcion"]
         }
       ]
     },
@@ -599,7 +599,7 @@ export const elTiempoPasa: Topic = {
           correctIndex: 3,
           explanation: "La cuenta sigue con 7, 8 y 9, y nunca vuelve a ser menor que 3. El error típico es probar una sola vuelta y darlo por bueno.",
           concept: "vuelta-con-mod",
-          requires: ["mientras-bucle", "operador-mod", "evento-segundo", "evento-datos", "registrar-funcion"]
+          requires: ["mensaje", "mientras-bucle", "operador-mod", "evento-segundo", "evento-datos", "registrar-funcion"]
         },
         {
           kind: "predict_output",

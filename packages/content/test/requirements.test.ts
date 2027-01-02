@@ -15,7 +15,7 @@ checkSection({
     "Decidir qué va primero",
     "Del papel al sistema"
   ],
-  firstDifficulty: 401,
+  firstDifficulty: 451,
   pieces: [],
   prose: true
 });

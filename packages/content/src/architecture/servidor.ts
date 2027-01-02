@@ -29,7 +29,7 @@ export const arqServidor: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 471,
+      difficulty: 521,
       exercises: [
         {
           kind: "mc",
@@ -102,7 +102,7 @@ export const arqServidor: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 472,
+      difficulty: 522,
       exercises: [
         {
           kind: "mc",
@@ -179,7 +179,7 @@ export const arqServidor: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 473,
+      difficulty: 523,
       exercises: [
         {
           kind: "mc",
@@ -251,7 +251,7 @@ export const arqServidor: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 474,
+      difficulty: 524,
       exercises: [
         {
           kind: "mc",
@@ -362,7 +362,7 @@ export const arqServidor: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 475,
+      difficulty: 525,
       exercises: [
         {
           kind: "mc",

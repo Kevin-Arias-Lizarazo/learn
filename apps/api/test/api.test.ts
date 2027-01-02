@@ -5,7 +5,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/server.js";
-import { LEARN_PATH, PLANNED_STAGES } from "@learn/content";
+import { CONTENT_VERSION, LEARN_PATH, PLANNED_STAGES } from "@learn/content";
 import {
   EXAM_PASS_XP,
   examMaxMistakes,
@@ -14,7 +14,7 @@ import {
   type Exercise,
   type Lesson
 } from "@learn/shared";
-import { sampleExamQuestions } from "../src/exam.js";
+import { EXAM_MAX_WINDOWS, EXAM_WINDOW_LINES, sampleExamQuestions, toExamQuestion } from "../src/exam.js";
 
 let app: FastifyInstance;
 let db: import("../src/db.js").Db;
@@ -186,7 +186,7 @@ describe("health and path", () => {
     const res = await app.inject({ method: "GET", url: "/path" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.contentVersion).toBe("0.15.0");
+    expect(body.contentVersion).toBe(CONTENT_VERSION);
     expect(body.xp).toBe(0);
     expect(body.stages).toHaveLength(LEARN_PATH.stages.length);
     expect(body.stages.map((s: { stageId: string }) => s.stageId)).toEqual(
@@ -1556,6 +1556,89 @@ describe("exam sampling", () => {
     ];
     const picked = sampleExamQuestions(pools, 40, new Set());
     expect(picked.map((e) => e.id).sort()).toEqual(["a1", "a2", "b1", "b2", "b3", "c1"]);
+  });
+
+  const interfaces = LEARN_PATH.stages.find((stage) => stage.id === "stage-interfaces")!;
+  const poolsOf = (stage: typeof interfaces) =>
+    stage.topics.map((topic) => ({ topicId: topic.id, exercises: topic.lessons.flatMap((lesson) => lesson.exercises) }));
+  const windowsOf = (exercises: readonly Exercise[]) =>
+    exercises.flatMap((exercise) => (exercise.kind === "write_code" && exercise.scenes ? [exercise] : []));
+
+  it("asks for few windows, and short", () => {
+    const pools = poolsOf(interfaces);
+    const all = windowsOf(pools.flatMap((pool) => pool.exercises));
+    expect(all.length).toBeGreaterThan(EXAM_MAX_WINDOWS);
+    expect(all.some((exercise) => exercise.solution.length > EXAM_WINDOW_LINES)).toBe(true);
+    // Everything else was already seen, so the sampler wants every window it can take.
+    const seen = new Set(pools.flatMap((pool) => pool.exercises).filter((exercise) => exercise.kind !== "write_code").map((exercise) => exercise.id));
+    for (const seenIds of [seen, new Set<string>()]) {
+      for (let round = 0; round < 50; round += 1) {
+        const picked = sampleExamQuestions(pools, 40, seenIds);
+        expect(new Set(picked.map((exercise) => exercise.id)).size).toBe(40);
+        const windows = windowsOf(picked);
+        if (seenIds === seen) expect(windows).toHaveLength(EXAM_MAX_WINDOWS);
+        expect(windows.length).toBeLessThanOrEqual(EXAM_MAX_WINDOWS);
+        for (const { id, solution } of windows) expect(solution.length, id).toBeLessThanOrEqual(EXAM_WINDOW_LINES);
+      }
+    }
+  });
+
+  it("leaves the programs without a window of the other sections as they were", () => {
+    for (const stage of LEARN_PATH.stages) {
+      if (stage === interfaces) continue;
+      const pools = poolsOf(stage);
+      const all = pools.flatMap((pool) => pool.exercises);
+      expect(windowsOf(all), stage.id).toEqual([]);
+      expect(sampleExamQuestions(pools, all.length), stage.id).toHaveLength(all.length);
+    }
+  });
+
+  it("is the end of Interfaces, which is played from its first phase", async () => {
+    const needed = new Set<string>();
+    const need = (id: string): void => {
+      for (const dep of LEARN_PATH.stages.find((stage) => stage.id === id)!.dependsOn) if (!needed.has(dep)) needed.add(dep), need(dep);
+    };
+    need(interfaces.id);
+    const done = db.prepare("INSERT INTO lesson_progress (user_id, lesson_id, completed, best_score) VALUES ('local', ?, 1, 4)");
+    for (const stage of LEARN_PATH.stages) if (needed.has(stage.id)) for (const lesson of stageLessons(stage)) done.run(lesson.id);
+    const progress = async () =>
+      (await app.inject({ method: "GET", url: "/path" })).json().stages.find((stage: { stageId: string }) => stage.stageId === interfaces.id);
+
+    // The last phase is left for the exam, which is only for a section that is not complete.
+    for (const lesson of stageLessons(interfaces).slice(0, -1)) expect((await passLesson(lesson.id)).statusCode, lesson.id).toBe(200);
+    expect(await progress()).toMatchObject({ unlocked: true, completedLessons: 44, totalLessons: 45, exam: { available: true } });
+
+    const exam = (await app.inject({ method: "POST", url: `/stages/${interfaces.id}/exam`, payload: {} })).json();
+    let { question } = exam;
+    while (question) {
+      const answer = correctAnswerFor(examQuestionToContent(question.id));
+      const res = await app.inject({ method: "POST", url: `/exams/${exam.examId}/answers`, payload: { exerciseId: question.id, answer } });
+      expect(res.json().correct, question.id).toBe(true);
+      question = res.json().question;
+    }
+    expect(await progress()).toMatchObject({ completedLessons: 45, exam: { passed: true } });
+  }, 30_000);
+
+  it("goes on with an exam that was opened before, with more windows and longer", async () => {
+    const windows = windowsOf(poolsOf(interfaces).flatMap((pool) => pool.exercises));
+    db.prepare(
+      `INSERT INTO exam_attempts (user_id, exam_id, stage_id, questions, answers, outcomes, status, created_at, scope, topic_ids)
+       VALUES ('local', 'before', ?, ?, '{}', '[]', 'open', '2026-01-01T00:00:00.000Z', 'section', ?)`
+    ).run(interfaces.id, JSON.stringify(windows.map(toExamQuestion)), JSON.stringify(interfaces.topics.map((topic) => topic.id)));
+    const again = await buildApp({ dbPath });
+    try {
+      const open = await again.app.inject({ method: "GET", url: "/exams/before" });
+      expect(open.json()).toMatchObject({ status: "open", answered: 0, total: windows.length, question: { id: windows[0]!.id } });
+      for (const [at, { id, solution }] of windows.entries()) {
+        const answer = { code: solution.join("\n") };
+        const res = await again.app.inject({ method: "POST", url: "/exams/before/answers", payload: { exerciseId: id, answer } });
+        expect(res.json(), id).toMatchObject({ correct: true, answered: at + 1 });
+      }
+      expect((await again.app.inject({ method: "GET", url: "/exams/before" })).json()).toMatchObject({ status: "passed" });
+    } finally {
+      await again.app.close();
+      again.db.close();
+    }
   });
 });
 

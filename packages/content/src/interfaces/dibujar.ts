@@ -568,7 +568,7 @@ export const dibujarConElDedo: Topic = {
             {
               steps: [
                 { send: { type: "drag", piece: "hoja", x: 100, y: 50 } },
-                { see: { hoja: { marks: 2 }, aviso: { text: "Espejo en 228" } } },
+                { see: { hoja: { marks: 2, marksAt: [{ x: 100, y: 50 }, { x: 228, y: 50 }] }, aviso: { text: "Espejo en 228" } } },
                 { send: { type: "touch", piece: "borrar", x: 5, y: 5 } },
                 { see: { hoja: { marks: 0 } } }
               ]
@@ -577,9 +577,9 @@ export const dibujarConElDedo: Topic = {
               size: { width: 500, height: 600 },
               steps: [
                 { send: { type: "drag", piece: "hoja", x: 60, y: 20 } },
-                { see: { hoja: { marks: 2 }, aviso: { text: "Espejo en 408" } } },
+                { see: { hoja: { marks: 2, marksAt: [{ x: 60, y: 20 }, { x: 408, y: 20 }] }, aviso: { text: "Espejo en 408" } } },
                 { send: { type: "drag", piece: "hoja", x: 300, y: 90 } },
-                { see: { hoja: { marks: 4 }, aviso: { text: "Espejo en 168" } } },
+                { see: { hoja: { marks: 4, marksAt: [{ x: 300, y: 90 }, { x: 168, y: 90 }] }, aviso: { text: "Espejo en 168" } } },
                 { send: { type: "touch", piece: "borrar", x: 5, y: 5 } },
                 { send: { type: "drag", piece: "hoja", x: 10, y: 10 } },
                 { see: { hoja: { marks: 2 } } }
@@ -749,7 +749,7 @@ export const dibujarConElDedo: Topic = {
                 { send: { type: "drag", piece: "hoja", x: 60, y: 40 } },
                 { send: { type: "touch", piece: "borrar", x: 5, y: 5 } },
                 { send: { type: "drag", piece: "hoja", x: 90, y: 10 } },
-                { see: { hoja: { marks: 1 }, aviso: { text: "Puntos: 1" } } },
+                { see: { hoja: { marks: 1, marksAt: [{ x: 90, y: 10 }] }, aviso: { text: "Puntos: 1" } } },
                 { send: { type: "touch", piece: "repetir", x: 5, y: 5 } },
                 { see: { hoja: { marks: 2 } } }
               ]

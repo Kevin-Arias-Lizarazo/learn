@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { LEARN_PATH } from "@learn/content";
 import { buildApp } from "../src/server.js";
 
 const cleanups: (() => Promise<void>)[] = [];
@@ -49,7 +50,7 @@ describe("the web app served by the API", () => {
   it("keeps every API answer and error as it was", async () => {
     const app = await start(true);
     expect((await app.inject({ url: "/health" })).json()).toEqual({ ok: true });
-    expect((await app.inject({ url: "/path" })).json().stages).toHaveLength(10);
+    expect((await app.inject({ url: "/path" })).json().stages).toHaveLength(LEARN_PATH.stages.length);
     expect((await app.inject({ url: "/lessons/missing" })).statusCode).toBe(404);
     expect((await app.inject({ url: "/assets/missing.js" })).statusCode).toBe(404);
     expect((await app.inject({ method: "POST", url: "/camino/stage-tgs" })).statusCode).toBe(404);

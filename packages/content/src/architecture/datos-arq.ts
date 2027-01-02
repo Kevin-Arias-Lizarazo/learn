@@ -29,7 +29,7 @@ export const datosArq: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 476,
+      difficulty: 526,
       exercises: [
         {
           kind: "mc",
@@ -107,7 +107,7 @@ export const datosArq: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 477,
+      difficulty: 527,
       exercises: [
         {
           kind: "mc",
@@ -184,7 +184,7 @@ export const datosArq: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 478,
+      difficulty: 528,
       exercises: [
         {
           kind: "mc",
@@ -268,7 +268,7 @@ export const datosArq: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 479,
+      difficulty: 529,
       exercises: [
         {
           kind: "mc",
@@ -368,7 +368,7 @@ export const datosArq: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 480,
+      difficulty: 530,
       exercises: [
         {
           kind: "predict_output",

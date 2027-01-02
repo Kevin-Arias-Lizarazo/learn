@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Exercise, Lesson, Stage } from "@learn/shared";
+import { hasWindow, type Exercise, type Lesson, type Stage } from "@learn/shared";
 import { runObjectProgram } from "./objects.js";
 
 type FillBlank = Extract<Exercise, { kind: "fill_blank" }>;
@@ -38,23 +38,41 @@ export interface SectionRules {
   pieces: readonly (readonly [RegExp, string])[];
   /** The section teaches with sentences: only what has INICIO is a program. */
   prose?: boolean;
+  /**
+   * The section has programs that open a window. What happens in each one is
+   * checked by the tests of the section; here only the other programs run. A
+   * program to try is the moving picture of its phase.
+   */
+  windows?: boolean;
+  /** When a topic is still to be written and its numbers wait for it. */
+  difficulties?: readonly number[];
 }
 
 /** What every section written by phases has to meet; programs really run. */
-export function checkSection({ stage, titles, firstDifficulty, pieces, prose = false }: SectionRules) {
-  const runs = (lines: readonly string[]) => !prose || lines.includes("INICIO");
+export function checkSection({ stage, titles, firstDifficulty, pieces, prose = false, windows = false, difficulties }: SectionRules) {
+  const runs = (lines: readonly string[]) => (!prose || lines.includes("INICIO")) && !(windows && hasWindow(lines));
   const lessons: Lesson[] = stage.topics.flatMap((topic) => topic.lessons);
   const exercises: Exercise[] = lessons.flatMap((lesson) => lesson.exercises);
 
   describe(`${stage.id} section`, () => {
-    it("has ten topics of five phases with steady ids and difficulty", () => {
+    it("has programs with a window only when it says so", () => {
+      const programs = [
+        ...lessons.flatMap((lesson) => lesson.cards!.flatMap(({ code = [], tryIt }) => [code, tryIt?.code ?? []])),
+        ...exercises.map((item) =>
+          item.kind === "predict_output" ? item.code : item.kind === "fill_blank" ? item.codeTemplate : item.kind === "write_code" ? item.solution : []
+        )
+      ];
+      expect(programs.some(hasWindow)).toBe(windows);
+    });
+
+    it("has its topics, of five phases, with steady ids and difficulty", () => {
       expect(stage.topics.map((topic) => topic.title)).toEqual(titles);
       for (const topic of stage.topics) {
         expect(topic.lessons.map((lesson) => lesson.id)).toEqual(
           [1, 2, 3, 4, 5].map((n) => `${topic.id}-${n}`)
         );
       }
-      expect(lessons.map((lesson) => lesson.difficulty)).toEqual(lessons.map((_, i) => firstDifficulty + i));
+      expect(lessons.map((lesson) => lesson.difficulty)).toEqual(difficulties ?? lessons.map((_, i) => firstDifficulty + i));
     });
 
     it("gives every phase 3-4 cards, a diagram and at least two kinds of exercise", () => {
@@ -65,7 +83,7 @@ export function checkSection({ stage, titles, firstDifficulty, pieces, prose = f
         expect(new Set(lesson.exercises.map((item) => item.kind)).size, lesson.id).toBeGreaterThanOrEqual(2);
         expect(lesson.soundscape, lesson.id).toBeDefined();
       }
-      const without = lessons.filter((lesson) => !lesson.cards!.some((card) => card.visual));
+      const without = lessons.filter((lesson) => !lesson.cards!.some((card) => card.visual || (windows && card.tryIt)));
       expect(without.map((lesson) => lesson.id)).toEqual([]);
     });
 
@@ -80,7 +98,7 @@ export function checkSection({ stage, titles, firstDifficulty, pieces, prose = f
 
     it("accepts exactly what every program of an exercise prints", () => {
       for (const item of exercises) {
-        if (item.kind !== "predict_output") continue;
+        if (item.kind !== "predict_output" || (windows && hasWindow(item.code))) continue;
         expect(item.acceptedOutputs, item.id).toEqual([outcome(item.code)]);
       }
     });

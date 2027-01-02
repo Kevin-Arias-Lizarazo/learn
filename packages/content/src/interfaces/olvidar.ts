@@ -19,6 +19,7 @@ const REACTS = [
 
 /** What a class with a list of functions needs. */
 const NOTIFIER = [
+  "objeto",
   "clase-molde",
   "atributo",
   "metodo",
@@ -311,7 +312,7 @@ export const dejarDeResponder: Topic = {
           correctIndex: 3,
           explanation: "Cada evento tiene su lista, y en la de \"acercar\" ese nombre no está. El error típico es creer que alcanza con decir la función.",
           concept: "olvidar-funcion",
-          requires: ["registrar-funcion", "evento-acercar"]
+          requires: ["mensaje", "registrar-funcion", "evento-acercar"]
         },
         {
           kind: "mc",
@@ -475,7 +476,7 @@ export const dejarDeResponder: Topic = {
           correctIndex: 3,
           explanation: "remove es sacar, y \"click\" acá se llama \"tocar\". El error típico es traducir la acción y dejar el nombre del evento en inglés.",
           concept: "olvidar-en-javascript",
-          requires: ["registrar-funcion", "olvidar-funcion"]
+          requires: ["mensaje", "registrar-funcion", "olvidar-funcion"]
         }
       ]
     },

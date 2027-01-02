@@ -15,7 +15,7 @@ checkSection({
     "Cuando algo falla",
     "Decidir y cambiar"
   ],
-  firstDifficulty: 451,
+  firstDifficulty: 501,
   pieces: [],
   prose: true
 });

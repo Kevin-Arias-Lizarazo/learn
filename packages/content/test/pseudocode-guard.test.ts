@@ -208,7 +208,7 @@ export function assertPseudocodeGuard(stages: readonly GuardStage[]): void {
 
 describe("pseudocode syntax guard", () => {
   it("accepts the authored content", () => {
-    expect(() => assertPseudocodeGuard(LEARN_PATH.stages)).not.toThrow();
+    expect(pseudocodeGuardViolations(LEARN_PATH.stages)).toEqual([]);
   });
 
   it("reads card code and rejects syntax used before a card teaches it", () => {
