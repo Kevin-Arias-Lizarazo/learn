@@ -6,11 +6,14 @@ export * from "./srs.js";
 export * from "./pseudocode/index.js";
 export { ERROR_CODES, type ErrorCode } from "./pseudocode/codes.js";
 export { helpFor, type Help } from "./pseudocode/help.js";
+export { MODULE_CATALOG } from "./pseudocode/modules.js";
 export { hasWindow, openProgram, type Happened, type ProgramSession, type RegisteredCall, type WindowEvent } from "./pseudocode/session.js";
 export {
   COLOURS,
+  EVENT_CATALOG,
   KEYS,
   MAX_PIECE_TEXT,
+  PIECE_CATALOG,
   type CanvasMark,
   type Colour,
   type PieceView,

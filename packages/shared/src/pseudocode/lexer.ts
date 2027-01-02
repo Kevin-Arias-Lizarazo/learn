@@ -110,6 +110,8 @@ export function readRows(lines: readonly string[]): Row[] {
   const rows: Row[] = [];
   let chars = 0;
   let next = 0;
+  /** Lines with a bracket that was already looked for to the end: nothing closes it. */
+  const lost = new Set<number>();
   /** Reads one line more as part of a row. */
   const take = (row: Row, open: Token[]) => {
     const raw = lines[next]!;
@@ -128,10 +130,11 @@ export function readRows(lines: readonly string[]): Row[] {
     take(row, open);
     const { source } = row;
     const [size, end, read] = [row.tokens.length, next, chars];
-    while (open.length > 0 && next < lines.length && !startsInstruction(lines[next]!)) take(row, open);
+    while (open.length > 0 && !lost.has(end) && next < lines.length && !startsInstruction(lines[next]!)) take(row, open);
     const brace = open.find(({ text }) => text === "{");
     if (brace) throw new Problem(brace.line, "json-unclosed", "Falta cerrar una llave: cada { tiene su }.");
     if (open.length > 0) {
+      for (const { line } of open) lost.add(line);
       // The parser has the last word on a bracket, with its own line alone.
       row.source = source;
       row.tokens.length = size;
@@ -197,7 +200,7 @@ function readLine({ source, tokens }: Row, at: number, line: number, open: Token
       throw new Problem(line, "symbol-unknown", `No entiendo el símbolo "${symbol}"${isText ? ": si es parte de un texto, va entre comillas" : ""}.`);
     }
     if (sign === "{") {
-      if (!takesValue(tokens.at(-1))) throw new Problem(line, "braces", BRACES);
+      if (!takesValue(tokens.at(-1)) && !isBeforeData(tokens)) throw new Problem(line, "braces", BRACES);
     } else if (sign === "}") {
       if (!open.some(({ text }) => text === "{")) throw new Problem(line, "braces", BRACES);
       // A bracket inside that was not closed is for the parser to tell.
@@ -206,6 +209,13 @@ function readLine({ source, tokens }: Row, at: number, line: number, open: Token
     add("sign", SAME.get(sign) ?? sign, sign.length);
     if (sign === "{" || sign === "[") open.push(tokens.at(-1)!);
   }
+}
+
+/** `PARA CADA clave EN {`: anywhere else EN is a name. */
+function isBeforeData(tokens: readonly Token[]): boolean {
+  const [first, each] = tokens;
+  const last = tokens.at(-1);
+  return [first, each, last].map((token) => token && fold(token.text)).join(" ") === "PARA CADA EN";
 }
 
 /** Whether a value can come after this, so a brace there opens a JSON and not a block. */

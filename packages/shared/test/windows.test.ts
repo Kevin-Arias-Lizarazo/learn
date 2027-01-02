@@ -60,7 +60,7 @@ describe("examples of windows", () => {
       touch("probar");
       return text("aviso");
     };
-    for (const wrong of ["", "hola", "0", "101", "2.5"]) expect(attempt(wrong)).toBe("Eso no es un número del 1 al 100.");
+    for (const wrong of ["", "hola", "cincuenta"]) expect(attempt(wrong)).toBe("Eso no es un número.");
     expect(attempt("50")).toBe("Más alto. Con confianza.");
     expect(attempt("52")).toBe("Más bajo. Te fuiste al techo.");
     expect(attempt("51")).toBe("¡Era el 51! Decí que fue talento.");

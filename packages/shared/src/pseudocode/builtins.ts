@@ -71,6 +71,12 @@ function add(machine: Machine, kind: "pila" | "cola", target: Value, value: Valu
   room(machine, items.length, `La ${kind}`);
 }
 
+/** What a JSON has is asked to its module. */
+function notJson(machine: Machine, value: Value, name: string, of: string): Value {
+  if (!(value instanceof Json)) return value;
+  machine.fail("json-by-module", `${name} es de ${of}, y llegó un JSON: eso es del módulo json, con json.${name.toLowerCase()}.`);
+}
+
 const keyText = (value: Value) =>
   typeof value === "string" || typeof value === "number" ? clip(String(value)) : describe(value);
 
@@ -102,6 +108,7 @@ export const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
       min: 2,
       run: (machine, [target, value]) => {
         if (Array.isArray(target)) {
+          machine.enters(target, value!);
           target.push(value!);
           room(machine, target.length);
         } else if (target instanceof Store && target.kind === "conjunto") {
@@ -118,6 +125,7 @@ export const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
       min: 3,
       run: (machine, [list, position, value]) => {
         const items = shifted(machine, listOf(machine, list!));
+        machine.enters(items, value!);
         items.splice(machine.place(position!, items.length + 1, "la lista", items.length), 0, value!);
         room(machine, items.length);
         return undefined;
@@ -259,7 +267,7 @@ export const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
     {
       min: 1,
       run: (machine, [map]) => {
-        const entries = map instanceof Json ? map.data : storeOf(machine, map!, "mapa").entries;
+        const { entries } = storeOf(machine, notJson(machine, map!, "CLAVES", "los mapas"), "mapa");
         machine.spend(entries.size);
         return [...entries.keys()];
       }
@@ -270,7 +278,7 @@ export const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
     {
       min: 2,
       run: (machine, [store, value]) => {
-        const entries: ReadonlyMap<Value, Value> = store instanceof Json ? store.data : storeOf(machine, store!, "mapa", "conjunto").entries;
+        const { entries } = storeOf(machine, notJson(machine, store!, "TIENE", "los mapas y los conjuntos"), "mapa", "conjunto");
         return entries.has(value!);
       }
     }
