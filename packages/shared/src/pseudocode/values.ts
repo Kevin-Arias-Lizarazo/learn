@@ -45,10 +45,11 @@ export class Instance {
 export class Callable {
   /**
    * `takes` is how many values it receives, `func` the one of the program with a name,
+   * `ignoresResult` is for who calls it only for what it does,
    * and `remembers` the values it can still reach, to know how much a program keeps.
    */
   constructor(
-    readonly run: (args: Value[]) => Value | undefined,
+    readonly run: (args: Value[], ignoresResult?: boolean) => Value | undefined,
     readonly takes: number,
     readonly func?: Func,
     readonly remembers?: () => Iterable<Value | undefined>

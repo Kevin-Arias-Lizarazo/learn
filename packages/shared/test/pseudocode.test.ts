@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runPseudocode, tracePseudocode } from "../src/index.js";
+import { effort } from "./effort.js";
 
 const run = (text: string, inputs: string[] = []) => runPseudocode(text.split("\n"), inputs);
 /** The lines between INICIO and FIN; the first one is line 2. */
@@ -208,12 +209,11 @@ describe("limits", () => {
     ["a number too big", "INICIO\nn <- 10\nMIENTRAS verdadero HACER\nn <- n * n\nFIN MIENTRAS\nFIN", 4, "El número es demasiado grande."]
   ];
   it.each(cases)("%s", (_name, program, line, message) => {
-    const start = performance.now();
-    const { error } = run(program);
-    const elapsed = performance.now() - start;
-    if (process.env.TIMES) console.log(`${Math.round(elapsed)} ms ${_name}`);
-    expect(error).toEqual({ line, message });
-    expect(elapsed).toBeLessThan(1000);
+    // With a clock that is stopped, a busy computer does not cut it before its counts.
+    expect(tracePseudocode(program.split("\n"), [], { now: () => 0 }).error).toEqual({ line, message });
+    const times = effort(() => run(program), 60);
+    if (process.env.TIMES) console.log(`${times.toFixed(1)} times ${_name}`);
+    expect(times).toBeLessThan(60);
   });
 
   it("stops an endless recursion that also opens many blocks and lists", () => {
@@ -226,10 +226,8 @@ describe("limits", () => {
   it("reads lines made to choke regular expressions in no time", () => {
     const killers = ["a".repeat(7900), " ".repeat(7900), `x${" ".repeat(7900)}y`, "SI ".repeat(2600), '"'.repeat(7899), "(a,".repeat(2600), "a.".repeat(3900), "a[".repeat(3900), "1".repeat(7900), "¿".repeat(7900), "-".repeat(7900), "FIN ".repeat(1900), "x <- 1 -".repeat(980)];
     for (const killer of killers) {
-      const start = performance.now();
       expect(main(killer).error?.line).toBe(killer.trim() ? 2 : undefined);
-      run(killer);
-      expect(performance.now() - start, killer.slice(0, 9)).toBeLessThan(200);
+      expect(effort(() => run(killer), 15), killer.slice(0, 9)).toBeLessThan(15);
     }
   });
 

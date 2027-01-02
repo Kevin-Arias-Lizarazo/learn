@@ -2,8 +2,8 @@ import { BUILTINS } from "./builtins.js";
 import { FOREIGN_VALUES, writtenHere } from "./foreign.js";
 import type { ErrorCode } from "./codes.js";
 import { clip, fold, Problem } from "./lexer.js";
-import { isModule, Module, notImported } from "./modules.js";
-import { CONSTANTS, type ClassDef, type Expr, type Func, type Link, type Program, type Stmt } from "./parser.js";
+import { isModule, Module, moduleNamed, notImported } from "./modules.js";
+import { CONSTANTS, mayGiveFunction, type ClassDef, type Expr, type Func, type Link, type Program, type Stmt } from "./parser.js";
 import { Callable, describe, fromText, Instance, Json, Native, Store, storeNames, written, type Value } from "./values.js";
 import { colourNamed, isEvent, Piece, PIECES, Screen, type ProgramDevice } from "./window.js";
 
@@ -106,6 +106,8 @@ export class Machine {
   readonly ownNames = new Map<string, { name: string; line: number }>();
   /** The Campo that a variable took its text from, to name it when the text is not what was expected. */
   private readonly origins = new Map<string, { field: string; value: string }>();
+  /** Lists that are inside a JSON, where only data can enter. */
+  private readonly inJson = new WeakSet<Value[]>();
   /** Work done since what is kept was measured. */
   private grown = 0;
 
@@ -152,7 +154,7 @@ export class Machine {
       if (!piece.heard(this, event).includes(listener)) continue;
       this.line = listener.line;
       onCall(listener.call.func?.name ?? null);
-      listener.call.run([new Json(data)]);
+      listener.call.run([new Json(data)], true);
     }
     this.settle();
   }
@@ -168,34 +170,43 @@ export class Machine {
   /** Goes over everything that the program can still reach. */
   private measure(): void {
     const seen = new Set<unknown>();
-    const pending: Iterator<Value | undefined>[] = [
-      this.main.vars.values(),
-      this.objects.values(),
-      this.screen.windows()[Symbol.iterator]()
-    ];
+    const pending: Exclude<Value, string | number | boolean | null>[] = [];
     let kept = 0;
-    for (let next = pending.at(-1); next; next = pending.at(-1)) {
-      const { done, value } = next.next();
-      if (done) {
-        pending.pop();
-        continue;
-      }
-      kept += 1;
+    const count = (amount: number) => {
+      kept += amount;
       if (kept > MAX_KEPT) this.fail("keeps-too-much", "El programa guarda demasiadas cosas: vaciá alguna lista.");
-      const isLongText = typeof value === "string" && value.length > 100;
-      if ((typeof value !== "object" && !isLongText) || value === null || seen.has(value)) continue;
-      seen.add(value);
+    };
+    const look = (values: Iterable<Value | undefined>) => {
+      // A list is counted at once: it can be long, and its numbers are not looked at.
+      const isList = Array.isArray(values);
+      if (isList) count(values.length);
+      for (const value of values) {
+        if (!isList) count(1);
+        if (typeof value === "number") continue;
+        const isLongText = typeof value === "string" && value.length > 100;
+        if ((typeof value !== "object" && !isLongText) || value === null || seen.has(value)) continue;
+        seen.add(value);
+        if (typeof value === "string") count(value.length >> 3);
+        else pending.push(value);
+      }
+    };
+    look(this.main.vars.values());
+    look(this.objects.values());
+    look(this.screen.windows());
+    for (let value = pending.pop(); value; value = pending.pop()) {
       // An empty one takes room too.
-      if (typeof value === "object") kept += Array.isArray(value) ? 5 : 20;
-      if (value instanceof Native) {
+      count(Array.isArray(value) ? 5 : 20);
+      if (Array.isArray(value)) look(value);
+      else if (value instanceof Native) {
         const { values, size } = value.keeps();
-        kept += size;
-        pending.push(values[Symbol.iterator]());
-      } else if (typeof value === "string") kept += value.length >> 3;
-      else if (Array.isArray(value)) pending.push(value.values());
-      else if (value instanceof Instance || value instanceof Json) pending.push(value.data.values());
-      else if (value instanceof Store) pending.push(value.items.values(), value.entries.keys(), value.entries.values());
-      else if (value.remembers) pending.push(value.remembers()[Symbol.iterator]());
+        count(size);
+        look(values);
+      } else if (value instanceof Instance || value instanceof Json) look(value.data.values());
+      else if (value instanceof Store) {
+        look(value.items);
+        look(value.entries.keys());
+        look(value.entries.values());
+      } else if (value.remembers) look(value.remembers());
     }
   }
 
@@ -272,7 +283,7 @@ export class Machine {
     }
     const isValue = expr.kind === "path" && expr.base.kind === "name" && expr.links.length === 1 && expr.links[0]!.kind === "field" && expr.links[0]!.name === "valor";
     if (!isValue) return undefined;
-    const owner = this.find((expr.base as { name: string }).name, scope);
+    const owner = this.peek((expr.base as { name: string }).name, scope);
     // An event also says the piece that it happened to.
     const name = owner instanceof Json ? owner.data.get("pieza") : owner instanceof Piece ? owner.name : undefined;
     return typeof name === "string" ? name : undefined;
@@ -323,9 +334,9 @@ export class Machine {
     return this.show(value, true);
   }
 
-  private notText(name: string | undefined, value: Piece | Instance): never {
+  private notText(name: string | undefined, value: Piece | Instance, wanted = "un texto"): never {
     const what = value instanceof Piece ? (value.kind === "Texto" ? "una pieza Texto" : value.called) : `un objeto ${clip(value.def.name)}`;
-    this.fail("object-as-text", `${name ? `${clip(name)} es` : "Eso es"} ${what}, no un texto.`);
+    this.fail("object-as-text", `${name ? `${clip(name)} es` : "Eso es"} ${what}, no ${wanted}.`);
   }
 
   /** A value as ESCRIBIR shows it. */
@@ -455,10 +466,24 @@ export class Machine {
         if (by === 0) this.fail("step-zero", "El PASO de un PARA no puede ser 0.");
         for (let value = from; by > 0 ? value <= to : value >= to; value += by) {
           this.step();
-          this.keep(statement.name, value, scope, true);
+          this.keep(statement.name, value, scope, 1);
           const returned = this.block(statement.body, scope);
           if (returned !== undefined) return returned;
           this.line = statement.line;
+        }
+        return undefined;
+      }
+      case "each": {
+        const { names, of, body, line } = statement;
+        const { keys, values } = this.parts(this.value(of, scope));
+        for (let at = 0; at < values.length; at += 1) {
+          this.step();
+          const key = keys ? keys[at]! : at + 1;
+          const turn = names.length > 1 ? [key, values[at]!] : [keys ? key : values[at]!];
+          turn.forEach((value, i) => this.keep(names[i]!, value, scope, at + 1));
+          const returned = this.block(body, scope);
+          if (returned !== undefined) return returned;
+          this.line = line;
         }
         return undefined;
       }
@@ -500,6 +525,20 @@ export class Machine {
     }
   }
 
+  /** What PARA CADA goes over, as it is now: the program may change it meanwhile. */
+  private parts(value: Value): { keys?: Value[]; values: Value[] } {
+    const copy = (items: Iterable<Value>, size: number) => {
+      this.spend(size);
+      return [...items];
+    };
+    if (Array.isArray(value)) return { values: copy(value, value.length) };
+    const isStore = value instanceof Store;
+    if (isStore && value.kind === "conjunto") return { values: copy(value.entries.keys(), value.size) };
+    const data = value instanceof Json ? value.data : isStore && value.kind === "mapa" ? value.entries : undefined;
+    if (data) return { keys: copy(data.keys(), data.size), values: copy(data.values(), data.size) };
+    return this.fail("each-value", `PARA CADA recorre una lista, un conjunto, un mapa o un JSON, y acá llegó ${describe(value)}.`);
+  }
+
   /** `given` is where the value comes from. */
   private assign(target: Expr, value: Value, scope: Scope, given?: Expr): void {
     if (target.kind === "name") {
@@ -515,7 +554,9 @@ export class Machine {
     const owner = this.value(holder, scope);
     if (last.kind === "index") {
       if (!Array.isArray(owner)) this.expected("una lista", owner);
-      owner[this.place(this.value(last.at, scope), owner.length, nameOf(holder))] = value;
+      const at = this.place(this.value(last.at, scope), owner.length, nameOf(holder));
+      this.enters(owner, value);
+      owner[at] = value;
     } else if (owner instanceof Json) owner.data.set(last.name, this.portable(last.name, value));
     else if (owner instanceof Native) {
       // What is shown is a text, and only here it is known where it comes from.
@@ -533,17 +574,28 @@ export class Machine {
 
   /** A value that can be part of a JSON: data, and not what the program can do with it. */
   private portable(name: string, value: Value): Value {
+    this.travel(value, (what) => `En un JSON van datos, y "${clip(name)}" tiene ${what}.`);
+    return value;
+  }
+
+  /** Stops before something that is not data enters a list that is inside a JSON. */
+  enters(list: Value[], value: Value): void {
+    if (!this.inJson.has(list)) return;
+    this.travel(value, (what) => `Esta lista está adentro de un JSON, donde van datos, y acá llegó ${what}.`);
+  }
+
+  /** Looks once at each list, and remembers that it is inside a JSON. */
+  private travel(value: Value, wrong: (what: string) => string): void {
     const pending = [value];
-    const seen = new Set<Value>();
     for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
       this.spend(1);
-      if (typeof next !== "object" || next === null || next instanceof Json || seen.has(next)) continue;
-      seen.add(next);
-      if (!Array.isArray(next)) this.fail("json-not-data", `En un JSON van datos, y "${clip(name)}" tiene ${describe(next)}.`);
+      if (typeof next !== "object" || next === null || next instanceof Json) continue;
+      if (!Array.isArray(next)) this.fail("json-not-data", wrong(describe(next)));
+      if (this.inJson.has(next)) continue;
+      this.inJson.add(next);
       this.spend(next.length >> 3);
       for (const item of next) pending.push(item);
     }
-    return value;
   }
 
   /** Where a name lives: here or, when its function says USA, in the program. */
@@ -555,7 +607,8 @@ export class Machine {
   private replace(name: string, before: Value | undefined, value: Value): void {
     if (!(before instanceof Piece) || value instanceof Piece) return;
     this.spend(this.screen.opened);
-    if (!this.screen.has(before)) return;
+    // It is in one that will be opened, or that is open.
+    if (!this.screen.has(before) && (!before.window || before.window.id)) return;
     const [what, it] = before.kind === "Ventana" ? ["la Ventana que está abierta", "la"] : [`${before.called} de la ventana`, "lo"];
     this.fail("piece-replaced", `${clip(name)} es ${what}: esto ${it} reemplazaba por ${describe(value)}.`);
   }
@@ -573,15 +626,19 @@ export class Machine {
     return this.main.vars.has(name) || Boolean(this.main.formulas?.has(name));
   }
 
-  /** Keeps a value under a name: a field of the object, if it has one like that, or a variable. */
-  private keep(name: string, value: Value, from: Scope, isCounter = false): void {
+  /**
+   * Keeps a value under a name: a field of the object, if it has one like that, or a variable.
+   * `turn` is the one of the loop that gives it, from 1.
+   */
+  private keep(name: string, value: Value, from: Scope, turn?: number): void {
     const scope = this.home(name, from);
     if (scope.formulas?.has(name)) {
       this.fail("value-from-always", `El valor de ${clip(name)} sale solo de su SIEMPRE: no se puede cambiar.`);
     }
     const { data } = scope.vars.has(name) || !scope.self?.data.has(name) ? { data: scope.vars } : scope.self;
-    this.replace(name, data.get(name), value);
-    if (!isCounter) this.note(name, scope);
+    // After the first turn, what it had is what the loop itself left there.
+    if (turn === undefined || turn === 1) this.replace(name, data.get(name), value);
+    if (turn === undefined) this.note(name, scope);
     data.set(name, value);
     if (value instanceof Native) value.savedAs(name);
   }
@@ -633,11 +690,12 @@ export class Machine {
         return this.path(expr, scope);
       case "lambda":
         this.spend(10);
-        return new Callable((args) => {
+        return new Callable((args, ignoresResult) => {
           this.match("esa función", expr.params, args);
           return this.inside(() => {
             const vars = new Map(expr.params.map((name, index) => [name, args[index]!]));
-            return this.value(expr.body, { vars, outer: scope, self: scope.self });
+            const inner = { vars, outer: scope, self: scope.self };
+            return ignoresResult ? this.evaluate(expr.body, inner) : this.value(expr.body, inner);
           });
         }, expr.params.length, undefined, () => reachable(scope));
     }
@@ -678,6 +736,9 @@ export class Machine {
     switch (op) {
       case "==":
       case "!=":
+        this.notPiece(left, right, from);
+        this.notPiece(right, left, to);
+        return this.compare(op, left, right, numbers);
       case "<":
       case ">":
       case "<=":
@@ -697,6 +758,12 @@ export class Machine {
     if (op === "MOD" && isLong(a)) this.spend(20);
     if (op === "MOD") return a % b;
     return this.finite(op === "DIV" ? Math.trunc(a / b) : a / b);
+  }
+
+  /** A piece is never the same as a text or a number: what was meant is one of its data. */
+  private notPiece(value: Value, other: Value, expr: Expr | undefined): void {
+    if (!(value instanceof Piece) || (typeof other !== "string" && typeof other !== "number")) return;
+    this.notText(expr && ownName(expr), value, describe(other));
   }
 
   private compare(op: string, left: Value, right: Value, numbers: () => readonly [number, number]): boolean {
@@ -744,8 +811,8 @@ export class Machine {
   }
 
   private path({ base, links }: Extract<Expr, { kind: "path" }>, scope: Scope): Value | undefined {
-    const isMember = base.kind === "name" && links[0]!.kind !== "index" && isModule(base.name) && !this.modules.has(base.name);
-    if (isMember && !this.main.vars.has(base.name) && this.find(base.name, scope) === undefined) {
+    const isMember = base.kind === "name" && links[0]!.kind !== "index" && isModule(base.name) && !this.modules.has(moduleNamed(base.name));
+    if (isMember && !this.knows(base.name, scope)) {
       this.fail("module-not-imported", notImported(base.name));
     }
     let value: Value | undefined = this.value(base, scope);
@@ -789,7 +856,7 @@ export class Machine {
     return value;
   }
 
-  private lacks({ data }: Json, owner: string, name: string): never {
+  lacks({ data }: Json, owner: string, name: string): never {
     const names = [...data.keys()].slice(0, 10).map(clip).join(", ");
     this.fail("json-lacks", `${clip(owner)} no trae ${clip(name)}: ${names ? `trae ${names}` : "está vacío"}.`);
   }
@@ -807,16 +874,17 @@ export class Machine {
   private checkListener({ name, args }: Extract<Link, { kind: "action" }>, scope: Scope): void {
     if (name !== "cuando" && name !== "olvidar") return;
     const [event, given] = args;
-    if (event?.kind === "name" && isEvent(event.name) && this.find(event.name, scope) === undefined) {
+    if (event?.kind === "name" && isEvent(event.name) && !this.knows(event.name, scope)) {
       this.fail("name-is-text", `${event.name} es el nombre de un evento, y acá está escrito como una variable: los eventos son textos.`);
     }
     if (given?.kind === "name") {
-      const value = this.find(given.name, scope);
+      const value = this.peek(given.name, scope);
       if (value instanceof Piece) this.sameName(given, value);
     }
     // `boton.cuando("tocar", saludar())` calls the function instead of registering it.
-    if (given?.kind !== "call" || given.args.length > 0) return;
-    if (this.program.functions.get(given.name)?.params.length !== 1) return;
+    const func = given?.kind === "call" ? this.program.functions.get(given.name) : undefined;
+    if (given?.kind !== "call" || !func || this.peek(given.name, scope) instanceof Callable) return;
+    if (mayGiveFunction(func) && (given.args.length > 0 || func.params.length !== 1)) return;
     const called = clip(given.name);
     this.fail("listener-called", `${called}() llama a la función en este momento: en ${name} va su nombre solo, ${called}.`);
   }
@@ -843,7 +911,7 @@ export class Machine {
   private undeclared(name: string, scope: Scope): void {
     let last = scope;
     while (last.outer) last = last.outer;
-    if (!last.func || !this.isOutside(name)) return;
+    if (!last.func || last.uses?.has(name) || !(this.isOutside(name) || this.program.shared?.has(name))) return;
     this.fail("name-outside", `${clip(name)} está afuera de esta función, y la función no dice que lo usa.`);
   }
 
@@ -874,6 +942,24 @@ export class Machine {
     return value === undefined ? this.unknownName(name, scope) : value;
   }
 
+  /** What a variable or a field keeps, without running anything: the one of a SIEMPRE is not known. */
+  private peek(name: string, scope: Scope): Value | undefined {
+    for (let at: Scope | undefined = scope; at; at = at.outer) {
+      const home = this.home(name, at);
+      if (home.formulas?.has(name)) return undefined;
+      const value = home.vars.get(name);
+      if (value !== undefined) return value;
+    }
+    return scope.self?.data.get(name);
+  }
+
+  /** Whether a name means something here, without running anything. */
+  private knows(name: string, scope: Scope): boolean {
+    for (let at: Scope | undefined = scope; at; at = at.outer) if (this.home(name, at).formulas?.has(name)) return true;
+    if (this.main.vars.has(name) || this.peek(name, scope) !== undefined || scope.self?.data.has(name)) return true;
+    return this.objects.has(name) || this.program.functions.has(name);
+  }
+
   /** What a name is worth, or undefined when it means nothing here. */
   private find(name: string, scope: Scope, folded = ""): Value | undefined {
     for (let at: Scope | undefined = scope; at; at = at.outer) {
@@ -885,7 +971,7 @@ export class Machine {
       if (value !== undefined) return value;
     }
     if (scope.self?.data.has(name)) return scope.self.data.get(name) ?? this.empty(scope.self, name);
-    const object = this.objects.get(name) ?? this.modules.get(name);
+    const object = this.objects.get(name) ?? this.modules.get(moduleNamed(name));
     if (object) return object;
     const func = this.program.functions.get(name);
     if (func) return new Callable((args) => this.invoke(func, args), func.params.length, func);
@@ -979,7 +1065,9 @@ export class Machine {
     const { line } = this;
     for (const field of def.fields) {
       this.line = field.line;
-      made.data.set(field.name, field.value && this.value(field.value, scope));
+      const value = field.value && this.value(field.value, scope);
+      made.data.set(field.name, value);
+      if (value instanceof Native) value.savedAs(field.name);
     }
     this.line = line;
   }

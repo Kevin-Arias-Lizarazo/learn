@@ -1,6 +1,6 @@
 import { clip, closest, didYouMean, listed } from "./lexer.js";
 import type { Machine } from "./machine.js";
-import { Native, type Value } from "./values.js";
+import { Json, Native, type Value } from "./values.js";
 import { Piece, PIECES, whole, within, type PieceKind } from "./window.js";
 
 /** What a program can import: the closed catalogs of the build. */
@@ -26,6 +26,22 @@ const clock = (read: (now: Date) => number): ModuleFunction => ({
 /** A whole number between two, both included. */
 const between = (machine: Machine, from: number, to: number) =>
   Math.min(to, from + Math.floor(within(machine.screen.device.random(), 0, 1) * (to - from + 1)));
+
+/** A function of the module json: the data is the first thing that it takes. */
+const ofJson = (takes: number, what: string, run: (data: Json, machine: Machine, which: Value) => Value): ModuleFunction => ({
+  takes,
+  what,
+  run: (machine, [value, which = null]) => {
+    if (!(value instanceof Json)) return machine.expected("un JSON", value!);
+    return run(value, machine, which);
+  }
+});
+/** All the names or all the values. */
+const allOf = (part: "keys" | "values") =>
+  ofJson(1, "un JSON", ({ data }, machine) => {
+    machine.spend(data.size);
+    return [...data[part]()];
+  });
 
 const MODULES: ReadonlyMap<string, Catalog> = new Map<string, Catalog>([
   ["pantalla", { pieces: PIECES }],
@@ -71,10 +87,71 @@ const MODULES: ReadonlyMap<string, Catalog> = new Map<string, Catalog>([
         ]
       ])
     }
+  ],
+  [
+    "json",
+    {
+      functions: new Map<string, ModuleFunction>([
+        ["claves", allOf("keys")],
+        ["valores", allOf("values")],
+        ["cantidad", ofJson(1, "un JSON", ({ data }) => data.size)],
+        [
+          "obtener",
+          ofJson(2, "un JSON y el nombre o la posición de un dato", (json, machine, which) => {
+            if (typeof which === "string") {
+              const value = json.data.get(which);
+              return value === undefined ? machine.lacks(json, "El JSON", which) : value;
+            }
+            if (typeof which !== "number") return machine.expected("el nombre o la posición de un dato", which);
+            machine.spend(json.data.size);
+            return [...json.data.values()][machine.place(which, json.data.size, "el JSON")]!;
+          })
+        ],
+        [
+          "tiene",
+          ofJson(2, "un JSON y el nombre de un dato", ({ data }, machine, name) =>
+            typeof name === "string" ? data.has(name) : machine.expected("el nombre de un dato, entre comillas,", name)
+          )
+        ]
+      ])
+    }
+  ],
+  [
+    "numeros",
+    {
+      functions: new Map<string, ModuleFunction>([
+        [
+          "es_numero",
+          {
+            takes: 1,
+            what: "lo que escribieron",
+            run: (machine, [value]) => {
+              // What was written is in its valor: asking for the piece would always be false.
+              if (value instanceof Piece) machine.asText(value);
+              return typeof value === "number";
+            }
+          }
+        ]
+      ])
+    }
   ]
 ]);
 
-export const isModule = (name: string) => MODULES.has(name);
+/** What each module brings, for the ones that show the language: blocks, exercises and helps. */
+export const MODULE_CATALOG: readonly {
+  readonly name: string;
+  readonly pieces: readonly PieceKind[];
+  readonly functions: readonly { readonly name: string; readonly takes: number }[];
+}[] = [...MODULES].map(([name, { pieces = [], functions = [] }]) => ({
+  name,
+  pieces: [...pieces],
+  functions: [...functions].map(([one, { takes }]) => ({ name: one, takes }))
+}));
+
+/** The name of a module as the catalog has it: JSON is also written in capitals. */
+export const moduleNamed = (name: string) => (name === "JSON" ? "json" : name);
+
+export const isModule = (name: string) => MODULES.has(moduleNamed(name));
 
 export function unknownModule(name: string): string {
   const names = [...MODULES.keys()];

@@ -19,8 +19,8 @@ const EXTRA_SIGN: Help = {
   how: "Escribí una instrucción por línea y terminala sin ningún signo:\nx <- 1\ny <- 2"
 };
 const NEVER_ENDS: Help = {
-  why: "Una computadora repite mientras se lo pidan, aunque sea para siempre. Si nada cambia adentro de lo que se repite, la condición da siempre lo mismo.",
-  how: "Buscá qué dato mira la condición y fijate que cambie en cada vuelta, hacia el final:\nn <- 3\nMIENTRAS n > 0 HACER\n  n <- n - 1\nFIN MIENTRAS"
+  why: "Una computadora repite mientras se lo pidan, aunque sea para siempre. Si nada cambia adentro, la condición da siempre lo mismo. También puede ser que termine, pero después de demasiadas vueltas.",
+  how: "Fijate que el dato que mira la condición cambie en cada vuelta:\nn <- 3\nMIENTRAS n > 0 HACER\n  n <- n - 1\nFIN MIENTRAS"
 };
 const TOO_MUCH: Help = {
   why: "Hay un tope de tamaño para que el programa no se quede sin memoria. Casi siempre se llega cuando algo se repite y agrega más en cada vuelta.",
@@ -47,7 +47,7 @@ const CONTRACT: Help = {
   how: "Escribí el contrato arriba, solo con nombres de acciones. Cada clase que lo cumple tiene todas, y ahí sí va lo que hacen:\nCONTRATO Volador\n  ACCION volar()\nFIN CONTRATO"
 };
 const CLASS_INSIDE: Help = {
-  why: "Una clase es un molde: dice qué datos tiene cada objeto y qué sabe hacer. Las instrucciones sueltas no son parte del molde.",
+  why: "Una clase es un molde: dice qué datos tiene cada objeto y qué sabe hacer. Una ACCION es de una clase: si no es de ninguna, se escribe FUNCION.",
   how: "Adentro van los datos y las acciones. Lo que se hace va adentro de una acción:\nCLASE Gato\n  nombre <- \"Michi\"\n  ACCION hablar()\n    ESCRIBIR \"miau\"\n  FIN ACCION\nFIN CLASE"
 };
 const TABLE: Help = {
@@ -198,7 +198,7 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
   },
   "name-unknown": {
     why: "Un nombre existe desde que se guarda algo en él. Mayúsculas y acentos cuentan, y una función ve lo de afuera solo si lo nombra en USA.",
-    how: "Revisá que esté escrito igual en los dos lugares y que se guarde antes de usarlo. Si es un texto, va entre comillas:\nedad <- 8\nESCRIBIR edad"
+    how: "Revisá que esté igual en los dos lugares y se guarde antes. Si es una función, tiene que estar escrita con FUNCION. Si es un texto, va entre comillas:\nedad <- 8\nESCRIBIR edad"
   },
   "name-outside": {
     why: "Una función trabaja aparte: ve lo que recibe y lo que guarda ella. Las variables del programa las ve solo si avisa que las usa, con USA.",
@@ -213,8 +213,8 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
     how: "Compará el nombre donde la llamás con el de su definición. Si no la escribiste todavía:\nFUNCION doble(n)\n  RETORNAR n * 2\nFIN FUNCION"
   },
   "class-unknown": {
-    why: "NUEVO crea un objeto a partir de un molde, la clase. Si el molde no está escrito arriba, o tiene otro nombre, no hay de qué crearlo.",
-    how: "Compará el nombre con el de la CLASE, letra por letra. Si viene de un módulo, va el módulo, un punto y la clase, como en pantalla.Boton."
+    why: "NUEVO crea un objeto a partir de un molde, la clase. Si el molde no está en el programa, o tiene otro nombre, no hay de qué crearlo.",
+    how: "Compará el nombre con el de la CLASE; la que se nombra en HEREDA va antes. Si viene de un módulo, va el módulo, un punto y la clase, como en pantalla.Boton."
   },
   "contract-unknown": CONTRACT,
   "table-unknown": {
@@ -251,8 +251,16 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
     how: "Después del nombre va la flecha y desde dónde se cuenta:\nPARA i <- 1 HASTA 3 HACER\n  ESCRIBIR i\nFIN PARA"
   },
   "until-missing": {
-    why: "PARA repite una cantidad de veces que se sabe de antemano. Necesita desde dónde cuenta y en qué número para.",
+    why: "PARA repite una cantidad de veces que se sabe de antemano. Necesita desde dónde cuenta y en qué número termina.",
     how: "Después del primer número, decí cuál es el último:\nPARA i <- 1 HASTA 3 HACER\n  ESCRIBIR i\nFIN PARA"
+  },
+  "each-form": {
+    why: "PARA cuenta números. Para pasar por cada cosa de una lista o de un dato con nombres está PARA CADA, que necesita un nombre para la de cada vuelta.",
+    how: "Va CADA, uno o dos nombres, EN y lo que se recorre:\nPARA CADA nota EN [7, 9] HACER\n  ESCRIBIR nota\nFIN PARA"
+  },
+  "each-value": {
+    why: "Recorrer es pasar por varias cosas, de a una. Un número, un texto o una pieza es una sola: no hay por dónde pasar.",
+    how: "Fijate qué guardaste en lo que va después de EN. Para repetir una cantidad de veces, se cuenta:\nPARA i <- 1 HASTA 3 HACER\n  ESCRIBIR i\nFIN PARA"
   },
   "step-zero": {
     why: "PASO dice de cuánto en cuánto se cuenta. De cero en cero no se avanza nunca, y el programa no terminaría.",
@@ -302,19 +310,19 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
   },
   "module-not-imported": {
     why: "Las herramientas de un módulo no están hasta que el programa las pide. Así, sus nombres no chocan con los que inventes.",
-    how: "Escribí arriba de todo la línea que lo trae, y después usá su nombre, un punto y lo que necesites:\nIMPORTAR azar\nn <- azar.entre(1, 6)"
+    how: "Escribí arriba de todo la línea que lo trae, y después usá su nombre, un punto y lo que necesites:\nIMPORTAR azar\nINICIO\n  ESCRIBIR azar.entre(1, 6)\nFIN"
   },
   "member-form": {
     why: "Después de un punto puede ir un dato o una acción. Un dato es algo que tiene; una acción, algo que hace. Los paréntesis marcan la diferencia.",
     how: "Un dato, como texto, va sin paréntesis. Una acción, como abrir(), los lleva siempre. Y para crear una pieza, antes va NUEVO."
   },
   "member-read-only": {
-    why: "Hay datos que el programa puede mirar pero no decidir. El tamaño de la ventana, por ejemplo, depende del aparato y de quien la usa.",
-    how: "Leé ese dato y acomodá lo tuyo según lo que valga: podés cambiar el tamaño y el lugar de las piezas que creaste."
+    why: "Hay datos que el programa puede mirar pero no decidir. El tamaño de la ventana, por ejemplo, depende del aparato. Lo que trae un módulo tampoco se cambia: guardá el resultado en una variable tuya.",
+    how: "Leé ese dato y acomodá lo tuyo según lo que valga: el tamaño y el lugar de tus piezas sí se cambian."
   },
   // USA
   "uses-unknown": {
-    why: "Con USA, una función pide permiso para tocar variables del programa. Tienen que existir afuera de las funciones, y con el mismo nombre.",
+    why: "Con USA, una función pide permiso para leer y cambiar variables del programa. Tienen que existir afuera de las funciones, y con el mismo nombre.",
     how: "Guardá un valor en esa variable fuera de toda función, y revisá que el nombre sea igual:\npuntos <- 0\nFUNCION sumar() USA puntos\n  puntos <- puntos + 1\nFIN FUNCION"
   },
   "uses-parameter": {
@@ -327,20 +335,20 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
   },
   // Values
   "wrong-type": {
-    why: "Hay valores de distinta clase: números, textos, listas, verdadero o falso. Cada operación sirve para algunas. \"5\" entre comillas es un texto.",
+    why: "Hay valores de distinta clase: números, textos, listas, verdadero o falso. Cada operación sirve para algunas. \"5\" entre comillas es un texto. Con un texto, + no suma: une los dos.",
     how: "Seguí el valor hacia arriba, hasta donde se guardó, y mirá qué tiene. Mostrarlo con ESCRIBIR una línea antes ayuda a verlo."
   },
   "object-as-text": {
     why: "Una pieza o un objeto es una cosa entera, con varios datos adentro. Un texto es uno solo de esos datos, así que hay que decir cuál.",
-    how: "Después del nombre va un punto y el dato. En un Campo, texto es su etiqueta y valor es lo que escribieron:\nfrase <- \"Hola \" + campo.valor"
+    how: "Después del nombre va un punto y el dato. En un Campo, pista es el texto gris y valor es lo que escribieron:\nfrase <- \"Hola \" + campo.valor"
   },
   "written-not-number": {
     why: "En un Campo se puede escribir cualquier cosa, o nada. Es un número solo si está escrito con cifras, como 7 o 2.5, sin espacios ni letras.",
-    how: "Antes de hacer la cuenta, preguntá si es algo que esperabas:\nSI campo.valor == \"\" ENTONCES\n  aviso.texto <- \"Falta el número\"\nFIN SI"
+    how: "Antes de la cuenta, preguntá con el módulo numeros:\nIMPORTAR numeros\nedad <- \"mil\"\nSI numeros.es_numero(edad) ENTONCES\n  ESCRIBIR edad + 1\nFIN SI"
   },
   "data-count": {
     why: "Una función tiene un lugar para cada dato que recibe. Si llegan de más o de menos, no se sabe cuál va en cada lugar.",
-    how: "Contá los nombres entre paréntesis donde se define y poné la misma cantidad donde la llamás, en el mismo orden y separados por comas."
+    how: "Poné tantos como nombres hay entre paréntesis donde se define, en el mismo orden. Si vino con el lenguaje o con un módulo, el mensaje dice cuántos recibe."
   },
   "no-result": {
     why: "Algunas funciones hacen algo y otras, además, entregan un resultado. Si no lo entregan, no queda nada para guardar ni para mostrar.",
@@ -393,11 +401,15 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
   },
   "json-lacks": {
     why: "Un JSON trae solo los datos que alguien puso. Los de un evento cambian según lo que pasó: tocar no trae lo mismo que escribir.",
-    how: "Mostrá el dato entero con ESCRIBIR para ver qué nombres tiene. Con TIENE podés preguntar antes de usarlo:\nd <- { \"x\": 1 }\nESCRIBIR TIENE(d, \"y\")"
+    how: "Mostralo entero con ESCRIBIR para ver qué nombres tiene, o preguntá antes:\nIMPORTAR json\nd <- { \"x\": 1 }\nESCRIBIR json.tiene(d, \"y\")"
   },
   "json-not-data": {
-    why: "Un JSON se puede guardar o mandar a otra computadora, así que lleva solo cosas que se puedan escribir: textos, números, listas y otros JSON.",
-    how: "En lugar del objeto, guardá los datos suyos que te sirvan, como su nombre o su texto."
+    why: "Un JSON se puede guardar o mandar a otra computadora, así que lleva solo cosas que se puedan escribir: textos, números, listas, verdadero, falso, NADA y otros JSON.",
+    how: "En lugar del objeto, guardá los datos que te sirvan, como su texto o su color."
+  },
+  "json-by-module": {
+    why: "Un mapa y un JSON se parecen, pero son cosas distintas. El lenguaje trae lo del mapa; lo que se le pregunta a un JSON viene en un módulo.",
+    how: "Importá el módulo arriba de todo y pedíselo a él:\nIMPORTAR json\nd <- { \"x\": 1 }\nESCRIBIR json.claves(d)"
   },
   // Classes
   "private": {
@@ -436,6 +448,10 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
   },
   "piece-repeated": PIECE_PLACE,
   "piece-elsewhere": PIECE_PLACE,
+  "window-in-window": {
+    why: "Una ventana es el lugar donde van las piezas, no una pieza. Para mostrar otra, abrila con abrir().",
+    how: "La última que se abre queda a la vista, y al cerrarla vuelve la de antes:\nIMPORTAR pantalla\notra <- NUEVO pantalla.Ventana(\"Ayuda\")\notra.abrir()"
+  },
   "piece-missing": {
     why: "Solo se puede quitar de una ventana algo que se agregó a esa misma ventana. Crear una pieza no la pone en ningún lado.",
     how: "Mirá si la pieza se agregó antes, y a cuál. Si solo querés que no se vea por un rato, cambiá su dato visible a falso."
@@ -450,8 +466,8 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
     how: "Elegí el más parecido de la lista y escribilo entre comillas:\nboton.color <- \"rosa\""
   },
   "when-in-window": {
-    why: "CUANDO escribe la reacción en el lugar. En una ventana, cada pieza anota qué función hay que llamar, y así dos piezas pueden compartirla.",
-    how: "Pasá lo que hacía el bloque a una función que reciba el evento, y registrala en la pieza:\nboton.cuando(\"tocar\", saludar)"
+    why: "CUANDO escribe la reacción en el lugar. En una ventana la reacción es una función, y así dos piezas pueden compartirla.",
+    how: "Pasá lo que hacía el bloque a una función que reciba el evento. Falta registrarla, es decir, dejarla anotada en la pieza:\nboton.cuando(\"tocar\", saludar)"
   },
   "event-unknown": {
     why: "Un evento es algo que puede pasar, y cada pieza tiene los suyos: en un campo se escribe, un botón se toca. El nombre va en minúsculas.",
@@ -466,7 +482,7 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
     how: "Dejá un solo nombre entre los paréntesis, aunque no lo uses. Lo demás que necesite va en USA:\nFUNCION saludar(evento)\n  ESCRIBIR \"Hola\"\nFIN FUNCION"
   },
   "listener-called": {
-    why: "Con paréntesis, la función se hace ahora. Sin paréntesis, es solo su nombre: queda anotado para llamarla más tarde, cuando pase algo.",
+    why: "Con paréntesis, la función se hace ahora. Sin ellos es solo su nombre, y sirve para registrarla, es decir, dejarla anotada para cuando pase algo.",
     how: "Al registrar, dejá el nombre sin paréntesis ni datos:\nboton.cuando(\"tocar\", saludar)"
   },
   "listener-not-function": {

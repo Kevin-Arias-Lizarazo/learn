@@ -2,7 +2,7 @@ import { BUILTINS } from "./builtins.js";
 import { FOREIGN_BEFORE, FOREIGN_KINDS, FOREIGN_PARTS, FOREIGN_STARTS, writtenHere } from "./foreign.js";
 import type { ErrorCode } from "./codes.js";
 import { BLOCKS, clip, closest, didYouMean, fold, INSTRUCTIONS, Problem, TOP_BLOCKS, type Row, type Token } from "./lexer.js";
-import { isModule, notImported, unknownModule } from "./modules.js";
+import { isModule, moduleNamed, notImported, unknownModule } from "./modules.js";
 import { isAction, missingMember } from "./window.js";
 
 /** What a program says, ready to run. */
@@ -36,6 +36,8 @@ export type Stmt = { line: number } & (
   | { kind: "if"; test: Expr; yes: Stmt[]; no: Stmt[] }
   | { kind: "while"; test: Expr; body: Stmt[] }
   | { kind: "for"; name: string; from: Expr; to: Expr; by?: Expr; body: Stmt[] }
+  /** With two names, the first one is for the key or the position. */
+  | { kind: "each"; names: string[]; of: Expr; body: Stmt[] }
   | { kind: "return"; value: Expr }
   | { kind: "call"; call: Expr }
   | { kind: "formula"; name: string; value: Expr }
@@ -73,6 +75,8 @@ export interface Program {
   /** Modules, with the line that imports each one. */
   imports: Map<string, number>;
   main: Stmt[];
+  /** Names that get a value out of any function, before or after they have it. */
+  shared?: ReadonlySet<string>;
   /** Words of the language that the program uses as such. */
   used: Set<string>;
 }
@@ -92,6 +96,8 @@ export const CONSTANTS: ReadonlyMap<string, boolean | null> = new Map([
 const LEVELS = [["O"], ["Y"], [], ["==", "!=", "<", ">", "<=", ">="], ["+", "-"], ["*", "/", "MOD", "DIV"]];
 /** What can come after a name, so a NO before them is a name too. */
 const AFTER_NAME = new Set(["Y", "O", "MOD", "DIV", "ENTONCES", "HACER", "HASTA", "PASO"]);
+/** What other languages, and other instructions, write where PARA CADA has EN. */
+const OTHER_IN = new Set(["DE", "IN", "OF"]);
 const MAX_NEST = 50;
 
 const NO_START = "Falta INICIO: el programa empieza con esa palabra.";
@@ -145,6 +151,7 @@ class Parser {
     handlers: [],
     imports: new Map(),
     main: [],
+    shared: this.shared,
     used: new Set()
   };
 
@@ -227,9 +234,10 @@ class Parser {
     if (module.type === "text") this.fail("import-form", `El nombre del módulo va sin comillas: IMPORTAR ${clip(module.text)}.`);
     if (tokens[2]) this.fail("import-form", "Cada módulo va en su propia línea, con su IMPORTAR.");
     if (!isModule(module.text)) this.fail("module-unknown", unknownModule(module.text));
-    if (imports.has(module.text)) this.fail("import-repeated", `El módulo ${module.text} ya está importado más arriba.`);
+    const name = moduleNamed(module.text);
+    if (imports.has(name)) this.fail("import-repeated", `El módulo ${name} ya está importado más arriba.`);
     this.result.used.add("IMPORTAR");
-    imports.set(module.text, line);
+    imports.set(name, line);
   }
 
   /** What a function says that it uses has to be a variable of the program. */
@@ -237,7 +245,7 @@ class Parser {
     const { functions, objects, imports } = this.result;
     for (const used of uses) {
       if (this.shared.has(used)) continue;
-      if (functions.has(used) || imports.has(used) || objects.some((object) => object.name === used)) {
+      if (functions.has(used) || imports.has(moduleNamed(used)) || objects.some((object) => object.name === used)) {
         this.fail("uses-not-needed", `${clip(used)} no va en USA: ya se puede usar en cualquier parte.`, line);
       }
       const message = `${clip(name)} USA ${clip(used)}, pero el programa no tiene ninguna variable que se llame así.`;
@@ -284,7 +292,7 @@ class Parser {
   /** `n++` and `n--`, which count and keep at the same time. */
   private shortcut(): string | undefined {
     const next = this.row.tokens[this.pos + 1];
-    const isLess = this.isSign("-") && this.isSign("-", next) && (this.pos === 0 || !this.row.tokens[this.pos + 2]);
+    const isLess = this.isSign("-") && next && this.isSign("-", next) && (this.pos === 0 || !this.row.tokens[this.pos + 2]);
     if (!isLess && !this.isSign("++")) return undefined;
     return `En este lenguaje no existe ${isLess ? "--" : "++"}: ${isLess ? "restar" : "sumar"} es una cuenta y guardar es otro paso.`;
   }
@@ -475,7 +483,7 @@ class Parser {
   }
 
   private notModule(name: string): void {
-    if (this.result.imports.has(name)) this.fail("name-of-module", `${name} es el nombre de un módulo importado: elegí otro nombre.`);
+    if (this.result.imports.has(moduleNamed(name))) this.fail("name-of-module", `${name} es el nombre de un módulo importado: elegí otro nombre.`);
   }
 
   private params(): string[] {
@@ -658,6 +666,9 @@ class Parser {
         return { kind: "while", line, test, body: this.block("MIENTRAS", line) };
       }
       case "PARA": {
+        // `PARA cada <- 1` counts with a variable called like that.
+        if (this.isWord("CADA") && this.row.tokens[2]?.type !== "sign") return this.each(line);
+        this.lacksEach();
         const name = this.name("el nombre que cuenta en este PARA");
         const broken = this.brokenName(1);
         if (broken && this.isSign("<-", this.row.tokens[broken.end])) this.failName(broken);
@@ -740,6 +751,40 @@ class Parser {
     return { kind: "call", line, call: target };
   }
 
+  /** `PARA CADA clave, valor EN dato HACER` */
+  private each(line: number): Stmt {
+    this.pos = 2;
+    this.result.used.add("PARA CADA");
+    if (!this.token) this.fail("name-missing", "Falta el nombre después de CADA.");
+    const names: string[] = [];
+    do {
+      const next = this.row.tokens[this.pos + 1];
+      const isName = next && (this.isWord("EN", next) || this.isSign(",", next));
+      if (this.isWord("EN") && !isName) this.fail("name-missing", "Falta el nombre antes de EN.");
+      names.push(this.name("un nombre en este PARA CADA"));
+    } while (this.takeSign(","));
+    if (names.length > 2) this.fail("each-form", "Un PARA CADA lleva uno o dos nombres, y este tiene más.");
+    if (names[0] === names[1]) this.fail("each-form", `El nombre ${clip(names[0]!)} está dos veces en este PARA CADA.`);
+    const other = this.token && OTHER_IN.has(fold(this.token.text)) ? this.token.text : undefined;
+    if (other) this.fail("each-form", `En un PARA CADA, antes de lo que se recorre va EN, no ${other}.`);
+    if (!this.isWord("EN")) this.fail("each-form", "Falta EN en este PARA CADA: va antes de lo que se recorre.");
+    this.pos += 1;
+    const of = this.expression();
+    this.header("HACER", "PARA");
+    for (const name of names) this.share(name);
+    return { kind: "each", line, names, of, body: this.block("PARA", line) };
+  }
+
+  /** Stops at `PARA x EN lista`, which goes over something without saying CADA. */
+  private lacksEach(): void {
+    const { tokens, source } = this.row;
+    const at = this.isSign(",", tokens[2] ?? tokens[0]) ? 4 : 2;
+    const word = tokens[at];
+    if (word?.type !== "word" || !["EN", "IN", "OF"].includes(fold(word.text)) || tokens.some((token) => this.isWord("HASTA", token))) return;
+    const names = clip(source.slice(tokens[1]!.start, tokens[at - 1]!.end));
+    this.fail("each-form", `Falta CADA: para recorrer datos se escribe PARA CADA ${names} EN.`);
+  }
+
   private get isInFunction(): boolean {
     return this.open.some(({ word }) => ["FUNCION", "ACCION", "CONSTRUIR"].includes(word));
   }
@@ -772,7 +817,9 @@ class Parser {
   private otherLanguage(first: Token, second: Token | undefined): void {
     const here = FOREIGN_STARTS.get(fold(first.text));
     const isName = this.declared.has(first.text) || this.given.has(first.text);
-    if (here && !isName && !this.isSign("=", second)) this.fail("foreign-word", writtenHere(first.text, here));
+    if (!here || isName || this.isSign("=", second)) return;
+    const isEach = second && this.isWord("FOR", first) && this.isWord("EACH", second);
+    this.fail("foreign-word", isEach ? writtenHere(`${first.text} ${second.text}`, "PARA CADA") : writtenHere(first.text, here));
   }
 
   private table(line: number): Stmt {
@@ -815,7 +862,7 @@ class Parser {
     const isEnd = this.isWord("FIN", first) && second?.type === "word";
     const written = isEnd ? `${first!.text} ${second.text}` : first!.text;
     const plain = fold(written).replace(" ", "");
-    const close = closest(written, [...INSTRUCTIONS, "SI NO", ...ENDS, "IMPORTAR"]);
+    const close = closest(written, [...INSTRUCTIONS, "SI NO", ...ENDS, ...(second ? ["IMPORTAR"] : [])]);
     if (isEnd && close.replace(" ", "") === plain) this.fail("surplus", `Sobra "${clip(this.row.tokens[2]!.text)}" en esta línea.`);
     this.fail("instruction-unknown", `No conozco la instrucción "${clip(written)}".${didYouMean(close)}`);
   }
@@ -993,10 +1040,10 @@ class Parser {
       const name = this.name("el nombre de la clase después de NUEVO", true);
       if (this.takeSign(".")) {
         if (!isModule(name)) this.fail("module-unknown", unknownModule(name));
-        if (!this.result.imports.has(name)) this.fail("module-not-imported", notImported(name));
+        if (!this.result.imports.has(moduleNamed(name))) this.fail("module-not-imported", notImported(name));
         const kind = this.name("el nombre de la clase después del punto", true);
         if (!this.isSign("(")) this.fail("parentheses-missing", "Faltan los paréntesis después del nombre.");
-        return { kind: "new", module: name, name: kind, args: this.args() };
+        return { kind: "new", module: moduleNamed(name), name: kind, args: this.args() };
       }
       if (!this.isSign("(")) this.fail("parentheses-missing", "Faltan los paréntesis después del nombre.");
       return { kind: "new", name, args: this.args() };
@@ -1032,6 +1079,17 @@ class Parser {
     }
     return this.isSign(")", tokens[at]) && this.isSign("->", tokens[at + 1]);
   }
+}
+
+/** Whether a function may give another one; when it cannot, calling it is not registering what it gives. */
+export function mayGiveFunction({ body }: Func): boolean {
+  const gives = (lines: readonly Stmt[]): boolean =>
+    lines.some((line) => {
+      if (line.kind === "return") return ["name", "call", "path", "lambda"].includes(line.value.kind);
+      if (line.kind === "if") return gives(line.yes) || gives(line.no);
+      return "body" in line && gives(line.body);
+    });
+  return gives(body);
 }
 
 /** Whether a value can be kept there: `x`, `l[1]` or `o.dato`. */

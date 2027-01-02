@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   COLOURS,
   hasWindow,
@@ -171,7 +171,7 @@ describe("the window", () => {
     const session = raw(`IMPORTAR pantalla
 v <- NUEVO pantalla.Ventana({ "texto": "V", "color": "negro" })
 b <- NUEVO pantalla.Boton({ "texto": "Acá", "color": "rosa", "visible": falso, "x": 5, "y": 6, "ancho": 200, "alto": 50 })
-c <- NUEVO pantalla.Campo({ "texto": "Edad", "valor": 7 })
+c <- NUEVO pantalla.Campo({ "pista": "Edad", "valor": 7 })
 v.agregar(b)
 v.agregar(c)
 v.abrir()`);
@@ -261,6 +261,14 @@ describe("the name of a piece", () => {
       '{ "pieza": "sumar", "x": 3, "y": 4 }',
       '{ "pieza": "interno", "x": 1, "y": 2 }'
     ]);
+  });
+
+  it("is the one of the field of an object where it was made", () => {
+    const session = open(
+      "CLASE Juego\nboton <- NUEVO pantalla.Boton(\"x\")\nFIN CLASE\nj <- NUEVO Juego()\nventana.agregar(j.boton)\nFUNCION oir(evento)\nESCRIBIR evento\nFIN FUNCION\nj.boton.cuando(\"tocar\", oir)"
+    );
+    session.send(touch("boton"));
+    expect(session.output).toEqual(["{ \"pieza\": \"boton\", \"x\": 1, \"y\": 2 }"]);
   });
 
   it("tells apart the pieces that share it or have none", () => {
@@ -432,6 +440,17 @@ describe("cuando", () => {
     expect(session.send(touch("sumar")).error).toBeUndefined();
   });
 
+  it("ignores what a function without a name gives, or that it gives nothing", () => {
+    const session = open(
+      "FUNCION g(e) USA aviso\naviso.texto <- aviso.texto + \"!\"\nFIN FUNCION\nsumar.cuando(\"tocar\", (e) -> g(e))\nsumar.cuando(\"tocar\", (e) -> cara.mover(1, 2))\nf <- (e) -> g(e)"
+    );
+    session.send(touch("sumar"));
+    expect(session.send(touch("sumar")).error).toBeUndefined();
+    expect(text(session)).toBe("Hola!!");
+    expect(piece(session, "cara")).toMatchObject({ x: 1, y: 2 });
+    expect(open("FUNCION g(e)\nFIN FUNCION\nf <- (e) -> g(e)\nx <- f(1)").error).toMatchObject({ code: "no-result", message: "g no devuelve ningún valor." });
+  });
+
   it("gives each function its own copy of the event", () => {
     const session = open(
       `guardado <- []\nFUNCION cambiar(e) USA guardado\ne.x <- 99\ne.nuevo <- [1]\nAGREGAR(guardado, e)\nFIN FUNCION\nsumar.cuando("tocar", cambiar)\n${listen("sumar", "tocar")}\nFUNCION ver(e) USA guardado\nESCRIBIR guardado\nFIN FUNCION\ncara.cuando("tocar", ver)`
@@ -555,11 +574,11 @@ describe("the session", () => {
 });
 
 describe("limits of a window", () => {
-  it("stops an endless event, with the line of its MIENTRAS, in less than two seconds", () => {
+  it("stops an endless event, with the line of its MIENTRAS, by the count of its steps", () => {
     const session = open('FUNCION f(e)\nMIENTRAS 1 > 0 HACER\nx <- 1\nFIN MIENTRAS\nFIN FUNCION\nsumar.cuando("tocar", f)');
-    const start = performance.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(0);
     const { error } = session.send(touch("sumar"));
-    expect(performance.now() - start).toBeLessThan(2_000);
+    clock.mockRestore();
     expect(error).toMatchObject({ line: NEXT + 1, code: "endless-loop" });
   });
 
@@ -653,12 +672,6 @@ describe("JSON", () => {
     expect(output[1]).toBe('[a "b" \\ \n 🙂, a, {}]');
   });
 
-  it("answers TIENE and CLAVES", () => {
-    expect(main('d <- { "a": NADA, "b c": 1 }\nESCRIBIR TIENE(d, "a"), TIENE(d, "z"), TIENE(d, 1)\nESCRIBIR CLAVES(d)\nESCRIBIR CLAVES({})')).toEqual({
-      output: ["verdaderofalsofalso", "[a, b c]", "[]"]
-    });
-  });
-
   it("is the same when it has the same, and is shared like a list", () => {
     expect(main('a <- { "x": 1, "y": [1] }\nb <- { "y": [1], "x": 1 }\nc <- a\nc.x <- 2\nESCRIBIR a == b, " ", a == c, " ", a.x, " ", { "x": 1 } == { "z": 1 }, " ", {} == []')).toEqual({
       output: ["falso verdadero 2 falso falso"]
@@ -668,8 +681,8 @@ describe("JSON", () => {
 
   it("treats the names of JavaScript as any other", () => {
     for (const name of ["__proto__", "constructor", "toString", "hasOwnProperty"]) {
-      expect(main(`d <- {}\nESCRIBIR TIENE(d, "${name}")\nd.${name} <- 1\nESCRIBIR d.${name}\nESCRIBIR { "${name}": { "a": 2 } }`)).toEqual({
-        output: ["falso", "1", `{ "${name}": { "a": 2 } }`]
+      expect(main(`d <- {}\nd.${name} <- 1\nESCRIBIR d.${name}\nESCRIBIR { "${name}": { "a": 2 } }`)).toEqual({
+        output: ["1", `{ "${name}": { "a": 2 } }`]
       });
       expect(main(`d <- {}\nESCRIBIR d.${name}`).error?.message).toBe(`d no trae ${name}: está vacío.`);
     }
@@ -685,7 +698,7 @@ describe("JSON", () => {
       ['d <- { "a": [1, [NUEVO Perro()]] }', wrong("un objeto")],
       ['d <- { "a": PILA() }', wrong("una pila")],
       ["d <- {}\nd.b <- f", wrong("una función", "b")],
-      ['l <- []\nd <- { "l": l }\nAGREGAR(l, f)\nESCRIBIR d', "En un JSON van datos, y ahí adentro hay una función."]
+      ['l <- []\nd <- { "l": l }\nAGREGAR(l, f)', "Esta lista está adentro de un JSON, donde van datos, y acá llegó una función."]
     ];
     for (const [lines, message] of cases) {
       const program = [...own, ...lines.split("\n"), "FIN"];

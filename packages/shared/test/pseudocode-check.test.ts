@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkProgram, runPseudocode, tracePseudocode } from "../src/index.js";
+import { effort } from "./effort.js";
 
 const run = (text: string, inputs: string[] = []) => runPseudocode(text.split("\n"), inputs);
 /** The lines between INICIO and FIN; the first one is line 2. */
@@ -16,6 +17,8 @@ const said = (written: string, here: string) => `En este lenguaje, ${written} se
 const BOOK = (body: string) => `CLASE Libro\ntitulo <- ""\nCONSTRUIR(titulo)\n${body}\nFIN CONSTRUIR\nFIN CLASE\nINICIO\nl <- NUEVO Libro("Rayuela")\nESCRIBIR l.titulo\nFIN`;
 
 describe("time", () => {
+  /** Times the work of the reference program. */
+  const MOST = 40;
   const loop = (setup: string, item: string, before = "") =>
     `${before}INICIO\n${setup}MIENTRAS verdadero HACER\nz <- [${row(Math.floor(6000 / (item.length + 2)), item)}]\nFIN MIENTRAS\nFIN`;
   const decimals = (count: number) => `l <- []\nPARA i <- 1 HASTA ${count} HACER\nAGREGAR(l, 0.5)\nFIN PARA\n`;
@@ -46,13 +49,12 @@ describe("time", () => {
     ["facts that multiply", `${many(100, (i) => `p(A${i}, B${i})`)}\nq(A, E) SI p(A, B) Y p(C, D) Y p(E, F) Y p(G, H)\n¿q(X, Y)?`],
     ["rules that go around", `${many(90, (i) => `p(N${i}, N${i + 1})`)}\nq(X, Y) SI p(X, Y)\nq(X, Z) SI q(X, Y) Y q(Y, Z)\n${many(40, () => "¿q(N0, X)?")}`]
   ];
-  it.each(programs)("ends in half a second: %s", (name, program) => {
-    const start = performance.now();
-    const { error } = run(program);
-    const elapsed = performance.now() - start;
-    if (process.env.TIMES) console.log(`${Math.round(elapsed)} ms ${name}`);
-    expect(error?.message).toMatch(/no termina/);
-    expect(elapsed).toBeLessThan(500);
+  it.each(programs)("ends by its counts, with little work: %s", (name, program) => {
+    // With a clock that is stopped, only the counts can end it.
+    expect(tracePseudocode(program.split("\n"), [], { now: () => 0 }).error?.message).toMatch(/no termina/);
+    const times = effort(() => run(program), MOST);
+    if (process.env.TIMES) console.log(`${times.toFixed(1)} times ${name}`);
+    expect(times).toBeLessThan(MOST);
   });
 
   it("stops by the clock when the count of steps is not enough", () => {
