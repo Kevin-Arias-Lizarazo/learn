@@ -93,27 +93,25 @@ export const Piece = memo(
             <Text style={[styles.buttonText, paint && { color: paint.on }]}>{text}</Text>
           </Pressable>
         ) : type === "campo" ? (
-          <>
-            <Text aria-hidden importantForAccessibility="no" style={[styles.label, ink ? { color: ink } : null]}>
-              {text}
-            </Text>
-            <TextInput
-              ref={(node) => {
-                host.nodes(id).field = node;
-              }}
-              value={view.value}
-              maxLength={MAX_PIECE_TEXT}
-              onChangeText={(value) => host.write(id, value)}
-              onPress={isWeb ? undefined : ({ nativeEvent }) => host.press(id, nativeEvent)}
-              onFocus={() => host.focus(id)}
-              onBlur={() => host.focus(undefined)}
-              autoComplete="off"
-              autoCorrect={false}
-              underlineColorAndroid="transparent"
-              accessibilityLabel={text}
-              style={[styles.input, paint && { borderColor: paint.fill }]}
-            />
-          </>
+          <TextInput
+            ref={(node) => {
+              host.nodes(id).field = node;
+            }}
+            value={view.value}
+            maxLength={MAX_PIECE_TEXT}
+            onChangeText={(value) => host.write(id, value)}
+            onPress={isWeb ? undefined : ({ nativeEvent }) => host.press(id, nativeEvent)}
+            onFocus={() => host.focus(id)}
+            onBlur={() => host.focus(undefined)}
+            autoComplete="off"
+            autoCorrect={false}
+            underlineColorAndroid="transparent"
+            // Its pista: the grey text that is seen while it is empty.
+            placeholder={text}
+            placeholderTextColor="#5a6376"
+            accessibilityLabel={text || "Campo"}
+            style={[styles.input, paint && { borderColor: paint.fill }]}
+          />
         ) : (
           <Drawing marks={view.marks ?? []} />
         )}
@@ -160,8 +158,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.75 },
   face: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
   buttonText: { fontSize: 18, lineHeight: 24, fontWeight: "700", textAlign: "center", color: "#ffffff" },
-  campo: { width: "100%", maxWidth: 320, gap: 4 },
-  label: { fontSize: 15, lineHeight: 21, color: "#3b4562" },
+  campo: { width: "100%", maxWidth: 320 },
   input: {
     minHeight: 48,
     paddingHorizontal: 12,

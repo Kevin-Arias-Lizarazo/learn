@@ -1,4 +1,4 @@
-import type { CanvasMark, Colour, PieceView, ProgramError } from "@learn/shared";
+import type { CanvasMark, Colour, ErrorCode, PieceView, ProgramError } from "@learn/shared";
 
 /** How a view is drawn, apart from the components that draw it. */
 
@@ -33,7 +33,8 @@ export function samePiece(a: PieceView, b: PieceView): boolean {
 export interface RunState {
   title: string;
   output: string[];
-  error?: ProgramError;
+  /** With the kind of mistake, to find its help. */
+  error?: ProgramError & { code?: ErrorCode };
 }
 
 export const sameRun = (a: RunState, b: RunState) =>

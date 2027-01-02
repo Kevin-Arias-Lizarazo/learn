@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { hasWindow, programLines, runPseudocode } from "@learn/shared";
+import { hasWindow, programLines, tracePseudocode } from "@learn/shared";
 import type { RunState } from "./drawing";
 import { LiveProgram } from "./live";
 
@@ -15,7 +15,9 @@ export function useTrial() {
       const lines = programLines(code);
       const isWindow = hasWindow(lines);
       setLive(isWindow ? new LiveProgram(code) : null);
-      setRun(isWindow ? null : { title: "", code, ...runPseudocode(lines, inputs) });
+      if (isWindow) return setRun(null);
+      const { output, error, code: kind } = tracePseudocode(lines, inputs);
+      setRun({ title: "", code, output, ...(error && { error: { ...error, code: kind } }) });
     },
     /** Goes on with one that is already open, or that opens in another screen. */
     follow: (next: LiveProgram) => {
