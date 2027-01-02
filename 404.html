@@ -1,2 +1,9 @@
 <!doctype html><meta charset="utf-8"><title>learn</title>
-<script>location.replace("/learn/app/" + location.pathname.replace(/^\/+/, ""));</script>
+<script>
+// Old addresses and reloads of deep ones: load the app at this URL.
+const p = location.pathname;
+const go = p.startsWith("/learn/app/")
+  ? fetch("/learn/app/").then((r) => r.text())
+  : Promise.resolve("").then(() => location.replace("/learn/app/" + p.replace(/^\/+/, "")));
+if (go) go.then((h) => { document.open(); document.write(h); document.close(); });
+</script>
