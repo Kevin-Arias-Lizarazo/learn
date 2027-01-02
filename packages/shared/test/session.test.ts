@@ -718,16 +718,16 @@ describe("USA", () => {
     expect(main("FUNCION f() usa n\nPARA n <- 1 HASTA 3 HACER\nFIN PARA\nFIN FUNCION", "n <- 0\nf()\nESCRIBIR n")).toEqual({ output: ["3"] });
   });
 
-  it("gives the error of today without it", () => {
+  it("says that the function does not declare it without it", () => {
     expect(main("FUNCION f()\nRETORNAR n\nFIN FUNCION", "n <- 1\nx <- f()").error).toEqual({
       line: 2,
-      message: "El nombre n no está definido: guardá un valor antes de usarlo."
+      message: "n está afuera de esta función, y la función no dice que lo usa."
     });
     expect(main("FUNCION f()\nn <- 2\nFIN FUNCION", "n <- 1\nf()\nESCRIBIR n")).toEqual({ output: ["1"] });
     expect(open('FUNCION f(e)\naviso.texto <- "a"\nFIN FUNCION\nsumar.cuando("tocar", f)').send(touch("sumar")).error).toEqual({
       line: NEXT + 1,
-      code: "name-unknown",
-      message: "El nombre aviso no está definido: guardá un valor antes de usarlo."
+      code: "name-outside",
+      message: "aviso está afuera de esta función, y la función no dice que lo usa."
     });
   });
 

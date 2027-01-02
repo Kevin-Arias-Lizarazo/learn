@@ -10,3 +10,6 @@ apps/api/data.db*
 .work/
 release/
 .developer-keys/
+e2e/web/
+e2e/results/
+e2e/playwright-report/

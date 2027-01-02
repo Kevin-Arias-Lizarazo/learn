@@ -46,7 +46,7 @@ describe("the three examples", () => {
   it("tells the error of a function without USA and the event it happened with", () => {
     expect(checkScenes(change(ALFAJORES.solution, " USA quedan, aviso", ""), ALFAJORES)).toEqual({
       line: 9,
-      message: expect.stringMatching(/quedan no está definido/),
+      message: expect.stringMatching(/quedan está afuera de esta función/),
       event: { type: "touch", piece: "comer", x: 5, y: 5 }
     });
   });
@@ -331,7 +331,7 @@ describe("a card to try", () => {
     ["a text that cannot be read", { code: ["INICIO", 'ESCRIBIR "a', "FIN"], fails: "quotes-unclosed" }],
     ["a program that fails when it runs", { code: ["INICIO", "ESCRIBIR 1 / 0", "FIN"], fails: "divide-by-zero" }],
     ["a window that is never opened", { code: change(ALFAJORES.solution, "ventana.abrir()", ""), fails: "window-not-opened" }],
-    ["a function that fails when something happens", { code: change(ALFAJORES.solution, " USA quedan, aviso", ""), fails: "name-unknown" }],
+    ["a function that fails when something happens", { code: change(ALFAJORES.solution, " USA quedan, aviso", ""), fails: "name-outside" }],
     [
       "a function that fails the second time",
       { code: `${WINDOW}\nFUNCION f(evento) USA campo\ncampo.olvidar("tocar", g)\nFIN FUNCION\nFUNCION g(evento)\nFIN FUNCION\ncampo.cuando("tocar", g)\ncampo.cuando("escribir", f)`.split("\n"), fails: "listener-missing" }

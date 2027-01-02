@@ -62,7 +62,8 @@ ventana.abrir()`
   {
     id: "window-guess",
     title: "Adiviná el número",
-    prompt: "Leer lo que alguien escribe. Lo que la persona puso en un Campo está en su valor.",
+    prompt:
+      "Leer lo que alguien escribe. Lo que la persona puso en un Campo está en su valor. Se prueba con el botón o con la tecla Enter: las teclas son un evento de la ventana.",
     code: `IMPORTAR pantalla
 IMPORTAR azar
 
@@ -78,26 +79,28 @@ ventana.agregar(probar)
 
 FUNCION comparar(evento) USA secreto, aviso, intento
   numero <- intento.valor
+  aviso.texto <- "Eso no es un número del 1 al 100."
+  PARA i <- 1 HASTA 100 HACER
+    SI numero == i Y i < secreto ENTONCES
+      aviso.texto <- "Más alto. Con confianza."
+    FIN SI
+    SI numero == i Y i > secreto ENTONCES
+      aviso.texto <- "Más bajo. Te fuiste al techo."
+    FIN SI
+  FIN PARA
   SI numero == secreto ENTONCES
     aviso.texto <- "¡Era el " + secreto + "! Decí que fue talento."
-  SI NO
-    aviso.texto <- pista(numero, secreto)
   FIN SI
 FIN FUNCION
 
-FUNCION pista(numero, secreto)
-  PARA i <- 1 HASTA 100 HACER
-    SI numero == i Y i < secreto ENTONCES
-      RETORNAR "Más alto. Con confianza."
-    FIN SI
-    SI numero == i ENTONCES
-      RETORNAR "Más bajo. Te fuiste al techo."
-    FIN SI
-  FIN PARA
-  RETORNAR "Eso no es un número del 1 al 100."
+FUNCION apretar(evento)
+  SI evento.tecla == "enter" ENTONCES
+    comparar(evento)
+  FIN SI
 FIN FUNCION
 
 probar.cuando("tocar", comparar)
+ventana.cuando("tecla", apretar)
 ventana.abrir()`
   },
   {

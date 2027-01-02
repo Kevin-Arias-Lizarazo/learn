@@ -8,6 +8,7 @@ import {
   type WindowEvent,
   type WindowView
 } from "../../packages/shared/src/index";
+import { closeBy, isWithin } from "./near";
 
 /**
  * The window of a program in a page: it draws a view with real elements and
@@ -40,8 +41,6 @@ const KEY_NAMES = new Map<string, string>([
   ["Escape", "escape"],
   ["Backspace", "borrar"]
 ] satisfies [string, (typeof KEYS)[number]][]);
-/** How near a finger is near, in pixels. */
-const NEAR = 40;
 /** What a finger moves without wanting to. */
 const TREMBLE = 4;
 
@@ -53,6 +52,8 @@ interface Shown {
 export interface PageWindow {
   device: ProgramDevice;
   draw: (view: WindowView) => void;
+  /** The program was cut: what is seen stays there, but nobody can use it. */
+  halt: () => void;
   close: () => void;
 }
 
@@ -61,6 +62,7 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
   area.className = "window";
   area.tabIndex = 0;
   area.setAttribute("role", "group");
+  host.classList.remove("halted");
   host.replaceChildren(area);
   const shown = new Map<string, Shown>();
   /** What the program calls its window. */
@@ -76,10 +78,9 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
       ? { x: clientX - corner.left, y: clientY - corner.top }
       : { x: clientX - corner.left + area.scrollLeft, y: clientY - corner.top + area.scrollTop };
   };
-  const isNear = ({ clientX, clientY }: MouseEvent, node: HTMLElement, by: number) => {
-    const { left, right, top, bottom } = node.getBoundingClientRect();
-    return clientX >= left - by && clientX <= right + by && clientY >= top - by && clientY <= bottom + by;
-  };
+  const isOn = ({ clientX, clientY }: MouseEvent, node: HTMLElement) => isWithin({ x: clientX, y: clientY }, node.getBoundingClientRect());
+  /** The pieces that the finger is around now: getting near happens once. */
+  let around = new Set<string>();
 
   function make({ id, type }: PieceView): HTMLElement {
     const node: HTMLElement = document.createElement(TAGS[type]);
@@ -91,6 +92,7 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
       const input = document.createElement("input");
       input.maxLength = MAX_PIECE_TEXT;
       input.autocomplete = "off";
+      input.enterKeyHint = "done";
       input.addEventListener("input", () => send({ type: "write", piece: id, value: input.value }));
       node.append(document.createElement("span"), input);
     }
@@ -110,7 +112,7 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
         const byKeyboard = event.detail === 0;
         const wasDragged = press?.id === id && press.moved;
         // It may have run away while it was being pressed.
-        if (!byKeyboard && (wasDragged || !isNear(event, node, 0))) return;
+        if (!byKeyboard && (wasDragged || !isOn(event, node))) return;
         const { left, top, width, height } = node.getBoundingClientRect();
         const where = byKeyboard ? new MouseEvent("click", { clientX: left + width / 2, clientY: top + height / 2 }) : event;
         send({ type: "touch", piece: id, ...point(where, id) });
@@ -149,11 +151,22 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
     }
   }
 
+  // A finger that lands on a piece touches it; it only gets near the ones around it.
+  const approach = (event: PointerEvent) => {
+    // A piece that is being dragged goes where the finger goes.
+    if (event.pointerType !== "touch" || (press?.moved && press.id !== own)) return;
+    const finger = { x: event.clientX, y: event.clientY };
+    const near = [...shown].filter(([id, { node }]) => !node.hidden && id !== press?.id && closeBy(finger, node.getBoundingClientRect())).map(([id]) => id);
+    const before = around;
+    around = new Set(near);
+    for (const id of near) if (!before.has(id)) send({ type: "near", piece: id, ...point(event, id) });
+  };
   area.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch") return;
-    const near = [...shown].filter(([, { node }]) => !node.hidden && isNear(event, node, NEAR));
-    for (const [id] of near) send({ type: "near", piece: id, ...point(event, id) });
+    if (event.pointerType === "touch") press = undefined;
+    approach(event);
   }, true);
+  area.addEventListener("pointermove", approach, true);
+  for (const end of ["pointerup", "pointercancel"]) area.addEventListener(end, () => (around = new Set()), true);
   // Where there is no piece, it happens to the window.
   area.addEventListener("pointerenter", (event) => send({ type: "near", piece: own, ...point(event, own) }));
   area.addEventListener("pointerdown", (event) => {
@@ -175,7 +188,7 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
     send({ type: "drag", piece: press.id, ...point(event, press.id) });
   });
   area.addEventListener("keydown", (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     const name = KEY_NAMES.get(event.key);
     const key = name ?? (event.key.length === 1 ? event.key : undefined);
     if (!key) return;
@@ -233,6 +246,10 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
         shown.set(view.id, one);
         update(one, before?.view);
       });
+    },
+    halt() {
+      area.inert = true;
+      host.classList.add("halted");
     },
     close() {
       clearInterval(clock);

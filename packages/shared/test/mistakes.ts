@@ -6,6 +6,10 @@ const open = (lines: string) => `${WINDOW}\n${lines}`;
 const many = (count: number, line: string) => Array(count).fill(line).join("\n");
 const FUNCTION = "FUNCION f(evento)\nFIN FUNCION";
 const COLOURS = "rojo, naranja, amarillo, verde, celeste, azul, violeta, rosa, marrón, gris, negro o blanco";
+const CLASSES = "Ventana, Texto, Boton, Campo, Dibujo y Lienzo";
+const DATA = "texto, color, visible, x, y, ancho y alto";
+const ACTS = "mover, cuando y olvidar";
+const WINDOW_ACTS = "cuando, olvidar, agregar, quitar, abrir y cerrar";
 const FORGET = "f no estaba registrada para tocar en este Boton.";
 
 /** Every kind of mistake, with programs that make it; the message is here when no other test has it. */
@@ -25,12 +29,13 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   "class-unknown": [
     [main("x <- NUEVO Perro()")],
     [open('x <- NUEVO Boton("a")'), "La clase Boton no existe; la del módulo es pantalla.Boton."],
-    [open('x <- NUEVO pantalla.Botn("a")'), "pantalla no tiene la clase Botn. ¿Quisiste escribir Boton?"],
-    [open("x <- NUEVO pantalla.boton()"), "pantalla no tiene la clase boton. ¿Quisiste escribir Boton?"]
+    [open('x <- NUEVO pantalla.Botn("a")'), `pantalla no tiene la clase Botn: tiene ${CLASSES}. ¿Quisiste escribir Boton?`],
+    [open("x <- NUEVO pantalla.boton()"), `pantalla no tiene la clase boton: tiene ${CLASSES}. ¿Quisiste escribir Boton?`]
   ],
   "colour-unknown": [[open('sumar.color <- "fucsia"'), `El color "fucsia" no existe: podés usar ${COLOURS}.`]],
   "column-unknown": [["TABLA t: a\n1\nFIN TABLA\nMOSTRAR b DE t"]],
   "comma-missing": [[main('ESCRIBIR 1 "a"')]],
+  "comma-not-join": [[open('sumar.texto <- "Van ", 3')], ['FUNCION f()\nRETORNAR "a", 1\nFIN FUNCION\nINICIO\nFIN']],
   "comparison-chained": [[main("SI 1 < 2 < 3 ENTONCES\nFIN SI")]],
   "comparison-equals": [[main("SI 1 = 2 ENTONCES\nFIN SI")]],
   "contract-line": [["CONTRATO C\nx\nFIN CONTRATO"]],
@@ -38,14 +43,15 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   "contract-unknown": [["CLASE A CUMPLE C\nFIN CLASE"]],
   "data-count": [
     [main("x <- LONGITUD()")],
-    [open("sumar.mover(1)"), "La cantidad de datos no coincide: mover recibe 2 y le pasaste 1."],
-    [open('x <- NUEVO pantalla.Boton("a", "b")'), "La cantidad de datos no coincide: Boton recibe 1 y le pasaste 2."],
-    [open("ventana.agregar()"), "La cantidad de datos no coincide: agregar recibe 1 y le pasaste 0."]
+    [open("sumar.mover(1)"), "La cantidad de datos no coincide: mover recibe 2 (x e y) y le pasaste 1."],
+    [open('x <- NUEVO pantalla.Boton("a", "b")'), "La cantidad de datos no coincide: Boton recibe 1 (un texto o un JSON con sus datos) y le pasaste 2."],
+    [open("ventana.agregar()"), "La cantidad de datos no coincide: agregar recibe 1 (la pieza) y le pasaste 0."]
   ],
   "divide-by-zero": [[main("x <- 1 / 0")]],
   "else-condition": [[main("SI 1 > 0 ENTONCES\nSI NO SI 1 > 0 ENTONCES\nFIN SI")]],
   "else-stray": [[main("SI NO")]],
   "empty": [[main("x <- PRIMERO([])")], ["IMPORTAR azar\nINICIO\nx <- azar.elegir([])\nFIN", "La lista está vacía."]],
+  "end-bare": [["FUNCION f()\nFIN"], [open("FUNCION f()\nFIN")]],
   "end-missing": [[main("SI 1 > 0 ENTONCES")]],
   "end-stray": [[main("FIN SI")]],
   "endless-loop": [[main("MIENTRAS 1 > 0 HACER\nFIN MIENTRAS")]],
@@ -111,6 +117,7 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
     [open('sumar.cuando("tocar", () -> 1)'), "Esa función no recibe datos, y cuando algo pasa le llega el evento: va (evento) antes de ->."]
   ],
   "list-too-long": [[main("x <- VECTOR(10001)")]],
+  "listener-not-function": [[open('sumar.cuando("tocar", "f")')]],
   "logic-line": [["¿madre(Ana)?\nhola"]],
   "logic-value-missing": [["¿madre(Ana,)?"]],
   "member-form": [
@@ -129,16 +136,16 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   "member-unknown": [
     ["CLASE A\nFIN CLASE\nINICIO\na <- NUEVO A()\nESCRIBIR a.x\nFIN"],
     ["CLASE A\nFIN CLASE\nINICIO\na <- NUEVO A()\na.x()\nFIN"],
-    [open("x <- sumar.titulo"), "Un Boton no tiene titulo."],
-    [open('sumar.txto <- "a"'), "Un Boton no tiene txto. ¿Quisiste escribir texto?"],
-    [open('sumar.valor <- "a"'), "Un Boton no tiene valor."],
-    [open("ventana.x <- 1"), "Una Ventana no tiene x."],
-    [open('x <- NUEVO pantalla.Boton({ "colr": "rojo" })'), "Un Boton no tiene colr. ¿Quisiste escribir color?"],
-    [open("sumar.saltar()"), "Un Boton no sabe saltar."],
-    [open("sumar.limpiar()"), "Un Boton no sabe limpiar."],
-    [open("ventana.agrega(sumar)"), "Una Ventana no sabe agrega. ¿Quisiste escribir agregar?"],
-    ["IMPORTAR reloj\nINICIO\nx <- reloj.horas()\nFIN", "reloj no tiene horas. ¿Quisiste escribir hora?"],
-    ["IMPORTAR reloj\nINICIO\nx <- reloj.zapato\nFIN", "reloj no tiene zapato."]
+    [open("x <- sumar.titulo"), `Un Boton no tiene titulo: tiene ${DATA}, y sabe ${ACTS}.`],
+    [open('sumar.txto <- "a"'), `Un Boton no tiene txto: tiene ${DATA}. ¿Quisiste escribir texto?`],
+    [open('sumar.valor <- "a"'), `Un Boton no tiene valor: tiene ${DATA}.`],
+    [open("ventana.x <- 1"), "Una Ventana no tiene x: tiene texto, color, ancho y alto."],
+    [open('x <- NUEVO pantalla.Boton({ "colr": "rojo" })'), `Un Boton no tiene colr: tiene ${DATA}. ¿Quisiste escribir color?`],
+    [open("sumar.saltar()"), `Un Boton no sabe saltar: sabe ${ACTS}.`],
+    [open("sumar.limpiar()"), `Un Boton no sabe limpiar: sabe ${ACTS}.`],
+    [open("ventana.agrega(sumar)"), `Una Ventana no sabe agrega: sabe ${WINDOW_ACTS}. ¿Quisiste escribir agregar?`],
+    ["IMPORTAR reloj\nINICIO\nx <- reloj.horas()\nFIN", "reloj no tiene horas: tiene hora, minuto, segundo, dia y mes. ¿Quisiste escribir hora?"],
+    ["IMPORTAR reloj\nINICIO\nx <- reloj.zapato\nFIN", "reloj no tiene zapato: tiene hora, minuto, segundo, dia y mes."]
   ],
   "module-not-imported": [
     ['x <- NUEVO pantalla.Boton("a")', "El nombre pantalla no está definido: si es el módulo, falta IMPORTAR pantalla al principio."],
@@ -151,8 +158,10 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
     ["IMPORTAR pantalla\nx <- NUEVO pantala.Boton()", "No existe el módulo pantala: los que hay son pantalla, reloj y azar. ¿Quisiste escribir pantalla?"]
   ],
   "name-broken": [[main("mi edad <- 1")]],
+  "name-is-text": [[open("sumar.cuando(tocar, (e) -> 1)")], [open("sumar.color <- rojo")]],
   "name-missing": [["FUNCION\nFIN FUNCION"]],
   "name-of-module": [["IMPORTAR azar\nINICIO\nLEER azar\nFIN", "azar es el nombre de un módulo importado: elegí otro nombre."]],
+  "name-outside": [["FUNCION f()\nRETORNAR n\nFIN FUNCION\nINICIO\nn <- 1\nx <- f()\nFIN"]],
   "name-repeated": [["FUNCION f()\nFIN FUNCION\nFUNCION f()\nFIN FUNCION"]],
   "name-reserved": [[main("PARA <- 1")]],
   "name-unknown": [[main("ESCRIBIR x")], [open("ventana.agregar(boton)"), "El nombre boton no está definido: guardá un valor antes de usarlo."]],
@@ -163,6 +172,7 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
     [main("x <- FILTRAR([1], (a) -> 1)").replace("(a) -> 1", "g").replace("INICIO", "FUNCION g(a)\nFIN FUNCION\nINICIO")]
   ],
   "number-too-big": [[main(`x <- 1${"0".repeat(300)}\nx <- x * x`)]],
+  "object-as-text": [[open('x <- "a" + sumar')]],
   "parameter-hides": [["CLASE A\nx <- 1\nCONSTRUIR(x)\nx <- x\nFIN CONSTRUIR\nFIN CLASE\nINICIO\na <- NUEVO A(1)\nFIN"]],
   "parentheses-missing": [["FUNCION f\nFIN FUNCION"], [main("x <- NUEVO A")]],
   "parenthesis-unclosed": [[main("x <- (1 + 2")]],
@@ -176,6 +186,7 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   ],
   "piece-repeated": [[open("ventana.agregar(sumar)"), "sumar ya está en esta ventana."]],
   "piece-text-too-long": [[open(`sumar.texto <- "${"a".repeat(2001)}"`)]],
+  "piece-replaced": [[open('sumar <- "a"')]],
   "position-out": [[main("l <- []\nx <- l[1]")]],
   "print-empty": [[main("ESCRIBIR")]],
   "prints-too-much": [[main("PARA i <- 1 HASTA 501 HACER\nESCRIBIR i\nFIN PARA")], [main("MIENTRAS 1 > 0 HACER\nESCRIBIR 1\nFIN MIENTRAS")]],
@@ -190,6 +201,7 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   "return-outside": [[main("RETORNAR 1")]],
   "self-outside": [[main("ESCRIBIR ESTE")]],
   "semicolon": [[main("x <- 1; y <- 2")]],
+  "shortcut-sign": [[main("x <- 1\nx++")], [main("x <- 1\nx--")]],
   "show-form": [[main("MOSTRAR x")], ["TABLA t: a\nFIN TABLA\nMOSTRAR a b DE t"]],
   "start-missing": [["ESCRIBIR 1"]],
   "start-repeated": [["INICIO\nFIN\nINICIO\nFIN"], [main("INICIO")]],
@@ -229,7 +241,6 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   "wrong-type": [
     [main('x <- 1 - "a"')],
     [open('sumar.cuando("tocar", 3)'), "Acá hace falta una función y llegó un número."],
-    [open('sumar.cuando("tocar", "f")'), "Acá hace falta una función y llegó un texto."],
     [open("sumar.cuando(3, (e) -> 1)"), "Acá hace falta el nombre de un evento, entre comillas, y llegó un número."],
     [open("ventana.agregar(NADA)"), "Acá hace falta una pieza y llegó NADA."],
     [open('ventana.agregar("sumar")'), "Acá hace falta una pieza y llegó un texto."],
@@ -240,7 +251,8 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
     [open('sumar.x <- "a"'), "Acá hace falta un número y llegó un texto."],
     [open("x <- azar.entre(1, 2)").replace("\n", "\nIMPORTAR azar\n").replace("(1,", '("a",'), "Acá hace falta un número y llegó un texto."],
     [main('d <- { "a": 1 }\nd.a()'), "Acá hace falta un objeto y llegó un JSON."]
-  ]
+  ],
+  "written-not-number": [[open('c <- NUEVO pantalla.Campo({ "texto": "a", "valor": "mil" })\nx <- c.valor * 2')]]
 };
 
 /** What stops a program, run or opened as it needs. */

@@ -1,4 +1,4 @@
-import type { ErrorCode } from "./codes.js";
+import type { ErrorCode, WarningCode } from "./codes.js";
 
 /**
  * What there is to understand behind each kind of mistake, for somebody that
@@ -11,8 +11,8 @@ export interface Help {
   how: string;
 }
 
-/** The help of an error. */
-export const helpFor = (code: ErrorCode): Help => HELPS[code];
+/** The help of an error or of a warning. */
+export const helpFor = (code: ErrorCode | WarningCode): Help => HELPS[code];
 
 const EXTRA_SIGN: Help = {
   why: "Otros lenguajes, y también las frases, terminan con un signo. Acá alcanza con pasar a la línea de abajo.",
@@ -55,7 +55,7 @@ const TABLE: Help = {
   how: "Primero va el nombre con dos puntos y las columnas, separadas por comas. Después, una fila por línea:\nTABLA notas: nombre, nota\n  \"Ana\", 9\nFIN TABLA"
 };
 
-const HELPS: Record<ErrorCode, Help> = {
+const HELPS: Record<ErrorCode | WarningCode, Help> = {
   // How the text is written
   "program-too-long": {
     why: "El editor acepta programas de hasta cierto largo, para poder leerlos y probarlos rápido.",
@@ -103,6 +103,14 @@ const HELPS: Record<ErrorCode, Help> = {
     why: "La coma le avisa a la computadora que terminó una cosa y empieza otra. Sin ella, dos cosas seguidas parecen una sola mal escrita.",
     how: "Poné una coma entre cada cosa y la siguiente; después de la última no va:\nESCRIBIR \"Son \", 3"
   },
+  "comma-not-join": {
+    why: "En ESCRIBIR, la coma pone una cosa al lado de la otra. En una variable o en una pieza entra un solo valor, y la coma no hace uno de dos.",
+    how: "Con un + se arma un solo texto con varias partes, también con números:\nfrase <- \"Tengo \" + 3 + \" gatos\""
+  },
+  "shortcut-sign": {
+    why: "En otros lenguajes, un signo doble suma o resta uno y guarda, todo junto. Acá esos dos pasos se escriben: primero la cuenta y después la flecha.",
+    how: "Hacé la cuenta con lo que ya hay guardado y guardá el resultado con el mismo nombre:\nn <- 5\nn <- n + 1"
+  },
   "parentheses-missing": {
     why: "Los paréntesis son el lugar donde van los datos que algo recibe. Van siempre, aunque no reciba ninguno.",
     how: "Escribilos pegados al nombre, vacíos si no hay datos:\nFUNCION saludar()\n  ESCRIBIR \"Hola\"\nFIN FUNCION"
@@ -142,6 +150,10 @@ const HELPS: Record<ErrorCode, Help> = {
   },
   "end-missing": EXTRA_OPEN,
   "end-stray": EXTRA_OPEN,
+  "end-bare": {
+    why: "FIN, solo, cierra el programa que empezó con INICIO. Los otros bloques dicen su nombre al cerrarse, para que se vea cuál terminó.",
+    how: "Al lado de FIN va la palabra con la que empezó el bloque:\nFUNCION saludar()\n  ESCRIBIR \"Hola\"\nFIN FUNCION"
+  },
   "else-stray": EXTRA_OPEN,
   "else-condition": {
     why: "SI NO quiere decir \"en cualquier otro caso\", por eso no lleva pregunta. Una pregunta nueva es otro SI, con su propio FIN.",
@@ -187,6 +199,14 @@ const HELPS: Record<ErrorCode, Help> = {
   "name-unknown": {
     why: "Un nombre existe desde que se guarda algo en él. Mayúsculas y acentos cuentan, y una función ve lo de afuera solo si lo nombra en USA.",
     how: "Revisá que esté escrito igual en los dos lugares y que se guarde antes de usarlo. Si es un texto, va entre comillas:\nedad <- 8\nESCRIBIR edad"
+  },
+  "name-outside": {
+    why: "Una función trabaja aparte: ve lo que recibe y lo que guarda ella. Las variables del programa las ve solo si avisa que las usa, con USA.",
+    how: "Al lado de los paréntesis va USA con esos nombres, separados por comas:\npuntos <- 0\nFUNCION ganar(evento) USA puntos\n  puntos <- puntos + 1\nFIN FUNCION"
+  },
+  "name-is-text": {
+    why: "Sin comillas, una palabra es el nombre de algo guardado. Los eventos y los colores no están guardados: se eligen de una lista, por su nombre.",
+    how: "Lo que se elige de una lista se escribe entre comillas:\ncolor <- \"azul\"\nevento <- \"acercar\""
   },
   "function-unknown": {
     why: "Para llamar a una función, alguien la tiene que haber escrito, o tiene que venir con el lenguaje. Si cambia una letra, ya es otro nombre.",
@@ -310,6 +330,14 @@ const HELPS: Record<ErrorCode, Help> = {
     why: "Hay valores de distinta clase: números, textos, listas, verdadero o falso. Cada operación sirve para algunas. \"5\" entre comillas es un texto.",
     how: "Seguí el valor hacia arriba, hasta donde se guardó, y mirá qué tiene. Mostrarlo con ESCRIBIR una línea antes ayuda a verlo."
   },
+  "object-as-text": {
+    why: "Una pieza o un objeto es una cosa entera, con varios datos adentro. Un texto es uno solo de esos datos, así que hay que decir cuál.",
+    how: "Después del nombre va un punto y el dato. En un Campo, texto es su etiqueta y valor es lo que escribieron:\nfrase <- \"Hola \" + campo.valor"
+  },
+  "written-not-number": {
+    why: "En un Campo se puede escribir cualquier cosa, o nada. Es un número solo si está escrito con cifras, como 7 o 2.5, sin espacios ni letras.",
+    how: "Antes de hacer la cuenta, preguntá si es algo que esperabas:\nSI campo.valor == \"\" ENTONCES\n  aviso.texto <- \"Falta el número\"\nFIN SI"
+  },
   "data-count": {
     why: "Una función tiene un lugar para cada dato que recibe. Si llegan de más o de menos, no se sabe cuál va en cada lugar.",
     how: "Contá los nombres entre paréntesis donde se define y poné la misma cantidad donde la llamás, en el mismo orden y separados por comas."
@@ -402,6 +430,10 @@ const HELPS: Record<ErrorCode, Help> = {
     why: "Crear una ventana y mostrarla son dos pasos. Primero se arma con sus piezas, sin que se vea; después se abre.",
     how: "Cuando esté lista, abrila, en general en la última línea del programa:\nIMPORTAR pantalla\nventana <- NUEVO pantalla.Ventana(\"Hola\")\nventana.abrir()"
   },
+  "piece-replaced": {
+    why: "La variable es la manera de hablarle a la pieza. Si guardás otra cosa ahí, la pieza sigue en la ventana, pero ya nadie la puede cambiar.",
+    how: "Si querías cambiar algo de la pieza, va un punto y el dato. Si querías guardar otra cosa, usá otro nombre:\ncartel.texto <- \"Chau\""
+  },
   "piece-repeated": PIECE_PLACE,
   "piece-elsewhere": PIECE_PLACE,
   "piece-missing": {
@@ -437,9 +469,26 @@ const HELPS: Record<ErrorCode, Help> = {
     why: "Con paréntesis, la función se hace ahora. Sin paréntesis, es solo su nombre: queda anotado para llamarla más tarde, cuando pase algo.",
     how: "Al registrar, dejá el nombre sin paréntesis ni datos:\nboton.cuando(\"tocar\", saludar)"
   },
+  "listener-not-function": {
+    why: "Entre comillas, una palabra es un texto: sirve para mostrarla, pero no hace nada. Para registrar hace falta la función misma.",
+    how: "El evento va entre comillas y la función no, sin paréntesis:\nboton.cuando(\"acercar\", avisar)"
+  },
   "listener-missing": {
     why: "Para olvidar una función, esa pieza la tiene que tener anotada para ese mismo evento. También pasa si ya se olvidó antes.",
     how: "Usá la misma pieza, el mismo evento y la misma función que en cuando. Una función sin nombre guardala antes en una variable."
+  },
+  // Warnings
+  "piece-outside": {
+    why: "Crear una pieza y ponerla en una ventana son dos pasos. Mientras no esté en ninguna, existe pero nadie la ve.",
+    how: "La ventana suma sus piezas de a una, con agregar. Si ya no la necesitás, borrala:\nventana.agregar(cartel)"
+  },
+  "listener-outside": {
+    why: "Las cosas les pasan a las piezas que están a la vista. A una que no está en una ventana nadie la puede tocar, y su función queda esperando.",
+    how: "Fijate que la pieza donde registrás sea la misma que agregaste:\nventana.agregar(boton)\nboton.cuando(\"tocar\", saludar)"
+  },
+  "name-inside": {
+    why: "Lo que una función guarda es suyo y se borra al terminar, aunque afuera haya una variable que se llame igual. Para cambiar la de afuera tiene que avisar.",
+    how: "Si querías cambiar la de afuera, nombrala en USA. Si no, usá otro nombre:\ntotal <- 0\nFUNCION poner(evento) USA total\n  total <- 5\nFIN FUNCION"
   },
   // Facts and questions
   "logic-line": {

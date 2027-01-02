@@ -7,6 +7,9 @@ import { isImport, opensWindow, parse, type Program } from "./parser.js";
 import { SceneEvent, SceneMismatch } from "./scenes.js";
 import type { ProgramDevice } from "./window.js";
 
+export { WARNING_CODES, type WarningCode } from "./codes.js";
+export type { Warning } from "./session.js";
+
 /**
  * The language that the course teaches. It runs what anybody writes: it never
  * throws, it always ends and it never reaches anything outside the program.

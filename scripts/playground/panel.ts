@@ -34,13 +34,15 @@ export function eventsPanel(button: HTMLElement, host: HTMLElement): EventsPanel
   events.tabIndex = 0;
   events.setAttribute("aria-label", "Últimos eventos, el más nuevo primero");
   const nothing = el("p", "hint");
+  const lost = el("ul");
+  const lostTitle = el("h3", "", "Registradas en piezas que no están en ninguna ventana");
   const quiet = el("p", "hint", "Todavía no pasó nada. Tocá la ventana.");
-  host.replaceChildren(el("h2", "", "Eventos"), el("h3", "", "Funciones registradas"), nothing, registered, el("h3", "", "Lo último que pasó"), quiet, events);
+  host.replaceChildren(el("h2", "", "Eventos"), el("h3", "", "Funciones registradas"), nothing, registered, lostTitle, lost, el("h3", "", "Lo último que pasó"), quiet, events);
   const setOpen = opens(button, host);
   const keyOf = (piece: string, event: string, call: string | null) => JSON.stringify([piece, event, call]);
 
-  function drawRegistered(all: ProgramSession["listeners"]) {
-    const news = JSON.stringify(all);
+  function drawRegistered(all: ProgramSession["listeners"], unplaced: ProgramSession["unplaced"]) {
+    const news = JSON.stringify([all, unplaced]);
     if (news === told) return;
     told = news;
     calls = new Map();
@@ -53,6 +55,14 @@ export function eventsPanel(button: HTMLElement, host: HTMLElement): EventsPanel
         return row;
       })
     );
+    lost.replaceChildren(
+      ...unplaced.map(({ piece, event, call }) => {
+        const row = el("li");
+        row.append(route(piece, event), el("span", "call", callOf(call)), el("span", "nobody", " nadie la va a llamar"));
+        return row;
+      })
+    );
+    lost.hidden = lostTitle.hidden = unplaced.length === 0;
     registered.hidden = all.length === 0;
     nothing.hidden = all.length > 0;
     nothing.textContent = "Ninguna en esta ventana. Se registran con pieza.cuando(evento, funcion).";
@@ -90,15 +100,15 @@ export function eventsPanel(button: HTMLElement, host: HTMLElement): EventsPanel
   function clear() {
     shown = [];
     told = "";
-    drawRegistered([]);
+    drawRegistered([], []);
     drawEvents();
   }
   clear();
 
   return {
     clear,
-    update({ listeners, happened }) {
-      drawRegistered(listeners);
+    update({ listeners, unplaced, happened }) {
+      drawRegistered(listeners, unplaced);
       if (happened.length === 0) return;
       shown = happened.reduce(addHappened, shown);
       drawEvents();

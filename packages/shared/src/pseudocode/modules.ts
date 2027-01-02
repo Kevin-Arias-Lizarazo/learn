@@ -1,4 +1,4 @@
-import { clip, closest, didYouMean } from "./lexer.js";
+import { clip, closest, didYouMean, listed } from "./lexer.js";
 import type { Machine } from "./machine.js";
 import { Native, type Value } from "./values.js";
 import { Piece, PIECES, whole, within, type PieceKind } from "./window.js";
@@ -7,6 +7,8 @@ import { Piece, PIECES, whole, within, type PieceKind } from "./window.js";
 
 interface ModuleFunction {
   takes: number;
+  /** What it takes, for the message of a wrong amount. */
+  what?: string;
   run: (machine: Machine, args: Value[]) => Value;
 }
 
@@ -47,6 +49,7 @@ const MODULES: ReadonlyMap<string, Catalog> = new Map<string, Catalog>([
           "entre",
           {
             takes: 2,
+            what: "el menor y el mayor",
             run: (machine, args) => {
               const [a, b] = args.map((value) => machine.number(value));
               if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b)) machine.fail("whole-number", "azar.entre recibe dos números enteros.");
@@ -58,6 +61,7 @@ const MODULES: ReadonlyMap<string, Catalog> = new Map<string, Catalog>([
           "elegir",
           {
             takes: 1,
+            what: "una lista",
             run: (machine, [list]) => {
               if (!Array.isArray(list)) return machine.expected("una lista", list!);
               if (list.length === 0) return machine.fail("empty", "La lista está vacía.");
@@ -74,12 +78,13 @@ export const isModule = (name: string) => MODULES.has(name);
 
 export function unknownModule(name: string): string {
   const names = [...MODULES.keys()];
-  const all = `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`;
-  return `No existe el módulo ${clip(name)}: los que hay son ${all}.${didYouMean(closest(name, names))}`;
+  return `No existe el módulo ${clip(name)}: los que hay son ${listed(names)}.${didYouMean(closest(name, names))}`;
 }
 
 export const notImported = (name: string) =>
   `El nombre ${name} no está definido: si es el módulo, falta IMPORTAR ${name} al principio.`;
+
+const has = (names: readonly string[]) => (names.length > 0 ? `: tiene ${listed(names)}` : "");
 
 /** A module that the program imported. */
 export class Module extends Native {
@@ -96,7 +101,7 @@ export class Module extends Native {
   make(machine: Machine, name: string, args: Value[], lines?: readonly number[]): Piece {
     const kind = this.pieces.find((one) => one === name);
     if (kind) return Piece.make(machine, kind, args, lines);
-    machine.fail("class-unknown", `${this.name} no tiene la clase ${clip(name)}.${didYouMean(closest(name, this.pieces))}`);
+    machine.fail("class-unknown", `${this.name} no tiene la clase ${clip(name)}${has(this.pieces)}.${didYouMean(closest(name, this.pieces))}`);
   }
 
   show(machine: Machine): string {
@@ -116,13 +121,13 @@ export class Module extends Native {
 
   call(machine: Machine, name: string, args: Value[]): Value {
     const found = this.functions.get(name) ?? this.lacks(machine, name);
-    if (args.length !== found.takes) machine.mismatch(name, found.takes, args.length);
+    if (args.length !== found.takes) machine.mismatch(name, found.takes, args.length, found.what);
     return found.run(machine, args);
   }
 
   private lacks(machine: Machine, name: string): never {
     if (this.pieces.some((one) => one === name)) machine.fail("member-form", `Falta NUEVO antes de ${this.name}.${name}.`);
     const names = [...this.functions.keys(), ...this.pieces];
-    machine.fail("member-unknown", `${this.name} no tiene ${clip(name)}.${didYouMean(closest(name, names))}`);
+    machine.fail("member-unknown", `${this.name} no tiene ${clip(name)}${has(names)}.${didYouMean(closest(name, names))}`);
   }
 }

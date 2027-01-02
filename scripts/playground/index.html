@@ -7,6 +7,9 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 20px; font: 16px/1.5 system-ui, sans-serif; color: #f5f7ff; background: #070b1a; }
+    :root { color-scheme: dark; }
+    body.locked { overflow: hidden; }
+    a { color: #4ce0ff; }
     header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
     h1 { font-size: 22px; margin: 0 auto 0 0; }
     h2 { font-size: 18px; margin: 0 0 8px; }
@@ -15,11 +18,16 @@
     pre { margin: 0; white-space: pre-wrap; }
     main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
     @media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
-    section { display: grid; gap: 12px; align-content: start; }
+    section { display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 801px) and (min-height: 480px) {
+      .side { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); margin: -3px; padding: 3px; overflow: auto; }
+      /* Always in sight, however long the program is. */
+      #actions { position: sticky; bottom: 0; padding: 12px 0; background: #070b1a; }
+    }
     .card { background: #131b3a; border: 1px solid #2e3a74; border-radius: 16px; padding: 16px; }
     .code, pre, textarea { font: 15px/24px ui-monospace, Consolas, monospace; }
     .code { display: flex; background: #1b2450; border: 1px solid #2e3a74; border-radius: 16px; overflow: hidden; }
-    .code:focus-within, #inputs:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #4ce0ff; outline-offset: 2px; }
+    .code:focus-within, #inputs:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible, #result:focus-visible, #window-error:focus-visible { outline: 2px solid #4ce0ff; outline-offset: 2px; }
     #numbers { min-width: 44px; padding: 12px 8px; text-align: right; color: #7f8dbd; background: #131b3a; user-select: none; }
     #numbers .wrong { color: #070b1a; background: #ff8fa3; margin: 0 -8px; padding: 0 8px; }
     textarea { width: 100%; color: inherit; background: none; border: 0; padding: 12px; resize: none; outline: 0; }
@@ -36,7 +44,25 @@
     #words { color: #4ce0ff; font-weight: 700; }
     .good { color: #4ade80; }
     .bad { color: #ff8fa3; }
-    #result:empty { display: none; }
+    #result:empty, #window-error:empty, #editor-error:empty, #warnings:empty { display: none; }
+    #home { display: grid; gap: 20px; max-width: 760px; }
+    #home > p { font-size: 18px; }
+    .entries { display: flex; flex-wrap: wrap; gap: 12px; }
+    .entries a { flex: 1 1 240px; padding: 16px 20px; border-radius: 16px; color: #f5f7ff; background: #6c4cf5; font-size: 18px; font-weight: 700; text-align: center; text-decoration: none; }
+    .entries a + a { background: #222c5e; box-shadow: inset 0 0 0 1px #4ce0ff; }
+    #list { display: grid; gap: 8px; }
+    #list details { padding: 0 16px; background: #131b3a; border: 1px solid #2e3a74; border-radius: 16px; }
+    #list summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
+    #list ul { margin: 0; padding: 0 0 12px; list-style: none; }
+    #list li a { display: block; padding: 10px 0; min-height: 44px; }
+    #list .begun { color: #aab6e0; font-size: 13px; }
+    #actions { display: grid; gap: 8px; }
+    #hint, #saved { color: #aab6e0; font-size: 13px; }
+    .problem { padding: 12px 16px; border-left: 4px solid #ff8fa3; border-radius: 8px; background: #3a1a30; }
+    .problem h3 { margin: 0 0 4px; color: #ff8fa3; }
+    #warnings { display: grid; gap: 8px; }
+    .warning { padding: 12px 16px; border-left: 4px solid #ffd84d; border-radius: 8px; background: #33300f; }
+    .warning h3 { margin: 0 0 4px; color: #ffd84d; }
     .said { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
     .said p { flex: 1 1 200px; overflow-wrap: anywhere; }
     .why { display: inline-flex; flex: none; gap: 6px; align-items: center; }
@@ -60,7 +86,6 @@
     .events code { font: 14px/20px ui-monospace, Consolas, monospace; color: #aab6e0; }
     .events .failed { background: #4a1f38; box-shadow: inset 4px 0 #ff8fa3; }
     .events .failed code { color: #f5f7ff; }
-    #preview[hidden] ~ #events { display: none; }
     .arrow, .times, .nobody, .hint { color: #aab6e0; }
     .nobody { font-style: italic; }
     .call { padding: 1px 8px; border-radius: 8px; background: #222c5e; }
@@ -68,9 +93,16 @@
     @media (prefers-reduced-motion: no-preference) { .call { transition: background-color .25s, color .25s; } }
     [hidden] { display: none !important; }
     #preview { display: grid; gap: 12px; }
-    #preview h2 { margin: 0; overflow-wrap: anywhere; }
-    #live { height: 440px; }
-    .window { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 100%; padding: 16px; overflow: auto; scrollbar-gutter: stable; border-radius: 12px; color: #0d1326; background: #f2f4fb; font-size: 18px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bar h2 { flex: 1 1 140px; margin: 0; overflow-wrap: anywhere; }
+    #stage { position: relative; height: 440px; }
+    #live { height: 100%; }
+    .halted .window { opacity: .4; filter: grayscale(1); }
+    #stopped { position: absolute; inset: auto 12px 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 12px; border-radius: 12px; background: #131b3a; box-shadow: 0 0 0 2px #ff8fa3; }
+    #again { background: #6c4cf5; font-weight: 700; }
+    #foot { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+    /* A finger scrolls up and down; to the sides it gets near the pieces or drags. */
+    .window { position: relative; touch-action: pan-y; color-scheme: light; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 100%; padding: 16px; overflow: auto; scrollbar-gutter: stable; border-radius: 12px; color: #0d1326; background: #f2f4fb; font-size: 18px; }
     .window:focus-visible { outline: 2px solid #4ce0ff; outline-offset: 2px; }
     .window.closed::before { content: "La ventana está cerrada."; }
     .piece { flex: none; max-width: 100%; touch-action: none; user-select: none; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -82,36 +114,51 @@
     .campo input { width: 100%; min-height: 48px; padding: 8px 12px; font: 18px/1.4 system-ui, sans-serif; color: #0d1326; background: #ffffff; border: 2px solid #7f8dbd; border-radius: 12px; }
     .campo input:focus-visible, .window button:focus-visible { outline: 3px solid #2456d6; outline-offset: 2px; }
     .lienzo { width: 100%; height: 240px; background: #ffffff; border-radius: 12px; box-shadow: 0 0 0 1px #7f8dbd; cursor: crosshair; }
-    #full { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; background: #070b1a; }
-    #full .bar { display: flex; gap: 12px; align-items: center; padding: 8px 12px; }
-    #full .bar button { flex: none; }
-    #full .bar h2 { flex: 1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #full-window { flex: 1; min-height: 0; }
-    #full-window .window { border-radius: 0; }
-    #full-window .window:focus-visible { outline-offset: -2px; }
-    #full-foot { flex: none; max-height: 55%; overflow: auto; }
-    #full-error:not(:empty), #full-events { padding: 12px; }
-    #full-events ol { height: auto; overflow: visible; }
+    #preview.full { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: 0; padding: 0; border: 0; border-radius: 0; background: #070b1a; }
+    .full .bar { flex-wrap: nowrap; padding: 8px 12px; }
+    .full .bar button { flex: none; }
+    .full .bar h2 { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .full #stage { flex: 1; min-height: 0; }
+    .full .window { border-radius: 0; }
+    .full .window:focus-visible { outline-offset: -2px; }
+    .full #foot { flex: none; max-height: 45%; padding: 0 12px; overflow: auto; }
+    .full #foot > :not([hidden]):not(:empty) { margin: 12px 0; }
+    @media (hover: none) { #hint { display: none; } }
   </style>
 </head>
 <body>
   <header>
     <h1>Editor de programas</h1>
-    <select id="picker" aria-label="Ejercicio"><option value="">Escribir libre</option></select>
+    <a id="to-home" href="#">Inicio</a>
+    <select id="picker" aria-label="Qué abrir"><option value="" hidden>Elegí uno</option><option value="libre">Escribir libre</option></select>
   </header>
-  <main>
-    <section>
+  <div id="home">
+    <p>Acá podés hacer ventanas con botones y textos, o programas que muestran resultados, y probarlos al momento. Lo que escribas queda guardado en este navegador.</p>
+    <div class="entries">
+      <a id="make-window" href="#">Hacer una ventana</a>
+      <a id="make-program" href="#libre">Escribir un programa</a>
+    </div>
+    <h2>Ejemplos y ejercicios</h2>
+    <div id="list"></div>
+  </div>
+  <main id="work" hidden>
+    <section id="writing">
       <div class="card"><p id="prompt"></p><p id="words"></p></div>
       <div class="code">
         <div id="numbers" aria-hidden="true"></div>
-        <textarea id="editor" aria-label="Tu programa" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <textarea id="editor" aria-label="Tu programa" aria-describedby="hint" placeholder="Escribí acá tu programa" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
       </div>
+      <div id="editor-error"></div>
       <div class="row" id="signs"></div>
-      <div class="row">
-        <button id="run" title="Ctrl + Enter">Probar</button>
-        <button id="see" title="La ventana, casi en toda la pantalla">Ver</button>
-        <button id="check">Corregir</button>
-        <button id="solution">Ver una solución</button>
+      <div id="actions">
+        <div class="row">
+          <button id="run" title="Ctrl + Enter">Probar</button>
+          <button id="check">Corregir</button>
+          <button id="solution">Ver una solución</button>
+          <button id="reset">Empezar de nuevo</button>
+        </div>
+        <p id="hint">Ctrl + Enter prueba. Tab agrega sangría: para salir del editor, Escape y después Tab.</p>
+        <p id="saved"></p>
       </div>
       <div id="when" hidden>
         <button id="ask-when">¿Qué es cuando?</button>
@@ -141,30 +188,29 @@ boton.addEventListener("click", saludar);</pre>
         </div>
       </div>
     </section>
-    <section>
+    <section class="side">
       <div class="card" id="preview" hidden>
-        <h2 id="live-title"></h2>
-        <div id="live"></div>
-        <div class="row"><button id="see-events">Ver eventos</button></div>
+        <div class="bar">
+          <button id="back" hidden>← Volver</button>
+          <h2 id="live-title"></h2>
+          <button id="see" title="La ventana, casi en toda la pantalla">Ver</button>
+          <button id="see-events">Ver eventos</button>
+        </div>
+        <div id="stage">
+          <div id="live"></div>
+          <div id="stopped" hidden><span>Se cortó. Probar la abre de nuevo.</span><button id="again">Probar</button></div>
+        </div>
+        <div id="foot">
+          <div class="problem" id="window-error" tabindex="-1" aria-live="polite"></div>
+          <div id="warnings" aria-live="polite"></div>
+          <div class="events" id="events" hidden></div>
+        </div>
       </div>
       <label id="data">Datos, uno por línea<textarea id="inputs" rows="5"></textarea></label>
       <pre id="expected"></pre>
-      <div class="card" id="result" aria-live="polite"></div>
-      <div class="card events" id="events" hidden></div>
+      <div class="card" id="result" tabindex="-1" aria-live="polite"></div>
     </section>
   </main>
-  <div id="full" role="dialog" aria-modal="true" aria-labelledby="full-title" hidden>
-    <div class="bar">
-      <button id="back">← Volver</button>
-      <h2 id="full-title"></h2>
-      <button id="full-see-events">Ver eventos</button>
-    </div>
-    <div id="full-window"></div>
-    <div id="full-foot">
-      <div id="full-error" role="alert"></div>
-      <div class="events" id="full-events" hidden></div>
-    </div>
-  </div>
   <script type="module" src="/client.js"></script>
 </body>
 </html>

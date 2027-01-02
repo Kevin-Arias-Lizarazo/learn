@@ -64,6 +64,11 @@ describe("examples of windows", () => {
     expect(attempt("50")).toBe("Más alto. Con confianza.");
     expect(attempt("52")).toBe("Más bajo. Te fuiste al techo.");
     expect(attempt("51")).toBe("¡Era el 51! Decí que fue talento.");
+    send({ type: "write", piece: "intento", value: "99" });
+    send({ type: "key", key: "a" });
+    expect(text("aviso")).toBe("¡Era el 51! Decí que fue talento.");
+    send({ type: "key", key: "enter" });
+    expect(text("aviso")).toBe("Más bajo. Te fuiste al techo.");
   });
 
   it("changes the light every three seconds", () => {

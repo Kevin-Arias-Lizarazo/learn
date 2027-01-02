@@ -4,8 +4,8 @@ import type { ErrorCode } from "./codes.js";
 import { clip, fold, Problem } from "./lexer.js";
 import { isModule, Module, notImported } from "./modules.js";
 import { CONSTANTS, type ClassDef, type Expr, type Func, type Link, type Program, type Stmt } from "./parser.js";
-import { Callable, describe, fromText, Instance, Json, Native, Store, storeNames, type Value } from "./values.js";
-import { PIECES, Screen, type Piece, type ProgramDevice } from "./window.js";
+import { Callable, describe, fromText, Instance, Json, Native, Store, storeNames, written, type Value } from "./values.js";
+import { colourNamed, isEvent, Piece, PIECES, Screen, type ProgramDevice } from "./window.js";
 
 const MAX_STEPS = 100_000;
 /** Parts of the lines done, elements copied and letters joined: keeps each step short. */
@@ -19,6 +19,8 @@ const MAX_LIST = 10_000;
 const MAX_LISTS_INSIDE = 50;
 /** Elements, and letters by eight, that a program that goes on can keep between events. */
 const MAX_KEPT = 2_000_000;
+/** Of the names that functions keep only for themselves. */
+const MAX_NOTES = 100;
 
 export const DEEP = "Demasiadas llamadas una adentro de otra: a la recursión le falta el caso que la corta.";
 
@@ -30,6 +32,8 @@ interface Scope {
   self?: Instance;
   /** Names of its USA, that are the ones of the program. */
   uses?: ReadonlySet<string>;
+  /** The FUNCION that is running, which only sees the variables of the program that it says. */
+  func?: Func;
   /** Where a function without a name was written. */
   outer?: Scope;
 }
@@ -61,6 +65,7 @@ export function failureOf(cause: unknown, line = 1): Failure {
 
 /** A name that is only different in capitals or accents. */
 const twin = (name: string, names: Iterable<string>) => [...names].find((other) => fold(other) === fold(name));
+const NUMBER = "un número";
 const MIND = "las mayúsculas y los acentos cuentan.";
 
 const count = (amount: number, one: string) => `${amount} ${one}${amount === 1 ? "" : "s"}`;
@@ -95,6 +100,12 @@ export class Machine {
   private readonly main: Scope = { vars: new Map() };
   private readonly modules: ReadonlyMap<string, Module>;
   readonly screen: Screen;
+  /** The functions that were registered for some event. */
+  readonly registered = new Set<Func>();
+  /** Where a registered function kept its own value under a name that exists outside, by both names. */
+  readonly ownNames = new Map<string, { name: string; line: number }>();
+  /** The Campo that a variable took its text from, to name it when the text is not what was expected. */
+  private readonly origins = new Map<string, { field: string; value: string }>();
   /** Work done since what is kept was measured. */
   private grown = 0;
 
@@ -196,7 +207,11 @@ export class Machine {
     throw new Problem(line, code, message);
   }
 
-  expected(wanted: string, value: Value): never {
+  expected(wanted: string, value: Value, field = this.fieldWith(value)): never {
+    if (wanted === NUMBER && typeof value === "string" && field) {
+      const had = value === "" ? "no había nada escrito" : `estaba escrito "${clip(value)}"`;
+      this.fail("written-not-number", `Acá hace falta un número, y en ${clip(field)} ${had}.`);
+    }
     this.fail("wrong-type", `Acá hace falta ${wanted} y llegó ${describe(value)}.`);
   }
 
@@ -236,8 +251,35 @@ export class Machine {
     if (this.depth > MAX_DEPTH) this.fail("too-deep", DEEP);
   }
 
-  number(value: Value): number {
-    return typeof value === "number" ? value : this.expected("un número", value);
+  /** `expr` is where it comes from, to say it when it is not a number. */
+  number(value: Value, expr?: Expr, scope?: Scope): number {
+    if (typeof value === "number") return value;
+    return this.expected(NUMBER, value, (expr && scope && this.fieldOf(expr, value, scope)) ?? undefined);
+  }
+
+  /** The only Campo of the window that has this text now. */
+  private fieldWith(value: Value): string | undefined {
+    const same = (this.screen.seen?.pieces ?? []).filter(({ kind, written: { value: own } }) => kind === "Campo" && own === value);
+    return same.length === 1 ? (same[0]!.name ?? undefined) : undefined;
+  }
+
+  /** The Campo that a text was written in, when an expression says it. */
+  private fieldOf(expr: Expr, value: Value, scope: Scope): string | undefined {
+    if (typeof value !== "string" || !this.hasScreen) return undefined;
+    if (expr.kind === "name") {
+      const origin = this.origins.get(expr.name);
+      return origin?.value === value ? origin.field : undefined;
+    }
+    const isValue = expr.kind === "path" && expr.base.kind === "name" && expr.links.length === 1 && expr.links[0]!.kind === "field" && expr.links[0]!.name === "valor";
+    if (!isValue) return undefined;
+    const owner = this.find((expr.base as { name: string }).name, scope);
+    // An event also says the piece that it happened to.
+    const name = owner instanceof Json ? owner.data.get("pieza") : owner instanceof Piece ? owner.name : undefined;
+    return typeof name === "string" ? name : undefined;
+  }
+
+  private get hasScreen(): boolean {
+    return this.modules.has("pantalla");
   }
 
   truth(value: Value): boolean {
@@ -252,7 +294,7 @@ export class Machine {
   place(position: Value, last: number, name: string, size = last): number {
     const value = this.number(position);
     if (Number.isInteger(value) && value >= 1 && value <= last) return value - 1;
-    this.fail("position-out", `La posición ${show(value)} está fuera de rango: ${clip(name)} tiene ${count(size, "elemento")}.`);
+    this.fail("position-out", `La posición ${written(value)} está fuera de rango: ${clip(name)} tiene ${count(size, "elemento")}.`);
   }
 
   private text(value: string): string {
@@ -274,8 +316,20 @@ export class Machine {
     this.output.push(text);
   }
 
+  /** A value that becomes part of a text: in a program with a window, a piece or an object is not one. */
+  asText(value: Value, expr?: Expr): string {
+    if (!this.hasScreen) return this.show(value);
+    if (value instanceof Piece || value instanceof Instance) this.notText(expr && ownName(expr), value);
+    return this.show(value, true);
+  }
+
+  private notText(name: string | undefined, value: Piece | Instance): never {
+    const what = value instanceof Piece ? (value.kind === "Texto" ? "una pieza Texto" : value.called) : `un objeto ${clip(value.def.name)}`;
+    this.fail("object-as-text", `${name ? `${clip(name)} es` : "Eso es"} ${what}, no un texto.`);
+  }
+
   /** A value as ESCRIBIR shows it. */
-  show(value: Value): string {
+  show(value: Value, isPart = false): string {
     if (!Array.isArray(value) && !(value instanceof Json)) return this.showOne(value);
     let text = "";
     const add = (piece: string) => {
@@ -285,6 +339,10 @@ export class Machine {
     /** Inside a JSON everything is written as JSON. */
     const walk = (item: Value, inside: number, inJson: boolean) => {
       const isJson = item instanceof Json;
+      if (isPart && (item instanceof Piece || item instanceof Instance)) {
+        const what = item instanceof Piece ? item.called : `un objeto ${clip(item.def.name)}`;
+        this.fail("object-as-text", `Adentro de la lista hay ${what}, no un texto.`);
+      }
       if (!isJson && !Array.isArray(item)) return add(inJson ? this.jsonOne(item) : this.showOne(item));
       if (inside > MAX_LISTS_INSIDE) {
         this.fail(
@@ -326,7 +384,7 @@ export class Machine {
     if (value instanceof Store) this.fail("value-not-shown", `No se puede mostrar ${storeNames([value.kind])} de una vez.`);
     if (value instanceof Instance) return `un objeto ${value.def.name}`;
     if (typeof value === "number") this.spend(isLong(value) ? 12 : 2);
-    return show(value);
+    return written(value);
   }
 
   // -------------------------------------------------------------------------
@@ -356,13 +414,14 @@ export class Machine {
         if (isOwnParam(statement, scope)) {
           this.fail("parameter-hides", `${clip(nameOf(statement.value))} es a la vez el dato que llega y el del objeto: ponele otro nombre al que llega.`);
         }
-        this.assign(statement.target, this.value(statement.value, scope), scope);
+        this.assign(statement.target, this.value(statement.value, scope), scope, statement.value);
         return undefined;
       case "print": {
         let text = "";
         for (const arg of statement.args) {
           this.printing = statement.line;
-          text = this.text(text + this.show(this.value(arg, scope)));
+          const value = this.value(arg, scope);
+          text = this.text(text + (statement.args.length > 1 ? this.asText(value, arg) : this.show(value)));
         }
         this.print(text);
         return undefined;
@@ -396,7 +455,7 @@ export class Machine {
         if (by === 0) this.fail("step-zero", "El PASO de un PARA no puede ser 0.");
         for (let value = from; by > 0 ? value <= to : value >= to; value += by) {
           this.step();
-          this.keep(statement.name, value, scope);
+          this.keep(statement.name, value, scope, true);
           const returned = this.block(statement.body, scope);
           if (returned !== undefined) return returned;
           this.line = statement.line;
@@ -408,10 +467,12 @@ export class Machine {
       case "call":
         this.evaluate(statement.call, scope);
         return undefined;
-      case "formula":
-        (this.home(statement.name, scope).formulas ??= new Map()).set(statement.name, statement.value);
-        this.name(statement.name, scope);
+      case "formula": {
+        const home = this.home(statement.name, scope);
+        (home.formulas ??= new Map()).set(statement.name, statement.value);
+        this.replace(statement.name, home.vars.get(statement.name), this.name(statement.name, scope));
         return undefined;
+      }
       case "table":
         this.tables.set(statement.name, {
           columns: statement.columns,
@@ -439,8 +500,15 @@ export class Machine {
     }
   }
 
-  private assign(target: Expr, value: Value, scope: Scope): void {
-    if (target.kind === "name") return this.keep(target.name, value, scope);
+  /** `given` is where the value comes from. */
+  private assign(target: Expr, value: Value, scope: Scope, given?: Expr): void {
+    if (target.kind === "name") {
+      const field = given && this.fieldOf(given, value, scope);
+      this.keep(target.name, value, scope);
+      if (field) this.origins.set(target.name, { field, value: value as string });
+      else this.origins.delete(target.name);
+      return;
+    }
     if (target.kind !== "path") return;
     const last = target.links.at(-1)!;
     const holder: Expr = target.links.length > 1 ? { ...target, links: target.links.slice(0, -1) } : target.base;
@@ -449,9 +517,16 @@ export class Machine {
       if (!Array.isArray(owner)) this.expected("una lista", owner);
       owner[this.place(this.value(last.at, scope), owner.length, nameOf(holder))] = value;
     } else if (owner instanceof Json) owner.data.set(last.name, this.portable(last.name, value));
-    else if (owner instanceof Native) owner.set(this, last.name, value);
-    else {
-      this.field(owner, last.name, scope).data.set(last.name, value);
+    else if (owner instanceof Native) {
+      // What is shown is a text, and only here it is known where it comes from.
+      const isObject = value instanceof Piece || value instanceof Instance;
+      if (isObject && (last.name === "texto" || last.name === "valor")) this.asText(value, given);
+      owner.set(this, last.name, value);
+    } else {
+      this.sameName(holder, owner);
+      const { data } = this.field(owner, last.name, scope);
+      this.replace(last.name, data.get(last.name), value);
+      data.set(last.name, value);
       if (value instanceof Native) value.savedAs(last.name);
     }
   }
@@ -476,14 +551,38 @@ export class Machine {
     return scope.uses?.has(name) ? this.main : scope;
   }
 
+  /** Stops before a piece that is being seen loses the name that it is used with. */
+  private replace(name: string, before: Value | undefined, value: Value): void {
+    if (!(before instanceof Piece) || value instanceof Piece) return;
+    this.spend(this.screen.opened);
+    if (!this.screen.has(before)) return;
+    const [what, it] = before.kind === "Ventana" ? ["la Ventana que está abierta", "la"] : [`${before.called} de la ventana`, "lo"];
+    this.fail("piece-replaced", `${clip(name)} es ${what}: esto ${it} reemplazaba por ${describe(value)}.`);
+  }
+
+  /** Remembers that a registered function keeps something for itself that looks like the one of outside. */
+  private note(name: string, { func, uses }: Scope): void {
+    if (!func || !this.registered.has(func) || uses?.has(name) || func.params.includes(name)) return;
+    const key = `${func.name} ${name}`;
+    if (!this.isOutside(name) || this.ownNames.has(key) || this.ownNames.size === MAX_NOTES) return;
+    this.ownNames.set(key, { name, line: this.line });
+  }
+
+  /** Whether it is a variable of the program that has a value. */
+  private isOutside(name: string): boolean {
+    return this.main.vars.has(name) || Boolean(this.main.formulas?.has(name));
+  }
+
   /** Keeps a value under a name: a field of the object, if it has one like that, or a variable. */
-  private keep(name: string, value: Value, from: Scope): void {
+  private keep(name: string, value: Value, from: Scope, isCounter = false): void {
     const scope = this.home(name, from);
     if (scope.formulas?.has(name)) {
       this.fail("value-from-always", `El valor de ${clip(name)} sale solo de su SIEMPRE: no se puede cambiar.`);
     }
-    if (!scope.vars.has(name) && scope.self?.data.has(name)) scope.self.data.set(name, value);
-    else scope.vars.set(name, value);
+    const { data } = scope.vars.has(name) || !scope.self?.data.has(name) ? { data: scope.vars } : scope.self;
+    this.replace(name, data.get(name), value);
+    if (!isCounter) this.note(name, scope);
+    data.set(name, value);
     if (value instanceof Native) value.savedAs(name);
   }
 
@@ -516,7 +615,7 @@ export class Machine {
       case "not":
         return !this.truth(this.value(expr.of, scope));
       case "minus":
-        return -this.number(this.value(expr.of, scope));
+        return -this.number(this.value(expr.of, scope), expr.of, scope);
       case "chain":
         return this.chain(expr, scope);
       case "call":
@@ -561,17 +660,21 @@ export class Machine {
 
   private chain({ first, rest }: Extract<Expr, { kind: "chain" }>, scope: Scope): Value {
     let left = this.value(first, scope);
+    /** Where what is on the left comes from, while it is only the first part. */
+    let from: Expr | undefined = first;
     for (const { op, right } of rest) {
       this.spend(1);
       if (op === "O" || op === "Y") {
         // The second part is not looked at when the first one decides.
         if (this.truth(left) === (op === "Y")) left = this.truth(this.value(right, scope));
-      } else left = this.operate(op, left, this.value(right, scope));
+      } else left = this.operate(op, left, this.value(right, scope), scope, from, right);
+      from = undefined;
     }
     return left;
   }
 
-  private operate(op: string, left: Value, right: Value): Value {
+  private operate(op: string, left: Value, right: Value, scope: Scope, from: Expr | undefined, to: Expr): Value {
+    const numbers = () => [this.number(left, from, scope), this.number(right, to, scope)] as const;
     switch (op) {
       case "==":
       case "!=":
@@ -579,12 +682,14 @@ export class Machine {
       case ">":
       case "<=":
       case ">=":
-        return this.compare(op, left, right);
-      case "+":
-        if (typeof left === "string" || typeof right === "string") return this.text(this.show(left) + this.show(right));
-        return this.finite(this.number(left) + this.number(right));
+        return this.compare(op, left, right, numbers);
+      case "+": {
+        if (typeof left === "string" || typeof right === "string") return this.text(this.asText(left, from) + this.asText(right, to));
+        const [a, b] = numbers();
+        return this.finite(a + b);
+      }
     }
-    const [a, b] = [this.number(left), this.number(right)];
+    const [a, b] = numbers();
     if (op === "-") return this.finite(a - b);
     if (op === "*") return this.finite(a * b);
     if (b === 0) this.fail("divide-by-zero", "No se puede dividir por cero.");
@@ -594,13 +699,13 @@ export class Machine {
     return this.finite(op === "DIV" ? Math.trunc(a / b) : a / b);
   }
 
-  private compare(op: string, left: Value, right: Value): boolean {
+  private compare(op: string, left: Value, right: Value, numbers: () => readonly [number, number]): boolean {
     this.comparisons += 1;
     if (op === "==") return this.same(left, right);
     if (op === "!=") return !this.same(left, right);
     if (typeof left === "string") this.spend(left.length >> 5);
     const texts = typeof left === "string" && typeof right === "string";
-    const [a, b] = texts ? [left, right] : [this.number(left), this.number(right)];
+    const [a, b] = texts ? [left, right] : numbers();
     return op === "<" ? a < b : op === ">" ? a > b : op === "<=" ? a <= b : a >= b;
   }
 
@@ -659,7 +764,7 @@ export class Machine {
       if (value instanceof Native) {
         if (link.kind === "field") value = value.get(this, name);
         else {
-          this.calledTooSoon(link);
+          this.checkListener(link, scope);
           value = value.call(this, name, this.values(link.args, scope));
         }
         continue;
@@ -670,6 +775,7 @@ export class Machine {
         if (value === undefined) this.lacks(json, owner, name);
         continue;
       }
+      if (value instanceof Callable && link === links[0]) this.sameName(base, value);
       if (link.kind === "field") {
         value =
           this.field(value, link.name, scope).data.get(link.name) ??
@@ -688,10 +794,28 @@ export class Machine {
     this.fail("json-lacks", `${clip(owner)} no trae ${clip(name)}: ${names ? `trae ${names}` : "está vacío"}.`);
   }
 
-  /** `boton.cuando("tocar", saludar())` calls the function instead of registering it. */
-  private calledTooSoon({ name, args }: Extract<Link, { kind: "action" }>): void {
-    const given = args[1];
-    if ((name !== "cuando" && name !== "olvidar") || given?.kind !== "call" || given.args.length > 0) return;
+  /** A name that is both a piece and a function is the wrong one of them here. */
+  private sameName(expr: Expr, value: Value): void {
+    if (expr.kind !== "name" || !this.program.functions.has(expr.name)) return;
+    const piece = this.main.vars.get(expr.name);
+    if (!(piece instanceof Piece) || (value !== piece && !(value instanceof Callable && value.func))) return;
+    const came = value === piece ? (piece.kind === "Ventana" ? "la Ventana" : `el ${piece.kind}`) : "la función";
+    this.fail("name-repeated", `${clip(expr.name)} es a la vez ${piece.called} y una función: con un solo nombre, acá llegó ${came}.`);
+  }
+
+  /** Looks at how a function is registered before its data is worked out. */
+  private checkListener({ name, args }: Extract<Link, { kind: "action" }>, scope: Scope): void {
+    if (name !== "cuando" && name !== "olvidar") return;
+    const [event, given] = args;
+    if (event?.kind === "name" && isEvent(event.name) && this.find(event.name, scope) === undefined) {
+      this.fail("name-is-text", `${event.name} es el nombre de un evento, y acá está escrito como una variable: los eventos son textos.`);
+    }
+    if (given?.kind === "name") {
+      const value = this.find(given.name, scope);
+      if (value instanceof Piece) this.sameName(given, value);
+    }
+    // `boton.cuando("tocar", saludar())` calls the function instead of registering it.
+    if (given?.kind !== "call" || given.args.length > 0) return;
     if (this.program.functions.get(given.name)?.params.length !== 1) return;
     const called = clip(given.name);
     this.fail("listener-called", `${called}() llama a la función en este momento: en ${name} va su nombre solo, ${called}.`);
@@ -715,8 +839,20 @@ export class Machine {
     this.fail("member-unknown", `${clip(owner)} ${lacks} ${clip(name)}${other ? `, pero sí ${clip(other)}: ${MIND}` : "."}`);
   }
 
+  /** Stops at a name that is there, but that this function did not say it uses. */
+  private undeclared(name: string, scope: Scope): void {
+    let last = scope;
+    while (last.outer) last = last.outer;
+    if (!last.func || !this.isOutside(name)) return;
+    this.fail("name-outside", `${clip(name)} está afuera de esta función, y la función no dice que lo usa.`);
+  }
+
   /** Why a name means nothing here. */
   private unknownName(name: string, scope: Scope): never {
+    this.undeclared(name, scope);
+    if (this.hasScreen && colourNamed(name)) {
+      this.fail("name-is-text", `${name} es el nombre de un color, y acá está escrito como una variable: los colores son textos.`);
+    }
     const names = [...(scope.self?.data.keys() ?? []), ...this.objects.keys(), ...this.program.functions.keys()];
     for (let at: Scope | undefined = scope; at; at = at.outer) names.push(...at.vars.keys(), ...(at.formulas?.keys() ?? []));
     const other = twin(name, names);
@@ -770,6 +906,7 @@ export class Machine {
     const func = this.program.functions.get(name);
     if (func) return this.invoke(func, values);
     const builtin = BUILTINS.get(folded);
+    if (!builtin) this.undeclared(name, scope);
     if (!builtin) this.unknownCall("función", name, this.program.functions.keys());
     const { min, max = min, run } = builtin;
     if (values.length < min || values.length > max) this.mismatch(folded, min, values.length);
@@ -793,7 +930,7 @@ export class Machine {
     this.match(func.name, func.params, args);
     return this.inside(() => {
       const vars = new Map(func.params.map((name, index) => [name, args[index]!]));
-      return this.block(func.body, { vars, self, uses: func.uses });
+      return this.block(func.body, { vars, self, uses: func.uses, func: self ? undefined : func });
     });
   }
 
@@ -813,8 +950,9 @@ export class Machine {
     if (params.length !== args.length) this.mismatch(name, params.length, args.length);
   }
 
-  mismatch(name: string, takes: number, given: number): never {
-    this.fail("data-count", `La cantidad de datos no coincide: ${clip(name)} recibe ${takes} y le pasaste ${given}.`);
+  /** `what` says which ones it takes. */
+  mismatch(name: string, takes: number, given: number, what = ""): never {
+    this.fail("data-count", `La cantidad de datos no coincide: ${clip(name)} recibe ${takes}${what && ` (${what})`} y le pasaste ${given}.`);
   }
 
   // -------------------------------------------------------------------------
@@ -881,9 +1019,8 @@ function nameOf(expr: Expr): string {
   return last.kind === "index" ? "la lista" : last.name;
 }
 
-/** Decimals without the noise of the binary ones: 0.1 + 0.2 is 0.3. */
-function show(value: number | string | boolean | null): string {
-  if (typeof value === "number") return String(Number.isInteger(value) ? value : Number(value.toPrecision(15)));
-  if (typeof value === "boolean") return value ? "verdadero" : "falso";
-  return value ?? "NADA";
+/** The name of what an expression is, when it has one. */
+function ownName(expr: Expr): string | undefined {
+  const last = expr.kind === "path" ? expr.links.at(-1)! : expr;
+  return last.kind === "name" || last.kind === "field" ? last.name : undefined;
 }

@@ -1,7 +1,8 @@
-import { Problem, readRows } from "./lexer.js";
+import { clip, Problem, readRows } from "./lexer.js";
+import type { WarningCode } from "./codes.js";
 import { failureOf, Machine, MAX_MS, type Failure, type Limit } from "./machine.js";
 import { isImport, opensWindow, parse } from "./parser.js";
-import { keyName, typed, whole, type Piece, type ProgramDevice, type WindowView } from "./window.js";
+import { keyName, typed, whole, type Piece, type ProgramDevice, type Trace, type WindowView } from "./window.js";
 
 /**
  * A program that opens a window: it starts, shows it and answers one event at
@@ -33,6 +34,13 @@ export interface WindowState {
   error?: Failure;
 }
 
+/** Something that did not stop the program and is likely not what its author wanted. */
+export interface Warning {
+  line: number;
+  code: WarningCode;
+  message: string;
+}
+
 /** A function that waits for an event of a piece; without a name, null. */
 export interface RegisteredCall {
   piece: string;
@@ -56,6 +64,10 @@ export interface ProgramSession extends Readonly<WindowState> {
   readonly output: string[];
   /** What is registered in the window that is seen. */
   readonly listeners: RegisteredCall[];
+  /** What is registered in pieces that are in no window, where nothing can happen; `piece` is the name of their variable. */
+  readonly unplaced: RegisteredCall[];
+  /** Each one once, and only while it is true. */
+  readonly warnings: Warning[];
   /** What happened in the last `send` that the program could answer. */
   readonly happened: Happened[];
   send(event: WindowEvent): WindowState;
@@ -64,6 +76,26 @@ export interface ProgramSession extends Readonly<WindowState> {
 
 const MAX_WAITING = 50;
 const MAX_OUTPUT = 500;
+
+function warningsOf({ ownNames }: Machine, unplaced: readonly Trace[]): Warning[] {
+  const all: Warning[] = [];
+  const add = (line: number, code: WarningCode, message: string) => {
+    if (!all.some((one) => one.line === line && one.message === message)) all.push({ line, code, message });
+  };
+  for (const { kind, name, line, wasPlaced, heard } of unplaced) {
+    // The one that was taken out is where its author wants.
+    if (wasPlaced) continue;
+    add(line, "piece-outside", `${name === null ? `Este ${kind}` : clip(name)} no está en ninguna ventana: se creó, pero no se ve.`);
+    for (const { call, line: at } of heard) {
+      const [who, where] = [call === null ? "Una función" : clip(call), name === null ? `un ${kind}` : clip(name)];
+      add(at, "listener-outside", `${who} quedó registrada en ${where}, que no está en ninguna ventana: nadie la va a llamar.`);
+    }
+  }
+  for (const { name, line } of ownNames.values()) {
+    add(line, "name-inside", `${clip(name)} de esta función es otro: el de afuera no cambió.`);
+  }
+  return all.sort((a, b) => a.line - b.line);
+}
 
 /** Whether a program has to be opened instead of run; false when its text cannot even be read. */
 export function hasWindow(lines: readonly string[]): boolean {
@@ -88,6 +120,8 @@ export function openProgram(lines: readonly string[], device: ProgramDevice, sha
   let isClosed = false;
   let waiting: WindowEvent[] = [];
   let happened: Happened[] = [];
+  /** Looked at after everything went well: a program that was cut had no time to add its pieces. */
+  let unplaced: Trace[] = [];
 
   const limit = () => shared ?? { now: Date.now, deadline: Date.now() + MAX_MS };
   /** A view is only given when everything went well: after a failure the last good one stays. */
@@ -96,6 +130,7 @@ export function openProgram(lines: readonly string[], device: ProgramDevice, sha
     try {
       work();
       view = machine!.screen.view();
+      unplaced = machine!.screen.unplaced();
     } catch (cause) {
       error = failureOf(cause, machine?.line);
     }
@@ -172,6 +207,12 @@ export function openProgram(lines: readonly string[], device: ProgramDevice, sha
           all.map(({ call }) => ({ piece: piece.id, event, call: call.func?.name ?? null }))
         )
       );
+    },
+    get unplaced() {
+      return unplaced.flatMap(({ name, heard }) => heard.map(({ event, call }) => ({ piece: name ?? "", event, call })));
+    },
+    get warnings() {
+      return machine?.screen.wasOpened ? warningsOf(machine, unplaced) : [];
     },
     get happened() {
       return happened.map((one) => ({ ...one, data: { ...one.data }, calls: [...one.calls] }));
