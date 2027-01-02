@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { openProgram, programLines, RunRequest, type ProgramSession, type WindowEvent, type WindowView } from "@learn/shared";
 import { codeRoute } from "./projects.js";
 
@@ -12,7 +12,7 @@ import { codeRoute } from "./projects.js";
  *
  * To the window: `{ seen, view?, error? }`, one line at a time; `seen` is the
  * number of the last event that the view already knows.
- * From the window: `ready`, `drawn` (it asks for the next line), `closed` and
+ * From the window: `ready`, `drawn` (it asks for the next line), `closed` (`silent` when nothing answered) and
  * the events, numbered with `n`. Those that change a size bring the `area` of
  * the window and the `places` of its pieces.
  */
@@ -55,6 +55,8 @@ const MAX_WAITING = 50;
 /** Seconds without a word from the window; it says something each second. */
 const MAX_SILENCE = 15;
 const MAX_LINE = 1_000_000;
+/** A NUL cuts a text in Windows, and half a character is not one. */
+const UNSEEN = /[\0\p{Surrogate}]/gu;
 const EVENTS = new Set(["touch", "near", "drag", "write", "key", "second", "resize"]);
 
 export function createNativeWindow({ script, args = [], platform = process.platform, start }: Options): NativeWindow {
@@ -155,8 +157,10 @@ class OpenWindow {
     if (!said) return;
     this.silence = 0;
     this.measure(said);
-    if (said.type === "closed") this.close();
-    else if (said.type === "ready" && !this.session) this.begin();
+    if (said.type === "closed") {
+      if (said.silent) this.fail("La ventana se cerró porque no tuvo respuesta.");
+      else this.close();
+    } else if (said.type === "ready" && !this.session) this.begin();
     else if (said.type === "drawn") {
       this.isDrawing = false;
       this.isSeen = true;
@@ -164,7 +168,7 @@ class OpenWindow {
       if (this.isLate) this.tell();
     } else if (this.session && EVENTS.has(said.type)) {
       if (typeof said.n === "number") this.arrived = said.n;
-      if (this.waiting.length < MAX_WAITING) this.waiting.push({ event: said as unknown as WindowEvent, n: this.arrived });
+      this.wait(said as unknown as WindowEvent);
       if (!this.isWorking) this.work();
     }
   }
@@ -178,6 +182,15 @@ class OpenWindow {
     });
     if (this.session.view.open) this.tell();
     else this.close();
+  }
+
+  /** What is written is never lost: when there are too many, the last one of a field takes the place of the one before. */
+  private wait(event: WindowEvent): void {
+    if (this.waiting.length >= MAX_WAITING) {
+      if (event.type !== "write") return;
+      this.waiting = this.waiting.filter(({ event: old }) => old.type !== "write" || old.piece !== event.piece);
+    }
+    this.waiting.push({ event, n: this.arrived });
   }
 
   /** One event each time, so the rest of the server is not left waiting for all of them. */
@@ -198,7 +211,10 @@ class OpenWindow {
     this.isLate = this.isDrawing;
     if (this.isDrawing) return;
     const { view, error } = this.session!;
-    const shown = JSON.stringify({ view: compact(view), ...(error && { error: `Línea ${error.line}: ${error.message}` }) });
+    const shown = JSON.stringify(
+      { view: compact(view), ...(error && { error: `Línea ${error.line}: ${error.message}` }) },
+      (_key, value) => (typeof value === "string" ? value.replace(UNSEEN, "\ufffd") : value)
+    );
     this.isDrawing = true;
     this.host.write(`${JSON.stringify({ seen: this.seen, ...(shown !== this.sent && JSON.parse(shown)) })}\n`);
     this.sent = shown;
@@ -221,6 +237,8 @@ class OpenWindow {
 interface Said {
   type: string;
   n?: unknown;
+  /** That the window closed because nothing answered. */
+  silent?: unknown;
   area?: unknown;
   places?: unknown;
 }
@@ -292,8 +310,11 @@ function isOwn({ headers, socket }: FastifyRequest): boolean {
 export function addNativeWindowRoutes(app: FastifyInstance, native: NativeWindow): void {
   const route = {
     ...codeRoute,
-    onRequest: async (req: FastifyRequest, reply: { code(status: number): { send(body: object): unknown } }) => {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      // What a program shows is for its page: nothing of it is kept where another one could read it.
+      reply.removeHeader("Access-Control-Allow-Origin").headers({ "Cache-Control": "no-store", Vary: "Origin" });
       if (!isOwn(req)) return reply.code(403).send({ error: "only from this computer" });
+      if (req.headers.origin) reply.header("Access-Control-Allow-Origin", req.headers.origin);
     }
   };
   app.get("/studio/window", route, async () => native.status());
