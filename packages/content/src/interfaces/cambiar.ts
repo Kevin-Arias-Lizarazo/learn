@@ -157,7 +157,7 @@ export const cambiarLoQueSeVe: Topic = {
               "ventana.abrir()"
             ],
             hint: "¿Por qué falla recién con el toque?",
-            fails: "name-unknown"
+            fails: "name-outside"
           },
           teaches: ["usa"]
         },
@@ -184,7 +184,7 @@ export const cambiarLoQueSeVe: Topic = {
         {
           kind: "mc",
           id: "int-cambiar-2-e1",
-          prompt: 'Un programa hace vidas <- 3 afuera de sus funciones. Al tocar un botón sale "El nombre vidas no está definido". ¿Qué falta?',
+          prompt: 'Un programa hace vidas <- 3 afuera de sus funciones. Al tocar un botón sale "vidas está afuera de esta función, y la función no dice que lo usa". ¿Qué falta?',
           options: [
             "Guardar vidas en un texto de la ventana",
             "Nombrar vidas en el USA de la función",

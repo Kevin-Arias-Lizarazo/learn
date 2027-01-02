@@ -12,6 +12,33 @@ const device = { now: () => new Date(0), random: () => 0, size: () => ({ width: 
 const open = (lines: string) =>
   openProgram(`IMPORTAR pantalla\nIMPORTAR numeros\nv <- NUEVO pantalla.Ventana("V")\nc <- NUEVO pantalla.Campo("Tu edad")\nv.agregar(c)\nv.abrir()\n${lines}`.split("\n"), device);
 
+describe("a JSON from a map", () => {
+  const MAP = 'm <- MAPA()\nPONER(m, "saludo", "Hola mundo")\nPONER(m, "notas", [7, [8]])\n';
+
+  it("brings what the map has, in order and without reading what texts say", () => {
+    expect(main(`${MAP}PONER(m, "edad", "80")\nESCRIBIR m.obtener_json()`)).toEqual(['{ "saludo": "Hola mundo", "notas": [7, [8]], "edad": "80" }']);
+    expect(main("m <- MAPA()\nESCRIBIR m.obtener_json()")).toEqual(["{}"]);
+  });
+
+  it("is another thing: changing one does not change the other", () => {
+    expect(
+      main(`${MAP}d <- m.obtener_json()\nPONER(m, "saludo", "Chau")\nl <- OBTENER(m, "notas")\nl[1] <- 0\nd.nuevo <- 1\nESCRIBIR d\nESCRIBIR TIENE(m, "nuevo")`)
+    ).toEqual(['{ "saludo": "Hola mundo", "notas": [7, [8]], "nuevo": 1 }', "falso"]);
+  });
+
+  it("takes neither functions, nor objects, nor names that are not texts", () => {
+    const withFunction = (lines: string) => run(`FUNCION f()\nRETORNAR 1\nFIN FUNCION\nINICIO\nm <- MAPA()\n${lines}\nd <- m.obtener_json()\nFIN`);
+    expect(withFunction('PONER(m, "hacer", f)')).toEqual({ code: "json-not-data", line: 7, message: 'En un JSON van datos, y "hacer" tiene una función.' });
+    expect(withFunction('PONER(m, "otro", MAPA())')).toMatchObject({ code: "json-not-data", message: 'En un JSON van datos, y "otro" tiene un mapa.' });
+    expect(withFunction("PONER(m, 7, 1)")).toMatchObject({ code: "json-name", message: "En un JSON los nombres son textos, y este mapa tiene de nombre el número 7." });
+  });
+
+  it("tells when it is asked in another way", () => {
+    expect(main("m <- MAPA()\nd <- m.getJSON()")).toEqual({ code: "member-unknown", line: 3, message: "El mapa no sabe getJSON." });
+    expect(main("m <- MAPA()\nd <- m.obtener_json(1)")).toMatchObject({ code: "data-count" });
+  });
+});
+
 describe("the module json", () => {
   const DATA = 'd <- { "nombre": "Ana", "edad": 7, "nada": NADA }\n';
 

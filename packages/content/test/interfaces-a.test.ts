@@ -180,7 +180,7 @@ describe("interfaces, topics 1 to 4: programs of the cards", () => {
     },
     "int-cambiar-2: Se abre bien, y después...": {
       touch: ["cebar"],
-      says: "El nombre mates no está definido: guardá un valor antes de usarlo."
+      says: "mates está afuera de esta función, y la función no dice que lo usa."
     },
     "int-evento-2: Quiero lo que dice el botón": { touch: ["gato"], says: "evento no trae texto: trae pieza, x, y." }
   };

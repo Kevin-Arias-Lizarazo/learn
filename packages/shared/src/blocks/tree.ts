@@ -1,7 +1,7 @@
 import { FOREIGN_STARTS } from "../pseudocode/foreign.js";
-import { fold, Problem, readRows, type Row, type Token } from "../pseudocode/lexer.js";
+import { fold, INSTRUCTIONS, Problem, readRows, type Row, type Token } from "../pseudocode/lexer.js";
 import { isLogic, parseLogic } from "../pseudocode/logic.js";
-import { INSTRUCTIONS, isImport, opensWindow, parse } from "../pseudocode/parser.js";
+import { isImport, opensWindow, parse } from "../pseudocode/parser.js";
 import { PIECES } from "../pseudocode/window.js";
 import { dataOf, LineReader, slotsOf, type Grow, type Names, type Part, type Scope, type Slot } from "./read.js";
 import { MODULES, type Family } from "./words.js";

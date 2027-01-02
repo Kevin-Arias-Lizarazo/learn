@@ -109,7 +109,7 @@ describe("a program with a window", () => {
     expect(await attempt(noUses)).toMatchObject({
       correct: false,
       solution,
-      failure: { line: 9, message: expect.stringMatching(/quedan no está definido/), event }
+      failure: { line: 9, message: expect.stringMatching(/quedan está afuera de esta función/), event }
     });
     expect((await attempt(once)).failure).toEqual({
       scene: 2,

@@ -578,6 +578,30 @@ export class Machine {
     return value;
   }
 
+  /** What a map has now, as a JSON of its own: changing one later does not change the other. */
+  private jsonOf({ entries }: Store): Json {
+    this.spend(entries.size);
+    const copies = new Map<Value, Value[]>();
+    const copy = (value: Value): Value => {
+      if (!Array.isArray(value)) return value;
+      const before = copies.get(value);
+      if (before) return before;
+      this.spend(value.length);
+      const list: Value[] = [];
+      copies.set(value, list);
+      for (const item of value) list.push(copy(item));
+      return list;
+    };
+    const data: [string, Value][] = [];
+    for (const [name, value] of entries) {
+      if (typeof name !== "string") {
+        this.fail("json-name", `En un JSON los nombres son textos, y este mapa tiene de nombre ${typeof name === "number" ? `el número ${this.show(name)}` : describe(name)}.`);
+      }
+      data.push([name, this.portable(name, copy(value))]);
+    }
+    return new Json(data);
+  }
+
   /** Stops before something that is not data enters a list that is inside a JSON. */
   enters(list: Value[], value: Value): void {
     if (!this.inJson.has(list)) return;
@@ -840,6 +864,12 @@ export class Machine {
         const json = value;
         value = json.data.get(name);
         if (value === undefined) this.lacks(json, owner, name);
+        continue;
+      }
+      if (link.kind === "action" && value instanceof Store && value.kind === "mapa") {
+        if (link.name !== "obtener_json") this.unknownMember("El mapa", "no sabe", link.name, ["obtener_json"]);
+        if (link.args.length > 0) this.fail("data-count", `obtener_json no recibe datos, y llegaron ${link.args.length}.`);
+        value = this.jsonOf(value);
         continue;
       }
       if (value instanceof Callable && link === links[0]) this.sameName(base, value);

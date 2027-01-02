@@ -407,6 +407,10 @@ const HELPS: Record<ErrorCode | WarningCode, Help> = {
     why: "Un JSON se puede guardar o mandar a otra computadora, así que lleva solo cosas que se puedan escribir: textos, números, listas, verdadero, falso, NADA y otros JSON.",
     how: "En lugar del objeto, guardá los datos que te sirvan, como su texto o su color."
   },
+  "json-name": {
+    why: "Un mapa acepta cualquier cosa de nombre; un JSON, solo textos. Por eso no todo mapa se puede escribir como JSON.",
+    how: "Al poner cada dato en el mapa, escribí su nombre entre comillas:\nmapa <- MAPA()\nPONER(mapa, \"edad\", 8)\nESCRIBIR mapa.obtener_json()"
+  },
   "json-by-module": {
     why: "Un mapa y un JSON se parecen, pero son cosas distintas. El lenguaje trae lo del mapa; lo que se le pregunta a un JSON viene en un módulo.",
     how: "Importá el módulo arriba de todo y pedíselo a él:\nIMPORTAR json\nd <- { \"x\": 1 }\nESCRIBIR json.claves(d)"

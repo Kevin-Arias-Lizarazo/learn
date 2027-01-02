@@ -103,6 +103,7 @@ export const ERROR_CODES = [
   "json-lacks",
   "json-not-data",
   "json-by-module",
+  "json-name",
   // Classes
   "private",
   "field-empty",

@@ -87,6 +87,7 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   ],
   "import-repeated": [["IMPORTAR azar\nIMPORTAR azar", "El módulo azar ya está importado más arriba."]],
   "instruction-unknown": [[main("ESCRIBI 1")], ["IMPORTR azar", 'No conozco la instrucción "IMPORTR". ¿Quisiste escribir IMPORTAR?']],
+  "json-name": [[main("mapa <- MAPA()\nPONER(mapa, 7, 1)\nd <- mapa.obtener_json()")]],
   "json-by-module": [[main("x <- CLAVES({})")], [main('x <- TIENE({}, "a")')]],
   "json-form": [
     [main("x <- { nombre: 1 }"), 'Los nombres de un JSON van entre comillas: "nombre".'],
