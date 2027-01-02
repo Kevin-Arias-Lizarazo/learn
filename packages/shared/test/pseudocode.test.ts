@@ -209,7 +209,8 @@ describe("limits", () => {
     ["a number too big", "INICIO\nn <- 10\nMIENTRAS verdadero HACER\nn <- n * n\nFIN MIENTRAS\nFIN", 4, "El número es demasiado grande."]
   ];
   it.each(cases)("%s", (_name, program, line, message) => {
-    expect(run(program).error).toEqual({ line, message });
+    // With a clock that is stopped, a busy computer does not cut it before its counts.
+    expect(tracePseudocode(program.split("\n"), [], { now: () => 0 }).error).toEqual({ line, message });
     const times = effort(() => run(program), 60);
     if (process.env.TIMES) console.log(`${times.toFixed(1)} times ${_name}`);
     expect(times).toBeLessThan(60);
