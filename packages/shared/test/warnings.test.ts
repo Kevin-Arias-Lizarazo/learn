@@ -53,10 +53,11 @@ describe("warnings of a window", () => {
   });
 
   it("tells a piece that listens and is in no window", () => {
-    const session = open(`b <- NUEVO pantalla.Boton("b")\n${LISTEN}\nb.cuando("tocar", f)\nb.cuando("acercar", (e) -> 1)`);
-    expect(session.warnings.filter(({ code }) => code === "listener-outside")).toEqual([
-      { line: NEXT + 3, code: "listener-outside", message: "f quedó registrada en b, que no está en ninguna ventana: nadie la va a llamar." },
-      { line: NEXT + 4, code: "listener-outside", message: "Una función quedó registrada en b, que no está en ninguna ventana: nadie la va a llamar." }
+    expect(open(`b <- NUEVO pantalla.Boton("b")\n${LISTEN}\nb.cuando("tocar", f)\nb.cuando("acercar", (e) -> 1)`).warnings).toEqual([
+      { line: NEXT + 3, code: "listener-outside", message: "f quedó registrada en b, que no está en ninguna ventana: nadie la va a llamar." }
+    ]);
+    expect(open('b <- NUEVO pantalla.Boton("b")\nb.cuando("acercar", (e) -> 1)').warnings).toEqual([
+      { line: NEXT + 1, code: "listener-outside", message: "Una función quedó registrada en b, que no está en ninguna ventana: nadie la va a llamar." }
     ]);
     expect(open(`b <- NUEVO pantalla.Boton("b")\n${LISTEN}\nb.cuando("tocar", f)\nb.olvidar("tocar", f)`).warnings.map(({ code }) => code)).toEqual(["piece-outside"]);
   });

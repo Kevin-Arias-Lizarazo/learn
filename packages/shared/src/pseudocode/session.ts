@@ -85,17 +85,23 @@ function warningsOf({ ownNames }: Machine, unplaced: readonly Trace[]): Warning[
   for (const { kind, name, line, wasPlaced, heard } of unplaced) {
     // The one that was taken out is where its author wants.
     if (wasPlaced) continue;
-    add(line, "piece-outside", `${name === null ? `Este ${kind}` : clip(name)} no está en ninguna ventana: se creó, pero no se ve.`);
-    for (const { call, line: at } of heard) {
-      const [who, where] = [call === null ? "Una función" : clip(call), name === null ? `un ${kind}` : clip(name)];
-      add(at, "listener-outside", `${who} quedó registrada en ${where}, que no está en ninguna ventana: nadie la va a llamar.`);
-    }
+    const [first] = heard;
+    if (first) {
+      const [who, where] = [first.call === null ? "Una función" : clip(first.call), name === null ? `un ${kind}` : clip(name)];
+      add(first.line, "listener-outside", `${who} quedó registrada en ${where}, que no está en ninguna ventana: nadie la va a llamar.`);
+    } else add(line, "piece-outside", `${name === null ? `Este ${kind}` : clip(name)} no está en ninguna ventana: se creó, pero no se ve.`);
   }
   for (const { name, line } of ownNames.values()) {
     add(line, "name-inside", `${clip(name)} de esta función es otro: el de afuera no cambió.`);
   }
   return all.sort((a, b) => a.line - b.line);
 }
+
+/** What the host does with a view is its own; a mark is frozen, so it is shared. */
+const copyOf = (view: WindowView): WindowView => ({
+  ...view,
+  pieces: view.pieces.map((piece) => ({ ...piece, ...(piece.marks && { marks: [...piece.marks] }) }))
+});
 
 /** Whether a program has to be opened instead of run; false when its text cannot even be read. */
 export function hasWindow(lines: readonly string[]): boolean {
@@ -137,7 +143,7 @@ export function openProgram(lines: readonly string[], device: ProgramDevice, sha
     if (machine) output = [...output, ...machine.output.splice(0)].slice(-MAX_OUTPUT);
     isBusy = false;
   };
-  const state = (): WindowState => (error ? { view, error } : { view });
+  const state = (): WindowState => (error ? { view: copyOf(view), error } : { view: copyOf(view) });
 
   /** Tells the program what happened, when it can happen. */
   const deliver = ({ screen }: Machine, event: WindowEvent) => {
@@ -192,7 +198,7 @@ export function openProgram(lines: readonly string[], device: ProgramDevice, sha
 
   return {
     get view() {
-      return view;
+      return copyOf(view);
     },
     get output() {
       return [...output];

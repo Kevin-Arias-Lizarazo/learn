@@ -30,7 +30,7 @@ const PAINT: Record<Colour, { fill: string; on: string; ink: string }> = {
   negro: { fill: "#0d1326", on: "#ffffff", ink: "#0d1326" },
   blanco: { fill: "#ffffff", on: "#0d1326", ink: "#ffffff" }
 };
-const TAGS = { texto: "p", boton: "button", campo: "label", dibujo: "span", lienzo: "canvas" } as const;
+const TAGS = { texto: "p", boton: "button", campo: "div", dibujo: "span", lienzo: "canvas" } as const;
 const KEY_NAMES = new Map<string, string>([
   ["ArrowUp", "flecha_arriba"],
   ["ArrowDown", "flecha_abajo"],
@@ -41,6 +41,8 @@ const KEY_NAMES = new Map<string, string>([
   ["Escape", "escape"],
   ["Backspace", "borrar"]
 ] satisfies [string, (typeof KEYS)[number]][]);
+/** Of the window in index.html: where the order puts the left side of every piece. */
+const PADDING = 16;
 /** What a finger moves without wanting to. */
 const TREMBLE = 4;
 
@@ -94,7 +96,7 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
       input.autocomplete = "off";
       input.enterKeyHint = "done";
       input.addEventListener("input", () => send({ type: "write", piece: id, value: input.value }));
-      node.append(document.createElement("span"), input);
+      node.append(input);
     }
     node.addEventListener("pointerenter", (event) => {
       if (event.pointerType !== "touch") send({ type: "near", piece: id, ...point(event, id) });
@@ -107,8 +109,6 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
     });
     if (type !== "lienzo") {
       node.addEventListener("click", (event) => {
-        // The label of a field also clicks its field.
-        if (type === "campo" && event.target instanceof HTMLInputElement === false) return;
         const byKeyboard = event.detail === 0;
         const wasDragged = press?.id === id && press.moved;
         // It may have run away while it was being pressed.
@@ -125,14 +125,19 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
     const { type, text, value = "", colour, x, y, width, height, marks = [] } = view;
     node.hidden = view.hidden;
     if (type === "campo") {
-      node.querySelector("span")!.textContent = text;
       const input = node.querySelector("input")!;
+      // The grey text goes away when somebody writes, but not what the field is called.
+      input.placeholder = text;
+      input.setAttribute("aria-label", text || "Campo");
       // Writing the same would move the cursor.
       if (input.value !== value) input.value = value;
     } else if (type === "lienzo") node.setAttribute("aria-label", text || "Lienzo");
     else if (node.textContent !== text) node.textContent = text;
-    node.classList.toggle("moved", x !== undefined);
-    node.style.left = x === undefined ? "" : `${x}px`;
+    // With only its x it keeps its place among the others, and moves from there.
+    const isInOrder = y === undefined;
+    node.classList.toggle("moved", !isInOrder);
+    node.style.position = x !== undefined && isInOrder ? "relative" : "";
+    node.style.left = x === undefined ? "" : `${isInOrder ? x - PADDING : x}px`;
     node.style.top = y === undefined ? "" : `${y}px`;
     node.style.width = width === undefined ? "" : `${width}px`;
     node.style.height = height === undefined ? "" : `${height}px`;

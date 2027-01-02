@@ -34,6 +34,7 @@ export const FOREIGN_STARTS: ReadonlyMap<string, string> = new Map([
   ["ELSEIF", "SI NO"],
   ["SINO", "SI NO"],
   ["FOR", "PARA"],
+  ["FOREACH", "PARA CADA"],
   ["WHILE", "MIENTRAS"],
   ["RETURN", "RETORNAR"],
   ["DEVOLVER", "RETORNAR"],

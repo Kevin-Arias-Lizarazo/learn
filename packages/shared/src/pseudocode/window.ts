@@ -23,8 +23,12 @@ export const COLOURS = [
   "rojo", "naranja", "amarillo", "verde", "celeste", "azul", "violeta", "rosa", "marrón", "gris", "negro", "blanco"
 ] as const;
 export type Colour = (typeof COLOURS)[number];
+const COLOUR_NAMES: ReadonlyMap<string, Colour> = new Map(COLOURS.flatMap((colour) => [[colour, colour], [fold(colour), colour]]));
+/** Longer than any name of a list of this module. */
+const MAX_NAME = 20;
 /** The colour that a program names, with capitals or without accents too. */
-export const colourNamed = (name: string) => COLOURS.find((colour) => fold(colour) === fold(name));
+export const colourNamed = (name: string) =>
+  COLOUR_NAMES.get(name) ?? (name.length > MAX_NAME ? undefined : COLOUR_NAMES.get(fold(name)));
 
 /** Keys with a name; the others are a letter or a digit. */
 export const KEYS = [
@@ -33,6 +37,7 @@ export const KEYS = [
 
 /** The name of a key in this language, or undefined. */
 export function keyName(text: string): string | undefined {
+  if (text.length > MAX_NAME) return undefined;
   return /^[0-9a-z\u00df-\u024f]$/i.test(text) ? text.toLowerCase() : KEYS.find((key) => fold(key) === fold(text));
 }
 
@@ -60,11 +65,11 @@ export interface PieceView {
   /** The name of its variable, unless another piece has the same one. */
   id: string;
   type: "texto" | "boton" | "campo" | "dibujo" | "lienzo";
-  /** What it says; in a Campo, its label, and in a Lienzo, how it is called. */
+  /** What it says; in a Campo, its pista, the grey text that is seen while it is empty, and in a Lienzo, how it is called. */
   text: string;
   /** What is written in a Campo. */
   value?: string;
-  /** Only in a piece that was moved out of the order. */
+  /** Only in a piece that was moved out of the order; with one alone, the other one is where the order puts it. */
   x?: number;
   y?: number;
   /** Only when the program chose them. */
@@ -181,9 +186,16 @@ export class Screen {
   }
 
   place(piece: Piece): { x: number; y: number } {
-    if (piece.place) return piece.place;
-    const at = piece.id ? this.device.position(piece.id) : undefined;
-    return { x: whole(at?.x), y: whole(at?.y) };
+    const { x, y } = piece.place ?? {};
+    if (x !== undefined && y !== undefined) return { x, y };
+    const at = this.ordered(piece);
+    return { x: x ?? at?.x ?? 0, y: y ?? at?.y ?? 0 };
+  }
+
+  /** Where the order put a piece that is being seen. */
+  ordered({ id }: Piece): { x: number; y: number } | undefined {
+    const at = id ? this.device.position(id) : undefined;
+    return at && { x: whole(at.x), y: whole(at.y) };
   }
 
   size({ kind, id, size }: Piece): { width: number; height: number } {
@@ -233,7 +245,7 @@ export class Piece extends Native {
   readonly trace: Trace;
   text = NOTHING;
   written = NOTHING;
-  place?: { x: number; y: number };
+  place?: { x?: number; y?: number };
   size: { width?: number; height?: number } = {};
   hidden = false;
   colour?: Colour;
@@ -258,12 +270,13 @@ export class Piece extends Native {
   /** `NUEVO pantalla.Boton("Sumar")`, or with a JSON of its data and the lines where each one is. */
   static make(machine: Machine, kind: PieceKind, args: Value[], lines?: readonly number[]): Piece {
     if (args.length > 1) machine.mismatch(kind, 1, args.length, "un texto o un JSON con sus datos");
-    machine.spend(20);
+    machine.spend(100);
     const piece = new Piece(kind, machine.line);
     machine.screen.loosen(piece);
     if (kind === "Ventana") machine.screen.madeAt ??= machine.line;
     const [given = ""] = args;
-    if (typeof given === "string" || typeof given === "number") piece.set(machine, "texto", given);
+    // A Lienzo has no texto: it is only how it is called for who does not see it.
+    if (typeof given === "string" || typeof given === "number") piece.text = say(machine, given);
     else if (given instanceof Json) machine.each(lines, given.data, ([name, value]) => piece.set(machine, name, value));
     else machine.expected("un texto o un JSON", given);
     return piece;
@@ -314,8 +327,8 @@ export class Piece extends Native {
   /** The functions registered for an event of this kind of piece. */
   heard(machine: Machine, event: Value): Listener[] {
     if (typeof event !== "string") machine.expected("el nombre de un evento, entre comillas,", event);
-    if (!EVENTS.get(event)?.includes(this.kind)) {
-      const own = [...EVENTS].filter(([, of]) => of.includes(this.kind)).map(([name]) => name);
+    if (!EVENTS.get(event)?.of.includes(this.kind)) {
+      const own = [...EVENTS].filter(([, { of }]) => of.includes(this.kind)).map(([name]) => name);
       machine.fail(
         "event-unknown",
         `${upper(this.called)} no tiene el evento "${clip(event)}": los suyos son ${listed(own)}.${didYouMean(closest(event, own))}`
@@ -394,21 +407,23 @@ const corner = (key: "x" | "y"): Attribute => ({
   of: INSIDE,
   get: (piece, screen) => screen.place(piece)[key],
   set: (machine, piece, value) => {
-    piece.place = { ...machine.screen.place(piece), [key]: within(machine.number(value)) };
+    // Before it is seen nobody knows where the other axis is going to be.
+    piece.place = { ...(piece.place ?? machine.screen.ordered(piece)), [key]: within(machine.number(value)) };
+  }
+});
+
+/** What a piece says; in a Campo it is called pista. */
+const words = (of: readonly PieceKind[]): Attribute => ({
+  of,
+  get: ({ text }) => text.value,
+  set: (machine, piece, value) => {
+    piece.text = say(machine, value);
   }
 });
 
 const ATTRIBUTES: ReadonlyMap<string, Attribute> = new Map<string, Attribute>([
-  [
-    "texto",
-    {
-      of: PIECES,
-      get: ({ text }) => text.value,
-      set: (machine, piece, value) => {
-        piece.text = say(machine, value);
-      }
-    }
-  ],
+  ["texto", words(["Ventana", "Texto", "Boton", "Dibujo"])],
+  ["pista", words(["Campo"])],
   [
     "valor",
     {
@@ -563,7 +578,7 @@ const ACTIONS: ReadonlyMap<string, Action> = new Map<string, Action>([
       what: "la pieza",
       run: (machine, window, [value]) => {
         const piece = pieceOf(machine, value!);
-        if (piece.kind === "Ventana") machine.fail("piece-elsewhere", "Una Ventana no va adentro de otra.");
+        if (piece.kind === "Ventana") machine.fail("window-in-window", "Una Ventana no va adentro de otra.");
         if (piece.window === window) machine.fail("piece-repeated", `${nameOf(piece)} ya está en esta ventana.`);
         if (piece.window) machine.fail("piece-elsewhere", `${nameOf(piece)} ya está en otra ventana: una pieza va en una sola.`);
         if (window.pieces.length === MAX_PIECES) machine.fail("too-many-pieces", `Una ventana tiene hasta ${MAX_PIECES} piezas.`);
@@ -626,13 +641,46 @@ function lacksMember(kind: PieceKind, name: string): string {
   return lacksAny(kind, name, [["tiene", ATTRIBUTES], ["sabe", ACTIONS]]);
 }
 
-/** Events, with the pieces that have them. */
-const EVENTS: ReadonlyMap<string, readonly PieceKind[]> = new Map<string, readonly PieceKind[]>([
-  ["tocar", PIECES],
-  ["acercar", PIECES],
-  ["arrastrar", PIECES],
-  ["escribir", ["Campo"]],
-  ["tecla", ["Ventana"]],
-  ["redimensionar", ["Ventana"]],
-  ["segundo", ["Ventana"]]
+interface EventKind {
+  /** The pieces that have it. */
+  of: readonly PieceKind[];
+  /** The names of what it brings. */
+  data: readonly string[];
+  /** The `type` that the host sends. */
+  sends: "touch" | "near" | "drag" | "write" | "key" | "resize" | "second";
+}
+
+const PLACE = ["pieza", "x", "y"];
+const EVENTS: ReadonlyMap<string, EventKind> = new Map<string, EventKind>([
+  ["tocar", { of: PIECES, data: PLACE, sends: "touch" }],
+  ["acercar", { of: PIECES, data: PLACE, sends: "near" }],
+  ["arrastrar", { of: PIECES, data: PLACE, sends: "drag" }],
+  ["escribir", { of: ["Campo"], data: ["pieza", "valor"], sends: "write" }],
+  ["tecla", { of: ["Ventana"], data: ["tecla"], sends: "key" }],
+  ["redimensionar", { of: ["Ventana"], data: ["ancho", "alto"], sends: "resize" }],
+  ["segundo", { of: ["Ventana"], data: ["segundos"], sends: "second" }]
 ]);
+
+/** What each event is, for the ones that show the language: blocks, exercises and helps. */
+export const EVENT_CATALOG: readonly {
+  readonly name: string;
+  readonly sends: EventKind["sends"];
+  readonly pieces: readonly PieceKind[];
+  readonly data: readonly string[];
+}[] = [...EVENTS].map(([name, { of, data, sends }]) => ({ name, sends, pieces: [...of], data: [...data] }));
+
+const namesOf = (kind: PieceKind, members: Members) => [...members].filter(([, { of }]) => of.includes(kind)).map(([name]) => name);
+/** What each piece has and knows; `type` is the one of its view. */
+export const PIECE_CATALOG: readonly {
+  readonly name: PieceKind;
+  readonly type: "ventana" | PieceView["type"];
+  readonly attributes: readonly string[];
+  readonly actions: readonly { readonly name: string; readonly takes: number }[];
+  readonly events: readonly string[];
+}[] = PIECES.map((kind) => ({
+  name: kind,
+  type: kind.toLowerCase() as PieceView["type"],
+  attributes: namesOf(kind, ATTRIBUTES),
+  actions: namesOf(kind, ACTIONS).map((name) => ({ name, takes: ACTIONS.get(name)!.takes })),
+  events: namesOf(kind, EVENTS)
+}));

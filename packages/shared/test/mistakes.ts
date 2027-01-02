@@ -48,6 +48,8 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
     [open("ventana.agregar()"), "La cantidad de datos no coincide: agregar recibe 1 (la pieza) y le pasaste 0."]
   ],
   "divide-by-zero": [[main("x <- 1 / 0")]],
+  "each-form": [[main("PARA CADA x [1] HACER\nFIN PARA")], [main("PARA x EN [1] HACER\nFIN PARA")]],
+  "each-value": [[main("PARA CADA x EN 3 HACER\nFIN PARA")]],
   "else-condition": [[main("SI 1 > 0 ENTONCES\nSI NO SI 1 > 0 ENTONCES\nFIN SI")]],
   "else-stray": [[main("SI NO")]],
   "empty": [[main("x <- PRIMERO([])")], ["IMPORTAR azar\nINICIO\nx <- azar.elegir([])\nFIN", "La lista está vacía."]],
@@ -85,6 +87,7 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   ],
   "import-repeated": [["IMPORTAR azar\nIMPORTAR azar", "El módulo azar ya está importado más arriba."]],
   "instruction-unknown": [[main("ESCRIBI 1")], ["IMPORTR azar", 'No conozco la instrucción "IMPORTR". ¿Quisiste escribir IMPORTAR?']],
+  "json-by-module": [[main("x <- CLAVES({})")], [main('x <- TIENE({}, "a")')]],
   "json-form": [
     [main("x <- { nombre: 1 }"), 'Los nombres de un JSON van entre comillas: "nombre".'],
     [main("x <- { 1: 2 }"), "Cada dato de un JSON empieza con su nombre entre comillas."],
@@ -152,10 +155,10 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
     [main("x <- azar.entre(1, 2)"), "El nombre azar no está definido: si es el módulo, falta IMPORTAR azar al principio."]
   ],
   "module-unknown": [
-    ["IMPORTAR pantala", "No existe el módulo pantala: los que hay son pantalla, reloj y azar. ¿Quisiste escribir pantalla?"],
-    ["IMPORTAR Pantalla", "No existe el módulo Pantalla: los que hay son pantalla, reloj y azar. ¿Quisiste escribir pantalla?"],
-    ["IMPORTAR camara", "No existe el módulo camara: los que hay son pantalla, reloj y azar."],
-    ["IMPORTAR pantalla\nx <- NUEVO pantala.Boton()", "No existe el módulo pantala: los que hay son pantalla, reloj y azar. ¿Quisiste escribir pantalla?"]
+    ["IMPORTAR pantala", "No existe el módulo pantala: los que hay son pantalla, reloj, azar, json y numeros. ¿Quisiste escribir pantalla?"],
+    ["IMPORTAR Pantalla", "No existe el módulo Pantalla: los que hay son pantalla, reloj, azar, json y numeros. ¿Quisiste escribir pantalla?"],
+    ["IMPORTAR camara", "No existe el módulo camara: los que hay son pantalla, reloj, azar, json y numeros."],
+    ["IMPORTAR pantalla\nx <- NUEVO pantala.Boton()", "No existe el módulo pantala: los que hay son pantalla, reloj, azar, json y numeros. ¿Quisiste escribir pantalla?"]
   ],
   "name-broken": [[main("mi edad <- 1")]],
   "name-is-text": [[open("sumar.cuando(tocar, (e) -> 1)")], [open("sumar.color <- rojo")]],
@@ -177,9 +180,9 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
   "parentheses-missing": [["FUNCION f\nFIN FUNCION"], [main("x <- NUEVO A")]],
   "parenthesis-unclosed": [[main("x <- (1 + 2")]],
   "piece-elsewhere": [
-    [open('otra <- NUEVO pantalla.Ventana("W")\notra.agregar(sumar)'), "sumar ya está en otra ventana: una pieza va en una sola."],
-    [open("ventana.agregar(ventana)"), "Una Ventana no va adentro de otra."]
+    [open('otra <- NUEVO pantalla.Ventana("W")\notra.agregar(sumar)'), "sumar ya está en otra ventana: una pieza va en una sola."]
   ],
+  "window-in-window": [[open("ventana.agregar(ventana)"), "Una Ventana no va adentro de otra."]],
   "piece-missing": [
     [open('b <- NUEVO pantalla.Boton("a")\nventana.quitar(b)'), "b no está en esta ventana."],
     [open('ventana.quitar(NUEVO pantalla.Boton("a"))'), "Esa pieza no está en esta ventana."]
@@ -252,7 +255,7 @@ export const MISTAKES: Record<ErrorCode, [program: string, message?: string][]> 
     [open("x <- azar.entre(1, 2)").replace("\n", "\nIMPORTAR azar\n").replace("(1,", '("a",'), "Acá hace falta un número y llegó un texto."],
     [main('d <- { "a": 1 }\nd.a()'), "Acá hace falta un objeto y llegó un JSON."]
   ],
-  "written-not-number": [[open('c <- NUEVO pantalla.Campo({ "texto": "a", "valor": "mil" })\nx <- c.valor * 2')]]
+  "written-not-number": [[open('c <- NUEVO pantalla.Campo({ "pista": "a", "valor": "mil" })\nx <- c.valor * 2')]]
 };
 
 /** What stops a program, run or opened as it needs. */

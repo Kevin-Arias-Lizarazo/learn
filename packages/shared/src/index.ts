@@ -17,11 +17,14 @@ export {
   type Seen,
   type SeenThing
 } from "./pseudocode/scenes.js";
+export { MODULE_CATALOG } from "./pseudocode/modules.js";
 export { hasWindow, openProgram, type Happened, type ProgramSession, type RegisteredCall, type WindowEvent } from "./pseudocode/session.js";
 export {
   COLOURS,
+  EVENT_CATALOG,
   KEYS,
   MAX_PIECE_TEXT,
+  PIECE_CATALOG,
   type CanvasMark,
   type Colour,
   type PieceView,
