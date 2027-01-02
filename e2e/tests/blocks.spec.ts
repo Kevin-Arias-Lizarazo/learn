@@ -12,7 +12,7 @@ test("a program is the same as text and as blocks", async ({ page, learn }) => {
   await button(page, /^Hola: .*línea 3$/).click();
   await page.getByLabel("Valor", { exact: true }).fill("Chau");
   await button(page, "Guardar").click();
-  await button(page, /^guardar en mates el valor 0, línea 2$/).click();
+  await button(page, /^guardar en mates el valor 0, línea 2$/).click({ position: { x: 6, y: 6 } });
   await button(page, "Borrar").click();
 
   const text = page.getByRole("tab", { name: "Texto" });
