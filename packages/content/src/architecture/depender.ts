@@ -49,7 +49,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 466,
+      difficulty: 516,
       exercises: [
         {
           kind: "mc",
@@ -165,7 +165,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 467,
+      difficulty: 517,
       exercises: [
         {
           kind: "predict_output",
@@ -295,7 +295,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 468,
+      difficulty: 518,
       exercises: [
         {
           kind: "mc",
@@ -390,7 +390,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 469,
+      difficulty: 519,
       exercises: [
         {
           kind: "mc",
@@ -509,7 +509,7 @@ export const arqDepender: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 470,
+      difficulty: 520,
       exercises: [
         {
           kind: "order_steps",

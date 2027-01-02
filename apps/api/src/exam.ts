@@ -36,11 +36,21 @@ export function toExamQuestion(exercise: Exercise): ExamQuestion {
   return ExamQuestion.parse(stripExercise(exercise));
 }
 
+/** Programs with a window take long to write: an exam asks for few, and short. */
+export const EXAM_MAX_WINDOWS = 4;
+export const EXAM_WINDOW_LINES = 16;
+
+const isWindow = (exercise: Exercise) => exercise.kind === "write_code" && exercise.scenes !== undefined;
+/** Whether an exam can ask for it. */
+const fitsExam = (exercise: Exercise) =>
+  exercise.kind !== "write_code" || !isWindow(exercise) || exercise.solution.length <= EXAM_WINDOW_LINES;
+
 /**
  * Pure sampler: picks up to `target` questions distributed round-robin over
  * the topics (as evenly as the pools allow), preferring questions not seen in
- * previous attempts. When the whole pool is smaller than `target`, the whole
- * pool is returned.
+ * previous attempts. Windows that are long, or more than EXAM_MAX_WINDOWS, are
+ * only asked when nothing else is left. When the whole pool is smaller than
+ * `target`, the whole pool is returned.
  */
 export function sampleExamQuestions(
   topicPools: ReadonlyArray<{ topicId: string; exercises: readonly Exercise[] }>,
@@ -49,27 +59,33 @@ export function sampleExamQuestions(
   rng: () => number = Math.random
 ): Exercise[] {
   const queues = topicPools.map((pool) => {
-    const unseen = pool.exercises.filter((exercise) => !seenIds.has(exercise.id));
-    const seen = pool.exercises.filter((exercise) => seenIds.has(exercise.id));
+    const fitting = pool.exercises.filter(fitsExam);
+    const unseen = fitting.filter((exercise) => !seenIds.has(exercise.id));
+    const seen = fitting.filter((exercise) => seenIds.has(exercise.id));
     return [...shuffle(unseen, rng), ...shuffle(seen, rng)];
   });
-  const totalAvailable = queues.reduce((sum, queue) => sum + queue.length, 0);
-  const goal = Math.min(target, totalAvailable);
   const cursors = queues.map(() => 0);
   const picked: Exercise[] = [];
+  let windows = 0;
 
-  while (picked.length < goal) {
+  while (picked.length < target) {
     let progressed = false;
-    for (let i = 0; i < queues.length && picked.length < goal; i++) {
+    for (let i = 0; i < queues.length && picked.length < target; i++) {
       const queue = queues[i]!;
-      const cursor = cursors[i]!;
-      if (cursor < queue.length) {
-        picked.push(queue[cursor]!);
-        cursors[i] = cursor + 1;
-        progressed = true;
-      }
+      while (windows >= EXAM_MAX_WINDOWS && cursors[i]! < queue.length && isWindow(queue[cursors[i]!]!)) cursors[i]! += 1;
+      const next = queue[cursors[i]!];
+      if (!next) continue;
+      picked.push(next);
+      cursors[i]! += 1;
+      if (isWindow(next)) windows += 1;
+      progressed = true;
     }
     if (!progressed) break;
+  }
+  if (picked.length < target) {
+    const taken = new Set(picked);
+    const left = topicPools.flatMap((pool) => pool.exercises).filter((exercise) => !taken.has(exercise));
+    picked.push(...shuffle(left, rng).slice(0, target - picked.length));
   }
   return picked;
 }

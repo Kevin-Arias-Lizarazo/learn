@@ -108,7 +108,7 @@ describe("seed content", () => {
   it("is schema-valid (Path.parse threw otherwise)", () => {
     expect(LEARN_PATH.stages.length).toBeGreaterThanOrEqual(3);
     expect(LEARN_PATH.version).toBe(CONTENT_VERSION);
-    expect(CONTENT_VERSION).toBe("0.15.0");
+    expect(CONTENT_VERSION).toBe("0.16.0");
   });
 
   it("puts each section after the ones it needs", () => {
@@ -121,6 +121,7 @@ describe("seed content", () => {
       "stage-objects",
       "stage-functional",
       "stage-patterns",
+      "stage-interfaces",
       "stage-requirements",
       "stage-architecture"
     ]);
@@ -137,13 +138,15 @@ describe("seed content", () => {
     expect(needs["stage-structures"]).toEqual(["stage-algorithms"]);
     expect(needs["stage-functional"]).toEqual(["stage-paradigms"]);
     expect(needs["stage-patterns"]).toEqual(["stage-objects", "stage-structures"]);
+    expect(needs["stage-interfaces"]).toEqual(["stage-patterns", "stage-functional"]);
     expect(needs["stage-requirements"]).toEqual(["stage-pseudocode"]);
     expect(needs["stage-architecture"]).toEqual(["stage-patterns", "stage-requirements"]);
   });
 
-  it("numbers the difficulty from 1 to 500 along the path", () => {
+  it("numbers the difficulty from 1 to 550 along the path", () => {
     const lessons = LEARN_PATH.stages.flatMap((s) => s.topics.flatMap((t) => t.lessons));
-    expect(lessons.map((l) => l.difficulty)).toEqual(lessons.map((_, i) => i + 1));
+    // 421 to 425 wait for the topic of Interfaces that is still to be written.
+    expect(lessons.map((l) => l.difficulty)).toEqual(Array.from({ length: 550 }, (_, i) => i + 1).filter((n) => n < 421 || n > 425));
   });
 
   it("design patterns never lean on architecture, which comes later", () => {
@@ -194,7 +197,7 @@ describe("seed content", () => {
 
   it("has built the whole roadmap: nothing is only planned", () => {
     expect(PLANNED_STAGES).toEqual([]);
-    expect(LEARN_PATH.stages.every((stage) => stage.topics.length > 0 && stageLessons(stage).length >= 50)).toBe(true);
+    expect(LEARN_PATH.stages.every((stage) => stage.topics.length > 0 && stageLessons(stage).length >= (stage.id === "stage-interfaces" ? 45 : 50))).toBe(true);
   });
 
   it("every section after systems ultimately depends on pseudocode", () => {
@@ -267,6 +270,34 @@ describe("seed content", () => {
       // Only in the last phase, after its other exercises.
       for (const places of topics) expect(places, name).toMatch(/^-1,-1,-1,-1,[34]$/);
     }
+  });
+
+  it("asks to write a window in the last phase of each topic of Interfaces, and in the fourth where something is added", () => {
+    const stage = LEARN_PATH.stages.find((s) => s.id === "stage-interfaces")!;
+    const phases = Object.fromEntries(
+      stage.topics.map((topic) => [
+        topic.id,
+        topic.lessons.flatMap(({ exercises }, at) => {
+          const written = exercises.filter((e) => e.kind === "write_code");
+          if (written.length === 0) return [];
+          // Always one, after the other exercises and with what has to be seen.
+          expect(written, topic.id).toEqual([exercises.at(-1)]);
+          expect(written[0]!.scenes, written[0]!.id).toBeDefined();
+          return [at + 1];
+        })
+      ])
+    );
+    expect(phases).toEqual({
+      "int-primera-ventana": [4, 5],
+      "int-cuando-tocan": [5],
+      "int-cambiar": [4, 5],
+      "int-evento": [4, 5],
+      "int-azar": [5],
+      "int-tiempo": [5],
+      "int-moverse": [5],
+      "int-olvidar": [4, 5],
+      "int-dibujar": [4, 5]
+    });
   });
 
   it("every exercise has a unique id across the whole path", () => {

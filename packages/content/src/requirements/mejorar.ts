@@ -29,7 +29,7 @@ export const reqMejorar: Topic = {
         }
       ],
       soundscape: "orbit",
-      difficulty: 431,
+      difficulty: 481,
       exercises: [
         {
           kind: "mc",
@@ -115,7 +115,7 @@ export const reqMejorar: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 432,
+      difficulty: 482,
       exercises: [
         {
           kind: "mc",
@@ -192,7 +192,7 @@ export const reqMejorar: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 433,
+      difficulty: 483,
       exercises: [
         {
           kind: "mc",
@@ -267,7 +267,7 @@ export const reqMejorar: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 434,
+      difficulty: 484,
       exercises: [
         {
           kind: "mc",
@@ -346,7 +346,7 @@ export const reqMejorar: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 435,
+      difficulty: 485,
       exercises: [
         {
           kind: "mc",

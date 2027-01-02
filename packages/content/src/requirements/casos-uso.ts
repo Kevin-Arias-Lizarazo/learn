@@ -29,7 +29,7 @@ export const reqCasosUso: Topic = {
         }
       ],
       soundscape: "network",
-      difficulty: 421,
+      difficulty: 471,
       exercises: [
         {
           kind: "mc",
@@ -128,7 +128,7 @@ export const reqCasosUso: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 422,
+      difficulty: 472,
       exercises: [
         {
           kind: "order_steps",
@@ -206,7 +206,7 @@ export const reqCasosUso: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 423,
+      difficulty: 473,
       exercises: [
         {
           kind: "mc",
@@ -284,7 +284,7 @@ export const reqCasosUso: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 424,
+      difficulty: 474,
       exercises: [
         {
           kind: "mc",
@@ -371,7 +371,7 @@ export const reqCasosUso: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 425,
+      difficulty: 475,
       exercises: [
         {
           kind: "mc",

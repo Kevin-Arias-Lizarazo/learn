@@ -29,7 +29,7 @@ export const reqEscribir: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 411,
+      difficulty: 461,
       exercises: [
         {
           kind: "mc",
@@ -101,7 +101,7 @@ export const reqEscribir: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 412,
+      difficulty: 462,
       exercises: [
         {
           kind: "mc",
@@ -188,7 +188,7 @@ export const reqEscribir: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 413,
+      difficulty: 463,
       exercises: [
         {
           kind: "mc",
@@ -270,7 +270,7 @@ export const reqEscribir: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 414,
+      difficulty: 464,
       exercises: [
         {
           kind: "mc",
@@ -346,7 +346,7 @@ export const reqEscribir: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 415,
+      difficulty: 465,
       exercises: [
         {
           kind: "mc",

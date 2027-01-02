@@ -4,9 +4,9 @@ import { readRows } from "./lexer.js";
 import { isLogic, parseLogic } from "./logic.js";
 import { failureOf, MAX_MS, type Limit } from "./machine.js";
 import { parse } from "./parser.js";
-import { byText, clockTime, WINDOW, type Scene, type SceneEvent, type SceneMismatch, type SceneStep, type Seen, type SeenThing } from "./scenes.js";
+import { byText, clockTime, MARK_WITHIN, WINDOW, type MarkPlace, type Scene, type SceneEvent, type SceneMismatch, type SceneStep, type Seen, type SeenThing } from "./scenes.js";
 import { hasWindow, openProgram, type ProgramSession, type WindowEvent } from "./session.js";
-import type { PieceView, ProgramDevice } from "./window.js";
+import type { CanvasMark, PieceView, ProgramDevice } from "./window.js";
 
 /** Checks a program that opens a window by what is seen after each thing that happens. */
 
@@ -63,7 +63,7 @@ export function openScene(lines: readonly string[], scene: Omit<Scene, "steps">,
   };
   const opened = (session = openProgram(lines, device, limit));
 
-  const look = (ref: string): SeenThing | undefined => {
+  const look: Look = (ref, asked) => {
     const { view, output } = opened;
     if (ref === WINDOW) return { title: view.title, open: view.open, output, ...(view.colour && { color: view.colour }) };
     const piece = find(view.pieces, ref);
@@ -78,7 +78,8 @@ export function openScene(lines: readonly string[], scene: Omit<Scene, "steps">,
       ...(colour && { color: colour }),
       ...(x !== undefined && { x }),
       ...(y !== undefined && { y }),
-      ...(marks && { marks: marks.length })
+      ...(marks && { marks: marks.length }),
+      ...(marks && asked.marksAt && { marksAt: asked.marksAt.flatMap((place) => nearest(marks, place) ?? []) })
     };
   };
 
@@ -144,13 +145,35 @@ function isSame(real: unknown, wanted: unknown): boolean {
   return real === wanted;
 }
 
+const cents = (value: number) => Math.round(value * 100) / 100;
+
+/** The point of the marks that is the nearest to a place: a line passes through all of its own. */
+function nearest(marks: readonly CanvasMark[], { x, y }: MarkPlace): MarkPlace | undefined {
+  let best: { x: number; y: number; far: number } | undefined;
+  for (const { x: x1, y: y1, x2 = x1, y2 = y1 } of marks) {
+    const [across, down] = [x2 - x1, y2 - y1];
+    const length = across ** 2 + down ** 2;
+    const along = length === 0 ? 0 : Math.min(1, Math.max(0, ((x - x1) * across + (y - y1) * down) / length));
+    const point = { x: x1 + along * across, y: y1 + along * down };
+    const far = Math.hypot(point.x - x, point.y - y);
+    if (!best || far < best.far) best = { ...point, far };
+  }
+  return best && { x: cents(best.x), y: cents(best.y) };
+}
+
 const pick = (thing: SeenThing, names: string[]): SeenThing =>
   Object.fromEntries(Object.entries(thing).filter(([name]) => names.includes(name)));
 
+const areNear = (real: readonly MarkPlace[] = [], wanted: readonly MarkPlace[]) =>
+  wanted.every(({ x, y, within = MARK_WITHIN }, at) => real[at] !== undefined && Math.hypot(real[at].x - x, real[at].y - y) <= within);
+
+/** How a thing is; where its marks are depends on where they are asked for. */
+type Look = (ref: string, asked: SeenThing) => SeenThing | undefined;
+
 /** The first thing that is not as it has to be. */
-function compare(wanted: Seen, look: (ref: string) => SeenThing | undefined): Pick<SceneMismatch, "expected" | "got"> | undefined {
+function compare(wanted: Seen, look: Look): Pick<SceneMismatch, "expected" | "got"> | undefined {
   for (const [ref, asked] of Object.entries(wanted)) {
-    const real = look(ref);
+    const real = look(ref, asked);
     if (!real) {
       if (asked.visible === false) continue;
       const closed = compare({ [WINDOW]: { open: true } }, look);
@@ -159,7 +182,9 @@ function compare(wanted: Seen, look: (ref: string) => SeenThing | undefined): Pi
     // Nobody sees what a hidden piece says, nor the title of a closed window.
     const isTold = ref !== WINDOW || asked.title !== undefined || asked.color !== undefined;
     const all: SeenThing = isTold ? { [ref === WINDOW ? "open" : "visible"]: true, ...asked } : asked;
-    const wrong = Object.keys(all).filter((name) => !isSame(real[name as keyof SeenThing], all[name as keyof SeenThing]));
+    const isRight = (name: string) =>
+      name === "marksAt" ? areNear(real.marksAt, asked.marksAt!) : isSame(real[name as keyof SeenThing], all[name as keyof SeenThing]);
+    const wrong = Object.keys(all).filter((name) => !isRight(name));
     const first = wrong.find((name) => name === "open" || name === "visible");
     const names = first ? [first] : wrong;
     if (names.length > 0) return { expected: { [ref]: pick(all, names) }, got: { [ref]: pick(real, names) } };

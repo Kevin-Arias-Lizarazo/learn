@@ -34,7 +34,7 @@ export const reqHistorias: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 416,
+      difficulty: 466,
       exercises: [
         {
           kind: "fill_blank",
@@ -113,7 +113,7 @@ export const reqHistorias: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 417,
+      difficulty: 467,
       exercises: [
         {
           kind: "mc",
@@ -205,7 +205,7 @@ export const reqHistorias: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 418,
+      difficulty: 468,
       exercises: [
         {
           kind: "order_steps",
@@ -275,7 +275,7 @@ export const reqHistorias: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 419,
+      difficulty: 469,
       exercises: [
         {
           kind: "mc",
@@ -345,7 +345,7 @@ export const reqHistorias: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 420,
+      difficulty: 470,
       exercises: [
         {
           kind: "mc",

@@ -10,7 +10,7 @@ import { mensajes } from "./mensajes.js";
 import { fallas } from "./fallas.js";
 import { decidir } from "./decidir.js";
 
-/** Stage 10: Arquitecturas. One file per topic. */
+/** Stage 11: Arquitecturas. One file per topic. */
 export const stageArchitecture: Stage = {
   id: "stage-architecture",
   title: "Arquitecturas",

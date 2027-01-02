@@ -172,6 +172,32 @@ ESCRIBIR 2`;
   });
 });
 
+describe("where the marks are", () => {
+  const paint = (text: string, hoja: object) => check(text, [{ see: { hoja } }]);
+  const DOT = 'hoja.punto(100, 50, "azul")';
+
+  it("takes a mark that is near enough, also in the middle of a line", () => {
+    expect(paint(DOT, { marksAt: [{ x: 100, y: 50 }] })).toBeUndefined();
+    expect(paint(DOT, { marksAt: [{ x: 103, y: 54 }] })).toBeUndefined();
+    expect(paint(DOT, { marksAt: [{ x: 100, y: 62, within: 12 }] })).toBeUndefined();
+    expect(paint('hoja.linea(0, 0, 100, 100, "azul")', { marks: 1, marksAt: [{ x: 50, y: 50 }, { x: 101, y: 101 }] })).toBeUndefined();
+  });
+
+  it.each<[string, object[], object[]]>([
+    ["a dot a little further", [{ x: 104, y: 54 }], [{ x: 100, y: 50 }]],
+    ["a smaller tolerance", [{ x: 102, y: 50, within: 1 }], [{ x: 100, y: 50 }]],
+    ["one of two places", [{ x: 100, y: 50 }, { x: 228, y: 50 }], [{ x: 100, y: 50 }, { x: 100, y: 50 }]]
+  ])("refuses %s and tells the nearest one", (_name, asked, got) => {
+    expect(paint(DOT, { marks: 1, marksAt: asked })).toMatchObject({ expected: { hoja: { marksAt: asked } }, got: { hoja: { marksAt: got } } });
+  });
+
+  it("refuses what is past the end of a line, an empty canvas and a piece that is not one", () => {
+    expect(paint('hoja.linea(0, 0, 100, 0, "azul")', { marksAt: [{ x: 120, y: 0 }] })).toMatchObject({ got: { hoja: { marksAt: [{ x: 100, y: 0 }] } } });
+    expect(paint("", { marksAt: [{ x: 1, y: 1 }] })).toMatchObject({ got: { hoja: { marksAt: [] } } });
+    expect(check("", [{ see: { aviso: { marksAt: [{ x: 1, y: 1 }] } } }])).toMatchObject({ step: 1, got: { aviso: {} } });
+  });
+});
+
 describe("the device", () => {
   const all = 'reloj.dia() + "/" + reloj.mes() + " " + reloj.hora() + ":" + reloj.minuto() + ":" + reloj.segundo()';
 
@@ -246,6 +272,7 @@ describe("the sentences", () => {
     [{ see: { aviso: { text: "", color: "rojo", visible: true } } }, "aviso tiene que quedar sin texto, ser de color rojo y verse"],
     [{ see: { a: { visible: false }, b: { value: "7" } } }, "a no tiene que verse; b tiene que tener escrito «7»"],
     [{ see: { a: { x: 1, y: 2 }, b: { y: 3, marks: 1 } } }, "a tiene que estar en x 1, y 2; b tiene que estar en y 3 y tener 1 trazo"],
+    [{ see: { a: { marks: 2, marksAt: [{ x: 1, y: 2 }, { x: 8, y: 2, within: 9 }] } } }, "a tiene que tener 2 trazos y tener un trazo cerca, en x 1, y 2 y en x 8, y 2"],
     [{ see: { "texto:Hola": { type: "texto", marks: 2 } } }, "El texto «Hola» tiene que ser un texto y tener 2 trazos"],
     [{ see: { "@window": { title: "Mía", open: true } } }, "La ventana tiene que llamarse «Mía» y estar abierta"],
     [{ see: { "@window": { open: false, output: ["a", "b"] } } }, "La ventana tiene que estar cerrada; ESCRIBIR tiene que mostrar «a», «b»"],
@@ -270,6 +297,8 @@ describe("the sentences", () => {
     [{ see: { a: { visible: true } } }, { a: { visible: false } }, "a no se ve"],
     [{ see: { a: { visible: false } } }, { a: { visible: true } }, "a se ve"],
     [{ see: { a: { type: "campo", marks: 2 } } }, { a: { type: "boton", marks: 0 } }, "a es un botón y no tiene trazos"],
+    [{ see: { a: { marksAt: [{ x: 9, y: 9 }] } } }, { a: { marksAt: [{ x: 1, y: 2 }] } }, "a tiene el trazo más cercano en x 1, y 2"],
+    [{ see: { a: { marksAt: [{ x: 9, y: 9 }] } } }, { a: { marksAt: [] } }, "a no tiene trazos"],
     [{ see: { "@window": { title: "x", open: true } } }, { "@window": { title: "y", open: false } }, "La ventana se llama «y» y está cerrada"],
     [{ see: { "@window": { output: ["x"] } } }, { "@window": { output: [] } }, "ESCRIBIR no mostró nada"],
     [{ see: { "@window": { output: [] } } }, { "@window": { output: ["y"] } }, "ESCRIBIR mostró «y»"]
@@ -298,6 +327,8 @@ describe("the exercise with scenes", () => {
     ["an attribute of the window in a piece", { scenes: [{ steps: [{ see: { aviso: { title: "a" } } }] }] }, /title/],
     ["an attribute of a piece in the window", { scenes: [{ steps: [{ see: { "@window": { text: "a" } } }] }] }, /text/],
     ["a piece with nothing asked", { scenes: [{ steps: [{ see: { aviso: {} } }] }] }, /aviso/],
+    ["no place for the marks", { scenes: [{ steps: [{ see: { hoja: { marksAt: [] } } }] }] }, /no place/],
+    ["places in the window", { scenes: [{ steps: [{ see: { "@window": { marksAt: [{ x: 1, y: 1 }] } } }] }] }, /marksAt/],
     ["a key that does not exist", { scenes: [{ steps: [{ send: { type: "key", key: "F1" } }] }] }, /key/],
     ["a clock that does not exist", { scenes: [{ ...ALFAJORES.scenes[0], clock: "2026-13-01 10:00:00" }] }, /clock/]
   ])("refuses %s", (_name, other, message) => {

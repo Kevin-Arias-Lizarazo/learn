@@ -29,7 +29,7 @@ export const fallas: Topic = {
         }
       ],
       soundscape: "engine",
-      difficulty: 491,
+      difficulty: 541,
       exercises: [
         {
           kind: "mc",
@@ -123,7 +123,7 @@ export const fallas: Topic = {
         }
       ],
       soundscape: "terminal",
-      difficulty: 492,
+      difficulty: 542,
       exercises: [
         {
           kind: "mc",
@@ -216,7 +216,7 @@ export const fallas: Topic = {
         }
       ],
       soundscape: "machine",
-      difficulty: 493,
+      difficulty: 543,
       exercises: [
         {
           kind: "predict_output",
@@ -298,7 +298,7 @@ export const fallas: Topic = {
         }
       ],
       soundscape: "memory",
-      difficulty: 494,
+      difficulty: 544,
       exercises: [
         {
           kind: "mc",
@@ -382,7 +382,7 @@ export const fallas: Topic = {
         }
       ],
       soundscape: "crossroads",
-      difficulty: 495,
+      difficulty: 545,
       exercises: [
         {
           kind: "mc",
