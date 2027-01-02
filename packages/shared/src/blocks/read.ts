@@ -1,6 +1,6 @@
 import { fold, type Token } from "../pseudocode/lexer.js";
 import { COLOURS, PIECES, type PieceKind } from "../pseudocode/window.js";
-import { ACTIONS, attributesOf, BUILTIN_WORDS, EVENTS, eventsOf, MODULES, type Family } from "./words.js";
+import { ACTIONS, ATTRIBUTES, attributesOf, BUILTIN_WORDS, EVENTS, eventsOf, MODULES, PIECE_WORDS, type Family } from "./words.js";
 
 /**
  * Where each part of a line is. The parser of the language says what a line
@@ -32,6 +32,10 @@ export interface Slot {
   label?: string;
   /** What can be chosen, as it is written in the text. */
   options?: string[];
+  /** How what is written is said, when it is not the same. */
+  words?: Readonly<Record<string, string>>;
+  /** The same thing written in another part of the line: both change together. */
+  also?: [start: number, end: number];
   /** Whether an operation needs parentheses here. */
   inner?: boolean;
   /** What to take out so that it is not there any more. */
@@ -78,6 +82,8 @@ export interface Header {
 const LEVELS = [["O"], ["Y"], [], ["==", "!=", "<", ">", "<=", ">="], ["+", "-"], ["*", "/", "MOD", "DIV"]];
 const AFTER_NAME = new Set(["Y", "O", "MOD", "DIV", "ENTONCES", "HACER", "HASTA", "PASO"]);
 const COMPARE = 3;
+const KIND_WORDS = Object.fromEntries(Object.entries(PIECE_WORDS).map(([kind, { says }]) => [kind, says]));
+const ATTRIBUTE_WORDS = Object.fromEntries([...ATTRIBUTES].map(([name, { says }]) => [name, says]));
 const COLOUR_TEXTS = COLOURS.map((colour) => `"${colour}"`);
 
 /** A value with the place where it is written, parentheses included. */
@@ -194,8 +200,25 @@ export class LineReader {
     const place = this.slot(target, "place", isPiece ? { names: "piece" } : {});
     const isColour = target.kind === "field" && target.text.endsWith(".color") && target.family === "pantalla";
     const saved = this.slot(value, "value", isColour ? { options: COLOUR_TEXTS } : {});
-    if (isPiece) return { kind: "make", family: "pantalla", parts: [place, "←", saved] };
-    return { kind: "assign", family: target.kind === "field" ? target.family : "datos", parts: [place, "←", saved] };
+    if (isPiece) return { kind: "make", family: "pantalla", parts: [saved, "llamado", place] };
+    const isAttribute = target.kind === "field" && this.isAttribute(target);
+    if (isAttribute) return { kind: "assign", family: target.family, parts: ["cambiar", place, "a", saved] };
+    const more = target.kind === "name" ? this.added(target.text, value) : undefined;
+    if (more) return { kind: "assign", family: "datos", parts: ["sumar", more.amount, "a", { ...place, also: more.also }] };
+    return { kind: "assign", family: "datos", parts: ["guardar en", place, "←", saved] };
+  }
+
+  /** Whether it is the text, the colour... of a piece. */
+  private isAttribute({ parts }: Read): boolean {
+    return parts.some((part) => typeof part !== "string" && part.words === ATTRIBUTE_WORDS);
+  }
+
+  /** What `x <- x + 1` adds, and where it says `x` again. */
+  private added(name: string, { kind, parts }: Read): { amount: Slot; also: [number, number] } | undefined {
+    const [first, operator, amount, more] = parts;
+    if (kind !== "operation" || more || typeof first !== "object" || typeof operator !== "object" || typeof amount !== "object") return undefined;
+    const isIt = operator.value.text === "+" && first.value.kind === "name" && first.value.text === name && amount.value.kind === "number";
+    return isIt ? { amount, also: [first.start, first.end] } : undefined;
   }
 
   private field(head: string | undefined): Header {
@@ -221,7 +244,9 @@ export class LineReader {
     if (this.is("USA")) {
       const from = this.tokens[this.pos - 1]!.end;
       parts.push(this.take("USA"));
-      const uses = this.words({ options: [...this.scope.shared] });
+      const { shared } = this.scope;
+      const uses = this.words({ options: [...shared] });
+      for (const slot of uses) if (!shared.has(slot.value.text)) slot.strange = true;
       // Without any of them, the word goes away too.
       if (uses.length === 1) uses[0]!.drop = [from, uses[0]!.end];
       parts.push(...uses);
@@ -324,6 +349,8 @@ export class LineReader {
       if (level === COMPARE) break;
     }
     if (parts.length === 1) return first;
+    const [, operator] = parts;
+    if (parts.length === 3 && typeof operator === "object" && fold(operator.value.text) === "MOD") parts.unshift("resto de");
     const { start } = first;
     const gives = isCondition ? "condition" : "value";
     return { kind: "operation", family: isCondition ? "decidir" : "cuentas", gives, text: this.source.slice(start, end), parts, start, end };
@@ -405,17 +432,22 @@ export class LineReader {
       field.strange = !event.data.includes(field.value.text);
       return this.made("event", "dispositivo", "any", of.start, at, [base(), ".", field]);
     }
-    if (kind) field.options = attributesOf(kind);
+    if (kind) {
+      field.options = attributesOf(kind);
+      field.words = ATTRIBUTE_WORDS;
+    }
     const isSize = kind !== undefined && ["ancho", "alto", "x", "y"].includes(field.value.text);
     const family = isSize ? "dispositivo" : kind ? "pantalla" : "datos";
-    return this.made("field", family, "any", of.start, at, [base(kind && { options: [...pieces.keys()] }), ".", field]);
+    if (!kind) return this.made("field", family, "any", of.start, at, [base(), ".", field]);
+    const joins = ATTRIBUTES.get(field.value.text)?.joins ?? "de";
+    return this.made("field", family, "any", of.start, at, [field, joins, base({ options: [...pieces.keys()] })]);
   }
 
   private action(of: Read, name: string, base: (more?: Partial<Slot>) => Slot): Read {
     const { pieces, classes, functions } = this.scope;
     const module = of.kind === "name" && this.isModule(of.text) ? MODULES.get(of.text)?.get(name) : undefined;
     if (module) {
-      const { slots, end } = this.args(module);
+      const { slots, end } = this.args(module.slots.map(([label]) => label));
       return this.made("module", "dispositivo", "value", of.start, end, [`${of.text} ${name}`, ...slots]);
     }
     const known = ACTIONS.get(name);
@@ -550,31 +582,36 @@ export class LineReader {
   }
 
   private create(start: number): Read {
-    const word = this.take("NUEVO");
+    const written = this.take("NUEVO");
     const module = this.is(".", this.tokens[this.pos + 1]);
     if (module) this.pos += 2;
     const kind = this.word("option", module ? { options: PIECES.slice(1) } : { options: [...this.scope.classes.keys()] });
     const name = kind.value.text;
     // A window is not changed for another piece: the rest of the program counts on it.
     if (name === "Ventana") kind.options = ["Ventana"];
+    if (module) kind.words = KIND_WORDS;
     const { slots, end } = this.args(module ? [] : this.scope.classes.get(name)?.params);
-    return this.made(module ? "piece" : "new", module ? "pantalla" : "funciones", "value", start, end, [word, kind, ...slots]);
+    return this.made(module ? "piece" : "new", module ? "pantalla" : "funciones", "value", start, end, [module ? "crear" : written, kind, ...slots]);
   }
 }
 
-/** Gives each slot its position. */
+/** Gives each slot its position in the text, wherever it is seen. */
 function number(parts: readonly Part[], prefix: string): void {
-  let at = 0;
-  for (const part of parts) {
-    if (typeof part === "string") continue;
-    part.id = `${prefix}${at}`;
-    at += 1;
-    number(part.value.parts, `${part.id}.`);
-  }
+  const slots = parts.filter((part) => typeof part !== "string").sort((a, b) => a.start - b.start);
+  slots.forEach((slot, at) => {
+    slot.id = `${prefix}${at}`;
+    number(slot.value.parts, `${slot.id}.`);
+  });
 }
 
 /** What an event of these brings. */
 export const dataOf = (events: readonly string[]) => [...new Set(events.flatMap((event) => EVENTS.get(event)?.data ?? []))];
 
+const placeOf = ({ id }: Slot) => Number(id.slice(id.lastIndexOf(".") + 1));
+
+/** In the order of the text. */
 export const slotsOf = (parts: readonly Part[], deep = false): Slot[] =>
-  parts.flatMap((part) => (typeof part === "string" ? [] : [part, ...(deep ? slotsOf(part.value.parts, true) : [])]));
+  parts
+    .filter((part) => typeof part !== "string")
+    .sort((a, b) => placeOf(a) - placeOf(b))
+    .flatMap((slot) => [slot, ...(deep ? slotsOf(slot.value.parts, true) : [])]);

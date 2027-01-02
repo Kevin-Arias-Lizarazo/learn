@@ -1,53 +1,22 @@
-import {
-  allBlocks,
-  blockAt,
-  blocksOf,
-  carry,
-  catalogOf,
-  change,
-  drop,
-  duplicate,
-  FAMILIES,
-  fits,
-  fitsSlot,
-  grow,
-  historyOf,
-  importModule,
-  insert,
-  isHere,
-  listen,
-  move,
-  otherwise,
-  previewsOf,
-  quoted,
-  record,
-  redo,
-  remove,
-  rewrite,
-  slotAt,
-  startOf,
-  take,
-  toBlocks,
-  toScript,
-  typed,
-  undo,
-  valueOf,
-  wrap,
-  type Block,
-  type Edition,
-  type Entry,
-  type Family,
-  type Goes,
-  type History,
-  type Place,
-  type Slot,
-  type Value
-} from "../../packages/shared/src/blocks/index";
-import { hasWindow, openProgram, programLines, tracePseudocode } from "../../packages/shared/src/index";
-import { fold } from "../../packages/shared/src/pseudocode/lexer";
+import { Blocks, hasWindow, openProgram, programLines, tracePseudocode } from "../../packages/shared/src/index";
 import { windowOn } from "../playground/window";
 import { WINDOWS } from "../playground/windows";
-import { drawBlock, drawBody, drawValue, el, familyName, fit, icon, nameOf, scriptText, sentence, type Look } from "./draw";
+import { drawBlock, drawBody, drawValue, el, familyName, fit, icon, scriptText, type Look } from "./draw";
+
+const {
+  add, allBlocks, askToRemove, begin, blockAt, blocksOf, canFill, carry, catalogOf, change, drop, duplicate, endOf, FAMILIES, fits, grow, growUses,
+  historyOf, hold, importModule, isHere, loosePieces, move, nameOf, needsStart, newProgram, otherwise, previewsOf, quoted, record, redo, remove,
+  restore, rewrite, save, searchEntries, sentence, slotAt, startOf, take, toBlocks, toScript, typed, undo, valueOf, wrap
+} = Blocks;
+type Block = Blocks.Block;
+type Edition = Blocks.Edition;
+type Entry = Blocks.Entry;
+type Family = Blocks.Family;
+type Goes = Blocks.Goes;
+type History = Blocks.History;
+type Place = Blocks.Place;
+type Slot = Blocks.Slot;
+type Value = Blocks.Value;
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const [canvas, palette, entriesBox, tools, notices, status] = ["canvas", "palette", "entries", "tools", "notices", "status"].map((id) => find(id)) as [
@@ -70,6 +39,8 @@ let chosenSlot: string | undefined;
 let family: Family = "eventos";
 let load: Load | undefined;
 let stopped: Look["stopped"];
+/** What to answer before something that others use is deleted. */
+let asking: { path: string; text: string } | undefined;
 
 // ---------------------------------------------------------------------------
 // What changes
@@ -80,26 +51,53 @@ function say(text: string, isBad = false) {
   status.classList.toggle("bad", isBad);
 }
 
-/** Keeps an edition, or says why it was not made. */
+const KEPT = "learn.blocks";
+let canKeep = true;
+
+/** What is done stays in this browser: the program, and what is seen as text. */
+function keep() {
+  try {
+    localStorage.setItem(KEPT, JSON.stringify({ program: picker.value, work: save(history.now) }));
+  } catch {
+    if (canKeep) say("Este navegador no deja guardar: si cerrás la página, se pierde lo que hiciste.", true);
+    canKeep = false;
+  }
+}
+
+function kept(): { program: string; now: Edition } | undefined {
+  try {
+    const { program, work } = JSON.parse(localStorage.getItem(KEPT) ?? "{}") as { program?: string; work?: string };
+    const now = restore(work);
+    return now && { program: String(program), now };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Keeps an edition, or says why it was not made. What was said before is about another change. */
 function apply(next: Edition, said = "", focus = true) {
+  asking = undefined;
   if (next.problem) {
     say(next.problem, true);
     return draw(focus);
   }
   if (next.text !== history.now.text) changed();
   history = record(history, next);
-  if (said) say(said);
+  say(next.note ?? said);
+  keep();
   draw(focus);
 }
 
 /** What is running is not this program any more. */
 function changed() {
   stopped = undefined;
+  find("result").querySelector(".bad")?.remove();
   if (find("live").hasChildNodes()) find("live-title").textContent = "Cambió el programa: «Probar» abre el nuevo";
 }
 
 function choose(path: string | undefined, slot?: string, focus = true) {
   chosenSlot = slot;
+  asking = undefined;
   history = { ...history, now: { ...history.now, selected: path, problem: undefined } };
   draw(focus);
 }
@@ -119,12 +117,11 @@ function valueIn(what: Load): Value | undefined {
 
 /** Where something can go. Asked for many places in a row, so what does not change is read once. */
 function holderOf(what: Load) {
-  const [goes, value] = [goesOf(what), valueIn(what)];
+  const [goes, value, isNew] = [goesOf(what), valueIn(what), "entry" in what];
   return {
-    canHold: (place: Place) => goes !== undefined && fits(blocks, place, goes) && ("entry" in what || !isHere(what.path, place)),
+    canHold: (place: Place) => goes !== undefined && fits(blocks, place, goes) && ("entry" in what || !isHere(what.path, place, blocks)),
     canFill: (path: string, slot: Slot) => {
-      // The name that something is given is written, not brought from another place.
-      if (!value || slot.names || !fitsSlot(slot, value)) return false;
+      if (!value || !canFill(slot, value, isNew)) return false;
       if ("entry" in what || what.path !== path) return true;
       return slot.id !== what.slot && !slot.id.startsWith(`${what.slot}.`);
     }
@@ -136,14 +133,9 @@ function put(what: Load, target: Target) {
   chosenSlot = undefined;
   const { now } = history;
   if ("entry" in what) {
-    const { id, code = "", value = "", listens, needs } = what.entry;
-    let next: Edition;
-    if ("slot" in target) next = change(now, target.path, target.slot, value);
-    else if (listens) next = listen(now, target.place, listens.piece, listens.event);
-    else next = insert(now, target.place, code);
-    if (id === "script" && next.selected !== undefined) next = toScript(next, next.selected);
-    if ("slot" in target && !next.problem) next = { ...next, selected: target.path };
-    return apply(next, needs ? `Listo, pero falta IMPORTAR ${needs}: el aviso de arriba lo agrega.` : "Listo.");
+    const next = add(now, what.entry, target);
+    const { needs } = what.entry;
+    return apply(needs && !next.problem ? { ...next, note: `${next.note ?? "Listo."} Falta IMPORTAR ${needs}: el aviso de arriba lo agrega.` } : next, "Listo.");
   }
   if (what.slot === undefined) return "place" in target ? apply(move(now, what.path, target.place), "Movido.") : undefined;
   if ("slot" in target) apply(carry(now, { path: what.path, slot: what.slot }, target), "Movido.");
@@ -152,7 +144,8 @@ function put(what: Load, target: Target) {
 /** Starts to look for a place, by touch or with the keyboard. */
 function pick(what: Load) {
   if ("entry" in what && what.entry.listens && !what.entry.listens.piece) {
-    return say("Primero poné una pieza de la familia Pantalla: el «Cuando» necesita algo que escuchar.", true);
+    const needed = { escribir: "un Campo", tecla: "una Ventana", redimensionar: "una Ventana", segundo: "una Ventana" }[what.entry.listens.event] ?? "una pieza";
+    return say(`Ese «Cuando» necesita ${needed} de la familia Pantalla, y el programa todavía no tiene.`, true);
   }
   load = what;
   showTab("program");
@@ -160,7 +153,7 @@ function pick(what: Load) {
   const spots = [...canvas.querySelectorAll<HTMLElement>("button.spot, .fill")];
   if (spots.length === 0) {
     load = undefined;
-    say(valueIn(what) ? "Ese bloque va adentro de otro, en un hueco: todavía no hay ninguno para él." : "Todavía no hay un lugar para ese bloque.", true);
+    say(valueIn(what) ? "Ese bloque va adentro de otro, en un hueco, y no hay ninguno libre para él." : "Todavía no hay un lugar para ese bloque.", true);
     return draw();
   }
   say("Elegí el lugar: con el dedo, con el puntero o con las flechas y Enter. Escape cancela.");
@@ -180,16 +173,30 @@ function removeChosen() {
   if (path === undefined) return;
   const slot = chosenSlot;
   chosenSlot = undefined;
-  if (slot !== undefined) apply(take(history.now, path, slot), "Sacado.");
-  else apply(remove(history.now, path), "Borrado. «Deshacer» lo trae de vuelta.");
+  if (slot !== undefined) return apply(take(history.now, path, slot), "Sacado.");
+  const text = askToRemove(history.now, path);
+  if (text === undefined) return removeNow(path);
+  asking = { path, text };
+  say("");
+  draw();
+  tools.querySelector<HTMLElement>("[data-leave]")?.focus();
+}
+
+const removeNow = (path: string) => apply(remove(history.now, path), "Borrado. «Deshacer» lo trae de vuelta.");
+
+function leave() {
+  asking = undefined;
+  say("Quedó como estaba.");
+  draw(true);
 }
 
 function travel(step: typeof undo) {
   const next = step(history);
   if (next === history) return;
   history = next;
-  load = chosenSlot = undefined;
+  load = chosenSlot = asking = undefined;
   changed();
+  keep();
   say(step === undo ? "Deshecho." : "Rehecho.");
   draw();
 }
@@ -202,7 +209,7 @@ function draw(focus = false) {
   const { now, past, future } = history;
   blocks = blocksOf(now.text, now.scripts);
   const { scrollTop, scrollLeft } = canvas;
-  const look: Look = { path: now.selected, slot: chosenSlot, stopped, ...(load && holderOf(load)) };
+  const look: Look = { path: now.selected, slot: chosenSlot, stopped, all: blocks, ...(load && holderOf(load)) };
   canvas.classList.toggle("placing", Boolean(load));
   canvas.replaceChildren(drawBody({ path: "", blocks }, look, true));
   if (!load && blocks.every(({ kind }) => kind === "blank")) canvas.prepend(el("p", "hint", "Acá va tu programa. Elegí un bloque o arrastralo."));
@@ -254,6 +261,17 @@ const WRAPS = [
 
 function drawTools() {
   const block = chosen();
+  tools.toggleAttribute("role", false);
+  if (asking) {
+    const { path, text } = asking;
+    const question = el("p", "", text);
+    question.id = "question";
+    const stay = button("Dejarlo", "Escape", leave);
+    stay.dataset.leave = "";
+    tools.setAttribute("role", "alertdialog");
+    tools.setAttribute("aria-labelledby", "question");
+    return tools.replaceChildren(question, stay, button("Borrar igual", "", () => removeNow(path)));
+  }
   if (load) {
     const name = "entry" in load ? load.entry.name : nameOf(blockAt(blocks, load.path)!);
     return tools.replaceChildren(el("p", "", `¿Dónde va? ${name}`), button("Cancelar", "Escape", cancel));
@@ -282,22 +300,33 @@ function drawTools() {
   tools.replaceChildren(...all);
 }
 
-/** The modules that are missing: adding them is always a choice. */
+/** What the program does not have: adding it is always a choice. */
 function drawNotices() {
   const missing = new Map<string, number>();
   for (const { needs } of allBlocks(blocks)) if (needs) missing.set(needs, (missing.get(needs) ?? 0) + 1);
-  notices.replaceChildren(
-    ...[...missing].map(([name, count]) => {
-      const node = el("div", "", `${count === 1 ? "Un bloque usa" : `${count} bloques usan`} el módulo ${name}, que no está importado.`);
-      node.append(button(`Agregar IMPORTAR ${name}`, "", () => apply(importModule(history.now, name), `Se agregó IMPORTAR ${name}.`)));
-      return node;
-    })
+  const notice = (text: string, action: string, work: () => void) => {
+    const node = el("div", "", text);
+    node.append(button(action, "", work));
+    return node;
+  };
+  const { text } = history.now;
+  const all = [...missing].map(([name, count]) =>
+    notice(`${count === 1 ? "Un bloque usa" : `${count} bloques usan`} el módulo ${name}, que no está importado.`, `Agregar IMPORTAR ${name}`, () =>
+      apply(importModule(history.now, name), `Se agregó IMPORTAR ${name}.`)
+    )
   );
+  if (needsStart(text)) all.push(notice("Este programa no dice dónde empieza: así no se puede probar.", "Agregar INICIO y FIN", () => apply(begin(history.now), "Se agregaron INICIO y FIN.")));
+  if (allBlocks(blocks).some(({ kind, parts }) => kind === "make" && sentence(parts).startsWith("crear ventana"))) {
+    for (const name of loosePieces(text)) {
+      all.push(notice(`${name} no está en ninguna ventana: no se va a ver.`, `Agregar ${name} a la ventana`, () => apply(hold(history.now, name), `${name} ya está en la ventana.`)));
+    }
+  }
+  notices.replaceChildren(...all);
 }
 
 let drawnPalette = "";
 function drawPalette() {
-  const query = fold(search.value.trim());
+  const query = search.value.trim();
   const { now } = history;
   const taken = load && "entry" in load ? load.entry.id : "";
   const key = JSON.stringify([now.text, now.scripts, now.selected, query, family, taken]);
@@ -305,29 +334,35 @@ function drawPalette() {
   drawnPalette = key;
   entries = catalogOf(now, now.selected);
   looks = previewsOf(now, entries);
-  const shown = entries.filter((entry) => (query ? fold(`${entry.name} ${entry.code ?? ""} ${entry.value ?? ""}`).includes(query) : entry.family === family));
+  const { found, note } = query ? searchEntries(entries, query) : { found: entries.filter((entry) => entry.family === family), note: undefined };
+  const isOpen = entriesBox.querySelector("details")?.open ?? false;
   const { scrollTop } = entriesBox;
   for (const node of find("families").children) node.setAttribute("aria-pressed", String(!query && (node as HTMLElement).dataset.family === family));
-  const title = el("h3", "", query ? `${shown.length} ${shown.length === 1 ? "bloque" : "bloques"} con «${search.value.trim()}»` : familyName(family));
-  entriesBox.replaceChildren(
-    title,
-    ...shown.map((entry) => {
-      const node = el("button", `entry ${entry.id === taken ? "taken" : ""}`);
-      node.type = "button";
-      node.dataset.entry = entry.id;
-      const seen = looks.get(entry.id)!;
-      if (entry.id === "script") {
-        const script = el("div", "block script");
-        const head = el("div", "head");
-        head.append(icon("script"), el("span", "words", "script: pseudocódigo escrito a mano"));
-        script.append(head);
-        node.append(script);
-      } else node.append("bodies" in seen ? drawBlock(seen, undefined, entry.family) : drawValue(seen, undefined, undefined, entry.family));
-      node.setAttribute("aria-label", `${"bodies" in seen ? nameOf(seen) : seen.parts.length > 0 ? sentence(seen.parts) : seen.text}. ${entry.name}`);
-      if (entry.needs) node.append(el("small", "", `Necesita IMPORTAR ${entry.needs}`));
-      return node;
-    })
-  );
+  const title = el("h3", "", query ? `${found.length} ${found.length === 1 ? "bloque" : "bloques"} para «${query}»` : familyName(family));
+  const drawEntry = (entry: Entry) => {
+    const node = el("button", `entry ${entry.id === taken ? "taken" : ""}`);
+    node.type = "button";
+    node.dataset.entry = entry.id;
+    const seen = looks.get(entry.id)!;
+    if (entry.id === "script") {
+      const script = el("div", "block script");
+      const head = el("div", "head");
+      head.append(icon("script"), el("span", "words", "script: pseudocódigo escrito a mano"));
+      script.append(head);
+      node.append(script);
+    } else node.append("bodies" in seen ? drawBlock(seen, undefined, entry.family) : drawValue(seen, undefined, undefined, entry.family));
+    node.setAttribute("aria-label", `${entry.name}. ${"bodies" in seen ? nameOf(seen) : seen.parts.length > 0 ? sentence(seen.parts) : seen.text}`);
+    if (entry.needs) node.append(el("small", "", `Necesita IMPORTAR ${entry.needs}`));
+    return node;
+  };
+  const isMore = (entry: Entry) => !query && entry.isMore === true;
+  entriesBox.replaceChildren(title, ...(note ? [el("p", "hint", note)] : []), ...found.filter((entry) => !isMore(entry)).map(drawEntry));
+  if (found.some(isMore)) {
+    const more = el("details");
+    more.open = isOpen;
+    more.append(el("summary", "", "más"), ...found.filter(isMore).map(drawEntry));
+    entriesBox.append(more);
+  }
   entriesBox.scrollTop = scrollTop;
 }
 
@@ -406,6 +441,8 @@ interface Drag {
   dy: number;
   id: number;
   ghost?: HTMLElement;
+  /** Where the pointer is now. */
+  at: { x: number; y: number };
   spots: { node: HTMLElement; target: Target }[];
   here?: { node: HTMLElement; target: Target };
 }
@@ -436,7 +473,7 @@ document.addEventListener("pointerdown", (event) => {
   const found = loadAt(target);
   if (!found) return;
   const { left, top } = found.source.getBoundingClientRect();
-  drag = { ...found, x: event.clientX, y: event.clientY, dx: event.clientX - left, dy: event.clientY - top, id: event.pointerId, spots: [] };
+  drag = { ...found, x: event.clientX, y: event.clientY, dx: event.clientX - left, dy: event.clientY - top, id: event.pointerId, at: { x: event.clientX, y: event.clientY }, spots: [] };
 });
 
 function lift(now: Drag) {
@@ -461,10 +498,9 @@ function lift(now: Drag) {
     const group = owner === undefined ? blocks : blockAt(blocks, owner)!.bodies[bodies!.indexOf(stack)]!.blocks;
     stack.querySelectorAll<HTMLElement>(":scope > .spot").forEach((node) => {
       const next = node.nextElementSibling as HTMLElement | null;
-      const last = group.findLastIndex(({ kind, within }) => kind !== "blank" && within === undefined);
-      const at = next?.dataset.path === undefined ? last + 1 : Number(next.dataset.path.slice(next.dataset.path.lastIndexOf("/") + 1));
+      const at = next?.dataset.path === undefined ? endOf(group) : Number(next.dataset.path.slice(next.dataset.path.lastIndexOf("/") + 1));
       const place = { body, at };
-      if (canHold(place) || (!("entry" in what) && what.slot === undefined && isHere(what.path, place) && !body.startsWith(`${what.path}/`))) {
+      if (canHold(place) || (!("entry" in what) && what.slot === undefined && isHere(what.path, place, blocks) && !body.startsWith(`${what.path}/`))) {
         now.spots.push({ node, target: { place } });
       }
     });
@@ -508,7 +544,7 @@ function under(now: Drag, x: number, y: number): Drag["here"] {
 
 function drop_(isMade: boolean) {
   if (!drag) return;
-  const { ghost, here, what, source, spots } = drag;
+  const { ghost, here, what, source, spots, at } = drag;
   drag = undefined;
   if (!ghost) return;
   wasDragged = true;
@@ -521,22 +557,23 @@ function drop_(isMade: boolean) {
     if ("entry" in what && what.entry.listens && !what.entry.listens.piece) return pick(what);
     return put(what, here.target);
   }
-  if ("entry" in what) return say("Soltalo adentro del programa, donde aparece la marca.", true);
+  const full = valueIn(what) && document.elementsFromPoint(at.x, at.y).some((node) => node.matches("#canvas .pill"));
+  if (full) return say("Ahí ya hay un bloque: para poner otro en su lugar, primero sacalo.", true);
+  const box = palette.getBoundingClientRect();
+  const isInBin = at.x > box.left && at.x < box.right && at.y > box.top && at.y < box.bottom;
+  if ("entry" in what || !isInBin) say("Ahí no va: soltalo adentro del programa, donde aparece la marca.", true);
 }
 
-document.addEventListener("pointermove", (event) => {
-  if (!drag || event.pointerId !== drag.id) return;
-  const { clientX: x, clientY: y } = event;
-  if (!drag.ghost) {
-    if (Math.hypot(x - drag.x, y - drag.y) < TREMBLE) return;
-    lift(drag);
-  }
-  event.preventDefault();
-  drag.ghost!.style.transform = `translate(${x - drag.dx}px, ${y - drag.dy}px)`;
+/** Marks where it would go, and keeps going up or down while the pointer is at an edge, moving or not. */
+function hover() {
+  if (!drag?.ghost) return;
+  const { x, y } = drag.at;
+  drag.ghost.style.transform = `translate(${x - drag.dx}px, ${y - drag.dy}px)`;
   const box = canvas.getBoundingClientRect();
+  const [top, bottom] = [Math.max(0, box.top), Math.min(innerHeight, box.bottom)];
   if (x > box.left && x < box.right) {
-    if (y < box.top + 40) canvas.scrollTop -= 12;
-    if (y > box.bottom - 40) canvas.scrollTop += 12;
+    if (y < top + 40) canvas.scrollTop -= 8;
+    if (y > bottom - 40) canvas.scrollTop += 8;
   }
   const here = under(drag, x, y);
   if (here !== drag.here) {
@@ -544,6 +581,24 @@ document.addEventListener("pointermove", (event) => {
     here?.node.classList.add("here");
     drag.here = here;
   }
+}
+function follow() {
+  if (!drag?.ghost) return;
+  hover();
+  requestAnimationFrame(follow);
+}
+
+document.addEventListener("pointermove", (event) => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const { clientX: x, clientY: y } = event;
+  drag.at = { x, y };
+  if (!drag.ghost) {
+    if (Math.hypot(x - drag.x, y - drag.y) < TREMBLE) return;
+    lift(drag);
+    requestAnimationFrame(follow);
+  }
+  event.preventDefault();
+  hover();
 });
 document.addEventListener("pointerup", (event) => {
   if (!drag || event.pointerId !== drag.id) return;
@@ -576,6 +631,7 @@ canvas.addEventListener("click", (event) => {
   const path = block.dataset.path!;
   const more = target.closest<HTMLElement>("[data-grow]");
   if (more) return apply(grow(history.now, path, more.dataset.grow || undefined));
+  if (target.closest("[data-uses]")) return apply(growUses(history.now, path));
   const less = target.closest<HTMLElement>("[data-drop]");
   if (less) return apply(drop(history.now, path, less.dataset.drop!));
   // A field chooses its block without losing where the cursor is.
@@ -591,7 +647,7 @@ canvas.addEventListener("focusin", (event) => {
   if (load || !node.matches("input, select, textarea")) return;
   const path = node.dataset.path ?? node.dataset.script;
   if (path === undefined || path === history.now.selected) return;
-  chosenSlot = undefined;
+  chosenSlot = asking = undefined;
   history = { ...history, now: { ...history.now, selected: path } };
   canvas.querySelectorAll(".chosen").forEach((one) => one.classList.remove("chosen"));
   node.closest(".block")!.classList.add("chosen");
@@ -601,14 +657,21 @@ canvas.addEventListener("focusin", (event) => {
   drawPalette();
 });
 
+/** Fields that someone wrote in since they were drawn. */
+const written = new WeakSet<EventTarget>();
+type Field = HTMLInputElement | HTMLTextAreaElement;
+const isField = (node: EventTarget | null): node is Field => node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement;
+
 canvas.addEventListener("input", (event) => {
   const node = event.target;
+  if (isField(node)) written.add(node);
   if (node instanceof HTMLInputElement) fit(node);
   if (node instanceof HTMLTextAreaElement) node.rows = node.value.split("\n").length;
 });
 
 canvas.addEventListener("change", (event) => {
-  const node = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const node = event.target as Field | HTMLSelectElement;
+  if (isField(node) && node.value === node.defaultValue) return;
   if (node instanceof HTMLTextAreaElement) {
     const path = node.dataset.script!;
     const block = blockAt(blocks, path)!;
@@ -618,9 +681,9 @@ canvas.addEventListener("change", (event) => {
     return apply(block.pinned ? next : toBlocks(next, path), "", false);
   }
   const { path, field, text } = node.dataset as { path: string; field: string; text?: string };
-  const written = text === undefined ? node.value : quoted(node.value);
+  const wanted = text === undefined ? node.value : quoted(node.value);
   // Where the keyboard is now, to come back after drawing.
-  const next = change(history.now, path, field, written);
+  const next = change(history.now, path, field, wanted);
   apply(next, "", false);
   setTimeout(() => {
     if (document.activeElement !== document.body) return;
@@ -650,6 +713,11 @@ canvas.addEventListener("keydown", (event) => {
   if (node.matches("input, select, textarea")) {
     if (event.key === "Escape" || (event.key === "Enter" && node instanceof HTMLInputElement)) {
       event.preventDefault();
+      if (event.key === "Escape" && isField(node) && node.value !== node.defaultValue) {
+        node.value = node.defaultValue;
+        node.dispatchEvent(new Event("input", { bubbles: true }));
+        say("Cancelado: quedó como estaba.");
+      }
       node.closest<HTMLElement>(".block")?.focus();
     }
     return;
@@ -682,12 +750,11 @@ canvas.addEventListener("keydown", (event) => {
 function nudge(path: string, by: number) {
   const { canHold } = holderOf({ path });
   const places = (group: readonly Block[], body: string): Place[] => {
-    const last = group.findLastIndex(({ kind, within }) => kind !== "blank" && within === undefined);
-    return group.flatMap((block, at) => [
+    const all = group.flatMap((block, at) => [
       ...(block.kind === "blank" || block.within !== undefined ? [] : [{ body, at }]),
-      ...block.bodies.flatMap((one) => places(one.blocks, one.path)),
-      ...(at === last ? [{ body, at: at + 1 }] : [])
-    ]).concat(group.length === 0 || last < 0 ? [{ body, at: last + 1 }] : []);
+      ...block.bodies.flatMap((one) => places(one.blocks, one.path))
+    ]);
+    return [...all, { body, at: endOf(group) }];
   };
   const cut = path.lastIndexOf("/");
   const all = places(blocks, "");
@@ -702,12 +769,14 @@ document.addEventListener("keydown", (event) => {
   if (key === "escape") {
     if (drag) drop_(false);
     else if (load) cancel();
+    else if (asking) leave();
   } else if (isCommand && (key === "z" || key === "y")) {
-    // A field that is being written undoes its own letters.
+    // A field that is being written undoes and redoes its own letters; with none left, it is the turn of the program.
     const node = event.target;
-    if (node instanceof HTMLInputElement && node !== search && node.value !== node.defaultValue && node.matches(":focus")) return;
+    const isRedo = key === "y" || event.shiftKey;
+    if (node === search || (isField(node) && written.has(node) && (isRedo || node.value !== node.defaultValue))) return;
     event.preventDefault();
-    travel(key === "y" || event.shiftKey ? redo : undo);
+    travel(isRedo ? redo : undo);
   } else if (isCommand && key === "enter") {
     event.preventDefault();
     run();
@@ -736,11 +805,12 @@ for (const { id, name } of FAMILIES) {
 }
 
 editor.addEventListener("input", () => {
-  load = chosenSlot = undefined;
+  load = chosenSlot = asking = undefined;
   changed();
   const { value, selectionStart } = editor;
   history = record(history, typed(history.now, value), true);
   say("");
+  keep();
   draw();
   editor.selectionStart = editor.selectionEnd = selectionStart;
 });
@@ -769,7 +839,7 @@ find("run").addEventListener("click", run);
 const course: { id: string; group: string; title: string; code: string }[] = await (await fetch("/programs.json")).json();
 const programs = [
   ...WINDOWS.map(({ id, title, code }) => ({ id, title, code, group: "Ventanas" })),
-  { id: "empty", title: "Empezar de cero", code: "", group: "Ventanas" },
+  { id: "empty", title: "Empezar de cero", code: newProgram().text, group: "Ventanas" },
   ...course
 ];
 for (const group of new Set(programs.map((one) => one.group))) {
@@ -780,16 +850,20 @@ for (const group of new Set(programs.map((one) => one.group))) {
 }
 picker.addEventListener("change", () => {
   stop();
-  load = chosenSlot = stopped = undefined;
+  load = chosenSlot = stopped = asking = undefined;
   find("live").replaceChildren();
   find("result").replaceChildren();
   find("live-title").textContent = "Tu ventana";
   // With "undo" what was there comes back.
   history = record(history, startOf(programs.find(({ id }) => id === picker.value)!.code));
+  keep();
   say("Se abrió otro programa. «Deshacer» trae el de antes.");
   draw();
 });
-picker.value = "window-shy";
-history = historyOf(startOf(programs.find(({ id }) => id === picker.value)!.code));
+const old = kept();
+picker.value = programs.some(({ id }) => id === old?.program) ? old!.program : "window-shy";
+history = historyOf(old?.now ?? startOf(programs.find(({ id }) => id === picker.value)!.code));
+// What is being written counts too: leaving the field is what keeps it.
+addEventListener("pagehide", () => (document.activeElement as HTMLElement | null)?.blur());
 showTab("program");
 draw();

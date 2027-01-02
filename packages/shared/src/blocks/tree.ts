@@ -32,6 +32,8 @@ export interface Block {
   /** What the comment at the end of its line says. */
   note?: string;
   grows?: Grow;
+  /** Where and how a function says one more variable in USA, when there is one that it does not say. */
+  growsUses?: Grow;
   /** The module that it uses and the program does not import. */
   needs?: string;
   /** Why the lines of a script cannot be read. */
@@ -80,6 +82,22 @@ const OPENS: ReadonlyMap<string, Holds> = new Map([
 const TOP = new Set(["INICIO", "FUNCION", "CLASE", "CONTRATO", "OBJETO", "CUANDO"]);
 const RETURNS = new Set(["FUNCION", "ACCION", "CONSTRUIR"]);
 
+/**
+ * The same answer for the same text, without making it again: each change asks
+ * many times about the program before and after it. Nobody changes an answer.
+ */
+function remembered<T>(make: (text: string) => T, most: number): (text: string) => T {
+  const known = new Map<string, { answer: T }>();
+  return (text) => {
+    const old = known.get(text);
+    if (old) return old.answer;
+    const answer = make(text);
+    if (known.size >= most) known.delete(known.keys().next().value!);
+    known.set(text, { answer });
+    return answer;
+  };
+}
+
 interface Line {
   text: string;
   end: string;
@@ -97,7 +115,10 @@ export function splitLines(text: string): { text: string; end: string }[] {
   return Array.from({ length: (parts.length + 1) / 2 }, (_, at) => ({ text: parts[at * 2]!, end: parts[at * 2 + 1] ?? "" }));
 }
 
-function readLine(text: string): { row?: Row; wrong?: string } {
+/** What a line says alone, or why it cannot be read. */
+export const readLine = remembered(cutLine, 4_000);
+
+function cutLine(text: string): { row?: Row; wrong?: string } {
   try {
     return { row: readRows([text])[0] };
   } catch (cause) {
@@ -117,6 +138,10 @@ function linesOf(text: string): Line[] {
   for (const line of lines) if (line.row) line.head = headOf(line.row, declared);
   return lines;
 }
+
+/** The lines that say something, with the instruction that each one starts with. */
+export const rowsIn = (text: string): { tokens: readonly Token[]; head?: string }[] =>
+  linesOf(text).flatMap(({ row, head }) => (row ? [{ tokens: row.tokens, head }] : []));
 
 const rowsOf = (lines: readonly Line[]) => lines.flatMap(({ row }) => (row ? [row] : []));
 
@@ -195,9 +220,7 @@ function paramsOf(tokens: readonly Token[]): string[] {
 }
 
 /** What the program defines, also inside its scripts. */
-export function namesOf(text: string): Names {
-  return namesIn(linesOf(text));
-}
+export const namesOf = remembered((text: string): Names => namesIn(linesOf(text)), 20);
 
 function namesIn(lines: readonly Line[]): Names {
   const names: Names = { imports: new Set(), pieces: new Map(), functions: new Map(), classes: new Map(), shared: new Set(), heard: new Map() };
@@ -254,16 +277,30 @@ function registered(tokens: readonly Token[], action = "cuando"): { piece: strin
 // Whether a line is right
 // ---------------------------------------------------------------------------
 
-/** What the parser says about a program, or nothing when it can be read. A module that is not imported can be read. */
-export function readProblem(text: string): string | undefined {
+/** What the parser says about a program, or nothing when it can be read. A module that is not imported can be read. `isLoss` forgives a USA with a variable that is not there. */
+export function readProblem(text: string, isLoss = false): string | undefined {
+  const problem = problemOf(text, true);
+  return isLoss && problem?.code === "uses-unknown" ? undefined : problem?.message;
+}
+
+/** Whether a program cannot run only because it does not say where it starts. */
+export const needsStart = (text: string): boolean =>
+  text.trim() !== "" && problemOf(text, true) === undefined && problemOf(text, false)?.code === "start-missing";
+
+const problemOf = (text: string, isFragment: boolean): Problem | undefined => (isFragment ? problemOfPart(text) : problemOfWhole(text));
+const problemOfPart = remembered((text) => findProblem(text, true), 20);
+const problemOfWhole = remembered((text) => findProblem(text, false), 20);
+
+function findProblem(text: string, isFragment: boolean): Problem | undefined {
   try {
     const lines = splitLines(text).map((line) => line.text);
     const rows = readRows(lines);
+    if (rows.length === 0) return undefined;
     if (isLogic(rows)) parseLogic(rows);
-    else parse(readRows([...missingImports(rows), ...lines]), true);
+    else parse(readRows([...missingImports(rows), ...lines]), isFragment);
     return undefined;
   } catch (cause) {
-    if (cause instanceof Problem) return cause.message;
+    if (cause instanceof Problem) return cause;
     throw cause;
   }
 }
@@ -323,9 +360,13 @@ class Checker {
   }
 }
 
-function read(lines: readonly string[]): string | undefined {
+const read = (lines: readonly string[]): string | undefined => readPart(lines.join("\n"));
+/** Of a program that changes, almost every line is the same as before. */
+const readPart = remembered(readLines, 4_000);
+
+function readLines(text: string): string | undefined {
   try {
-    parse(readRows(lines), true);
+    parse(readRows(text.split("\n")), true);
     return undefined;
   } catch (cause) {
     if (!(cause instanceof Problem)) throw cause;
@@ -435,6 +476,7 @@ class Builder {
     const pair = this.pairs.get(at);
     if (!pair) return own;
     own.lines = pair.end - at + 1;
+    if (head === "FUNCION") own.growsUses = this.moreUses(at, pair.end);
     const functions = inFunction || RETURNS.has(head);
     const events = head === "FUNCION" ? this.names.heard.get(row.tokens[1]!.text) : undefined;
     const params = events ? paramsOf(row.tokens) : [];
@@ -447,6 +489,17 @@ class Builder {
       from = cut + 1;
     }
     return own;
+  }
+
+  /** First what the function names and does not say; then any other variable of the program. */
+  private moreUses(at: number, end: number): Grow | undefined {
+    const { tokens } = this.lines[at]!.row!;
+    const said = new Set(tokens.map(({ text }) => text));
+    const isFree = (name: string) => this.names.shared.has(name) && !said.has(name);
+    const inside = this.lines.slice(at + 1, end).flatMap(({ row }) => (row ? row.tokens.filter(({ type }) => type === "word") : []));
+    const name = inside.find(({ text }) => isFree(text))?.text ?? [...this.names.shared].find(isFree);
+    const hasUses = tokens.some((token) => isWord(token, "USA"));
+    return name === undefined ? undefined : { line: at + 1, at: tokens.at(-1)!.end, text: `${hasUses ? "," : " USA"} ${name}` };
   }
 
   private header(at: number, scope: Scope, inside: string): Pick<Block, "kind" | "family" | "parts" | "grows"> {
@@ -476,7 +529,13 @@ function comment(text: string, line: number): Slot {
 }
 
 /** The same program, as blocks. It never fails: what cannot be read is shown as a script. */
-export function blocksOf(text: string, scripts: readonly Script[] = []): Block[] {
+export const blocksOf = (text: string, scripts: readonly Script[] = []): Block[] => seen(`${JSON.stringify(scripts)}\n${text}`);
+const seen = remembered((key) => {
+  const cut = key.indexOf("\n");
+  return buildBlocks(key.slice(cut + 1), JSON.parse(key.slice(0, cut)) as Script[]);
+}, 20);
+
+function buildBlocks(text: string, scripts: readonly Script[]): Block[] {
   const lines = linesOf(text);
   const rows = rowsOf(lines);
   if (rows.length > 0 && isLogic(rows) && !readProblem(text)) {
@@ -531,5 +590,6 @@ function joinListeners(blocks: Block[], names: Names, rows: readonly Row[]): voi
     own.needs ??= line.needs;
     own.parts = ["Cuando", slots[0]!, slots[1]!, "hacer", slots[2]!];
     delete own.grows;
+    delete own.growsUses;
   }
 }

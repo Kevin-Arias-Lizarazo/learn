@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LEARN_PATH } from "../../content/dist/index.js";
 import { WINDOWS } from "../../../scripts/playground/windows.js";
-import { allBlocks, blocksOf, namesOf, readProblem, slotsOf, textOf, type Block, type Slot } from "../src/blocks/index.js";
+import { allBlocks, blocksOf, slotsOf, textOf, type Block, type Slot } from "../src/blocks/index.js";
+import { namesOf, readProblem } from "../src/blocks/tree.js";
 import { ACTIONS, ATTRIBUTES, BUILTIN_WORDS, EVENTS, MODULES } from "../src/blocks/words.js";
 import { openProgram, tracePseudocode } from "../src/index.js";
 import { BUILTINS } from "../src/pseudocode/builtins.js";
@@ -127,16 +128,16 @@ describe("blocks of a text", () => {
 describe("slots", () => {
   const first = (text: string) => blocksOf(text)[0]!;
   it.each([
-    ["x <- 1 + y * 2", "[x] ← [[1] [+] [[y] [*] [2]]]"],
+    ["x <- 1 + y * 2", "guardar en [x] ← [[1] [+] [[y] [*] [2]]]"],
     ['ESCRIBIR "Hola", nombre', "ESCRIBIR [Hola] [nombre]"],
     ["PARA i <- 1 HASTA 10 PASO 2 HACER\nFIN PARA", "PARA [i] desde [1] HASTA [10] PASO [2] HACER"],
     ["SI NO (a Y b) ENTONCES\nFIN SI", "SI [NO [[a] [Y] [b]]] ENTONCES"],
     ["SI x <-5 ENTONCES\nFIN SI", "SI [[x] [<] [-5]] ENTONCES"],
-    ["juego.tabla[i] <- { \"a\": 1 }", "[[[juego] . [tabla]] [ [i] ]] ← [{ [a] : [1] }]"],
+    ["juego.tabla[i] <- { \"a\": 1 }", "guardar en [[[juego] . [tabla]] [ [i] ]] ← [{ [a] : [1] }]"],
     ["PONER(m, 1, 2)", "PONER en [m] la clave [1] el valor [2]"],
     ["FUNCION f(a, b) USA c\nFIN FUNCION", "FUNCION [f] ( [a] [b] ) USA [c]"],
-    ["l <- FILTRAR(n, (x) -> x > 1)", "[l] ← [FILTRAR de [n] con la función [( x ) → [[x] [>] [1]]]]"],
-    ["x <-azar.entre(1, 6)", "[x] ← [azar entre de [1] a [6]]"]
+    ["l <- FILTRAR(n, (x) -> x > 1)", "guardar en [l] ← [FILTRAR de [n] con la función [( x ) → [[x] [>] [1]]]]"],
+    ["x <-azar.entre(1, 6)", "guardar en [x] ← [azar entre de [1] a [6]]"]
   ])("of %s", (text, expected) => {
     const block = first(text);
     const words = said(block).replace(/\s+/g, " ");
@@ -242,7 +243,7 @@ describe("the catalog of words", () => {
     for (const [name, { slots }] of BUILTIN_WORDS) expect(slots.length, name).toBe(BUILTINS.get(name)!.max ?? BUILTINS.get(name)!.min);
     for (const kind of PIECES) {
       for (const [event, { of }] of EVENTS) expect(!open(`p.cuando("${event}", f)`, kind), `${kind} ${event}`).toBe(of.includes(kind));
-      for (const [name, of] of ATTRIBUTES) expect(!open(`ESCRIBIR p.${name}`, kind), `${kind} ${name}`).toBe(of.includes(kind));
+      for (const [name, { of }] of ATTRIBUTES) expect(!open(`ESCRIBIR p.${name}`, kind), `${kind} ${name}`).toBe(of.includes(kind));
       for (const [name, { of, slots }] of ACTIONS) {
         const args = slots.map((slot) => (slot === "color" ? '"rojo"' : slot === "evento" ? '"tocar"' : slot === "pieza" ? "p" : /llamar|función/.test(slot) ? "f" : "1"));
         const code = open(`p.${name}(${args.join(", ")})`, kind)?.code;
@@ -250,8 +251,8 @@ describe("the catalog of words", () => {
       }
     }
     for (const [module, functions] of MODULES) {
-      for (const [name, slots] of functions) {
-        expect(open(`ESCRIBIR ${module}.${name}(${slots.map((slot) => (slot === "de la lista" ? "[1]" : "1")).join(", ")})`, "Texto")).toBeUndefined();
+      for (const [name, { slots }] of functions) {
+        expect(open(`ESCRIBIR ${module}.${name}(${slots.map(([, sample]) => sample).join(", ")})`, "Texto")).toBeUndefined();
       }
     }
   });

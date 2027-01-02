@@ -1,6 +1,11 @@
 import type { PieceKind } from "../pseudocode/window.js";
 
-/** What the closed catalogs of the language look like as blocks. blocks.test.ts checks each entry with the engine. */
+/**
+ * What the closed catalogs of the language look like as blocks: the only place
+ * to touch when the language has a new piece, attribute, event, module or
+ * function. The palette, the slots and the search are made from here.
+ * blocks.test.ts checks each entry with the engine.
+ */
 
 export const FAMILIES = [
   { id: "pantalla", name: "Pantalla" },
@@ -18,20 +23,33 @@ export type Family = (typeof FAMILIES)[number]["id"];
 const EVERY: readonly PieceKind[] = ["Ventana", "Texto", "Boton", "Campo", "Dibujo", "Lienzo"];
 const INSIDE = EVERY.slice(1);
 
+/** How each piece is called, and what to write to have a new one. */
+export const PIECE_WORDS: Readonly<Record<PieceKind, { says: string; isNew: string; name: string; text: string; also?: string }>> = {
+  Ventana: { says: "ventana", isNew: "Ventana nueva", name: "ventana", text: "Mi ventana", also: "pantalla programa" },
+  Boton: { says: "botón", isNew: "Botón nuevo", name: "boton", text: "Tocame", also: "apretar clic" },
+  Texto: { says: "texto", isNew: "Texto nuevo", name: "texto", text: "Hola", also: "cartel decir mostrar" },
+  Campo: { says: "campo", isNew: "Campo nuevo", name: "campo", text: "Tu nombre", also: "preguntar pedir escribir respuesta" },
+  Dibujo: { says: "dibujo", isNew: "Dibujo nuevo", name: "dibujo", text: "🙂", also: "emoji personaje imagen" },
+  Lienzo: { says: "lienzo", isNew: "Lienzo nuevo", name: "hoja", text: "Hoja", also: "dibujar pintar hoja" }
+};
+
 interface EventWords {
   of: readonly PieceKind[];
   /** What the event brings. */
   data: readonly string[];
+  says: string;
+  /** Other words to find it with. */
+  also: string;
 }
 
 export const EVENTS: ReadonlyMap<string, EventWords> = new Map<string, EventWords>([
-  ["tocar", { of: EVERY, data: ["x", "y", "pieza"] }],
-  ["acercar", { of: EVERY, data: ["x", "y", "pieza"] }],
-  ["arrastrar", { of: EVERY, data: ["x", "y", "pieza"] }],
-  ["escribir", { of: ["Campo"], data: ["valor", "pieza"] }],
-  ["tecla", { of: ["Ventana"], data: ["tecla"] }],
-  ["redimensionar", { of: ["Ventana"], data: ["ancho", "alto"] }],
-  ["segundo", { of: ["Ventana"], data: ["segundos"] }]
+  ["tocar", { of: EVERY, data: ["x", "y", "pieza"], says: "cuando tocan una pieza", also: "clic click apretar pulsar oprimir evento listener" }],
+  ["acercar", { of: EVERY, data: ["x", "y", "pieza"], says: "cuando se acercan a una pieza", also: "pasar por encima puntero mouse evento listener" }],
+  ["arrastrar", { of: EVERY, data: ["x", "y", "pieza"], says: "cuando arrastran sobre una pieza", also: "deslizar mover dibujar evento listener" }],
+  ["escribir", { of: ["Campo"], data: ["valor", "pieza"], says: "cuando escriben en un campo", also: "teclado evento listener" }],
+  ["tecla", { of: ["Ventana"], data: ["tecla"], says: "cuando aprietan una tecla", also: "teclado flecha evento listener" }],
+  ["redimensionar", { of: ["Ventana"], data: ["ancho", "alto"], says: "cuando la ventana cambia de tamaño", also: "agrandar achicar evento listener" }],
+  ["segundo", { of: ["Ventana"], data: ["segundos"], says: "cuando pasa un segundo", also: "cada tiempo reloj esperar por siempre repetir evento listener" }]
 ]);
 
 export const eventsOf = (kind?: PieceKind) =>
@@ -51,38 +69,45 @@ export const ACTIONS: ReadonlyMap<string, { of: readonly PieceKind[]; slots: rea
   ["cerrar", { of: ["Ventana"], slots: [] }]
 ]);
 
-export const ATTRIBUTES: ReadonlyMap<string, readonly PieceKind[]> = new Map([
-  ["texto", EVERY],
-  ["valor", ["Campo"]],
-  ["color", EVERY],
-  ["visible", INSIDE],
-  ["x", INSIDE],
-  ["y", INSIDE],
-  ["ancho", EVERY],
-  ["alto", EVERY]
+export const ATTRIBUTES: ReadonlyMap<string, { of: readonly PieceKind[]; says: string; joins?: string }> = new Map([
+  ["texto", { of: EVERY, says: "el texto" }],
+  ["valor", { of: ["Campo"], says: "lo escrito", joins: "en" }],
+  ["color", { of: EVERY, says: "el color" }],
+  ["visible", { of: INSIDE, says: "la visibilidad" }],
+  ["x", { of: INSIDE, says: "la posición x" }],
+  ["y", { of: INSIDE, says: "la posición y" }],
+  ["ancho", { of: EVERY, says: "el ancho" }],
+  ["alto", { of: EVERY, says: "el alto" }]
 ]);
 
 export const attributesOf = (kind: PieceKind) =>
-  [...ATTRIBUTES].filter(([, of]) => of.includes(kind)).map(([name]) => name);
+  [...ATTRIBUTES].filter(([, { of }]) => of.includes(kind)).map(([name]) => name);
 
-/** Functions of the modules, by the name of their slots. */
-export const MODULES: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>> = new Map([
+interface ModuleWords {
+  /** The name of each slot, with what a new block has written in it. */
+  slots: readonly (readonly [label: string, sample: string])[];
+  says: string;
+  also?: string;
+}
+
+/** Functions of the modules. */
+export const MODULES: ReadonlyMap<string, ReadonlyMap<string, ModuleWords>> = new Map<string, ReadonlyMap<string, ModuleWords>>([
   ["pantalla", new Map()],
   [
     "reloj",
-    new Map([
-      ["hora", []],
-      ["minuto", []],
-      ["segundo", []],
-      ["dia", []],
-      ["mes", []]
+    new Map<string, ModuleWords>([
+      ["hora", { slots: [], says: "la hora del reloj", also: "tiempo" }],
+      ["minuto", { slots: [], says: "el minuto del reloj", also: "tiempo" }],
+      ["segundo", { slots: [], says: "el segundo del reloj", also: "tiempo" }],
+      ["dia", { slots: [], says: "el día de hoy", also: "reloj fecha" }],
+      ["mes", { slots: [], says: "el mes de hoy", also: "reloj fecha" }]
     ])
   ],
   [
     "azar",
-    new Map([
-      ["entre", ["de", "a"]],
-      ["elegir", ["de la lista"]]
+    new Map<string, ModuleWords>([
+      ["entre", { slots: [["de", "1"], ["a", "6"]], says: "un número al azar", also: "aleatorio suerte dado random entre" }],
+      ["elegir", { slots: [["de la lista", '["sí", "no"]']], says: "algo al azar de una lista", also: "aleatorio suerte random elegir" }]
     ])
   ]
 ]);

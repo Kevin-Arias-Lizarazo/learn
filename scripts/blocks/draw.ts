@@ -1,4 +1,12 @@
-import { FAMILIES, slotsOf, type Block, type Body, type Family, type Part, type Slot, type Value } from "../../packages/shared/src/blocks/index";
+import { Blocks } from "../../packages/shared/src/index";
+
+const { endOf, FAMILIES, fullNameOf, placeName, saidOf, sentence, slotNames, slotsOf } = Blocks;
+type Block = Blocks.Block;
+type Body = Blocks.Body;
+type Family = Blocks.Family;
+type Part = Blocks.Part;
+type Slot = Blocks.Slot;
+type Value = Blocks.Value;
 
 /** Turns blocks into elements. What the learner wrote only enters as text or as the value of a field. */
 
@@ -35,23 +43,6 @@ export function icon(family: Family): SVGElement {
 
 export const familyName = (family: Family) => FAMILIES.find(({ id }) => id === family)!.name;
 
-/** What a block says, to be heard. */
-export function sentence(parts: readonly Part[]): string {
-  const words = parts.map((part) => {
-    if (typeof part === "string") return part;
-    const { value, label = "" } = part;
-    return `${label} ${value.parts.length > 0 ? sentence(value.parts) : value.text || "vacío"}`;
-  });
-  return words.join(" ").replace(/\s+/g, " ").trim();
-}
-
-export const nameOf = (block: Block) =>
-  block.kind === "script" || block.kind === "logic"
-    ? `Script de ${block.lines} ${block.lines === 1 ? "línea" : "líneas"}`
-    : block.kind === "comment"
-      ? `Comentario: ${sentence(block.parts)}`
-      : sentence(block.parts);
-
 export interface Look {
   /** Nothing for the ones of the palette, that only show themselves. */
   path?: string;
@@ -59,6 +50,8 @@ export interface Look {
   /** Whether a place between blocks, or a slot, can take what is being placed. */
   canHold?: (place: { body: string; at: number }) => boolean;
   canFill?: (path: string, slot: Slot) => boolean;
+  /** The blocks of the program, to name what is next to a place. */
+  all?: readonly Block[];
   /** Line where the program stopped. */
   stopped?: { line: number; message: string };
 }
@@ -70,14 +63,13 @@ export function drawBody(body: Pick<Body, "path" | "blocks">, look: Look | undef
   const node = el("div", isMain ? "stack main" : "stack");
   const { blocks } = body;
   const isSeen = ({ kind, within }: Block) => kind !== "blank" && within === undefined;
-  const last = blocks.findLastIndex(isSeen);
   blocks.forEach((block, at) => {
     if (block.kind === "blank") return node.append(el("div", "space"));
     if (!isSeen(block)) return;
     node.append(spot({ body: body.path, at }, look), drawBlock(block, look));
   });
-  if (last < 0 && !isMain) node.append(el("span", "hint", "vacío"));
-  node.append(spot({ body: body.path, at: last + 1 }, look));
+  if (!blocks.some(isSeen) && !isMain) node.append(el("span", "hint", "vacío"));
+  node.append(spot({ body: body.path, at: endOf(blocks) }, look));
   return node;
 }
 
@@ -87,7 +79,7 @@ function spot(place: { body: string; at: number }, look?: Look): HTMLElement {
   node.type = "button";
   node.dataset.body = place.body;
   node.dataset.at = String(place.at);
-  node.setAttribute("aria-label", place.body ? `Poner acá, posición ${place.at + 1} adentro del bloque` : `Poner acá, posición ${place.at + 1} del programa`);
+  node.setAttribute("aria-label", placeName(look.all ?? [], place));
   return node;
 }
 
@@ -99,7 +91,7 @@ export function drawBlock(block: Block, look?: Look, family = block.family): HTM
     node.tabIndex = look.path === path && look.slot === undefined ? 0 : -1;
     node.setAttribute("role", "group");
     node.setAttribute("aria-roledescription", `bloque de ${familyName(family)}`);
-    node.setAttribute("aria-label", nameOf(block));
+    node.setAttribute("aria-label", fullNameOf(block));
     if (look.path === path) {
       node.setAttribute("aria-current", "true");
       if (look.slot === undefined) node.classList.add("chosen");
@@ -114,7 +106,15 @@ export function drawBlock(block: Block, look?: Look, family = block.family): HTM
   head.append(grip);
   if (TEXTS.includes(kind)) head.append(...drawScript(block, look));
   else head.append(...drawParts(block.parts, block, look));
-  if (block.grows && look?.path === path) head.append(more());
+  if (block.grows && look?.path === path) head.append(more(block));
+  if (block.growsUses && look?.path === path) {
+    const uses = el("button", "mini wide", "+ USA");
+    uses.type = "button";
+    uses.dataset.uses = "";
+    uses.title = "Nombrar una variable del programa que esta función usa";
+    uses.setAttribute("aria-label", `Nombrar en USA otra variable del programa, en «${fullNameOf(block)}»`);
+    head.append(uses);
+  }
   if (block.uses?.length) head.append(el("small", "aside", `usa ${block.uses.join(", ")}`));
   if (block.note) head.append(el("small", "aside", `// ${block.note}`));
   if (block.needs && look) head.append(el("small", "warn", `Falta IMPORTAR ${block.needs}`));
@@ -132,14 +132,15 @@ function drawScript(block: Block, look?: Look): HTMLElement[] {
   const text = scriptText(block).text;
   if (!look) return [el("span", "words", "script")];
   const field = el("textarea");
-  field.value = text;
+  // Also by default: it is what there was before typing.
+  field.defaultValue = text;
   field.rows = Math.max(1, text.split("\n").length);
   field.cols = Math.min(60, Math.max(18, ...text.split("\n").map((line) => line.length + 1)));
   field.spellcheck = false;
   field.dataset.script = block.path;
   field.tabIndex = look.path === block.path ? 0 : -1;
   field.placeholder = "Escribí pseudocódigo";
-  field.setAttribute("aria-label", "Pseudocódigo del script");
+  field.setAttribute("aria-label", `Pseudocódigo del script de la línea ${block.line}`);
   return [field, ...(block.wrong ? [el("small", "warn", block.wrong)] : [])];
 }
 
@@ -150,11 +151,11 @@ export function scriptText({ head }: Block): { text: string; indent: string } {
   return { text: lines.map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line)).join("\n"), indent };
 }
 
-function more(slot?: string): HTMLElement {
+function more(block: Block, slot?: Slot): HTMLElement {
   const node = el("button", "mini", "+");
   node.type = "button";
-  node.dataset.grow = slot ?? "";
-  node.setAttribute("aria-label", "Agregar uno más");
+  node.dataset.grow = slot?.id ?? "";
+  node.setAttribute("aria-label", `Agregar uno más a «${slot ? sentence([slot]) : fullNameOf(block)}»`);
   node.title = "Agregar uno más";
   return node;
 }
@@ -168,7 +169,7 @@ function drawParts(parts: readonly Part[], block: Block | undefined, look?: Look
       const less = el("button", "mini", "×");
       less.type = "button";
       less.dataset.drop = part.id;
-      less.setAttribute("aria-label", `Sacar ${sentence([part])}`);
+      less.setAttribute("aria-label", `Sacar ${sentence([part])}: ${slotNames(block).get(part.id)}`);
       less.title = "Sacar";
       nodes.push(less);
     }
@@ -195,25 +196,25 @@ function drawSlot(slot: Slot, block: Block | undefined, look?: Look): HTMLElemen
     pill.dataset.pill = id;
     pill.tabIndex = look.path === block.path ? 0 : -1;
     pill.setAttribute("role", "group");
-    pill.setAttribute("aria-label", sentence(value.parts));
+    pill.setAttribute("aria-label", `${sentence(value.parts)}: ${slotNames(block).get(id)}`);
     if (isChosen) pill.classList.add("chosen");
     node.append(pill);
-    if (isOpen) node.append(fill(slot, block.path, "acá"));
+    if (isOpen) node.append(fill(slot, block.path, "alrededor", slotNames(block).get(id)));
     return node;
   }
-  node.append(isOpen ? fill(slot, block.path, shown(slot)) : field(slot, block, look));
-  if (slot.strange) node.title = "Este evento no trae ese dato.";
+  node.append(isOpen ? fill(slot, block.path, shown(slot), slotNames(block).get(id)) : field(slot, block, look));
+  if (slot.strange) node.title = value.kind === "word" && block.kind === "function" ? "El programa no tiene ninguna variable que se llame así." : "Este evento no trae ese dato.";
   return node;
 }
 
-const shown = ({ value }: Slot) => (value.kind === "text" ? value.text || " " : value.text);
+const shown = (slot: Slot) => saidOf(slot) || (slot.value.kind === "text" ? " " : "");
 
-function fill(slot: Slot, path: string, text: string): HTMLElement {
+function fill(slot: Slot, path: string, text: string, name = ""): HTMLElement {
   const node = el("button", "fill", text);
   node.type = "button";
   node.dataset.path = path;
   node.dataset.fill = slot.id;
-  node.setAttribute("aria-label", `Poner en lugar de ${sentence([slot])}`);
+  node.setAttribute("aria-label", `${slot.value.parts.length > 0 ? "Poner alrededor de" : "Poner en lugar de"} ${sentence([slot])}: ${name}`);
   return node;
 }
 
@@ -222,13 +223,13 @@ function field(slot: Slot, block: Block, look: Look): HTMLElement {
   const { value, options, id, takes } = slot;
   const isText = value.kind === "text";
   const isCalm = look.path === block.path ? 0 : -1;
-  const name = `${slot.label ?? ""} ${value.kind === "text" ? "texto" : "valor"} de ${nameOf(block)}`.trim();
+  const name = slotNames(block).get(id)!;
   if (options && options.length > 0 && (takes !== "value" || value.kind !== "number")) {
     const node = el("select", "field");
     const written = isText && takes === "value" ? `"${value.text}"` : value.text;
     const all = options.includes(written) ? options : [written, ...options];
     // Also by default: a copy of the block that is being dragged keeps only that.
-    for (const option of all) node.append(new Option(option.replace(/^"(.*)"$/, "$1"), option, option === written, option === written));
+    for (const option of all) node.append(new Option(slot.words?.[option] ?? option.replace(/^"(.*)"$/, "$1"), option, option === written, option === written));
     node.dataset.path = block.path;
     node.dataset.field = id;
     node.tabIndex = isCalm;
@@ -236,7 +237,8 @@ function field(slot: Slot, block: Block, look: Look): HTMLElement {
     return node;
   }
   const node = el("input", "field");
-  node.value = value.text;
+  // Also by default: it is what there was before typing.
+  node.defaultValue = value.text;
   node.dataset.path = block.path;
   node.dataset.field = id;
   if (isText && takes !== "free") node.dataset.text = "";
@@ -262,7 +264,7 @@ export function drawValue(value: Value, block?: Block, look?: Look, family = val
   else node.append(el("span", "words", value.kind === "text" ? `“${value.text}”` : value.text));
   if (value.grows && block && look?.path === block.path) {
     const slot = slotsOf(block.parts, true).find((one) => one.value === value);
-    node.append(more(slot?.id));
+    node.append(more(block, slot));
   }
   return node;
 }

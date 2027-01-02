@@ -20,7 +20,6 @@ import {
   listen,
   move,
   otherwise,
-  readProblem,
   record,
   redo,
   remove,
@@ -37,6 +36,7 @@ import {
   type Edition,
   type Place
 } from "../src/blocks/index.js";
+import { readProblem } from "../src/blocks/tree.js";
 import { openProgram, tracePseudocode } from "../src/index.js";
 
 const shy = WINDOWS.find(({ id }) => id === "window-shy")!.code;
