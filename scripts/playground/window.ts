@@ -46,6 +46,8 @@ const PADDING = 16;
 /** What a finger moves without wanting to. */
 const TREMBLE = 4;
 
+const EMOJI = /\p{Emoji_Presentation}|\uFE0F/u;
+
 interface Shown {
   view: PieceView;
   node: HTMLElement;
@@ -141,13 +143,15 @@ export function windowOn(host: HTMLElement, send: (event: WindowEvent) => void):
     node.style.top = y === undefined ? "" : `${y}px`;
     node.style.width = width === undefined ? "" : `${width}px`;
     node.style.height = height === undefined ? "" : `${height}px`;
-    if (colour !== before?.colour) {
+    if (colour !== before?.colour || (type === "dibujo" && text !== before?.text)) {
       const { fill, on, ink } = colour ? PAINT[colour] : { fill: "", on: "", ink: "" };
       if (type === "boton" || type === "lienzo") node.style.background = fill;
       if (type === "campo") node.querySelector("input")!.style.borderColor = fill;
       else node.style.color = type === "texto" ? ink : type === "dibujo" ? fill : on;
       // White over a clear window would not be seen.
       if (type === "texto" || type === "dibujo") node.style.background = colour === "blanco" ? "#0d1326" : "";
+      // An emoji has its own colours: the one that the program chose goes behind it.
+      if (type === "dibujo" && EMOJI.test(text)) node.style.background = fill;
     }
     const drawn = before?.marks ?? [];
     const isResized = width !== before?.width || height !== before?.height || view.hidden !== before?.hidden;
@@ -273,8 +277,14 @@ function paint(canvas: HTMLCanvasElement, marks: readonly CanvasMark[]): void {
   context.lineWidth = 4;
   context.lineCap = "round";
   for (const { x, y, x2 = x, y2 = y, colour } of marks) {
-    context.strokeStyle = PAINT[colour].fill;
+    context.strokeStyle = context.fillStyle = PAINT[colour].fill;
     context.beginPath();
+    // A line that goes nowhere is not painted by every browser.
+    if (x === x2 && y === y2) {
+      context.arc(x, y, context.lineWidth / 2, 0, Math.PI * 2);
+      context.fill();
+      continue;
+    }
     context.moveTo(x, y);
     context.lineTo(x2, y2);
     context.stroke();

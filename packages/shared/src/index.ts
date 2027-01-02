@@ -31,3 +31,4 @@ export {
   type ProgramDevice,
   type WindowView
 } from "./pseudocode/window.js";
+export * as Blocks from "./blocks/index.js";

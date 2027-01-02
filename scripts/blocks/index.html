@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>learn · bloques</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/window.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Bloques</h1>
+    <select id="picker" aria-label="Programa"></select>
+    <button id="undo" title="Ctrl + Z">Deshacer</button>
+    <button id="redo" title="Ctrl + Y">Rehacer</button>
+    <button id="run" title="Ctrl + Enter">Probar</button>
+  </header>
+  <div id="tabs" role="tablist" aria-label="Partes">
+    <button role="tab" id="tab-palette" aria-controls="palette" data-tab="palette">Bloques</button>
+    <button role="tab" id="tab-program" aria-controls="program" data-tab="program">Programa</button>
+    <button role="tab" id="tab-side" aria-controls="side" data-tab="side">Texto y ventana</button>
+  </div>
+  <main>
+    <section id="palette" aria-label="Bloques para agregar">
+      <input id="search" type="search" placeholder="Buscar un bloque" aria-label="Buscar un bloque" autocomplete="off">
+      <div id="families" role="group" aria-label="Familias"></div>
+      <div id="entries"></div>
+      <p id="bin" aria-hidden="true">Soltá acá para borrar</p>
+    </section>
+    <section id="program" aria-label="Programa en bloques">
+      <div id="notices"></div>
+      <div id="canvas"></div>
+      <div id="tools"></div>
+    </section>
+    <section id="side" aria-label="Texto y ventana">
+      <h2>El mismo programa, en texto</h2>
+      <div class="code">
+        <div id="numbers" aria-hidden="true"></div>
+        <textarea id="editor" aria-label="Programa en texto" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      </div>
+      <h2 id="live-title">Tu ventana</h2>
+      <div id="live"></div>
+      <div id="result" aria-live="polite"></div>
+    </section>
+  </main>
+  <p id="status" role="status"></p>
+  <script type="module" src="/client.js"></script>
+</body>
+</html>
