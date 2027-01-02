@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "version": "0.13.0",
-  "minApp": "0.2.0",
-  "file": "material-0.13.0.json",
-  "sha256": "9043cdefde890141dd3c6757af10bdb2b191d99c9857016c1c50c115c6af5cfd",
-  "size": 1543673,
+  "version": "0.16.0",
+  "minApp": "0.3.0",
+  "file": "material-0.16.0.json",
+  "sha256": "d35d387b3f3350439bfaec98379f1de7fcc911139fa21513a5437c8658e3d24e",
+  "size": 1867153,
   "images": [],
-  "notes": "Nuevo orden de las secciones: Estructuras de datos pasa a la 4, Patrones de diseño a la 8 y Arquitecturas cierra el camino. Tu progreso no cambia."
+  "notes": "Nueva sección Interfaces: hacé tus propias ventanas. Y el proyecto de la piedra mascota."
 }

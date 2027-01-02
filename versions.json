@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.16.0",
+    "date": "2027-01-02",
+    "notes": "Nueva sección Interfaces: hacé tus propias ventanas. Y el proyecto de la piedra mascota.",
+    "phases": 550
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-29",
     "notes": "Nuevo orden de las secciones: Estructuras de datos pasa a la 4, Patrones de diseño a la 8 y Arquitecturas cierra el camino. Tu progreso no cambia.",
