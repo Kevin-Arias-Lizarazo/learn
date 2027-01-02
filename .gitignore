@@ -13,3 +13,4 @@ release/
 e2e/web/
 e2e/results/
 e2e/playwright-report/
+release-web/
