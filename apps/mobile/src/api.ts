@@ -32,6 +32,9 @@ export type { NativeWindowStatus, ProgressStorage } from "./api/types";
 export const API_BASE_URL: string =
   process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
 
+/** The page published for everybody has no API, so it never looks for one in the computer of who visits it. */
+const HAS_NO_API = process.env.EXPO_PUBLIC_API_URL === "none";
+
 /** How long the boot waits for the remote API before going local. */
 export const HEALTH_TIMEOUT_MS = 1500;
 
@@ -205,7 +208,9 @@ const browser =
   typeof document !== "undefined";
 
 const chosen: Promise<LearnApi> = browser
-  ? selectApi({ baseUrl: API_BASE_URL, storage: browserStorage() })
+  ? HAS_NO_API
+    ? Promise.resolve(createLocalApi(browserStorage()))
+    : selectApi({ baseUrl: API_BASE_URL, storage: browserStorage() })
   : Promise.resolve(createRemoteApi(API_BASE_URL));
 
 /** One surface for the screens; the transport was chosen once at boot. */

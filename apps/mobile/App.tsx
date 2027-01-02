@@ -55,13 +55,10 @@ const navigationRef = createNavigationContainerRef<RootStackParamList>();
 /** On GitHub Pages the app lives in a subfolder: EXPO_PUBLIC_WEB_BASE scopes every address. */
 const WEB_BASE = process.env.EXPO_PUBLIC_WEB_BASE ?? "";
 const withBase = (path: string) => (WEB_BASE ? `${WEB_BASE}/${path}` : path);
-/** Inbound addresses carry the base; the parser wants the route alone. */
-const withoutBase = (path: string) =>
-  WEB_BASE && path.startsWith(`/${WEB_BASE}/`) ? path.slice(WEB_BASE.length + 1) : path;
 
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [],
-  getStateFromPath: (path, options) => getStateFromPath(wholePath(withoutBase(path)), options),
+  getStateFromPath: (path, options) => getStateFromPath(wholePath(path), options),
   config: {
     screens: {
       Welcome: withBase(""),

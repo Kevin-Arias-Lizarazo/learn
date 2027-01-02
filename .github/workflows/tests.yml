@@ -32,6 +32,8 @@ jobs:
       - run: pnpm --filter @learn/e2e exec playwright install chromium --only-shell
       - run: pnpm --filter @learn/e2e web
       - run: pnpm --filter @learn/e2e e2e
+      - run: pnpm web:pack
+      - run: pnpm --filter @learn/e2e exec playwright test -c published.config.ts
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
