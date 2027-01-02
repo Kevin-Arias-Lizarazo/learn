@@ -1605,8 +1605,9 @@ describe("exam sampling", () => {
       (await app.inject({ method: "GET", url: "/path" })).json().stages.find((stage: { stageId: string }) => stage.stageId === interfaces.id);
 
     // The last phase is left for the exam, which is only for a section that is not complete.
+    const totalLessons = stageLessons(interfaces).length;
     for (const lesson of stageLessons(interfaces).slice(0, -1)) expect((await passLesson(lesson.id)).statusCode, lesson.id).toBe(200);
-    expect(await progress()).toMatchObject({ unlocked: true, completedLessons: 44, totalLessons: 45, exam: { available: true } });
+    expect(await progress()).toMatchObject({ unlocked: true, completedLessons: totalLessons - 1, totalLessons, exam: { available: true } });
 
     const exam = (await app.inject({ method: "POST", url: `/stages/${interfaces.id}/exam`, payload: {} })).json();
     let { question } = exam;
@@ -1616,7 +1617,7 @@ describe("exam sampling", () => {
       expect(res.json().correct, question.id).toBe(true);
       question = res.json().question;
     }
-    expect(await progress()).toMatchObject({ completedLessons: 45, exam: { passed: true } });
+    expect(await progress()).toMatchObject({ completedLessons: totalLessons, exam: { passed: true } });
   }, 30_000);
 
   it("goes on with an exam that was opened before, with more windows and longer", async () => {

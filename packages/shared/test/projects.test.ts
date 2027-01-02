@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkAllTests, DeveloperGoRequest, MaterialPack, Path, ProjectCodeRequest } from "../src/index.js";
+import { change, FLORERO } from "./windowExercises.js";
+import { checkAllTests, checkProject, DeveloperGoRequest, MaterialPack, Path, ProjectCodeRequest } from "../src/index.js";
 
 const project = {
   id: "p1",
@@ -115,6 +116,42 @@ describe("checking every test of a project", () => {
     expect(checkAllTests(right, { tests, avoid: ["ESCRIBIR"] })).toEqual({ correct: false, passed: 3, total: 3, failure: { forbidden: "ESCRIBIR" } });
     // What the program does comes first.
     expect(checkAllTests(lines("ESCRIBIR 1"), { tests, mustUse: ["PARA"] })).toMatchObject({ passed: 1, failure: { got: ["1"] } });
+  });
+});
+
+describe("a project with a window", () => {
+  const { solution, scenes } = FLORERO;
+  const [both] = scenes;
+  const cat = { steps: both!.steps.slice(2) };
+  const { tests: _tests, mustUse: _mustUse, avoid: _avoid, ...bare } = project;
+  const window = { ...bare, solution, scenes: [both, cat] };
+
+  it("has scenes in the place of its tests, never both", () => {
+    expect(Path.parse(path(window)).projects).toEqual([window]);
+    expect(messages(path({ ...window, tests: project.tests }))).toMatch(/p1.*one of the two/);
+    expect(messages(path({ ...window, solution: change(solution, '"Fue el "', '"No fue el "') }))).toMatch(/p1.*solution is not right/);
+  });
+
+  it("counts the scenes that go right and tells which one fails first", () => {
+    const rules = { scenes: [cat, both!, cat] };
+    expect(checkProject(solution, rules)).toEqual({ correct: true, passed: 3, total: 3 });
+    const onlyCat = change(solution, 'perro.cuando("tocar", acusar)', "");
+    expect(checkProject(onlyCat, rules)).toMatchObject({ correct: false, passed: 2, total: 3, failure: { scene: 2, step: 2 } });
+    expect(checkProject(solution, { ...rules, mustUse: ["PARA"] })).toEqual({ correct: false, passed: 3, total: 3, failure: { missing: "PARA" } });
+  });
+
+  it("shares the time of one run between its scenes", () => {
+    const slow = change(solution, "FIN FUNCION", "  PARA i <- 1 HASTA 5000 HACER\n  FIN PARA\nFIN FUNCION");
+    const clock = (each: number) => {
+      let now = 0;
+      return () => (now += each);
+    };
+    const rules = { scenes: Array(6).fill(cat) };
+    expect(checkProject(slow, { scenes: [cat] }, clock(10)).correct).toBe(true);
+    expect(checkProject(slow, rules, clock(0)).correct).toBe(true);
+    const late = checkProject(slow, rules, clock(10));
+    expect(late.passed).toBeLessThan(6);
+    expect(late.failure).toMatchObject({ message: expect.stringMatching(/no termina/) });
   });
 });
 

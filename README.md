@@ -15,7 +15,7 @@ Monorepo pnpm:
 
 ## El camino (etapas)
 
-Etapas jugables (por ahora las diez). Cada etapa es una sección con un camino de temas, y cada tema tiene sus fases (una fase es una lección):
+Etapas jugables (por ahora las once). Cada etapa es una sección con un camino de temas, y cada tema tiene sus fases (una fase es una lección):
 
 1. **Sistemas y TGS** (`stage-tgs`)
 2. **Pseudocódigo** (`stage-pseudocode`) — depende de TGS (`dependsOn: ["stage-tgs"]`)
@@ -25,10 +25,11 @@ Etapas jugables (por ahora las diez). Cada etapa es una sección con un camino d
 6. **Programación orientada a objetos** (`stage-objects`) — depende de Paradigmas de programación (`dependsOn: ["stage-paradigms"]`)
 7. **Programación funcional** (`stage-functional`) — depende de Paradigmas de programación (`dependsOn: ["stage-paradigms"]`)
 8. **Patrones de diseño** (`stage-patterns`) — depende de Programación orientada a objetos y Estructuras de datos (`dependsOn: ["stage-objects", "stage-structures"]`)
-9. **Requerimientos y procesos** (`stage-requirements`) — depende de Pseudocódigo (`dependsOn: ["stage-pseudocode"]`)
-10. **Arquitecturas** (`stage-architecture`) — depende de Patrones de diseño y Requerimientos y procesos (`dependsOn: ["stage-patterns", "stage-requirements"]`)
+9. **Interfaces** (`stage-interfaces`) — depende de Patrones de diseño y Programación funcional (`dependsOn: ["stage-patterns", "stage-functional"]`)
+10. **Requerimientos y procesos** (`stage-requirements`) — depende de Pseudocódigo (`dependsOn: ["stage-pseudocode"]`)
+11. **Arquitecturas** (`stage-architecture`) — depende de Patrones de diseño y Requerimientos y procesos (`dependsOn: ["stage-patterns", "stage-requirements"]`)
 
-Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. Las diez secciones de la hoja de ruta ya se pueden jugar (500 fases). `planned` en `GET /path` queda vacío y sirve para anunciar secciones futuras. Los `dependsOn` forman un grafo, no una línea: Estructuras de datos y Paradigmas salen de Algoritmos y se juntan en Patrones; Patrones y Requerimientos se juntan en Arquitecturas, el final del camino.
+Los temas se desbloquean en orden dentro de la sección y las fases en orden dentro del tema. Las once secciones de la hoja de ruta ya se pueden jugar (550 fases, 50 por sección). `planned` en `GET /path` queda vacío y sirve para anunciar secciones futuras. Los `dependsOn` forman un grafo, no una línea: Estructuras de datos y Paradigmas salen de Algoritmos y se juntan en Patrones; Patrones y Requerimientos se juntan en Arquitecturas, el final del camino.
 
 Las lecciones usan 5 tipos de ejercicio: opción múltiple, completar pseudocódigo, ordenar pasos, predecir la salida y escribir el programa. Este último es un editor: lo que se escribe se ejecuta con varios datos (`packages/shared/src/pseudocode`) y vale cualquier solución que dé bien. La etapa de Sistemas no usa pseudocódigo (opción múltiple, completar y ordenar); las de Pseudocódigo, Bases de algoritmos y Paradigmas cubren los cuatro.
 
@@ -51,7 +52,7 @@ En Menú → Estudio cada persona arma sus propias ventanas con pseudocódigo (`
 
 ## Proyectos
 
-En Menú → Proyectos hay problemas para resolver con un editor vacío; se abren al terminar su sección, dan 100 XP y una medalla, y no traban el camino. Viven en `packages/content/src/projects.ts` y viajan con el material: agregar otro, también en una sección que ya tiene, es escribir enunciado, pruebas y solución.
+En Menú → Proyectos hay problemas para resolver con un editor vacío; se abren al terminar su sección, dan 100 XP y una medalla, y no traban el camino. Viven en `packages/content/src/projects.ts` y viajan con el material: agregar otro, también en una sección que ya tiene, es escribir enunciado, pruebas y solución. Uno que abre una ventana, como la piedra mascota de Interfaces, lleva escenas en lugar de pruebas: qué se hace en la ventana y qué se tiene que ver.
 
 ## Probar solo el editor de programas
 

@@ -13,11 +13,12 @@ import {
 } from "@learn/shared";
 import { queElijaLaSuerte } from "../src/interfaces/azar.js";
 import { dibujarConElDedo } from "../src/interfaces/dibujar.js";
+import { loQueAlguienEscribe } from "../src/interfaces/escribir.js";
 import { moverseYEsconderse } from "../src/interfaces/moverse.js";
 import { dejarDeResponder } from "../src/interfaces/olvidar.js";
 import { elTiempoPasa } from "../src/interfaces/tiempo.js";
 
-const topics = [queElijaLaSuerte, elTiempoPasa, moverseYEsconderse, dejarDeResponder, dibujarConElDedo];
+const topics = [loQueAlguienEscribe, queElijaLaSuerte, elTiempoPasa, moverseYEsconderse, dejarDeResponder, dibujarConElDedo];
 const lessons = topics.flatMap((topic) => topic.lessons);
 const exercises = lessons.flatMap((lesson) => lesson.exercises);
 type Device = Omit<Scene, "steps">;
@@ -25,6 +26,9 @@ type Device = Omit<Scene, "steps">;
 const second: SceneEvent = { type: "second" };
 const seconds = (count: number): SceneEvent[] => Array.from({ length: count }, () => second);
 const touch = (piece: string, x = 5, y = 5): SceneEvent => ({ type: "touch", piece, x, y });
+/** Letter by letter, as it is written. */
+const write = (piece: string, text: string): SceneEvent[] =>
+  [...text].map((_, at) => ({ type: "write", piece, value: text.slice(0, at + 1) }));
 const near = (piece: string): SceneEvent => ({ type: "near", piece, x: 5, y: 5 });
 const drag = (piece: string, x: number, y = 20): SceneEvent => ({ type: "drag", piece, x, y });
 const send = (...events: SceneEvent[]): SceneStep[] => events.map((event) => ({ send: event }));
@@ -50,6 +54,28 @@ function story(code: readonly string[], events: readonly SceneEvent[] = [], devi
 
 /** Programs to try that do not fail, by lesson and title of the card. */
 const TRIED: Record<string, (Device & { steps: SceneStep[] }) | { output: string[] }> = {
+  "int-escribir-1/Un loro con eco": {
+    steps: [...send(...write("frase", "hola")), says("loro", "🦜 hola hola"), see({ "@window": { output: ["h", "ho", "hol", "hola"] } })]
+  },
+  "int-escribir-3/Ahora el botón anda": {
+    steps: [...send(...write("frase", "che"), touch("otra")), says("loro", "🦜 che che")]
+  },
+  "int-escribir-3/Vaciar un campo": {
+    steps: [...send(...write("mensaje", "hola"), touch("mandar")), see({ ultimo: { text: "Visto: hola" }, mensaje: { value: "" } })]
+  },
+  "int-escribir-4/Preguntar antes": {
+    steps: [
+      ...send(touch("pasar")),
+      says("aviso", "Con números, humano. Como 9."),
+      ...send(...write("edad", "9"), touch("pasar")),
+      says("aviso", "Tenés 63 años de perro"),
+      ...send(...write("edad", "nueve"), touch("pasar")),
+      says("aviso", "Con números, humano. Como 9.")
+    ]
+  },
+  "int-escribir-5/Una fábrica de apodos": {
+    steps: [...send(...write("nombre", "Ana"), touch("bautizar")), says("aviso", "Le dicen Ana el Ventarrón")]
+  },
   "int-azar-1/Por qué llegaste tarde": {
     chance: [0, 0.99],
     steps: [...send(touch("inventar")), says("aviso", "Me dormí"), ...send(touch("inventar")), says("aviso", "El ascensor opinaba")]
@@ -174,6 +200,11 @@ const TRIED: Record<string, (Device & { steps: SceneStep[] }) | { output: string
 
 /** What happens in each program of a prediction and the piece that is asked about. */
 const PREDICTED: Record<string, { piece: string; events: SceneEvent[]; device?: Device } | "output"> = {
+  "int-escribir-1-e1": { piece: "aviso", events: write("palabra", "sol") },
+  "int-escribir-2-e2": { piece: "aviso", events: [...write("carta", "a"), touch("listo")] },
+  "int-escribir-3-e2": { piece: "aviso", events: [...write("plato", "asado"), touch("pedir")] },
+  "int-escribir-4-e1": { piece: "aviso", events: [...write("cuantas", "doce"), touch("pedir")] },
+  "int-escribir-5-e2": { piece: "aviso", events: [touch("enviar")] },
   "int-azar-1-e3": { piece: "aviso", events: [touch("pedir")] },
   "int-azar-2-e4": { piece: "aviso", events: [touch("tirar")] },
   "int-azar-3-e1": { piece: "aviso", events: [touch("bolsa"), touch("bolsa"), touch("bolsa")], device: { chance: [0.5, 0, 0.99] } },
@@ -206,6 +237,9 @@ const PREDICTED: Record<string, { piece: string; events: SceneEvent[]; device?: 
 
 /** What happens in the programs with blanks, so that each wrong option is seen. */
 const FILLED: Record<string, SceneEvent[]> = {
+  "int-escribir-1-e3": write("frase", "hola"),
+  "int-escribir-3-e1": [...write("nombre", "Ana"), touch("entrar")],
+  "int-escribir-4-e2": [...write("apuesta", "nueve"), touch("jugar"), ...write("apuesta", "20"), touch("jugar")],
   "int-azar-1-e2": [touch("bautizar")],
   "int-azar-2-e3": [touch("dado")],
   "int-azar-3-e3": [touch("papel"), touch("papel")],
@@ -231,6 +265,13 @@ const CHANCES: Record<string, number[]> = { "int-azar-3-e3": [0, 0.5, 0.9], "int
 
 /** Usual mistakes of each program to write: a line of the solution and what goes in its place. */
 const MISTAKES: Record<string, Record<string, readonly [string, string][]>> = {
+  "int-escribir-5-e3": {
+    "el valor del evento": [["nombre.valor + ", "evento.valor + "]],
+    "al escribir y no al tocar": [['pedir.cuando("tocar"', 'nombre.cuando("escribir"']],
+    "sin pensar en el vacío": [['  SI nombre.valor == "" ENTONCES\n    aviso.texto <- "Decime tu nombre"\n  FIN SI\n', ""]],
+    "comparar con la pista": [['== ""', '== "Tu nombre"']],
+    "el nombre del ejemplo": [['nombre.valor + ", sos genial"', '"Ana, sos genial"']]
+  },
   "int-azar-5-e3": {
     "sortear en cada intento": [
       ["secreto <- azar.entre(1, 10)\n", ""],
@@ -297,14 +338,14 @@ const MISTAKES: Record<string, Record<string, readonly [string, string][]>> = {
 
 // ---------------------------------------------------------------------------
 
-describe("Interfaces, topics 6 to 10", () => {
+describe("Interfaces, topics 5 to 10", () => {
   it("are valid topics of five phases with steady ids and difficulty", () => {
     for (const topic of topics) {
       expect(() => Topic.parse(topic), topic.id).not.toThrow();
       expect(topic.id).toMatch(/^int-/);
       expect(topic.lessons.map((lesson) => lesson.id)).toEqual([1, 2, 3, 4, 5].map((n) => `${topic.id}-${n}`));
     }
-    expect(lessons.map((lesson) => lesson.difficulty)).toEqual(lessons.map((_, at) => 426 + at));
+    expect(lessons.map((lesson) => lesson.difficulty)).toEqual(lessons.map((_, at) => 421 + at));
     for (const lesson of lessons) {
       expect(lesson.exercises.map((item) => item.id)).toEqual(lesson.exercises.map((_, at) => `${lesson.id}-e${at + 1}`));
       expect(lesson.cards!.length, lesson.id).toBeGreaterThanOrEqual(3);
@@ -354,6 +395,8 @@ describe("Interfaces, topics 6 to 10", () => {
       lesson.cards!.flatMap((card, at) => (card.tryIt?.fails ? [[`${lesson.id}/${at + 1}`, card.tryIt.fails] as const] : []))
     );
     expect(crashes).toEqual([
+      ["int-escribir-2/1", "json-lacks"],
+      ["int-escribir-4/1", "written-not-number"],
       ["int-azar-2/1", "module-not-imported"],
       ["int-tiempo-2/1", "endless-loop"],
       ["int-tiempo-3/1", "event-unknown"],
@@ -362,6 +405,14 @@ describe("Interfaces, topics 6 to 10", () => {
     const program = (id: string) => lessons.find((lesson) => lesson.id === id)!.cards![0]!.tryIt!.code;
     expect(openScene(program("int-tiempo-2"), {}).session.error!.message).toContain("El programa no termina");
     expect(openScene(program("int-tiempo-3"), {}).session.error!.message).toContain("los suyos son tocar, acercar y arrastrar");
+    const button = openScene(program("int-escribir-2"), {});
+    for (const event of [...write("frase", "a"), touch("otra")]) button.play({ send: event });
+    expect(button.session.error!.message).toBe("evento no trae valor: trae pieza, x, y.");
+    const age = openScene(program("int-escribir-4"), {});
+    for (const event of [...write("edad", "9"), touch("pasar")]) age.play({ send: event });
+    expect(age.session.view.pieces[0]!.text).toBe("Tenés 63 años de perro");
+    for (const event of [...write("edad", "nueve"), touch("pasar")]) age.play({ send: event });
+    expect(age.session.error!.message).toContain("hace falta un número");
     const broken = openScene(program("int-azar-2"), {});
     expect(broken.session.error).toBeUndefined();
     broken.play({ send: touch("inventar") });
@@ -512,6 +563,8 @@ const NOTATION: readonly (readonly [RegExp, string])[] = [
   [/evento\.\w/, "evento-datos"],
   [/evento\.[xy]\b/, "evento-posicion"],
   [/\.(texto|color) <-/, "cambiar-pieza"],
+  [/pantalla\.Campo/, "campo"],
+  [/numeros\./, "modulo-numeros"],
   [/azar\./, "modulo-azar"],
   [/azar\.entre/, "azar-entre"],
   [/\breloj\./, "modulo-reloj"],

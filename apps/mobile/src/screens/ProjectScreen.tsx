@@ -10,6 +10,7 @@ import { BackHeader } from "../components/BackHeader";
 import { ProgramEditor } from "../components/exercises/ProgramEditor";
 import { ProgramBlocks, ProgramSolution } from "../components/exercises/ProgramFeedback";
 import { ProgramGoal } from "../components/exercises/ProgramGoal";
+import { WindowExercise } from "../components/exercises/WindowExercise";
 import { Fold } from "../components/Fold";
 import { Pressable3D, Starfield } from "../components/kit";
 import { ProjectSolved } from "../components/projects/ProjectSolved";
@@ -126,7 +127,7 @@ export default function ProjectScreen({ route, navigation }: Props) {
       if (saver.current !== own) return;
       own.saved(sent);
       setResult({ code: sent, grade });
-      if (grade.solution) setProject((now) => now && { ...now, completed: true, solution: grade.solution });
+      if (grade.solution) setProject((now) => now && { ...now, completed: true, solution: grade.solution, ending: grade.ending });
       if (grade.xpEarned > 0) setCelebrating(true);
       else playFeedback(grade.correct ? "correct" : "wrong");
     } catch {
@@ -168,24 +169,48 @@ export default function ProjectScreen({ route, navigation }: Props) {
       ))}
     </View>
   );
-  const goal = <ProgramGoal asked={project} />;
+  const { example } = project;
+  const failure = result?.code === code ? result.grade.failure : undefined;
+  /** A window tells its own steps, beside the editor. */
+  const goal = "steps" in example ? null : <ProgramGoal asked={project} />;
+  /** A window that was solved is of whoever made it: it is not graded again. */
+  const isFree = "steps" in example && project.completed;
+  const ending = project.ending ? (
+    <View style={styles.statement}>
+      {project.ending.map((paragraph, index) => (
+        <Text key={index} style={styles.ending}>
+          {paragraph}
+        </Text>
+      ))}
+    </View>
+  ) : null;
   const editor = (
     <>
-      <ProgramEditor
-        value={code}
-        onChange={write}
-        onRun={(text) => api.runProject(projectId, text)}
-        lockedMessage="Este proyecto está bloqueado: se abre al terminar su sección."
-        failure={result?.code === code ? result.grade.failure : undefined}
-      />
-      <Pressable3D
-        label={sending ? "Corrigiendo…" : "Entregar"}
-        onPress={() => void deliver()}
-        disabled={sending || hint !== undefined}
-        accessibilityHint="Corre todas las pruebas de tu programa"
-        style={styles.deliver}
-      />
-      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {"steps" in example ? (
+        <WindowExercise asked={{ ...project, example }} code={code} onChange={write} disabled={false} canRun failure={failure} />
+      ) : (
+        <ProgramEditor
+          value={code}
+          onChange={write}
+          onRun={(text) => api.runProject(projectId, text)}
+          lockedMessage="Este proyecto está bloqueado: se abre al terminar su sección."
+          failure={failure}
+        />
+      )}
+      {isFree ? (
+        ending
+      ) : (
+        <>
+          <Pressable3D
+            label={sending ? "Corrigiendo…" : "Entregar"}
+            onPress={() => void deliver()}
+            disabled={sending || hint !== undefined}
+            accessibilityHint="Corre todas las pruebas de tu programa"
+            style={styles.deliver}
+          />
+          {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+        </>
+      )}
       <View accessibilityLiveRegion="polite">
         {sendError ? <Text style={styles.sendError}>No se pudo entregar. Revisá la conexión y probá de nuevo.</Text> : null}
         {result ? (
@@ -220,6 +245,7 @@ export default function ProjectScreen({ route, navigation }: Props) {
       </BackHeader>
       {celebrating && result ? (
         <ScrollView ref={scroll} style={styles.fill} contentContainerStyle={styles.content}>
+          {ending}
           <ProjectSolved
             title={project.title}
             grade={result.grade}
@@ -264,6 +290,7 @@ const styles = StyleSheet.create({
   notSaved: { ...typography.caption, color: colors.warning },
   statement: { gap: spacing.md, marginBottom: spacing.lg },
   paragraph: { ...typography.body, color: colors.textSoft },
+  ending: { ...typography.body, color: colors.success },
   deliver: { marginTop: spacing.md },
   hint: { ...typography.caption, color: colors.textDim, marginTop: spacing.sm, textAlign: "center" },
   sendError: { ...typography.caption, color: colors.warning, marginTop: spacing.md },

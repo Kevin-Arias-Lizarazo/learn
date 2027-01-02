@@ -3,18 +3,14 @@ import { ventanaPrimera } from "./primera-ventana.js";
 import { cuandoTocan } from "./cuando-tocan.js";
 import { cambiarLoQueSeVe } from "./cambiar.js";
 import { queTraeElEvento } from "./evento.js";
+import { loQueAlguienEscribe } from "./escribir.js";
 import { queElijaLaSuerte } from "./azar.js";
 import { elTiempoPasa } from "./tiempo.js";
 import { moverseYEsconderse } from "./moverse.js";
 import { dejarDeResponder } from "./olvidar.js";
 import { dibujarConElDedo } from "./dibujar.js";
 
-/**
- * Stage 9: Interfaces. One file per topic.
- *
- * "Lo que alguien escribe" goes between queTraeElEvento and queElijaLaSuerte,
- * with the difficulties 421 to 425, which nobody else uses.
- */
+/** Stage 9: Interfaces. One file per topic. */
 export const stageInterfaces: Stage = {
   id: "stage-interfaces",
   title: "Interfaces",
@@ -26,6 +22,7 @@ export const stageInterfaces: Stage = {
     cuandoTocan,
     cambiarLoQueSeVe,
     queTraeElEvento,
+    loQueAlguienEscribe,
     queElijaLaSuerte,
     elTiempoPasa,
     moverseYEsconderse,

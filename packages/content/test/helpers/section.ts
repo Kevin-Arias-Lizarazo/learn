@@ -44,12 +44,10 @@ export interface SectionRules {
    * program to try is the moving picture of its phase.
    */
   windows?: boolean;
-  /** When a topic is still to be written and its numbers wait for it. */
-  difficulties?: readonly number[];
 }
 
 /** What every section written by phases has to meet; programs really run. */
-export function checkSection({ stage, titles, firstDifficulty, pieces, prose = false, windows = false, difficulties }: SectionRules) {
+export function checkSection({ stage, titles, firstDifficulty, pieces, prose = false, windows = false }: SectionRules) {
   const runs = (lines: readonly string[]) => (!prose || lines.includes("INICIO")) && !(windows && hasWindow(lines));
   const lessons: Lesson[] = stage.topics.flatMap((topic) => topic.lessons);
   const exercises: Exercise[] = lessons.flatMap((lesson) => lesson.exercises);
@@ -72,7 +70,7 @@ export function checkSection({ stage, titles, firstDifficulty, pieces, prose = f
           [1, 2, 3, 4, 5].map((n) => `${topic.id}-${n}`)
         );
       }
-      expect(lessons.map((lesson) => lesson.difficulty)).toEqual(difficulties ?? lessons.map((_, i) => firstDifficulty + i));
+      expect(lessons.map((lesson) => lesson.difficulty)).toEqual(lessons.map((_, i) => firstDifficulty + i));
     });
 
     it("gives every phase 3-4 cards, a diagram and at least two kinds of exercise", () => {

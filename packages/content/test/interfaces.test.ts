@@ -13,6 +13,7 @@ checkSection({
     "Cuando lo tocan",
     "Cambiar lo que se ve",
     "Qué trae el evento",
+    "Lo que alguien escribe",
     "Que elija la suerte",
     "El tiempo pasa solo",
     "Moverse y esconderse",
@@ -20,14 +21,14 @@ checkSection({
     "Dibujar con el dedo"
   ],
   firstDifficulty: 401,
-  // 421 to 425 wait for "Lo que alguien escribe".
-  difficulties: [...Array.from({ length: 20 }, (_, at) => 401 + at), ...Array.from({ length: 25 }, (_, at) => 426 + at)],
   pieces: [
     [/IMPORTAR/, "importar-modulo"],
     [/\.cuando\(/, "registrar-funcion"],
     [/addEventListener/, "listener"],
     [/ USA /, "usa"],
     [/evento\.\w/, "evento-datos"],
+    [/Campo/, "campo"],
+    [/numeros\./, "modulo-numeros"],
     [/azar\./, "modulo-azar"],
     [/azar\.entre/, "azar-entre"],
     [/\breloj\./, "modulo-reloj"],

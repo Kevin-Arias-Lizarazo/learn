@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest, RouteShorthandOptions } from "fastify";
 import {
-  checkAllTests,
+  checkProject,
   programLines,
   PROJECT_XP,
   ProjectCodeRequest,
@@ -60,7 +60,7 @@ function listProjects(db: Db, path: MaterialPath): ProjectSummary[] {
 }
 
 function showProject(db: Db, path: MaterialPath, project: Project): ProjectResponse {
-  const { id, title, stageId, statement, mustUse, avoid, tests, solution } = project;
+  const { id, title, stageId, statement, mustUse, avoid, tests, scenes, solution, ending } = project;
   const { code = "", completed = false } = savedProjects(db).get(id) ?? {};
   return {
     id,
@@ -69,10 +69,10 @@ function showProject(db: Db, path: MaterialPath, project: Project): ProjectRespo
     statement,
     ...(mustUse && { mustUse }),
     ...(avoid && { avoid }),
-    example: tests[0]!,
+    example: (scenes ?? tests)![0]!,
     code,
     completed,
-    ...(completed && { solution })
+    ...(completed && { solution, ending })
   };
 }
 
@@ -85,7 +85,7 @@ function saveCode(db: Db, projectId: string, code: string): void {
 
 /** Saves the text and checks it; only the first right one gives XP and counts for the streak. */
 function deliver(db: Db, project: Project, code: string, now: Date): ProjectCheckResponse {
-  const result = checkAllTests(programLines(code), project);
+  const result = checkProject(programLines(code), project);
   return db.transaction(() => {
     saveCode(db, project.id, code);
     const first =
@@ -102,7 +102,7 @@ function deliver(db: Db, project: Project, code: string, now: Date): ProjectChec
       ...result,
       xpEarned: first ? PROJECT_XP : 0,
       xp: getXp(db),
-      ...(completed && { solution: project.solution })
+      ...(completed && { solution: project.solution, ending: project.ending })
     };
   })();
 }
@@ -141,6 +141,8 @@ export function addProjectRoutes(
   app.post("/projects/:id/run", codeRoute, async (req, reply) => {
     const project = openProject(req, reply);
     if (!project) return reply;
+    // One with scenes opens a window, and that is played where it is seen.
+    if (!project.tests) return reply.code(400).send({ error: "runs in the device" });
     const body = RunRequest.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid code" });
     return runPseudocode(programLines(body.data.code), project.tests[0]!.inputs);

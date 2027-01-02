@@ -355,6 +355,58 @@ describe("delivering", () => {
   });
 });
 
+describe("a project with a window", () => {
+  const window = (uses: string) => [
+    "IMPORTAR pantalla",
+    "total <- 41",
+    'ventana <- NUEVO pantalla.Ventana("Contador")',
+    'mas <- NUEVO pantalla.Boton("41")',
+    "ventana.agregar(mas)",
+    `FUNCION sumar(evento)${uses}`,
+    "  total <- total + 1",
+    "  mas.texto <- total",
+    "FIN FUNCION",
+    'mas.cuando("tocar", sumar)',
+    "ventana.abrir()"
+  ];
+  const touch = { send: { type: "touch", piece: "mas", x: 5, y: 5 } };
+  const see = (text: string) => ({ see: { mas: { text } } });
+  const first = { steps: [touch, see("42")] };
+  const { tests: _tests, mustUse: _mustUse, avoid: _avoid, ...bare } = project("pv", "a");
+  const ending = ["Ahora es tuyo."];
+  const right = window(" USA total, mas");
+  const material = { stages, projects: [{ ...bare, scenes: [first, { steps: [touch, touch, touch, see("44")] }], solution: right, ending }] };
+  const opened = async () => {
+    const all = await open(material);
+    await all.play("a1", "a2");
+    return all;
+  };
+
+  it("arrives with its first scene and nothing about the answer, and runs in the device", async () => {
+    const { get, run } = await opened();
+    const seen = await get("/projects/pv");
+    expect(seen.example).toEqual(first);
+    expect(JSON.stringify(seen)).not.toMatch(/"44"|scenes|solution|USA|tuyo/);
+    expect(await run("pv", right.join("\n"))).toEqual({ status: 400, body: { error: "runs in the device" } });
+  });
+
+  it("is graded by all its scenes and says its ending when it is right", async () => {
+    const { get, check } = await opened();
+    const fixed = right.map((line) => line.replace("<- total + 1", "<- 42"));
+    expect((await check("pv", fixed.join("\n"))).body).toMatchObject({ correct: false, passed: 1, total: 2, failure: { scene: 2, step: 4 } });
+    expect((await check("pv", right.join("\n"))).body).toMatchObject({ correct: true, passed: 2, xpEarned: 100, ending });
+    expect(await get("/projects/pv")).toMatchObject({ completed: true, solution: right, ending });
+  });
+
+  it("is stopped when it does not end", async () => {
+    const { check } = await opened();
+    const endless = [...right.slice(0, -1), "ventana.abrir()", "MIENTRAS verdadero HACER", "FIN MIENTRAS"];
+    const start = performance.now();
+    expect((await check("pv", endless.join("\n"))).body).toMatchObject({ passed: 0, failure: { message: expect.stringMatching(/no termina/) } });
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+});
+
 describe("what is stored", () => {
   it("survives a project that leaves the material and comes back", async () => {
     const first = await open();
