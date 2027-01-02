@@ -21,6 +21,6 @@ export default defineConfig({
   projects: [
     { name: "phone", use: { viewport: { width: 390, height: 844 } } },
     // Only what is drawn in another way on a wide screen.
-    { name: "computer", use: { viewport: { width: 1280, height: 800 } }, testMatch: /(lesson|project|studio)\.spec\.ts/ }
+    { name: "computer", use: { viewport: { width: 1280, height: 800 } }, testMatch: /(lesson|project|studio|blocks)\.spec\.ts/ }
   ]
 });
