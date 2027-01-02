@@ -1,4 +1,4 @@
-import { gotSentence, stepSentence, type ProgramFailure } from "@learn/shared";
+import { gotSentence, stepSentence, type ClientExercise, type ExamQuestion, type ProgramFailure } from "@learn/shared";
 
 /** What the editor of programs does with the text, apart from how it is drawn. */
 
@@ -29,7 +29,7 @@ export const EDITOR_KEYS: readonly { label: string; text: string; name: string }
   { label: "⇥", text: INDENT, name: "Sangría" }
 ];
 
-/** Also those of a JSON, which no exercise asks for. */
+/** Also those of a JSON, which only a program with a window needs. */
 export const STUDIO_KEYS: typeof EDITOR_KEYS = [
   ...EDITOR_KEYS,
   { label: "{", text: "{ ", name: "Abrir llave" },
@@ -37,6 +37,10 @@ export const STUDIO_KEYS: typeof EDITOR_KEYS = [
   { label: ":", text: ": ", name: "Dos puntos" },
   { label: ".", text: ".", name: "Punto" }
 ];
+
+/** The signs of the row of keys for an exercise. */
+export const signsFor = (exercise: ClientExercise | ExamQuestion | undefined) =>
+  exercise?.kind === "write_code" && "steps" in exercise.example ? STUDIO_KEYS : EDITOR_KEYS;
 
 const BLOCK =
   /^(INICIO|SI|MIENTRAS|PARA|FUNCION|CLASE|ACCION|CONSTRUIR|CONTRATO|OBJETO|CUANDO|TABLA)(?![A-Z0-9_])(?!\s*(<-|←|=|\[|\.))/;
@@ -109,7 +113,12 @@ export interface FailureBlock {
 
 /** Why a program is wrong, piece by piece. */
 export function failureBlocks(failure: ProgramFailure, asker = "este ejercicio"): FailureBlock[] {
-  if ("message" in failure) return [{ title: `Línea ${failure.line}`, text: failure.message }];
+  if ("message" in failure) {
+    return [
+      ...("event" in failure ? [{ title: "Se cortó con este paso", lines: [stepSentence({ send: failure.event })] }] : []),
+      { title: `Línea ${failure.line}`, text: failure.message }
+    ];
+  }
   if ("missing" in failure) {
     return [
       {

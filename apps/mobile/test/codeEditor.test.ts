@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EDITOR_KEYS,
   insertWithin,
+  signsFor,
   STUDIO_KEYS,
   typedWithin,
   failureBlocks,
@@ -108,6 +109,15 @@ describe("the row of keys", () => {
   });
 });
 
+describe("the signs of an exercise", () => {
+  const written = { kind: "write_code" as const, id: "w", prompt: "p" };
+  it("are those of the studio only where a window is written", () => {
+    expect(signsFor({ ...written, example: { steps: [{ see: { aviso: { text: "1" } } }] } })).toBe(STUDIO_KEYS);
+    expect(signsFor({ ...written, example: { inputs: [], output: [] } })).toBe(EDITOR_KEYS);
+    expect(signsFor(undefined)).toBe(EDITOR_KEYS);
+  });
+});
+
 describe("a text with a limit", () => {
   const at = (place: number) => ({ start: place, end: place });
 
@@ -156,6 +166,14 @@ describe("why a program is wrong", () => {
     ]);
     expect(failureBlocks({ ...failure, step: 1, steps: failure.steps.slice(1) }).map((block) => block.title)).toEqual(["Tenía que verse", "Se vio"]);
     expect(markedLine(failure)).toBeUndefined();
+  });
+
+  it("says what had just happened when the program failed in its window", () => {
+    const event = { type: "touch" as const, piece: "comer", x: 5, y: 5 };
+    expect(failureBlocks({ line: 9, message: "El nombre quedan no está definido.", event })).toEqual([
+      { title: "Se cortó con este paso", lines: ["Tocá comer."] },
+      { title: "Línea 9", text: "El nombre quedan no está definido." }
+    ]);
   });
 
   it("names the word that is missing", () => {

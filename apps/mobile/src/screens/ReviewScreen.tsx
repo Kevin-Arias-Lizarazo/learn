@@ -21,6 +21,7 @@ import { WritingScroll } from "../components/WritingScroll";
 import { markUserGesture } from "../audio/service";
 import { playFeedback } from "../feedback";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload, programHint } from "../logic/completeness";
+import { signsFor } from "../logic/codeEditor";
 import { nextCombo, showComboBadge } from "../logic/combo";
 import { moodForSituation } from "../logic/mascot";
 import type { Answer } from "../logic/types";
@@ -175,7 +176,7 @@ export default function ReviewScreen() {
           }}
         />
       </View>
-      <WritingScroll contentContainerStyle={styles.content}>
+      <WritingScroll signs={signsFor(exercise)} contentContainerStyle={styles.content}>
         <Text style={styles.concept}>Concepto: {item.concept}</Text>
         <Text style={styles.prompt}>{exercise.prompt}</Text>
         <ExerciseBody

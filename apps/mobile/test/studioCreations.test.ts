@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { cleanTitle, createStudio, freeTitle, KEY, MAX_CREATIONS, roomLabel, sizeLabel, StudioFull } from "../src/studio/creations";
+import { asksData, cleanTitle, createStudio, dataLines, freeTitle, KEY, MAX_CREATIONS, roomLabel, sizeLabel, StudioFull } from "../src/studio/creations";
 
 let kept: Map<string, string>;
 let time: number;
@@ -138,5 +138,36 @@ describe("the creations of the device", () => {
     await expect(failing.change(id, { code: "y" })).rejects.toThrow("full");
     await expect(failing.list()).resolves.toMatchObject({ damaged: 0 });
     expect((await studio.read(id))!.code).toBe("");
+  });
+});
+
+describe("the data of a program that asks for it", () => {
+  it("are asked for only when a line reads something", () => {
+    for (const code of ["LEER edad", "x <- 1\n  leer nombre", "LEER"]) expect(asksData(code), code).toBe(true);
+    for (const code of ["", 'ESCRIBIR "LEER"', "// LEER x", "LEERLO <- 1", "leer <- 1", "x <- LEER"]) expect(asksData(code), code).toBe(false);
+  });
+
+  it("are one for each line, without the empty ones of the end", () => {
+    expect(dataLines("")).toEqual([]);
+    expect(dataLines("Ana\r\n\n9\n\n")).toEqual(["Ana", "", "9"]);
+  });
+
+  it("are kept with the creation, also when only one of the two changes", async () => {
+    const { id } = await studio.create({ code: "LEER x" });
+    expect((await studio.read(id))!.data).toBe("");
+    await studio.change(id, { data: "Ana\n9" });
+    await studio.change(id, { title: "Edad" });
+    await studio.change(id, { code: "LEER y" });
+    studio = setUp();
+    expect(await studio.read(id)).toMatchObject({ title: "Edad", code: "LEER y", data: "Ana\n9" });
+    expect(await studio.duplicate(id)).toMatchObject({ data: "Ana\n9" });
+  });
+
+  it("are empty in a creation of before, and damaged when they are not a text", async () => {
+    const old = { title: "A", code: "x", changedAt: 1 };
+    kept.set(`${KEY}old`, JSON.stringify(old));
+    kept.set(`${KEY}bad`, JSON.stringify({ ...old, data: 3 }));
+    expect(await studio.read("old")).toEqual({ id: "old", ...old, data: "" });
+    expect(await studio.read("bad")).toBeUndefined();
   });
 });

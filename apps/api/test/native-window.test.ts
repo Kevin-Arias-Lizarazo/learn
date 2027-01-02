@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createNativeWindow, type Host, type NativeWindow } from "../src/native-window.js";
-import { buildApp } from "../src/server.js";
+import { buildApp, sourceWindow } from "../src/server.js";
 
 /** A window host that a test moves by hand: what it was told and what it says. */
 class FakeHost implements Host {
@@ -242,9 +242,9 @@ ventana.cuando("redimensionar", ver)`)
 });
 
 describe("the routes of the native window", () => {
-  async function serve(nativeWindow?: NativeWindow) {
+  async function serve(nativeWindow?: NativeWindow, windowPages?: string[]) {
     const dir = mkdtempSync(join(tmpdir(), "learn-window-"));
-    const { app, db } = await buildApp({ dbPath: join(dir, "test.db"), ...(nativeWindow && { nativeWindow }) });
+    const { app, db } = await buildApp({ dbPath: join(dir, "test.db"), ...(nativeWindow && { nativeWindow }), windowPages });
     cleanups.push(async () => {
       await app.close();
       db.close();
@@ -315,6 +315,48 @@ describe("the routes of the native window", () => {
     for (const host of ["127.0.0.1:4321", "[::1]:4321"]) {
       expect((await app.inject({ url, headers: { host, origin: `http://${host}` } })).statusCode, host).toBe(200);
     }
+  });
+
+  it("also answers to the one page that is developed with, and to no other", async () => {
+    const { native, hosts } = setup();
+    const page = "http://localhost:8081";
+    const app = await serve(native, [page]);
+    const from = { host: own.host, origin: page, "sec-fetch-site": "same-site" };
+    expect((await app.inject({ url, headers: from })).statusCode).toBe(200);
+    expect((await app.inject({ method: "POST", url, headers: from, payload: { code: COUNTER } })).json().open).toBe(true);
+    const asked = await app.inject({ method: "OPTIONS", url, headers: from });
+    expect(asked.headers["access-control-allow-methods"]).toContain("DELETE");
+    expect((await app.inject({ method: "DELETE", url, headers: from })).json().open).toBe(false);
+    const strangers = [
+      { headers: { ...from, origin: "http://localhost:8082" } },
+      { headers: { ...from, origin: "http://127.0.0.1:8081" } },
+      { headers: { ...from, origin: `${page}.evil.example` } },
+      { headers: { host: own.host, "sec-fetch-site": "same-site" } },
+      { headers: { ...from, host: "evil.example:4321" } },
+      { headers: from, remoteAddress: "192.168.0.7" }
+    ];
+    for (const stranger of strangers) {
+      expect((await app.inject({ url, ...stranger })).statusCode, JSON.stringify(stranger)).toBe(403);
+    }
+    expect(hosts).toHaveLength(1);
+    const { headers } = await (await serve(native)).inject({ method: "OPTIONS", url, headers: own });
+    expect(headers["access-control-allow-methods"]).toBe("GET,POST,PUT,OPTIONS");
+  });
+
+  it("is turned on from the source only for an exact page of this computer", () => {
+    expect(sourceWindow(undefined)).toEqual({});
+    expect(sourceWindow("")).toEqual({});
+    for (const page of ["http://localhost:8081", "http://127.0.0.1:19006"]) {
+      expect(sourceWindow(page)).toEqual({ nativeWindow: expect.anything(), windowPages: [page] });
+    }
+    const wrong = ["1", "*", "http://localhost", "http://localhost:8081/", "https://localhost:8081", "http://localhost:0", "http://localhost:99999", "http://evil.example:8081", " http://localhost:8081", "http://localhost:8081\n"];
+    for (const value of wrong) expect(() => sourceWindow(value), value).toThrow(/LEARN_NATIVE_WINDOW.*http:\/\/localhost:8081/);
+  });
+
+  it("never takes another page in the build", () => {
+    const build = readFileSync(join(import.meta.dirname, "../src/desktop.ts"), "utf8");
+    expect(build).toContain("nativeWindow:");
+    expect(build).not.toMatch(/windowPages|sourceWindow|LEARN_NATIVE_WINDOW/);
   });
 
   it("closes the window with the server", async () => {

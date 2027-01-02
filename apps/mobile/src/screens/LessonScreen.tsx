@@ -33,6 +33,7 @@ import { TheoryPhase } from "../components/TheoryPhase";
 import { WritingScroll } from "../components/WritingScroll";
 import { playFeedback } from "../feedback";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload } from "../logic/completeness";
+import { signsFor, STUDIO_KEYS } from "../logic/codeEditor";
 import { nextCombo, showComboBadge } from "../logic/combo";
 import { lessonProgress } from "../logic/progress";
 import { sectionsUnlockedByPassing } from "../logic/exam";
@@ -456,7 +457,11 @@ export default function LessonScreen({ route, navigation }: Props) {
         </View>
       </View>
 
-      <WritingScroll scrollRef={scrollRef} contentContainerStyle={styles.content}>
+      <WritingScroll
+        scrollRef={scrollRef}
+        signs={phase === "theory" ? STUDIO_KEYS : signsFor(exercise)}
+        contentContainerStyle={styles.content}
+      >
         {phase === "theory" ? (
           <TheoryPhase
             lessonTitle={lesson.title}

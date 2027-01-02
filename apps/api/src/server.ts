@@ -42,7 +42,7 @@ import {
 } from "@learn/shared";
 import { openDeveloper } from "./developer.js";
 import { openMaterial } from "./material.js";
-import { addNativeWindowRoutes, type NativeWindow } from "./native-window.js";
+import { addNativeWindowRoutes, createNativeWindow, type NativeWindow } from "./native-window.js";
 import { addProjectRoutes, codeRoute } from "./projects.js";
 
 export interface BuildOptions {
@@ -61,6 +61,8 @@ export interface BuildOptions {
   developerUnlocked?: boolean;
   /** Opens the programs in a window of this computer; only for a server that is used from it. */
   nativeWindow?: NativeWindow;
+  /** Origins of other pages that can use that window; only to develop the app. */
+  windowPages?: string[];
   /** Clock of the developer mode. */
   now?: () => Date;
 }
@@ -104,7 +106,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   app.addHook("onRequest", async (_req, reply) => {
     // CORS for the Expo dev client / web preview.
     reply.header("Access-Control-Allow-Origin", "*");
-    reply.header("Access-Control-Allow-Methods", "GET,POST,PUT,OPTIONS");
+    reply.header("Access-Control-Allow-Methods", `GET,POST,PUT,OPTIONS${options.windowPages ? ",DELETE" : ""}`);
     reply.header("Access-Control-Allow-Headers", "content-type");
   });
   app.options("/*", async (_req, reply) => reply.send({}));
@@ -113,7 +115,7 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
 
   progress.addRoutes(app);
   addProjectRoutes(app, progress, material);
-  if (options.nativeWindow) addNativeWindowRoutes(app, options.nativeWindow);
+  if (options.nativeWindow) addNativeWindowRoutes(app, options.nativeWindow, options.windowPages);
 
   app.get("/material", async () => material.state());
 
@@ -353,6 +355,19 @@ export async function buildApp(options: BuildOptions): Promise<{ app: FastifyIns
   return { app, db };
 }
 
+/** From the source, the window of Windows is for the one page that is being developed. */
+export function sourceWindow(page: string | undefined): Pick<BuildOptions, "nativeWindow" | "windowPages"> {
+  if (!page) return {};
+  const port = /^http:\/\/(?:localhost|127\.0\.0\.1):([1-9]\d{0,4})$/.exec(page)?.[1];
+  if (!port || Number(port) > 65_535) {
+    throw new Error(`LEARN_NATIVE_WINDOW es la dirección de la app, como http://localhost:8081, y no ${JSON.stringify(page)}`);
+  }
+  return {
+    nativeWindow: createNativeWindow({ script: join(import.meta.dirname, "../native/window.ps1") }),
+    windowPages: [page]
+  };
+}
+
 // CLI entry: build and listen when run directly (tsx watch src/server.ts).
 const isMain = process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("src/server.ts");
 if (isMain) {
@@ -363,6 +378,7 @@ if (isMain) {
   const { app } = await buildApp({
     dbPath,
     developerUnlocked: process.env.LEARN_DEVELOPER === "1",
+    ...sourceWindow(process.env.LEARN_NATIVE_WINDOW),
     ...(materialUrl ? { materialUrl, materialDir: `${dbPath}-material` } : {})
   });
   await app.listen({ port, host: "0.0.0.0" });

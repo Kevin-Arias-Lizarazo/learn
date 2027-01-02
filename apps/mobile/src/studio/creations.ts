@@ -14,6 +14,8 @@ export interface Creation {
   id: string;
   title: string;
   code: string;
+  /** What LEER reads, one for each line. */
+  data: string;
   changedAt: number;
 }
 
@@ -48,6 +50,13 @@ export function sizeLabel(code: string): string {
   return count === 1 ? "1 línea" : `${count} líneas`;
 }
 
+/** Whether some line of a program reads a data. */
+export const asksData = (code: string) => /^[ \t]*leer(?![\w\u00c0-\u024f])(?!\s*(<-|←))/im.test(code);
+
+export const MAX_DATA = 2_000;
+/** What is written in the last line may still be nothing. */
+export const dataLines = (data: string) => (data.trim() === "" ? [] : programLines(data.replace(/[\r\n]+$/, "")));
+
 /** From how many characters left it is said. */
 const SOON = 200;
 
@@ -66,14 +75,15 @@ export function roomLabel(code: string): string | undefined {
 /** Undefined when it is not a creation, or not a whole one. */
 function parse(id: string, raw: string): Creation | undefined {
   try {
-    const { title, code, changedAt } = JSON.parse(raw) as Record<string, unknown>;
+    const { title, code, data = "", changedAt } = JSON.parse(raw) as Record<string, unknown>;
     const isWhole =
       typeof title === "string" &&
       cleanTitle(title) !== "" &&
       typeof code === "string" &&
       code.length <= PROGRAM_MAX_CHARS &&
+      typeof data === "string" &&
       typeof changedAt === "number";
-    return isWhole ? { id, title: cleanTitle(title), code, changedAt } : undefined;
+    return isWhole ? { id, title: cleanTitle(title), code, data, changedAt } : undefined;
   } catch {
     return undefined;
   }
@@ -97,20 +107,20 @@ export function createStudio(storage: Storage, { now, newId }: { now: () => numb
     const creations = found.flatMap(({ creation }) => creation ?? []).sort((a, b) => b.changedAt - a.changedAt);
     return { creations, damaged: found.filter(({ raw, creation }) => raw !== null && !creation).length };
   };
-  const write = async ({ id, title, code }: Omit<Creation, "changedAt">): Promise<Creation> => {
+  const write = async ({ id, title, code, data }: Omit<Creation, "changedAt">): Promise<Creation> => {
     if (code.length > PROGRAM_MAX_CHARS) throw new Error("The program is too long");
-    const creation = { id, title, code, changedAt: now() };
+    const creation = { id, title, code, data, changedAt: now() };
     const { id: _, ...kept } = creation;
     await storage.setItem(KEY + id, JSON.stringify(kept));
     return creation;
   };
-  const add = async (title: string, code: string) => {
+  const add = async (title: string, code: string, data = "") => {
     const { creations } = await list();
     if (creations.length >= MAX_CREATIONS) throw new StudioFull();
     let id = newId();
     // What is damaged also has a place, and nothing is written over it.
     while ((await read(id)).raw !== null) id = newId();
-    return write({ id, title: freeTitle(title, creations.map((one) => one.title)), code });
+    return write({ id, title: freeTitle(title, creations.map((one) => one.title)), code, data });
   };
 
   return {
@@ -120,20 +130,21 @@ export function createStudio(storage: Storage, { now, newId }: { now: () => numb
     create: ({ title = NEW_TITLE, code = "" }: Partial<Pick<Creation, "title" | "code">> = {}) =>
       inTurn(() => add(title, code)),
     /** One that was deleted meanwhile is written again: what is on the screen is not lost. */
-    change: (id: string, { title, code }: Partial<Pick<Creation, "title" | "code">>) =>
+    change: (id: string, { title, code, data }: Partial<Pick<Creation, "title" | "code" | "data">>) =>
       inTurn(async () => {
         const { raw, creation } = await read(id);
         if (raw !== null && !creation) throw new Error("The creation is damaged");
         await write({
           id,
           title: cleanTitle(title ?? "") || (creation?.title ?? NEW_TITLE),
-          code: code ?? creation?.code ?? ""
+          code: code ?? creation?.code ?? "",
+          data: data ?? creation?.data ?? ""
         });
       }),
     duplicate: (id: string) =>
       inTurn(async () => {
         const { creation } = await read(id);
-        return creation && add(`${creation.title} (copia)`, creation.code);
+        return creation && add(`${creation.title} (copia)`, creation.code, creation.data);
       }),
     remove: (id: string) => inTurn(() => storage.removeItem(KEY + id))
   };

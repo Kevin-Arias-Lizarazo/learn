@@ -42,6 +42,13 @@ Con internet, al abrirse busca material nuevo (secciones, fases, ejercicios, dib
 
 Para armar ese paquete desde el código (en Windows): `pnpm install` y `pnpm package:desktop`; queda en `release/`. Es la misma API, que con `webDir` también sirve la app web exportada, solo para esa computadora.
 
+## Estudio
+
+En Menú → Estudio cada persona arma sus propias ventanas con pseudocódigo (`IMPORTAR pantalla`): se prueban al lado del editor, "Ver" las muestra en grande y quedan guardadas solo en ese dispositivo. En la app para Windows también se pueden abrir como una ventana de verdad.
+
+- **Una ventana de Windows sin la app**: `node scripts/native-window.mjs programa.txt` abre el programa de ese archivo y termina cuando se cierra la ventana.
+- **Mientras se desarrolla la app**: levantá la API con `LEARN_NATIVE_WINDOW` y la dirección exacta de la app, por ejemplo `LEARN_NATIVE_WINDOW=http://localhost:8081`. Solo esa página, en esta computadora, puede abrir ventanas. Sin la variable está apagado, y el paquete no la usa.
+
 ## Proyectos
 
 En Menú → Proyectos hay problemas para resolver con un editor vacío; se abren al terminar su sección, dan 100 XP y una medalla, y no traban el camino. Viven en `packages/content/src/projects.ts` y viajan con el material: agregar otro, también en una sección que ya tiene, es escribir enunciado, pruebas y solución.

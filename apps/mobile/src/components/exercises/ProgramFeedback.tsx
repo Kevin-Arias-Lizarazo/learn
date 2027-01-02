@@ -6,9 +6,9 @@ import { colors, radii, spacing, typography } from "../../theme";
 import { CodeLines } from "../CodeLines";
 
 /** Titles with a message or with the lines of a program or a result. */
-export function ProgramBlocks({ blocks }: { blocks: FailureBlock[] }) {
+export function ProgramBlocks({ blocks, tone }: { blocks: FailureBlock[]; tone?: "danger" }) {
   return (
-    <View style={styles.box}>
+    <View style={[styles.box, tone === "danger" && styles.danger]}>
       {blocks.map(({ title, text, lines }) => (
         <View key={title}>
           <Text style={styles.title}>{title}</Text>
@@ -50,6 +50,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     gap: spacing.sm
   },
+  danger: { backgroundColor: colors.dangerSoft, borderWidth: 1.5, borderColor: colors.danger },
   title: { ...typography.caption, color: colors.textMuted },
   text: { ...typography.body, color: colors.text }
 });

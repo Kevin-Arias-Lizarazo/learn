@@ -276,24 +276,25 @@ function startHost(script: string, args: string[]): Host {
 
 const HERE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
-/** Whether a request is of this computer and of the page that this server gives. */
-function isOwn({ headers, socket }: FastifyRequest): boolean {
+/** Whether a request is of this computer and of the page that this server gives, or of one of `pages`. */
+function isOwn({ headers, socket }: FastifyRequest, pages: readonly string[]): boolean {
   const { host = "", origin } = headers;
   const site = headers["sec-fetch-site"] ?? "same-origin";
   return (
     /^(127\.|::1$|::ffff:127\.)/.test(socket.remoteAddress ?? "") &&
     // Another name that points here would be another site.
     HERE.test(host) &&
-    (origin === undefined || origin === `http://${host}`) &&
-    (site === "same-origin" || site === "none")
+    (pages.includes(origin ?? "") ||
+      ((origin === undefined || origin === `http://${host}`) && (site === "same-origin" || site === "none")))
   );
 }
 
-export function addNativeWindowRoutes(app: FastifyInstance, native: NativeWindow): void {
+/** `pages` are the origins of other pages that can also use it, only to develop. */
+export function addNativeWindowRoutes(app: FastifyInstance, native: NativeWindow, pages: readonly string[] = []): void {
   const route = {
     ...codeRoute,
     onRequest: async (req: FastifyRequest, reply: { code(status: number): { send(body: object): unknown } }) => {
-      if (!isOwn(req)) return reply.code(403).send({ error: "only from this computer" });
+      if (!isOwn(req, pages)) return reply.code(403).send({ error: "only from this computer" });
     }
   };
   app.get("/studio/window", route, async () => native.status());

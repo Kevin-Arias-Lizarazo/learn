@@ -1,13 +1,14 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { AppState, Platform, ScrollView, StyleSheet, Text, View, type GestureResponderEvent, type ViewProps } from "react-native";
-import { openProgram, programLines, type ProgramSession, type WindowEvent, type WindowView } from "@learn/shared";
+import type { ProgramSession, WindowEvent, WindowView } from "@learn/shared";
 import { WritingContext } from "../components/WritingScroll";
 import { PAINT, reachOf, sameRun, type RunState } from "./drawing";
+import type { LiveProgram, Stage } from "./live";
 import { INK, Piece, type PagePoint, type PieceHost, type PieceNodes } from "./Piece";
 import { createTouches, keyOf, type Box, type Target } from "./touches";
 
 interface Props {
-  code: string;
+  live: LiveProgram;
   /** What the program says besides its pieces, each time it changes. */
   onRun: (run: RunState) => void;
 }
@@ -17,14 +18,14 @@ const PAD = 16;
 const CLOSED: WindowView = { id: "", open: false, title: "", pieces: [] };
 
 /** Where something is on the screen, now. */
-const boxOf = (node: unknown): Box => (node as { getBoundingClientRect: () => Box }).getBoundingClientRect();
+export const boxOf = (node: unknown): Box => (node as { getBoundingClientRect: () => Box }).getBoundingClientRect();
 
 /**
  * The window of a program: it draws its view and says what happens to it. The
- * program starts when this is shown and stops when it goes; another `key`
- * starts it again. What the learner wrote is only ever a text.
+ * program starts when this is shown and waits when it goes, so it can go on in
+ * another place; each program needs its own `key`. What the learner wrote is only ever a text.
  */
-export function ProgramWindow({ code, onRun }: Props) {
+export function ProgramWindow({ live, onRun }: Props) {
   const writing = useContext(WritingContext);
   const area = useRef<React.ComponentRef<typeof View>>(null);
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -33,7 +34,7 @@ export function ProgramWindow({ code, onRun }: Props) {
   const size = useRef<{ width: number; height: number } | null>(null);
   const field = useRef<string | undefined>(undefined);
   const told = useRef<RunState | null>(null);
-  const [view, setView] = useState<WindowView>(CLOSED);
+  const [view, setView] = useState<WindowView>(live.session?.view ?? CLOSED);
   const [pressed, setPressed] = useState<string | undefined>();
   const [reach, setReach] = useState(0);
   const latest = useRef({ onRun, writing });
@@ -42,7 +43,7 @@ export function ProgramWindow({ code, onRun }: Props) {
   /** Everything that lasts as long as the program. */
   const own = useRef<ReturnType<typeof setUp> | null>(null);
   own.current ??= setUp();
-  const { nodes, host, touches, send, start, place, showField, measureReach } = own.current;
+  const { nodes, host, touches, send, start, leave, place, showField, measureReach } = own.current;
 
   function setUp() {
     const nodes = new Map<string, PieceNodes>();
@@ -118,25 +119,30 @@ export function ProgramWindow({ code, onRun }: Props) {
       const lowest = reachOf(now().pieces, (id) => seen(id)?.height);
       setReach(lowest && Math.ceil(lowest) + PAD);
     };
+    const stage: Stage = {
+      size: (id) => {
+        if (id !== undefined) return seen(id);
+        // Without the bar that scrolls it.
+        return size.current && content.current ? { ...size.current, width: boxOf(content.current).width } : undefined;
+      },
+      position: (id) => {
+        const box = seen(id);
+        return box && { x: box.left, y: box.top };
+      }
+    };
     const start = () => {
-      session.current = openProgram(programLines(code), {
-        now: () => new Date(),
-        random: Math.random,
-        size: (id) => {
-          if (id !== undefined) return seen(id);
-          // Without the bar that scrolls it.
-          return size.current && content.current ? { ...size.current, width: boxOf(content.current).width } : undefined;
-        },
-        position: (id) => {
-          const box = seen(id);
-          return box && { x: box.left, y: box.top };
-        }
-      });
+      live.enter(stage);
+      session.current = live.session!;
       show();
       // For the keys, on the web.
       if (isWeb) (area.current as unknown as HTMLElement).focus({ preventScroll: true });
     };
-    return { nodes, host, touches, send, start, place, showField, measureReach };
+    const leave = () => {
+      live.leave(stage);
+      session.current = null;
+      latest.current.writing?.follow(null);
+    };
+    return { nodes, host, touches, send, start, leave, place, showField, measureReach };
   }
 
   // The clock of the program waits while the app is in the background.
@@ -151,11 +157,9 @@ export function ProgramWindow({ code, onRun }: Props) {
     return () => {
       clearInterval(clock);
       app.remove();
-      session.current?.close();
-      session.current = null;
-      latest.current.writing?.follow(null);
+      leave();
     };
-  }, [send]);
+  }, [send, leave]);
 
   useEffect(() => {
     for (const id of nodes.keys()) if (!view.pieces.some((piece) => piece.id === id)) nodes.delete(id);
@@ -173,7 +177,7 @@ export function ProgramWindow({ code, onRun }: Props) {
       ref={area}
       role="group"
       accessibilityLabel={view.open ? `Ventana: ${view.title}` : "Ventana cerrada"}
-      style={[styles.area, paint && { backgroundColor: paint.fill }]}
+      style={[windowStyles.area, paint && { backgroundColor: paint.fill }]}
       onLayout={({ nativeEvent }) => {
         const { width, height } = nativeEvent.layout;
         const before = size.current;
@@ -187,8 +191,8 @@ export function ProgramWindow({ code, onRun }: Props) {
     >
       <ScrollView
         ref={scroller}
-        style={styles.scroll}
-        contentContainerStyle={styles.grow}
+        style={windowStyles.scroll}
+        contentContainerStyle={windowStyles.grow}
         nestedScrollEnabled
         keyboardShouldPersistTaps="handled"
       >
@@ -196,7 +200,7 @@ export function ProgramWindow({ code, onRun }: Props) {
           ref={content}
           collapsable={false}
           onLayout={measureReach}
-          style={[styles.content, { minHeight: reach }]}
+          style={[windowStyles.content, { minHeight: reach }]}
           onStartShouldSetResponderCapture={({ nativeEvent }) =>
             touches.start(place(nativeEvent), (nativeEvent as { type?: string }).type !== "mousedown")
           }
@@ -219,7 +223,7 @@ export function ProgramWindow({ code, onRun }: Props) {
           {view.pieces.map((piece) => (
             <Piece key={piece.id} view={piece} ink={paint?.on} pressed={pressed === piece.id} host={host} />
           ))}
-          {session.current && !view.open ? <Text style={styles.closed}>La ventana está cerrada.</Text> : null}
+          {session.current && !view.open ? <Text style={windowStyles.closed}>La ventana está cerrada.</Text> : null}
         </View>
       </ScrollView>
     </View>
@@ -250,8 +254,11 @@ const webArea = (send: (event: WindowEvent) => void, over: (at: PagePoint) => vo
     }
   }) as unknown as ViewProps;
 
-const styles = StyleSheet.create({
-  area: { flex: 1, backgroundColor: "#f2f4fb", overflow: "hidden" },
+/** A window that the program did not paint. */
+export const WINDOW_FILL = "#f2f4fb";
+
+export const windowStyles = StyleSheet.create({
+  area: { flex: 1, backgroundColor: WINDOW_FILL, overflow: "hidden" },
   scroll: { flex: 1 },
   grow: { flexGrow: 1 },
   content: { flexGrow: 1, alignItems: "flex-start", gap: 12, padding: PAD },

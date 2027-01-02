@@ -57,6 +57,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** The window of Windows that the API of this computer can open. */
+export interface NativeWindowStatus {
+  available: boolean;
+  open: boolean;
+  /** What stopped the program, with its line, or the window. */
+  error?: { message: string; line?: number };
+  output: string[];
+}
+
 export const api = {
   getPath: () => request<PathResponse>("/path"),
   getMaterial: () => request<MaterialResponse>("/material"),
@@ -89,6 +98,11 @@ export const api = {
     request<RunResponse>(`/projects/${id}/run`, { method: "POST", body: JSON.stringify({ code }) }),
   checkProject: (id: string, code: string) =>
     request<ProjectCheckResponse>(`/projects/${id}/check`, { method: "POST", body: JSON.stringify({ code }) }),
+  getNativeWindow: () => request<NativeWindowStatus>("/studio/window"),
+  openNativeWindow: (code: string) =>
+    request<NativeWindowStatus>("/studio/window", { method: "POST", body: JSON.stringify({ code }) }),
+  /** Without a body, a type for it would be refused. */
+  closeNativeWindow: () => request<NativeWindowStatus>("/studio/window", { method: "DELETE", headers: {} }),
   completeLesson: (lessonId: string, payload: CompleteLessonRequest) =>
     request<CompleteLessonResponse>(`/lessons/${lessonId}/complete`, {
       method: "POST",

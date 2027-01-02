@@ -7,6 +7,7 @@ import { AnimatedCard } from "./kit/AnimatedCard";
 import { Pressable3D } from "./kit/Pressable3D";
 import { Reveal } from "./kit/Reveal";
 import { CardCode } from "./CardCode";
+import { TryIt } from "./TryIt";
 import { LessonImage } from "./visuals/LessonImage";
 import { LessonVisual } from "./visuals/LessonVisual";
 import { MascotLine, RobotMascot } from "./mascot/RobotMascot";
@@ -78,6 +79,11 @@ export function TheoryPhase({
           {card!.code ? (
             <Reveal delay={motion.stagger.normal + motion.stagger.fast} slide={12}>
               <CardCode code={card!.code} output={card!.output} />
+            </Reveal>
+          ) : null}
+          {card!.tryIt ? (
+            <Reveal delay={motion.stagger.normal + motion.stagger.fast} slide={12}>
+              <TryIt program={card!.tryIt.code} hint={card!.tryIt.hint} />
             </Reveal>
           ) : null}
           {card!.visual ? (

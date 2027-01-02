@@ -34,6 +34,7 @@ import { ExerciseBody } from "../components/exercises/ExerciseBody";
 import { Pressable3D, ProgressBar, Starfield } from "../components/kit";
 import { WritingScroll } from "../components/WritingScroll";
 import { isAnswerComplete, initialAnswerFor, prepareAttemptPayload, programHint } from "../logic/completeness";
+import { signsFor } from "../logic/codeEditor";
 import {
   ACTIVE_EXAM_KEY,
   afterAnswerPhase,
@@ -778,7 +779,7 @@ export default function ExamScreen({ route, navigation }: Props) {
         ) : null}
       </View>
 
-      <WritingScroll contentContainerStyle={styles.content}>
+      <WritingScroll signs={signsFor(currentQuestion)} contentContainerStyle={styles.content}>
         <Text style={styles.prompt}>{currentQuestion.prompt}</Text>
         <ExerciseBody
           exercise={currentQuestion}
