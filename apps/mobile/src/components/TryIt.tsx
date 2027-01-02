@@ -9,6 +9,7 @@ import { colors, spacing, typography } from "../theme";
 import { ProgramEditor } from "./exercises/ProgramEditor";
 import { ProgramBlocks } from "./exercises/ProgramFeedback";
 import { Pressable3D } from "./kit/Pressable3D";
+import { ErrorHelp } from "./studio/ErrorHelp";
 import { useInSight } from "./studio/useInSight";
 import { WindowFrame } from "./studio/WindowFrame";
 
@@ -54,7 +55,12 @@ export function TryIt({ program, hint }: { program: string[]; hint?: string }) {
           />
         </View>
         <View role="alert" accessibilityLiveRegion="assertive">
-          {run?.error ? <ProgramBlocks tone="danger" blocks={failureBlocks(run.error)} /> : null}
+          {run?.error ? (
+            <>
+              <ProgramBlocks tone="danger" blocks={failureBlocks(run.error)} />
+              <ErrorHelp code={run.error.code} />
+            </>
+          ) : null}
         </View>
         {live ? (
           <WindowFrame title={run?.title}>

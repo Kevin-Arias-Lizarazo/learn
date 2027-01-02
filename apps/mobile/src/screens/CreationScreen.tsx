@@ -10,6 +10,12 @@ import { ProgramEditor } from "../components/exercises/ProgramEditor";
 import { ProgramBlocks } from "../components/exercises/ProgramFeedback";
 import { Fold } from "../components/Fold";
 import { Pressable3D, Starfield } from "../components/kit";
+import { BlocksBar } from "../components/studio/blocks/BlocksBar";
+import { BlocksProgram } from "../components/studio/blocks/BlocksProgram";
+import { BlocksSheets } from "../components/studio/blocks/BlocksSheets";
+import { useBench } from "../components/studio/blocks/useBench";
+import { ViewSwitch, type ProgramLook } from "../components/studio/blocks/ViewSwitch";
+import { ErrorHelp } from "../components/studio/ErrorHelp";
 import { ExampleList } from "../components/studio/ExampleList";
 import { focusOn } from "../components/studio/focusOn";
 import { LeaveCreationDialog } from "../components/studio/LeaveCreationDialog";
@@ -85,6 +91,8 @@ function Workshop({ work, shown, address, navigation, onBack }: WorkshopProps) {
   const wide = useWindowDimensions().width >= WIDE;
   const isSeen = useIsFocused();
   const [isNaming, setIsNaming] = useState(false);
+  const [look, setLook] = useState<ProgramLook>("text");
+  const view = useBench(code, look === "blocks", (next) => work.write({ code: next }));
   const trial = useTrial();
   const { live, run } = trial;
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -169,7 +177,12 @@ function Workshop({ work, shown, address, navigation, onBack }: WorkshopProps) {
     >
       {preview ?? (
         <View role="alert" accessibilityLiveRegion="assertive">
-          {failure ? <ProgramBlocks blocks={failureBlocks(failure)} /> : null}
+          {failure ? (
+            <>
+              <ProgramBlocks blocks={failureBlocks(failure)} />
+              <ErrorHelp code={failure.code} />
+            </>
+          ) : null}
         </View>
       )}
       {wide && !preview && !run ? <Text style={styles.note}>Acá se ve lo que hace tu programa cuando lo probás.</Text> : null}
@@ -181,26 +194,32 @@ function Workshop({ work, shown, address, navigation, onBack }: WorkshopProps) {
     </View>
   );
   // Any other way of writing the same program goes here: it only needs the text, how to change it and its failure.
+  const ownFailure = run?.code === code ? failure : undefined;
   const editor = (
-    <ProgramEditor
-      value={code}
-      onChange={(next) => work.write({ code: next })}
-      maxLength={PROGRAM_MAX_CHARS}
-      failure={run?.code === code ? failure : undefined}
-    />
+    <>
+      <ViewSwitch look={look} onChange={setLook} view={view} />
+      {look === "blocks" ? (
+        <BlocksProgram view={view} failure={ownFailure} />
+      ) : (
+        <ProgramEditor value={code} onChange={(next) => work.write({ code: next })} maxLength={PROGRAM_MAX_CHARS} failure={ownFailure} />
+      )}
+    </>
   );
   const actions = (
-    <View style={styles.footer}>
-      <Pressable3D label="Probar" onPress={tryIt} disabled={!isReady} style={styles.button} accessibilityHint="Corre tu programa desde el principio" />
-      <Pressable3D
-        label="Ver"
-        variant="secondary"
-        onPress={openFull}
-        disabled={!isReady || !opensWindow}
-        style={styles.button}
-        accessibilityHint="Muestra solo tu ventana, en toda la pantalla"
-      />
-    </View>
+    <>
+      {look === "blocks" ? <BlocksBar view={view} /> : null}
+      <View style={styles.footer}>
+        <Pressable3D label="Probar" onPress={tryIt} disabled={!isReady} style={styles.button} accessibilityHint="Corre tu programa desde el principio" />
+        <Pressable3D
+          label="Ver"
+          variant="secondary"
+          onPress={openFull}
+          disabled={!isReady || !opensWindow}
+          style={styles.button}
+          accessibilityHint="Muestra solo tu ventana, en toda la pantalla"
+        />
+      </View>
+    </>
   );
 
   return (
@@ -265,6 +284,7 @@ function Workshop({ work, shown, address, navigation, onBack }: WorkshopProps) {
           </View>
         ) : null}
       </View>
+      {look === "blocks" ? <BlocksSheets view={view} /> : null}
       <LeaveCreationDialog visible={leaving !== null && !isLeaving} onStay={() => setLeaving(null)} onLeave={() => setIsLeaving(true)} />
     </View>
   );
@@ -279,7 +299,7 @@ const styles = StyleSheet.create({
   error: { ...typography.body, color: colors.danger, textAlign: "center" },
   note: { ...typography.body, color: colors.textMuted },
   news: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: spacing.md },
-  name: { minHeight: 32, justifyContent: "center" },
+  name: { minHeight: 44, justifyContent: "center" },
   pressed: { opacity: 0.7 },
   nameText: { ...typography.caption, color: colors.accent, textDecorationLine: "underline" },
   naming: { width: "100%", maxWidth: 560, paddingTop: spacing.md },
