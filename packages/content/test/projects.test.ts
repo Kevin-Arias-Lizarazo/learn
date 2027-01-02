@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAllTests } from "@learn/shared";
+import { checkProject } from "@learn/shared";
 import { LEARN_PATH } from "../src/index.js";
 
 const project = (id: string) => LEARN_PATH.projects!.find((one) => one.id === id)!;
@@ -33,13 +33,24 @@ const MISTAKES: Record<string, [string, string][]> = {
   "proy-envios": [
     ["base.precio() + suma", "suma"],
     ["100 + km * 10", "km * 10"]
+  ],
+  "proy-piedra": [
+    ["hambre == 5", "evento.segundos == 5"],
+    ["hambre == 10", "hambre == 11"],
+    ['    ventana.olvidar("segundo", esperar)\n', ""],
+    ["    piedra.visible <- falso\n", ""],
+    ['    quien <- "La piedra"\n', ""],
+    [
+      "USA aviso, respuestas\n  aviso.texto <- azar.elegir(respuestas)",
+      "USA aviso, respuestas, hambre\n  hambre <- 0\n  aviso.texto <- azar.elegir(respuestas)"
+    ]
   ]
 };
 
 describe("projects", () => {
   it("has one at least for each section where programs are written", () => {
     expect(new Set(LEARN_PATH.projects!.map((one) => one.stageId))).toEqual(
-      new Set(["pseudocode", "algorithms", "structures", "paradigms", "objects", "functional", "patterns"].map((id) => `stage-${id}`))
+      new Set(["pseudocode", "algorithms", "structures", "paradigms", "objects", "functional", "patterns", "interfaces"].map((id) => `stage-${id}`))
     );
     expect(Object.keys(MISTAKES).sort()).toEqual(LEARN_PATH.projects!.map((one) => one.id).sort());
   });
@@ -50,12 +61,12 @@ describe("projects", () => {
       const one = project(id);
       const code = one.solution.join("\n");
       expect(code).toContain(right);
-      expect(checkAllTests(code.replace(right, wrong).split("\n"), one).failure).toBeDefined();
+      expect(checkProject(code.replace(right, wrong).split("\n"), one).failure).toBeDefined();
     }
   );
 
-  it.each(LEARN_PATH.projects!)("$id does not accept the example written by hand", (one) => {
-    const program = ["INICIO", ...one.tests[0]!.output.map((line) => `  ESCRIBIR "${line}"`), "FIN"];
-    expect(checkAllTests(program, one).failure).toBeDefined();
+  it.each(LEARN_PATH.projects!.filter((one) => one.tests))("$id does not accept the example written by hand", (one) => {
+    const program = ["INICIO", ...one.tests![0]!.output.map((line) => `  ESCRIBIR "${line}"`), "FIN"];
+    expect(checkProject(program, one).failure).toBeDefined();
   });
 });

@@ -358,7 +358,7 @@ export const ventanaPrimera: Topic = {
         },
         {
           title: "Un JSON es solo información",
-          text: "No hace nada solo: es un papelito con datos ordenados. Se puede guardar en una variable y leer con un punto. Muchísimos programas del mundo se mandan datos así.",
+          text: "Es un papelito con datos: textos, números, listas. Nunca lleva funciones ni objetos. Se lee con un punto. Para armarlo de a poco está el MAPA, y mapa.obtener_json() te lo da como JSON.",
           code: [
             "INICIO",
             '  papelito <- { "texto": "Genio durmiendo", "color": "violeta" }',

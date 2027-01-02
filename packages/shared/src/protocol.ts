@@ -198,7 +198,8 @@ export type RunResponse = z.infer<typeof RunResponse>;
 
 // ---------------------------------------------------------------------------
 // Projects: GET /projects, GET /projects/:id, PUT /projects/:id/code,
-// POST /projects/:id/{run,check}; trying one is as trying an exercise
+// POST /projects/:id/{run,check}; trying one is as trying an exercise, so one
+// with scenes runs in the device
 // ---------------------------------------------------------------------------
 
 export const ProjectSummary = z.object({
@@ -223,12 +224,13 @@ export const ProjectResponse = z.object({
   statement: z.array(z.string()),
   mustUse: z.array(z.string()).optional(),
   avoid: z.array(z.string()).optional(),
-  example: ProgramTest,
+  example: z.union([ProgramTest, Scene]),
   /** What was saved. */
   code: z.string(),
   completed: z.boolean(),
-  /** Only when it is completed. */
-  solution: z.array(z.string()).optional()
+  /** Only when it is completed, and what it says then. */
+  solution: z.array(z.string()).optional(),
+  ending: z.array(z.string()).optional()
 });
 export type ProjectResponse = z.infer<typeof ProjectResponse>;
 
@@ -245,8 +247,9 @@ export const ProjectCheckResponse = z.object({
   /** Only the first time that it is right. */
   xpEarned: z.number().int().nonnegative(),
   xp: z.number().int().nonnegative(),
-  /** Only when the project is completed. */
-  solution: z.array(z.string()).optional()
+  /** Only when the project is completed, and what it says then. */
+  solution: z.array(z.string()).optional(),
+  ending: z.array(z.string()).optional()
 });
 export type ProjectCheckResponse = z.infer<typeof ProjectCheckResponse>;
 

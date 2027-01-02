@@ -1,8 +1,11 @@
 import { z } from "zod";
 import { checkWritten, tryItProblem } from "./pseudocode/check-scenes.js";
 import { ERROR_CODES } from "./pseudocode/codes.js";
-import { checkProgram, ProgramCode, ProgramFailure, ProgramTest } from "./pseudocode/index.js";
+import { ProgramCode, ProgramFailure, ProgramTest } from "./pseudocode/index.js";
 import { Scene } from "./pseudocode/scenes.js";
+import { projectProblem } from "./projects.js";
+
+export { checkProject, type ProjectRules } from "./projects.js";
 
 /**
  * Content schema: how the learning material is structured.
@@ -395,18 +398,18 @@ export const Project = z
     statement: z.array(z.string().min(1)).min(1),
     mustUse: z.array(z.string().min(1)).min(1).optional(),
     avoid: z.array(z.string().min(1)).min(1).optional(),
-    /** The first one is shown as an example; the others stay in the server. */
-    tests: z.array(ProgramTest).min(2).max(6),
+    /** Either `tests` or, when it opens a window, `scenes`. The first one is shown as an example; the others stay in the server. */
+    tests: z.array(ProgramTest).min(2).max(6).optional(),
+    scenes: z.array(Scene).min(2).max(6).optional(),
     /** One way to do it, never shown before it is solved. */
     solution: z.array(z.string()).min(1).max(60),
+    /** Paragraphs for whoever solved it. */
+    ending: z.array(z.string().min(1)).min(1).optional(),
     requires: z.array(z.string().min(1))
   })
   .superRefine((project, ctx) => {
-    const refuse = (message: string) =>
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Project "${project.id}": ${message}` });
-    const failure = checkProgram(project.solution, project);
-    if (failure) refuse(`the solution is not right: ${JSON.stringify(failure)}`);
-    if (!checkProgram(["INICIO", "FIN"], project)) refuse("an empty program is already right");
+    const problem = projectProblem(project);
+    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Project "${project.id}": ${problem}` });
   });
 export type Project = z.infer<typeof Project>;
 

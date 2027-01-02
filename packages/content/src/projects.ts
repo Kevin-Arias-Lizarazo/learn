@@ -1,4 +1,10 @@
-import type { Project } from "@learn/shared";
+import type { Project, SceneStep } from "@learn/shared";
+
+/** So many seconds, one by one. */
+const pass = (seconds: number): SceneStep[] => Array.from({ length: seconds }, () => ({ send: { type: "second" } }));
+const touch = (piece: string): SceneStep => ({ send: { type: "touch", piece, x: 5, y: 5 } });
+const call = (value: string): SceneStep => ({ send: { type: "write", piece: "nombre", value } });
+const says = (text: string): SceneStep => ({ see: { aviso: { text } } });
 
 /**
  * Problems to solve with an empty editor, once their section is finished. The
@@ -361,5 +367,116 @@ export const projects: Project[] = [
       "FIN"
     ],
     requires: ["fabrica-elige", "estrategia-codigo", "decorador-codigo"]
+  },
+  {
+    id: "proy-piedra",
+    stageId: "stage-interfaces",
+    title: "La piedra mascota",
+    statement: [
+      "En 1975 alguien vendió piedras como mascotas, en una cajita con agujeros para que respiraran. Se hizo millonario. Te toca hacer la tuya, que por lo menos tiene hambre.",
+      "En una ventana van cuatro piezas, con estos nombres: piedra, un Dibujo que dice 🪨; aviso, un Texto; nombre, un Campo para bautizarla; y comida, un Boton. Lo demás de la ventana lo decidís vos.",
+      "Al tocar piedra, el azar elige qué dice aviso: nada, o que sigue siendo una piedra. Las respuestas las inventás vos y nadie te las corrige. Acariciarla no le saca el hambre.",
+      "El hambre son los segundos que pasaron sin comer. Al tocar comida vuelve a cero, y aviso dice Ñam. A los 5 segundos sin comer, aviso dice el nombre y te mira fijo: Roca te mira fijo. A los 10, dice Roca se fue, piedra deja de verse y la ventana olvida \"segundo\".",
+      "Si nadie la bautizó, se llama La piedra: La piedra te mira fijo. Cuando se va, no vuelve. Si igual tocan comida, aviso dice Ñam (se la comió el gato) y los segundos ya no cambian nada."
+    ],
+    scenes: [
+      {
+        steps: [
+          { see: { piedra: { type: "dibujo", text: "🪨" } } },
+          call("Roca"),
+          ...pass(5),
+          says("Roca te mira fijo"),
+          touch("comida"),
+          says("Ñam")
+        ]
+      },
+      {
+        steps: [
+          ...pass(9),
+          { see: { piedra: { visible: true }, aviso: { text: "La piedra te mira fijo" } } },
+          ...pass(1),
+          { see: { piedra: { visible: false }, aviso: { text: "La piedra se fue" } } },
+          touch("comida"),
+          ...pass(10),
+          { see: { piedra: { visible: false }, aviso: { text: "Ñam" } } }
+        ]
+      },
+      {
+        steps: [
+          ...pass(4),
+          touch("comida"),
+          ...pass(4),
+          says("Ñam"),
+          ...pass(1),
+          says("La piedra te mira fijo"),
+          call("Tita"),
+          ...pass(5),
+          { see: { piedra: { visible: false }, aviso: { text: "Tita se fue" } } }
+        ]
+      },
+      {
+        chance: [0, 0.99],
+        steps: [...pass(3), touch("piedra"), ...pass(1), touch("piedra"), ...pass(1), says("La piedra te mira fijo")]
+      }
+    ],
+    solution: [
+      "IMPORTAR pantalla",
+      "IMPORTAR azar",
+      'ventana <- NUEVO pantalla.Ventana("Mi piedra")',
+      'piedra <- NUEVO pantalla.Dibujo("🪨")',
+      'aviso <- NUEVO pantalla.Texto("Felicitaciones, tenés una piedra")',
+      'nombre <- NUEVO pantalla.Campo("¿Cómo se llama?")',
+      'comida <- NUEVO pantalla.Boton("Darle de comer")',
+      "ventana.agregar(piedra)",
+      "ventana.agregar(aviso)",
+      "ventana.agregar(nombre)",
+      "ventana.agregar(comida)",
+      "",
+      "hambre <- 0",
+      'respuestas <- ["...", "Sigue siendo una piedra", "Creés que se movió. No se movió"]',
+      "",
+      "FUNCION acariciar(evento) USA aviso, respuestas",
+      "  aviso.texto <- azar.elegir(respuestas)",
+      "FIN FUNCION",
+      "",
+      "FUNCION alimentar(evento) USA aviso, hambre",
+      "  hambre <- 0",
+      '  aviso.texto <- "Ñam"',
+      "FIN FUNCION",
+      "",
+      "FUNCION esperar(evento) USA ventana, piedra, aviso, nombre, hambre",
+      "  hambre <- hambre + 1",
+      "  quien <- nombre.valor",
+      '  SI quien == "" ENTONCES',
+      '    quien <- "La piedra"',
+      "  FIN SI",
+      "  SI hambre == 5 ENTONCES",
+      '    aviso.texto <- quien + " te mira fijo"',
+      "  FIN SI",
+      "  SI hambre == 10 ENTONCES",
+      '    aviso.texto <- quien + " se fue"',
+      "    piedra.visible <- falso",
+      '    ventana.olvidar("segundo", esperar)',
+      "  FIN SI",
+      "FIN FUNCION",
+      "",
+      'piedra.cuando("tocar", acariciar)',
+      'comida.cuando("tocar", alimentar)',
+      'ventana.cuando("segundo", esperar)',
+      "ventana.abrir()"
+    ],
+    ending: [
+      "Una IA puede hacer esta ventana en segundos. Esta la hiciste vos: elegiste qué contesta la piedra, sabés qué línea la hace irse y podés cambiarla ahora mismo.",
+      "Desde acá no se corrige más. Queda guardada para que la cambies como quieras."
+    ],
+    requires: [
+      "campo-vacio",
+      "valor-del-campo",
+      "modulo-azar",
+      "evento-segundo",
+      "estado-entre-toques",
+      "esconder-pieza",
+      "olvidar-al-terminar"
+    ]
   }
 ];

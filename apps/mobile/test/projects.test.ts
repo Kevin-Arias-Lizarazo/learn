@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProjectSummary } from "@learn/shared";
+import { LEARN_PATH } from "../../../packages/content/src/index";
 import { api, ApiError } from "../src/api";
 import { createAutosave, saveLabel, savesDone, unsentText, type SaveState } from "../src/logic/autosave";
 import { failureBlocks } from "../src/logic/codeEditor";
+import { createPlay } from "../src/studio/play";
 import { isProgramReady } from "../src/logic/completeness";
 import {
   deliveryHint,
@@ -96,6 +98,15 @@ describe("delivering", () => {
     expect(projectError(new ApiError(404, "x"))).toBe("Este proyecto no existe.");
     expect(projectError(new TypeError("Failed to fetch"))).toBe("No se pudo cargar. Revisá la conexión y probá de nuevo.");
   });
+});
+
+it("plays the example of a project with a window to its end", () => {
+  const { scenes, solution } = LEARN_PATH.projects.find((one) => one.id === "proy-piedra")!;
+  const play = createPlay(solution.join("\n"), scenes![0]!);
+  let now = play.state();
+  while (!now.isOver) now = play.advance();
+  expect(now.failure).toBeUndefined();
+  expect(now.marks).toEqual(scenes![0]!.steps.map(() => "right"));
 });
 
 describe("saving by itself", () => {

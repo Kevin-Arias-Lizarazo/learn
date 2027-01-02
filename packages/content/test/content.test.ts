@@ -145,8 +145,7 @@ describe("seed content", () => {
 
   it("numbers the difficulty from 1 to 550 along the path", () => {
     const lessons = LEARN_PATH.stages.flatMap((s) => s.topics.flatMap((t) => t.lessons));
-    // 421 to 425 wait for the topic of Interfaces that is still to be written.
-    expect(lessons.map((l) => l.difficulty)).toEqual(Array.from({ length: 550 }, (_, i) => i + 1).filter((n) => n < 421 || n > 425));
+    expect(lessons.map((l) => l.difficulty)).toEqual(Array.from({ length: 550 }, (_, i) => i + 1));
   });
 
   it("design patterns never lean on architecture, which comes later", () => {
@@ -197,7 +196,7 @@ describe("seed content", () => {
 
   it("has built the whole roadmap: nothing is only planned", () => {
     expect(PLANNED_STAGES).toEqual([]);
-    expect(LEARN_PATH.stages.every((stage) => stage.topics.length > 0 && stageLessons(stage).length >= (stage.id === "stage-interfaces" ? 45 : 50))).toBe(true);
+    expect(LEARN_PATH.stages.every((stage) => stage.topics.length > 0 && stageLessons(stage).length >= 50)).toBe(true);
   });
 
   it("every section after systems ultimately depends on pseudocode", () => {
@@ -292,6 +291,7 @@ describe("seed content", () => {
       "int-cuando-tocan": [5],
       "int-cambiar": [4, 5],
       "int-evento": [4, 5],
+      "int-escribir": [5],
       "int-azar": [5],
       "int-tiempo": [5],
       "int-moverse": [5],
