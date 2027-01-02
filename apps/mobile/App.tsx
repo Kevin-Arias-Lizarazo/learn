@@ -52,32 +52,39 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 /** Web paths for the learner flow; Exam is intentionally absent so it cannot be deep-linked. */
+/** On GitHub Pages the app lives in a subfolder: EXPO_PUBLIC_WEB_BASE scopes every address. */
+const WEB_BASE = process.env.EXPO_PUBLIC_WEB_BASE ?? "";
+const withBase = (path: string) => (WEB_BASE ? `${WEB_BASE}/${path}` : path);
+/** Inbound addresses carry the base; the parser wants the route alone. */
+const withoutBase = (path: string) =>
+  WEB_BASE && path.startsWith(`/${WEB_BASE}/`) ? path.slice(WEB_BASE.length + 1) : path;
+
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [],
-  getStateFromPath: (path, options) => getStateFromPath(wholePath(path), options),
+  getStateFromPath: (path, options) => getStateFromPath(wholePath(withoutBase(path)), options),
   config: {
     screens: {
-      Welcome: "",
+      Welcome: withBase(""),
       Path: {
-        path: "camino/:stageId?",
+        path: withBase("camino/:stageId?"),
         parse: { stageId: String }
       },
       Lesson: {
-        path: "leccion/:lessonId",
+        path: withBase("leccion/:lessonId"),
         parse: { lessonId: String }
       },
-      Review: "repaso",
-      Roadmap: "hoja-de-ruta",
-      Projects: "proyectos",
+      Review: withBase("repaso"),
+      Roadmap: withBase("hoja-de-ruta"),
+      Projects: withBase("proyectos"),
       Project: {
-        path: "proyecto/:projectId",
+        path: withBase("proyecto/:projectId"),
         parse: { projectId: String }
       },
-      Studio: "estudio",
-      Creation: { path: "estudio/:id", parse: { id: String } },
-      CreationView: { path: "estudio/:id/ver", parse: { id: String } },
-      Developer: "desarrollador",
-      ...(__DEV__ ? { Gallery: "dibujos/:visual?" } : {})
+      Studio: withBase("estudio"),
+      Creation: { path: withBase("estudio/:id"), parse: { id: String } },
+      CreationView: { path: withBase("estudio/:id/ver"), parse: { id: String } },
+      Developer: withBase("desarrollador"),
+      ...(__DEV__ ? { Gallery: { path: withBase("dibujos/:visual?") } } : {})
     }
   }
 };
