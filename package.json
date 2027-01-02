@@ -6,6 +6,8 @@
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
+    "e2e": "pnpm build && pnpm --filter @learn/e2e web && pnpm --filter @learn/e2e e2e",
+    "e2e:build": "pnpm build && pnpm --filter @learn/e2e web",
     "package:desktop": "node scripts/package-desktop.mjs",
     "developer:code": "node scripts/developer-code.mjs",
     "material:pack": "pnpm build && node scripts/pack-material.mjs",

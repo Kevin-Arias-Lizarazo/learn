@@ -1,0 +1,20 @@
+{
+  "name": "@learn/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "web": "node build-web.mjs",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@learn/content": "workspace:*",
+    "@learn/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

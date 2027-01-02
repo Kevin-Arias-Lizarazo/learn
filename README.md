@@ -61,6 +61,7 @@ Requisitos: Node ≥ 22, pnpm ≥ 9.
 ```bash
 pnpm install
 pnpm test        # suites de shared, content, api y mobile
+pnpm e2e         # usa la app en un navegador como una persona: nivel, examen, repaso, proyecto y desarrollador
 pnpm build       # compila los 3 paquetes TS
 
 # regenerar los efectos a partir de una nota de kalimba grabada (requiere ffmpeg)
@@ -81,6 +82,13 @@ EXPO_PUBLIC_API_URL=http://192.168.1.X:3000 pnpm start
 ```
 
 En el navegador (`pnpm --filter @learn/mobile start` + `w`) funciona directo con localhost.
+
+### Recorridos de la app
+
+`pnpm e2e` exporta la app web y la usa con Playwright (carpeta `e2e`). Cada recorrido levanta su propio servidor
+con un progreso vacío y temporal: nunca toca el tuyo. Si ya exportaste la app y solo cambiaste un recorrido, alcanza con
+`pnpm --filter @learn/e2e e2e`. La primera vez hace falta el navegador:
+`pnpm --filter @learn/e2e exec playwright install chromium --only-shell`. GitHub corre todo esto con cada cambio.
 
 ## Contrato móvil ↔ API
 
